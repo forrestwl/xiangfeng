@@ -2,1137 +2,1350 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>物理实验室 · 透镜</title>
 <style>
-/* NB_LAB */
+/* ═══════════════════════════════════════
+   THEME & BASE
+   ═══════════════════════════════════════ */
+:root {
+  --bg: linear-gradient(135deg, #0c0e1a, #1a1e3a 30%, #0d1b2a 60%, #0a0e1a 100%);
+  --surface: rgba(255,255,255,0.04);
+  --surface-hover: rgba(255,255,255,0.07);
+  --border: rgba(255,255,255,0.06);
+  --border-active: rgba(0,122,255,0.3);
+  --text: #fff;
+  --text-secondary: rgba(255,255,255,0.45);
+  --text-muted: rgba(255,255,255,0.25);
+  --accent: #007AFF;
+  --accent-glow: rgba(0,122,255,0.2);
+  --success: #34C759;
+  --error: #FF3B30;
+  --radius: 14px;
+  --radius-sm: 8px;
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Helvetica Neue", sans-serif;
+}
 
-  body {
-    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Helvetica Neue", sans-serif;
-    min-height: 100dvh;
-    background: linear-gradient(135deg, #0c0e1a 0%, #1a1e3a 30%, #0d1b2a 60%, #0a0e1a 100%) !important;
-    display: flex; justify-content: center; align-items: center; margin: 0; position: relative;
-  }
-  body::before {
-    content: ''; position: fixed; top: -50%; left: -50%; width: 200%; height: 200%;
-    background: radial-gradient(ellipse at 20% 50%, rgba(0,122,255,0.08) 0%, transparent 50%),
-                radial-gradient(ellipse at 80% 20%, rgba(0,122,255,0.05) 0%, transparent 50%);
-    pointer-events: none; z-index: 0;
-  }
+* { margin: 0; padding: 0; box-sizing: border-box; }
 
-  /* COMPACT_V5 - balanced layout */
-  .app { height: 100dvh !important; max-height: 100dvh !important; }
-  .top-bar { padding: 6px 12px !important; min-height: 34px !important; }
-  .top-bar h1 { font-size: 12px !important; }
-  .top-bar .back { font-size: 14px !important; }
-  .top-bar .progress-dots .dot { width: 6px !important; height: 6px !important; }
-  .main-area { padding: 6px !important; gap: 6px !important; flex: 1 !important; min-height: 0 !important; overflow: hidden !important; }
-  .canvas-wrap { flex: 1 !important; min-height: 200px !important; max-height: none !important; overflow: hidden !important; position: relative !important; }
-  .canvas-wrap canvas { width: 100% !important; height: 100% !important; display: block !important; }
-.canvas-wrap.quiz-active { flex-shrink: 1 !important; min-height: 55dvh !important; max-height: 75dvh !important; }
-  .canvas-wrap.quiz-active canvas { display: none !important; }
-  .info-panel { padding: 4px 10px !important; flex-shrink: 0 !important; min-height: 50px !important; max-height: 30dvh !important; overflow-y: auto !important; }
-  .info-panel .mission-label { font-size: 9px !important; line-height: 14px !important; }
-  .info-panel .mission-title { font-size: 12px !important; line-height: 16px !important; margin: 0 !important; }
-  .info-panel .mission-desc { font-size: 11px !important; line-height: 15px !important; }
-  .info-panel .mission-desc button { padding: 3px 10px !important; font-size: 10px !important; border-radius: 6px !important; }
-  .info-panel .data-display, .info-panel .speed-display,
-  .info-panel .noise-display, .info-panel .sonar-display,
-  .info-panel .wave-controls, .info-panel .angle-display { margin-top: 2px !important; padding-top: 2px !important; gap: 6px !important; }
-  .info-panel .data-item, .info-panel .speed-item,
-  .info-panel .noise-item, .info-panel .sonar-item { font-size: 10px !important; }
-  .info-panel .data-item .value, .info-panel .speed-item .value { font-size: 12px !important; }
-  .info-panel .wave-controls input[type=range] { width: 60px !important; }
-  .mission-tabs { padding: 2px 8px 6px !important; flex-shrink: 0 !important; }
-  .mission-tabs .tab { padding: 5px 4px !important; font-size: 11px !important; border-radius: 6px !important; }
-  .mission-tabs .tab .tab-check { font-size: 9px !important; margin-top: 1px !important; }
-  .knowledge-box { padding: 3px 8px !important; }
-  .knowledge-box .kb-title { font-size: 9px !important; }
-  .knowledge-box .kb-body { font-size: 10px !important; line-height: 1.3 !important; }
-  .challenge-hud { padding: 4px 8px !important; font-size: 10px !important; top: 8px !important; right: 8px !important; }
-  .challenge-hud .ch-restart { padding: 2px 8px !important; font-size: 10px !important; }
-  .mode-toggle { padding: 3px 8px !important; font-size: 9px !important; top: 8px !important; left: 8px !important; }
-  .noise-btn, .timbre-btn, .app-btn, .lens-btn { padding: 4px 10px !important; font-size: 10px !important; }
+body {
+  font-family: var(--font);
+  min-height: 100dvh;
+  background: var(--bg);
+  display: flex; justify-content: center; align-items: center;
+  padding: 16px; position: relative;
+}
+body::before {
+  content: ''; position: fixed; top: -50%; left: -50%; width: 200%; height: 200%;
+  background: radial-gradient(ellipse at 20% 50%, rgba(0,122,255,0.08) 0%, transparent 50%),
+              radial-gradient(ellipse at 80% 20%, rgba(0,122,255,0.05) 0%, transparent 50%);
+  pointer-events: none; z-index: 0;
+}
 
-  .top-bar { padding: 6px 12px !important; min-height: 36px !important; }
-  .top-bar h1 { font-size: 12px !important; }
-  .top-bar .back { font-size: 14px !important; line-height: 20px !important; }
-  .top-bar .progress-dots .dot { width: 6px !important; height: 6px !important; }
-  .main-area { padding: 4px !important; gap: 4px !important; flex: 1 !important; min-height: 0 !important; }
-  .canvas-wrap { flex-shrink: 0 !important; }
-.info-panel { padding: 4px 8px !important; flex: 1 !important; min-height: 30px !important; overflow-y: auto !important; }
-  .info-panel .mission-label { font-size: 9px !important; line-height: 14px !important; }
-  .info-panel .mission-title { font-size: 12px !important; line-height: 16px !important; margin: 0 !important; }
-  .info-panel .mission-desc { font-size: 11px !important; line-height: 15px !important; }
-  .info-panel .mission-desc button { padding: 3px 10px !important; font-size: 10px !important; border-radius: 6px !important; }
-  .info-panel .data-display, .info-panel .speed-display,
-  .info-panel .noise-display, .info-panel .sonar-display,
-  .info-panel .wave-controls, .info-panel .angle-display { margin-top: 3px !important; padding-top: 3px !important; gap: 6px !important; }
-  .info-panel .data-item, .info-panel .speed-item,
-  .info-panel .noise-item, .info-panel .sonar-item { font-size: 10px !important; }
-  .info-panel .data-item .value, .info-panel .speed-item .value { font-size: 12px !important; }
-  .info-panel .wave-controls input[type=range] { width: 60px !important; }
-  .mission-tabs { padding: 1px 6px 4px !important; flex-shrink: 0 !important; }
-  .mission-tabs .tab { padding: 4px 3px !important; font-size: 10px !important; border-radius: 6px !important; }
-  .mission-tabs .tab .tab-check { font-size: 9px !important; margin-top: 1px !important; }
-  .knowledge-box { padding: 3px 8px !important; }
-  .knowledge-box .kb-title { font-size: 9px !important; }
-  .challenge-hud { padding: 4px 8px !important; font-size: 10px !important; top: 8px !important; right: 8px !important; }
-  .challenge-hud .ch-restart { padding: 2px 8px !important; font-size: 10px !important; }
-  .mode-toggle { padding: 3px 8px !important; font-size: 9px !important; top: 8px !important; left: 8px !important; }
-  .noise-btn, .timbre-btn, .app-btn, .lens-btn { padding: 4px 10px !important; font-size: 10px !important; }
+/* ═══════════════════════════════════════
+   APP CONTAINER
+   ═══════════════════════════════════════ */
+.app {
+  width: 880px; max-width: 100vw; height: 94dvh; max-height: 740px;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 20px; backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
+  display: flex; flex-direction: column; overflow: hidden;
+  position: relative; z-index: 1;
+}
 
-  .app { background: rgba(255,255,255,0.04) !important; border: 1px solid rgba(255,255,255,0.06) !important; backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); position: relative; z-index: 1; }
-  .top-bar { background: rgba(255,255,255,0.03) !important; border-bottom: 1px solid rgba(255,255,255,0.06) !important; }
-  .top-bar h1, .top-bar h2 { color: #fff !important; }
-  .top-bar .back { color: rgba(255,255,255,0.5) !important; }
-  .top-bar .back:hover { color: #fff !important; }
-  .top-bar .progress-dots .dot { background: rgba(255,255,255,0.1) !important; }
-  .top-bar .progress-dots .dot.active { background: #007AFF !important; }
-  .top-bar .progress-dots .dot.done { background: #34C759 !important; }
-  .canvas-wrap { background: rgba(10,12,26,0.6) !important; border-color: rgba(255,255,255,0.06) !important; }
-  .canvas-wrap canvas { filter: brightness(1.05) contrast(1.05); }
-  .info-panel { background: rgba(255,255,255,0.03) !important; border-color: rgba(255,255,255,0.06) !important; }
-  .info-panel .mission-label, .card .num { color: #007AFF !important; }
-  .info-panel .mission-title, .card h3, .hero h1, .top-bar h1 { color: #fff !important; }
-  .info-panel .mission-desc, p, .card p, .hero p { color: rgba(255,255,255,0.4) !important; }
-  .info-panel .mission-desc button, .card .status.new, .tab.active { background: #007AFF !important; color: #fff !important; border: none !important; }
-  .mission-tabs .tab { background: rgba(255,255,255,0.03) !important; border-color: rgba(255,255,255,0.08) !important; color: rgba(255,255,255,0.3) !important; }
-  .mission-tabs .tab:hover { border-color: #007AFF !important; color: #007AFF !important; }
-  .mission-tabs .tab.active { background: #007AFF !important; color: #fff !important; border-color: #007AFF !important; }
-  .mission-tabs .tab.done { border-color: #34C759 !important; color: #34C759 !important; }
-  .challenge-hud, .mode-toggle { background: rgba(0,0,0,0.5) !important; backdrop-filter: blur(10px) !important; }
+/* ═══ TOP BAR ═══ */
+.top-bar {
+  display: flex; align-items: center; padding: 10px 16px;
+  background: rgba(255,255,255,0.03); border-bottom: 1px solid var(--border);
+  flex-shrink: 0; gap: 10px;
+}
+.top-bar .back {
+  font-size: 18px; cursor: pointer; opacity: 0.5; text-decoration: none; color: var(--text-secondary);
+  transition: opacity .2s; line-height: 1;
+}
+.top-bar .back:hover { opacity: 1; color: var(--text); }
+.top-bar h1 { font-size: 14px; font-weight: 600; color: var(--text); flex: 1; }
+.top-bar .step-dots { display: flex; gap: 6px; }
+.top-bar .step-dots .dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: rgba(255,255,255,0.1); transition: all .3s; cursor: default;
+}
+.top-bar .step-dots .dot.active { background: var(--accent); box-shadow: 0 0 8px var(--accent-glow); }
+.top-bar .step-dots .dot.done { background: var(--success); }
 
-  .knowledge-box { background: rgba(0,122,255,0.08) !important; border-left-color: #007AFF !important; }
-  .knowledge-box .kb-title, .knowledge-box .kb-toggle { color: #007AFF !important; }
-  .knowledge-box .kb-body, .card p, .hero p { color: rgba(255,255,255,0.7) !important; }
-  .knowledge-box .kb-body em { color: #007AFF !important; }
-  .knowledge-box .kb-formula { background: rgba(255,255,255,0.06) !important; border-color: rgba(255,255,255,0.1) !important; color: #fff !important; }
-  .card { background: rgba(255,255,255,0.04) !important; border: 1px solid rgba(255,255,255,0.06) !important; backdrop-filter: blur(20px) !important; color: #fff !important; }
-  .card:hover { border-color: #007AFF !important; transform: translateY(-2px); }
-  .card .status.done { background: rgba(52,199,89,0.12) !important; color: #34C759 !important; border: 1px solid rgba(52,199,89,0.15) !important; }
-  .card .status.new { background: rgba(0,122,255,0.1) !important; color: #007AFF !important; border: 1px solid rgba(0,122,255,0.15) !important; }
-  .card .status.partial { background: rgba(255,255,255,0.05) !important; color: rgba(255,255,255,0.4) !important; border: 1px solid rgba(255,255,255,0.08) !important; }
-  .hero .progress-module, .module-progress { color: #007AFF !important; background: rgba(0,122,255,0.1) !important; border: 1px solid rgba(0,122,255,0.15) !important; }
+/* ═══ BODY AREA ═══ */
+.body-area {
+  flex: 1; display: flex; overflow: hidden; min-height: 0;
+}
 
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-  body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", sans-serif; background: #f5f5f7; color: #1d1d1f; height: 100dvh; display: flex; justify-content: center; align-items: center; margin: 0; }
+/* ═══ KNOWLEDGE PANEL (left) ═══ */
+.knowledge-panel {
+  width: 200px; flex-shrink: 0; padding: 16px;
+  background: rgba(255,255,255,0.015);
+  border-right: 1px solid var(--border);
+  display: flex; flex-direction: column; gap: 12px;
+  overflow-y: auto;
+  transition: opacity .3s;
+}
+.knowledge-panel::-webkit-scrollbar { width: 3px; }
+.knowledge-panel::-webkit-scrollbar-thumb { background: rgba(255,255,255,.08); border-radius: 2px; }
+.kp-section { }
+.kp-label { font-size: 10px; font-weight: 600; color: var(--accent); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 4px; }
+.kp-title { font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+.kp-body { font-size: 12.5px; color: var(--text-secondary); line-height: 1.6; }
+.kp-body em { color: var(--accent); font-style: normal; }
+.kp-formula {
+  margin-top: 6px; padding: 8px 10px; border-radius: var(--radius-sm);
+  background: rgba(0,122,255,0.06); border: 1px solid rgba(0,122,255,0.12);
+  font-size: 13px; color: var(--accent); font-family: "SF Mono", Menlo, monospace; text-align: center;
+}
+.kp-data { margin-top: 6px; }
+.kp-data table { width: 100%; border-collapse: collapse; font-size: 11px; }
+.kp-data td { padding: 3px 4px; color: var(--text-secondary); border-bottom: 1px solid rgba(255,255,255,0.04); }
+.kp-data td:last-child { text-align: right; color: var(--text); font-weight: 500; }
+.kp-tip {
+  margin-top: auto; padding: 10px 12px; border-radius: var(--radius-sm);
+  background: rgba(0,122,255,0.06); border: 1px solid rgba(0,122,255,0.1);
+  display: flex; gap: 8px; align-items: flex-start;
+}
+.kp-tip .tip-icon { font-size: 14px; flex-shrink: 0; margin-top: 1px; }
+.kp-tip .tip-text { font-size: 11px; color: rgba(255,255,255,0.5); line-height: 1.5; }
 
-  .app { width: 820px; max-width: 96vw; height: 100dvh; max-height: 100dvh; background: #fff; border-radius: 20px; box-shadow: 0 20px 60px rgba(0,0,0,0.08); display: flex; flex-direction: column; overflow: hidden; }
-  .top-bar { display: flex; align-items: center; padding: 14px 20px; flex-shrink: 0; background: #fafafa; border-bottom: 1px solid #e8e8ed; }
-  .top-bar .back { font-size: 20px; cursor: pointer; opacity: 0.6; }
-  .top-bar .back:hover { opacity: 1; }
-  .top-bar h1 { font-size: 15px; font-weight: 600; margin-left: 10px; flex:1; }
-  .top-bar .progress-dots { font-size: 13px; color: #86868b; display: flex; gap: 6px; align-items: center; }
-  .top-bar .progress-dots .dot { width: 8px; height: 8px; border-radius: 50%; background: #e8e8ed; }
-  .top-bar .progress-dots .dot.active { background: #007AFF; }
-  .top-bar .progress-dots .dot.done { background: #34C759; }
+/* ═══ MAIN CONTENT (right) ═══ */
+.main-content {
+  flex: 1; display: flex; align-items: center; justify-content: center;
+  padding: 20px; overflow: auto; min-height: 0;
+  position: relative;
+}
+.main-content > .step-view {
+  width: 100%; height: 100%; display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  animation: fadeUp .35s ease;
+}
+@keyframes fadeUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
 
-  .main-area { padding: 10px; flex: 1; display: flex; flex-direction: column; overflow: hidden; gap: 8px; }
-  .canvas-wrap { position: relative; background: #fff; border-radius: 14px; border: 1px solid #e8e8ed; overflow: hidden; flex-shrink: 0; }
-  .canvas-wrap canvas { display: block; width: 100%; height: auto; cursor: grab; touch-action: none; }
-  .canvas-wrap canvas:active { cursor: grabbing; }
+/* ═══ NAV BAR (bottom) ═══ */
+.nav-bar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 16px; border-top: 1px solid var(--border);
+  flex-shrink: 0; gap: 12px;
+}
+.nav-bar .step-labels { display: flex; gap: 2px; }
+.nav-bar .step-labels .sl {
+  font-size: 10px; font-weight: 500; color: var(--text-muted);
+  padding: 4px 8px; border-radius: 20px; transition: all .3s;
+  white-space: nowrap;
+}
+.nav-bar .step-labels .sl.active { color: var(--text); background: rgba(0,122,255,0.12); }
+.nav-bar .step-labels .sl.done { color: var(--success); }
+.nav-btn {
+  padding: 7px 18px; border: 1px solid var(--border); border-radius: var(--radius-sm);
+  background: transparent; color: var(--text-secondary); font-size: 12px; font-weight: 500;
+  cursor: pointer; transition: all .2s; white-space: nowrap;
+}
+.nav-btn:hover { background: var(--surface-hover); color: var(--text); }
+.nav-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+.nav-btn.primary {
+  background: linear-gradient(135deg, var(--accent), #0066CC);
+  color: #fff; border: none; font-weight: 600;
+}
+.nav-btn.primary:hover { box-shadow: 0 4px 16px var(--accent-glow); transform: translateY(-1px); }
+.nav-btn.primary:disabled { opacity: 0.4; box-shadow: none; transform: none; }
 
-  .info-panel { background: #fafafa; border-radius: 14px; border: 1px solid #e8e8ed; padding: 10px 16px; overflow-y: auto; min-height: 0; }
-  .info-panel .mission-label { font-size: 11px; font-weight: 600; color: #007AFF; letter-spacing: 0.5px; text-transform: uppercase; }
-  .info-panel .mission-title { font-size: 15px; font-weight: 600; margin: 0 0 2px; }
-  .info-panel .mission-desc { font-size: 13px; color: #86868b; line-height: 1.4; }
+/* ═══════════════════════════════════════
+   STEP 0: WATCH (Lens SVG)
+   ═══════════════════════════════════════ */
+.watch-scene {
+  position: relative; width: 100%; height: 100%;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+}
+.watch-scene svg { width: 100%; max-width: 540px; height: auto; }
+.watch-cta {
+  margin-top: 16px; display: flex; flex-direction: column; align-items: center; gap: 10px;
+}
+.watch-btn {
+  padding: 12px 36px; border: none; border-radius: 12px;
+  background: linear-gradient(135deg, var(--accent), #0066CC);
+  color: #fff; font-size: 15px; font-weight: 600; cursor: pointer;
+  transition: all .25s; font-family: var(--font);
+}
+.watch-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 24px var(--accent-glow); }
+.watch-btn:disabled { opacity: 0.4; transform: none; box-shadow: none; cursor: default; }
+.watch-done { font-size: 14px; color: var(--success); font-weight: 600; animation: fadeUp .3s ease; }
+.watch-hint { font-size: 12px; color: var(--text-muted); }
 
-  .lens-controls { display: flex; gap: 10px; margin-top: 6px; padding-top: 6px; border-top: 1px solid #e8e8ed; align-items: center; }
-  .lens-btn { padding: 6px 14px; border-radius: 8px; border: 1px solid #007AFF; background: #fff; color: #007AFF; font-size: 12px; font-weight: 500; cursor: pointer; transition: all 0.2s; }
-  .lens-btn:hover { background: #007AFF; color: #fff; }
-  .focal-display { font-size: 12px; color: #86868b; }
-  .focal-display .value { font-weight: 600; color: #007AFF; font-size: 15px; }
+/* Lens SVG animations */
+@keyframes rayFlow {
+  0% { stroke-dashoffset: 200; }
+  100% { stroke-dashoffset: 0; }
+}
+@keyframes focusPulse {
+  0%, 100% { opacity: 0.4; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.25); }
+}
+@keyframes glowPulse {
+  0%, 100% { opacity: 0.15; }
+  50% { opacity: 0.4; }
+}
+.ray-flow { animation: rayFlow 1.8s linear infinite; }
+.focus-pulse { animation: focusPulse 1.2s ease-in-out infinite; transform-origin: center; }
+.glow-pulse { animation: glowPulse 1.2s ease-in-out infinite; }
 
-  .mission-tabs { display: flex; gap: 4px; padding: 2px 10px 8px; flex-shrink: 0; }
-  .mission-tabs .tab { flex: 1; padding: 8px 4px; border-radius: 8px; border: 1px solid #e8e8ed; background: #fff; text-align: center; cursor: pointer; font-size: 12px; font-weight: 500; color: #86868b; transition: all 0.2s; }
-  .mission-tabs .tab:hover { border-color: #007AFF; color: #007AFF; }
-  .mission-tabs .tab.active { background: #007AFF; color: #fff; border-color: #007AFF; }
-  .mission-tabs .tab.done { border-color: #34C759; color: #34C759; }
-  .mission-tabs .tab .tab-check { font-size: 11px; display: block; margin-top: 2px; }
+/* ═══ STEP 1: TRY (Lens Explorer) ═══ */
+.try-scene {
+  width: 100%; display: flex; flex-direction: column; align-items: center; gap: 8px;
+}
+.try-svg-wrap {
+  width: 100%; max-width: 480px; position: relative;
+}
+.try-svg-wrap svg { width: 100%; height: auto; display: block; }
+.lens-controls {
+  display: flex; gap: 12px; align-items: center; flex-wrap: wrap; justify-content: center;
+}
+.lens-btn {
+  padding: 8px 18px; border: 1px solid var(--accent); border-radius: var(--radius-sm);
+  background: transparent; color: var(--accent); font-size: 13px; font-weight: 500;
+  cursor: pointer; transition: all .2s; font-family: var(--font);
+}
+.lens-btn:hover { background: rgba(0,122,255,0.1); }
+.lens-btn.active { background: var(--accent); color: #fff; }
+.slider-row {
+  display: flex; align-items: center; gap: 10px;
+}
+.slider-row label { font-size: 12px; color: var(--text-secondary); white-space: nowrap; }
+.slider-row input[type=range] {
+  width: 120px; height: 4px; -webkit-appearance: none; appearance: none;
+  background: rgba(255,255,255,0.1); border-radius: 2px; outline: none;
+}
+.slider-row input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%;
+  background: var(--accent); cursor: pointer; border: none;
+  box-shadow: 0 0 8px var(--accent-glow);
+}
+.slider-row .val { font-size: 14px; font-weight: 600; color: var(--text); width: 40px; text-align: right; }
+.try-info {
+  width: 100%; max-width: 480px;
+  padding: 8px 12px; background: rgba(255,255,255,0.04); border-radius: var(--radius-sm);
+  font-size: 13px; color: var(--text-secondary); text-align: center;
+}
+.try-explore-done {
+  padding: 8px 12px; border-radius: var(--radius-sm); font-size: 13px;
+  background: rgba(52,199,89,0.08); border: 1px solid rgba(52,199,89,0.12); color: var(--success);
+  text-align: center; font-weight: 600;
+}
 
-  /* Challenge overlay */
-  .challenge-hud { position: absolute; top: 12px; right: 12px; background: rgba(0,0,0,0.7); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-radius: 10px; padding: 8px 14px; color: #fff; font-size: 13px; display: none; }
-  .challenge-hud.show { display: block; }
-  .challenge-hud .ch-level { font-weight: 600; margin-bottom: 2px; }
-  .challenge-hud .ch-goal { color: #aaa; font-size: 12px; }
-  .challenge-hud .ch-restart { margin-top: 6px; padding: 4px 10px; background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.25); border-radius: 6px; color: #fff; font-size: 11px; cursor: pointer; }
+/* ═══ STEP 2: THINK ═══ */
+.think-scene {
+  width: 100%; max-width: 440px; display: flex; flex-direction: column; gap: 16px;
+}
+.think-progress {
+  display: flex; gap: 6px; justify-content: center;
+}
+.think-progress .tp {
+  width: 40px; height: 3px; border-radius: 2px; background: rgba(255,255,255,0.08); transition: all .3s;
+}
+.think-progress .tp.active { background: var(--accent); }
+.think-progress .tp.done { background: var(--success); }
+.think-progress .tp.wrong { background: var(--error); }
+.think-q { font-size: 16px; font-weight: 600; color: var(--text); text-align: center; margin-bottom: 4px; }
+.think-opts { display: flex; flex-direction: column; gap: 8px; }
+.think-opt {
+  padding: 12px 16px; border-radius: var(--radius-sm); cursor: pointer;
+  background: var(--surface); border: 1px solid var(--border);
+  color: var(--text-secondary); font-size: 14px;
+  transition: all .2s; text-align: left;
+}
+.think-opt:hover { border-color: var(--border-active); background: rgba(0,122,255,0.04); color: var(--text); }
+.think-opt.correct { border-color: var(--success) !important; background: rgba(52,199,89,0.08) !important; color: var(--success) !important; }
+.think-opt.wrong { border-color: var(--error) !important; background: rgba(255,59,48,0.06) !important; color: var(--error) !important; }
+.think-opt:disabled { cursor: default; }
+.think-feedback {
+  padding: 10px 14px; border-radius: var(--radius-sm);
+  font-size: 12px; line-height: 1.5; display: none;
+  animation: fadeUp .2s ease;
+}
+.think-feedback.show { display: block; }
+.think-feedback.correct { background: rgba(52,199,89,0.06); border: 1px solid rgba(52,199,89,0.12); color: var(--success); }
+.think-feedback.wrong { background: rgba(255,59,48,0.06); border: 1px solid rgba(255,59,48,0.12); color: var(--error); }
+.think-next {
+  align-self: center; padding: 8px 24px; border: none; border-radius: var(--radius-sm);
+  background: var(--accent); color: #fff; font-size: 13px; font-weight: 600;
+  cursor: pointer; display: none; font-family: var(--font);
+}
+.think-next.show { display: block; }
 
-  /* Success toast */
-  .toast { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(0.8); background: rgba(0,0,0,0.8); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border-radius: 16px; padding: 20px 32px; color: #fff; text-align: center; opacity: 0; pointer-events: none; transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); }
-  .toast.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-  .toast .toast-icon { font-size: 40px; }
-  .toast .toast-text { font-size: 17px; font-weight: 600; margin-top: 6px; }
-  .toast .toast-sub { font-size: 13px; color: #aaa; margin-top: 3px; }
+/* ═══ STEP 3: PRACTICE ═══ */
+.practice-scene {
+  width: 100%; display: flex; flex-direction: column; gap: 12px;
+  align-items: center;
+}
+.practice-tabs {
+  display: flex; gap: 6px;
+}
+.practice-tabs .pt {
+  padding: 6px 14px; border-radius: 20px; font-size: 11px; font-weight: 500;
+  cursor: pointer; transition: all .2s;
+  background: var(--surface); border: 1px solid var(--border); color: var(--text-muted);
+}
+.practice-tabs .pt.active { background: rgba(0,122,255,0.1); border-color: rgba(0,122,255,0.2); color: var(--accent); }
+.practice-tabs .pt.done { color: var(--success); border-color: rgba(52,199,89,0.2); }
+.practice-area {
+  flex: 1; width: 100%; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 14px;
+  position: relative;
+}
 
-  /* Quiz overlay */
-  .quiz-overlay { position: absolute; inset: 0; background: rgba(255,255,255,0.85); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); display: none; flex-direction: column; align-items: center; justify-content: center; padding: 30px; z-index: 10; }
-  .quiz-overlay.show { display: flex; background: rgba(10,12,26,0.92) !important; backdrop-filter: blur(20px) !important; -webkit-backdrop-filter: blur(20px) !important; }
-  .quiz-overlay .quiz-q { font-size: 18px; font-weight: 600; text-align: center; max-width: 480px; margin-bottom: 20px; line-height: 1.5; }
-  .quiz-overlay .quiz-options { display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: 400px; }
-  .quiz-overlay .quiz-opt { padding: 14px 20px; background: #fff; border: 1.5px solid #e8e8ed; border-radius: 12px; font-size: 15px; cursor: pointer; transition: all 0.2s; text-align: left; }
-  .quiz-overlay .quiz-opt:hover { border-color: #007AFF; background: #f0f7ff; }
-  .quiz-overlay .quiz-opt.correct { border-color: #34C759; background: #e8f8ee; color: #1d1d1f; }
-  .quiz-overlay .quiz-opt.wrong { border-color: #FF3B30; background: #ffe8e6; color: #1d1d1f; }
-  .quiz-overlay .quiz-result { margin-top: 16px; font-size: 15px; font-weight: 500; }
-  .quiz-overlay .quiz-next { margin-top: 14px; padding: 10px 30px; background: #007AFF; color: #fff; border: none; border-radius: 10px; font-size: 15px; font-weight: 500; cursor: pointer; }
+/* Lens ID game */
+.lensid-scene { width: 100%; max-width: 400px; display: flex; flex-direction: column; gap: 14px; align-items: center; }
+.lensid-desc { font-size: 18px; font-weight: 700; color: var(--text); text-align: center; padding: 12px; background: rgba(255,255,255,0.04); border-radius: var(--radius-sm); border: 1px solid var(--border); width: 100%; }
+.lensid-btns { display: flex; gap: 12px; }
+.lensid-btn {
+  padding: 12px 28px; border-radius: var(--radius-sm); font-size: 15px; font-weight: 600;
+  cursor: pointer; transition: all .2s; font-family: var(--font); border: 2px solid var(--border);
+  background: var(--surface); color: var(--text-secondary);
+}
+.lensid-btn:hover { border-color: var(--accent); color: var(--accent); }
+.lensid-btn.correct { border-color: var(--success) !important; background: rgba(52,199,89,0.1) !important; color: var(--success) !important; }
+.lensid-btn.wrong { border-color: var(--error) !important; background: rgba(255,59,48,0.06) !important; color: var(--error) !important; }
+.lensid-btn:disabled { cursor: default; }
+.lensid-progress { display: flex; gap: 4px; }
+.lensid-progress .lp { width: 30px; height: 3px; border-radius: 2px; background: rgba(255,255,255,0.08); }
+.lensid-progress .lp.done { background: var(--success); }
+.lensid-progress .lp.wrong { background: var(--error); }
 
-  .knowledge-box { padding: 6px 12px; background: #f0f7ff; border-radius: 10px; border-left: 3px solid #007AFF; flex-shrink: 0; cursor: pointer; user-select: none; }
-  .knowledge-box .kb-title { font-weight: 600; font-size: 11px; color: #007AFF; letter-spacing: 0.3px; display: flex; align-items: center; gap: 4px; }
-  .knowledge-box .kb-toggle { font-size: 9px; color: #007AFF; opacity: 0.5; transition: transform 0.2s; }
-  .knowledge-box .kb-toggle.open { transform: rotate(90deg); }
-  .knowledge-box .kb-body { font-size: 11.5px; color: #1d1d1f; line-height: 1.5; margin-top: 3px; }
-  .knowledge-box .kb-body em { color: #007AFF; font-style: normal; font-weight: 500; }
-  .knowledge-box .kb-formula { display: inline-block; background: #fff; border: 1px solid #dce8f5; border-radius: 5px; padding: 1px 8px; font-family: "SF Mono", monospace; font-size: 12px; font-weight: 600; color: #1d1d1f; margin: 0 2px; }
-  .knowledge-box.collapsed .kb-body { display: none; }
+/* Focus match game */
+.match-scene { width: 100%; max-width: 420px; display: flex; flex-direction: column; gap: 12px; align-items: center; }
+.match-item {
+  width: 100%; padding: 10px 14px; border-radius: var(--radius-sm);
+  background: var(--surface); border: 1px solid var(--border);
+  display: flex; align-items: center; gap: 12px;
+}
+.match-item .mi-app { font-size: 13px; font-weight: 600; color: var(--text); width: 80px; flex-shrink: 0; }
+.match-item select {
+  flex: 1; padding: 6px 10px; border-radius: 6px; border: 1px solid var(--border);
+  background: rgba(255,255,255,0.06); color: var(--text); font-size: 12px;
+  font-family: var(--font); outline: none;
+}
+.match-item select:focus { border-color: var(--accent); }
+.match-item .mi-status { font-size: 16px; width: 24px; text-align: center; }
 
-  @media (max-width: 600px) {
-    .app { border-radius: 0; max-width: 100vw; max-height: 100dvh; }
-    .main-area { padding: 6px; gap: 6px; }
-    .mission-tabs .tab { font-size: 11px; padding: 8px 4px; }
-    .mission-tabs { padding: 2px 6px 6px; }
-    .info-panel { padding: 8px 10px; }
-  }
+/* Ray trace game */
+.raytrace-scene { width: 100%; max-width: 420px; display: flex; flex-direction: column; gap: 14px; align-items: center; }
+.raytrace-svg { width: 100%; }
+.raytrace-svg svg { width: 100%; height: auto; }
+.raytrace-q { font-size: 15px; font-weight: 600; color: var(--text); text-align: center; }
+.raytrace-btns { display: flex; gap: 12px; }
+.raytrace-btn {
+  padding: 10px 24px; border-radius: var(--radius-sm); font-size: 14px; font-weight: 600;
+  cursor: pointer; transition: all .2s; font-family: var(--font); border: 2px solid var(--border);
+  background: var(--surface); color: var(--text-secondary);
+}
+.raytrace-btn:hover { border-color: var(--accent); color: var(--accent); }
+.raytrace-btn.correct { border-color: var(--success) !important; background: rgba(52,199,89,0.1) !important; color: var(--success) !important; }
+.raytrace-btn.wrong { border-color: var(--error) !important; background: rgba(255,59,48,0.06) !important; color: var(--error) !important; }
+.raytrace-btn:disabled { cursor: default; }
+.raytrace-progress { display: flex; gap: 4px; }
+.raytrace-progress .rp { width: 30px; height: 3px; border-radius: 2px; background: rgba(255,255,255,0.08); }
+.raytrace-progress .rp.done { background: var(--success); }
+.raytrace-progress .rp.wrong { background: var(--error); }
+
+/* ═══ STEP 4: QUIZ ═══ */
+.quiz-scene { width: 100%; max-width: 440px; display: flex; flex-direction: column; gap: 16px; }
+.quiz-header { font-size: 14px; font-weight: 600; color: var(--text); text-align: center; }
+.quiz-progress { display: flex; gap: 6px; justify-content: center; }
+.quiz-progress .qp {
+  width: 36px; height: 3px; border-radius: 2px; background: rgba(255,255,255,0.08); transition: all .3s;
+}
+.quiz-progress .qp.active { background: var(--accent); }
+.quiz-progress .qp.correct { background: var(--success); }
+.quiz-progress .qp.wrong { background: var(--error); }
+.quiz-question { font-size: 16px; font-weight: 600; color: var(--text); text-align: center; margin-bottom: 4px; }
+.quiz-opts { display: flex; flex-direction: column; gap: 8px; }
+.quiz-opt {
+  padding: 12px 16px; border-radius: var(--radius-sm); cursor: pointer;
+  background: var(--surface); border: 1px solid var(--border);
+  color: var(--text-secondary); font-size: 14px; transition: all .2s; text-align: left;
+}
+.quiz-opt:hover { border-color: var(--border-active); background: rgba(0,122,255,0.04); color: var(--text); }
+.quiz-opt.correct { border-color: var(--success) !important; background: rgba(52,199,89,0.08) !important; color: var(--success) !important; }
+.quiz-opt.wrong { border-color: var(--error) !important; background: rgba(255,59,48,0.06) !important; color: var(--error) !important; }
+.quiz-opt:disabled { cursor: default; }
+.quiz-explain {
+  padding: 10px 14px; border-radius: var(--radius-sm);
+  font-size: 12px; line-height: 1.5; display: none;
+  background: rgba(0,122,255,0.06); border: 1px solid rgba(0,122,255,0.1); color: var(--text-secondary);
+  animation: fadeUp .2s ease;
+}
+.quiz-explain.show { display: block; }
+.quiz-result {
+  text-align: center; font-size: 24px; font-weight: 800; margin-bottom: 8px;
+}
+.quiz-result.pass { color: var(--success); }
+.quiz-result.fail { color: var(--error); }
+.quiz-detail { font-size: 12px; color: var(--text-muted); text-align: center; margin-bottom: 12px; }
+.quiz-detail-item { display: flex; justify-content: space-between; padding: 4px 0; border-bottom: 1px solid rgba(255,255,255,0.04); }
+.quiz-detail-item .qdi-q { color: var(--text-secondary); }
+.quiz-detail-item .qdi-a { font-weight: 500; }
+.quiz-detail-item .qdi-a.right { color: var(--success); }
+.quiz-detail-item .qdi-a.wrong { color: var(--error); }
+
+/* Common */
+.game-complete {
+  text-align: center; font-size: 16px; font-weight: 700; color: var(--success);
+  animation: fadeUp .4s ease;
+}
+.close-btn {
+  padding: 6px 12px; border: none; border-radius: var(--radius-sm);
+  background: rgba(255,255,255,0.06); color: var(--text-secondary); cursor: pointer; font-size: 12px;
+  transition: all .2s; font-family: var(--font);
+}
+.close-btn:hover { background: var(--surface-hover); color: var(--text); }
+.action-btn {
+  padding: 8px 20px; border: none; border-radius: var(--radius-sm);
+  background: var(--accent); color: #fff; font-size: 13px; font-weight: 600;
+  cursor: pointer; transition: all .2s; font-family: var(--font);
+}
+.action-btn:hover { transform: translateY(-1px); box-shadow: 0 4px 16px var(--accent-glow); }
+.reset-btn {
+  padding: 8px 20px; border: 1px solid var(--border); border-radius: var(--radius-sm);
+  background: transparent; color: var(--text-secondary); font-size: 13px; font-weight: 500;
+  cursor: pointer; transition: all .2s; font-family: var(--font);
+}
+.reset-btn:hover { background: var(--surface-hover); color: var(--text); }
+
+/* ═══ SCROLLBAR ═══ */
+.main-content::-webkit-scrollbar,
+.knowledge-panel::-webkit-scrollbar { width: 3px; }
+.main-content::-webkit-scrollbar-thumb { background: rgba(255,255,255,.06); border-radius: 2px; }
+
+/* ═══ RESPONSIVE ═══ */
+@media (max-width: 720px) {
+  .knowledge-panel { display: none; }
+  .app { border-radius: 14px; max-height: 96dvh; }
+  .body-area { flex-direction: column; }
+  .nav-bar .step-labels { display: none; }
+  .top-bar h1 { font-size: 12px; }
+}
+@media (max-width: 480px) {
+  body { padding: 8px; }
+  .top-bar { padding: 8px 12px; }
+  .main-content { padding: 12px; }
+  .nav-bar { padding: 8px 12px; }
+}
 </style>
 </head>
 <body>
+
 <div class="app">
-  <!-- Top Bar -->
+  <!-- TOP BAR -->
   <div class="top-bar">
-    <span class="back" onclick="location.href='index.html'">←</span>
-    <h1>透镜 · 凸透镜与凹透镜</h1>
-    <div class="progress-dots">
-      进度 <span id="progressText">0/4</span>
-      <span id="dotsContainer"></span>
-    </div>
+    <a class="back" href="index.html">←</a>
+    <h1>🔬 透镜 · 凸透镜与凹透镜</h1>
+    <div class="step-dots" id="stepDots"></div>
   </div>
 
-  <!-- Main Area -->
-  <div class="main-area">
-    <div class="canvas-wrap" id="canvasWrap">
-      <canvas id="simCanvas" width="760" height="240"></canvas>
-      <div class="challenge-hud" id="challengeHud">
-        <div class="ch-level" id="chLevel">第 1 关</div>
-        <div class="ch-goal" id="chGoal">调整焦距使光线汇聚到目标点</div>
-        <button class="ch-restart" onclick="resetChallenges()">↺ 重新挑战</button>
-        <button class="quiz-close" id="quizClose" onclick="closeQuiz()" style="margin-top:10px;padding:6px 16px;background:rgba(255,255,255,0.1);color:rgba(255,255,255,0.6);border:1px solid rgba(255,255,255,0.15);border-radius:8px;cursor:pointer;font-size:12px;">✕ 关闭</button>
+  <!-- BODY -->
+  <div class="body-area">
+    <!-- Knowledge Panel (left) -->
+    <aside class="knowledge-panel" id="knowledgePanel">
+      <div class="kp-section">
+        <div class="kp-label" id="kpLabel">📖 学习目标</div>
+        <div class="kp-title" id="kpTitle">加载中...</div>
+        <div class="kp-body" id="kpBody"></div>
       </div>
-      <div class="toast" id="toast">
-        <div class="toast-icon" id="toastIcon">✅</div>
-        <div class="toast-text" id="toastText">任务完成！</div>
-        <div class="toast-sub" id="toastSub">真棒！继续下一关</div>
+      <div class="kp-section" id="kpFormulaSec" style="display:none">
+        <div class="kp-label">📐 公式</div>
+        <div class="kp-formula" id="kpFormula"></div>
       </div>
-      <div class="quiz-overlay" id="quizOverlay">
+      <div class="kp-section" id="kpDataSec" style="display:none">
+        <div class="kp-label">📊 数据</div>
+        <div class="kp-data" id="kpData"></div>
+      </div>
+    </aside>
 
-    showQuiz();        <div class="quiz-q" id="quizQ">题目加载中...</div>
-        <div class="quiz-options" id="quizOptions"></div>
-        <div class="quiz-result" id="quizResult"></div>
-        <button class="quiz-next" id="quizNext" style="display:none" onclick="quizNext()">下一题 →</button>
+    <!-- Main Content (right) -->
+    <main class="main-content" id="mainContent">
+      <div class="step-view" id="stepView">
+        <div style="text-align:center;color:var(--text-muted);font-size:14px;">加载中...</div>
       </div>
-    </div>
-
-    <div class="info-panel">
-      <div class="mission-label" id="missionLabel">🔬 观察</div>
-      <div class="mission-title" id="missionTitle">凸透镜与凹透镜</div>
-      <div class="mission-desc" id="missionDesc">观看光线经过透镜后的偏折现象</div>
-      <div class="lens-controls" id="lensControls" style="display:none">
-        <button class="lens-btn" id="lensToggle" onclick="toggleLensType()">切换到凹透镜</button>
-        <span class="focal-display">焦距: <span class="value" id="focalValue">80</span> px</span>
-      </div>
-      <div class="knowledge-box collapsed" id="knowledgeBox" onclick="toggleKnowledge()">
-        <div class="kb-title"><span class="kb-toggle" id="kbToggle">▶</span> 💡 <span id="kbTitle">知识要点</span></div>
-        <div class="kb-body" id="kbBody"></div>
-      </div>
-    </div>
+    </main>
   </div>
 
-  <!-- Mission Tabs -->
-  <div class="mission-tabs" id="missionTabs"></div>
+  <!-- NAV BAR -->
+  <div class="nav-bar">
+    <button class="nav-btn" id="prevBtn" onclick="goStep(curStep - 1)">◀ 上一页</button>
+    <div class="step-labels" id="stepLabels"></div>
+    <button class="nav-btn primary" id="nextBtn" onclick="goStep(curStep + 1)">下一页 ▶</button>
+  </div>
 </div>
 
 <script>
-// ══════════════════════════════════════════
-// 1. DATA
-// ══════════════════════════════════════════
-const MISSIONS = [
-  {
-    id: 'observe', label: '🔬 观察', title: '透镜演示',
-    desc: '观看平行光线经过凸透镜和凹透镜后的偏折现象。',
-    doneLabel: '已观看'
-  },
-  {
-    id: 'explore', label: '✋ 探索', title: '拖拽焦点',
-    desc: '拖拽焦点 F 改变焦距，观察光线汇聚/发散的变化规律。',
-    doneLabel: '已探索'
-  },
-  {
-    id: 'challenge', label: '🎯 挑战', title: '透镜闯关',
-    desc: '调整焦距和透镜类型，完成各项透镜挑战任务！',
-    doneLabel: '已闯关'
-  },
-  {
-    id: 'quiz', label: '⭐ 测验', title: '知识检测',
-    desc: '完成几道选择题，巩固今天学的透镜知识。',
-    doneLabel: '已完成'
-  }
-];
-
-const CHALLENGES = [
-  { goal: '凸透镜：调整焦距使光线精准汇聚到目标点（f=130px）', targetF: 130, tolerance: 10, requireType: 'convex', showTarget: true },
-  { goal: '凹透镜：切换到凹透镜模式，调整焦距到 100px', targetF: 100, tolerance: 8, requireType: 'concave', showTarget: true },
-  { goal: '调整焦点到红色标记处（焦距 = 90px）', targetF: 90, tolerance: 6, requireType: null, showTarget: true },
-  { goal: '精确设置焦距为 65px', targetF: 65, tolerance: 4, requireType: null, showTarget: false },
-  { goal: '精确设置焦距为 75px（最终挑战）', targetF: 75, tolerance: 3, requireType: null, showTarget: false }
-];
-
-const QUIZ_POOL = [
-  { q: '凸透镜对光有___作用？', opts: ['会聚', '发散', '反射', '折射'], ans: 0,
-    explain: '凸透镜中间厚、边缘薄，对光有会聚作用，能将平行光会聚到焦点。' },
-  { q: '凹透镜对光有___作用？', opts: ['会聚', '发散', '反射', '折射'], ans: 1,
-    explain: '凹透镜中间薄、边缘厚，对光有发散作用，平行光通过后向外发散。' },
-  { q: '平行于主光轴的光通过凸透镜后会聚在？', opts: ['光心', '焦点', '两倍焦距点', '无限远'], ans: 1,
-    explain: '平行于主光轴的光通过凸透镜后会聚在焦点（F），这是凸透镜的基本特性。' },
-  { q: '近视眼镜的镜片是？', opts: ['凸透镜', '凹透镜', '平面镜', '三棱镜'], ans: 1,
-    explain: '近视眼镜用凹透镜矫正，因为凹透镜对光有发散作用，能帮助近视眼看清楚远处物体。' },
-  { q: '远视眼镜（老花镜）的镜片是？', opts: ['凸透镜', '凹透镜', '平面镜', '三棱镜'], ans: 0,
-    explain: '远视眼镜（老花镜）用凸透镜矫正，凸透镜对光有会聚作用。' },
-  { q: '凸透镜的焦距越短，说明它对光的会聚能力？', opts: ['越强', '越弱', '不变', '无法确定'], ans: 0,
-    explain: '焦距越短，光线偏折越剧烈，会聚能力越强。焦距越长的凸透镜会聚能力越弱。' },
-  { q: '过光心的光线方向？', opts: ['不变', '会聚', '发散', '反射'], ans: 0,
-    explain: '过光心的光线方向不变，这是透镜的三条特殊光线之一。因为光心处透镜很薄，偏折可忽略。' },
-  { q: '照相机镜头相当于一个？', opts: ['凹透镜', '凸透镜', '平面镜', '三棱镜'], ans: 1,
-    explain: '照相机镜头相当于一个凸透镜，利用凸透镜成倒立、缩小的实像原理工作。' },
-  { q: '放大镜是一个？', opts: ['凹透镜', '凸透镜', '平面镜', '凹面镜'], ans: 1,
-    explain: '放大镜是一个凸透镜，利用凸透镜成放大虚像的原理，物体放在焦点以内。' },
-  { q: '下列哪个是凸透镜的应用？', opts: ['近视镜', '老花镜', '汽车后视镜', '潜望镜'], ans: 1,
-    explain: '老花镜（远视眼镜）是凸透镜的应用。近视镜是凹透镜，后视镜是凸面镜，潜望镜用平面镜。' },
-  { q: '凸透镜的三条特殊光线中，说法正确的是？', opts: [
-    '平行过焦点、过焦点平行、过光心不变',
-    '平行过光心、过焦点汇聚、过光心发散',
-    '平行发散、过焦点反射、过光心会聚',
-    '平行不变、过焦点发散、过光心反射'
-  ], ans: 0,
-    explain: '三条特殊光线：①平行于主光轴的光过焦点 ②过焦点的光平行于主光轴 ③过光心的光方向不变。' },
-  { q: '凹透镜的焦距越短，说明它对光的发散能力？', opts: ['越强', '越弱', '不变', '无法确定'], ans: 0,
-    explain: '凹透镜的焦距越短，光线偏折越剧烈，发散作用越明显。' },
-  { q: '下列有关透镜的说法，错误的是？', opts: ['凸透镜对光有会聚作用', '凹透镜对光有发散作用', '凸透镜的焦距越短，会聚能力越弱', '过光心的光线方向不变'], ans: 2,
-    explain: '凸透镜的焦距越短，会聚能力越强（不是越弱）。焦距越短意味着光线会聚得越快。' }
-];
-
-const QUIZ_PER_ROUND = 5;
-let quizQuestions = [];
-
-// ══════════════════════════════════════════
-// 2. STATE
-// ══════════════════════════════════════════
-const STORAGE_KEY = 'physics_optics_ch4';
-let state = loadState();
-
-function defaultState() {
-  return { done: [], currentMission: 0, challengeIdx: 0, quizIdx: 0, quizDone: [] };
-}
-function loadState() {
-  try { const d = JSON.parse(localStorage.getItem(STORAGE_KEY)); return d && typeof d === 'object' ? d : defaultState(); }
-  catch { return defaultState(); }
-}
-function saveState() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-}
-
-// ══════════════════════════════════════════
-// 3. CANVAS SETUP
-// ══════════════════════════════════════════
-const canvas = document.getElementById('simCanvas');
-const ctx = canvas.getContext('2d');
-const W = canvas.width, H = canvas.height;
-const CX = W / 2, CY = H / 2; // 380, 120
-
-const RAY_SPACING = 30;
-const LENS_HEIGHT = 75;
-const LENS_BULGE = 13;
-const RAY_COLORS = ['#FF9500', '#FFD60A', '#FF9500'];
-const FOCUS_MIN = 25;
-const FOCUS_MAX = 240;
-
-let lensType = 'convex';
-let focalLength = 80;
-let isDraggingFocus = false;
-let mouseOverCanvas = false;
-
-let currentMission = state.currentMission;
-let challengeIdx = state.challengeIdx;
-let quizIdx = state.quizIdx;
-let quizAnswered = false;
-let animeId = null;
-let observePhase = 0;
-
-// ══════════════════════════════════════════
-// 4. SOUND
-// ══════════════════════════════════════════
+/* ═══════════════════════════════════════
+   SOUND SYSTEM (Web Audio API)
+   ═══════════════════════════════════════ */
 let audioCtx = null;
 
-function getAudioCtx() {
+function initAudio() {
   if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-  return audioCtx;
+  if (audioCtx.state === 'suspended') audioCtx.resume();
 }
 
-function playTone(freq, duration, type, volume) {
+function playTone(freq, dur, type, vol) {
   try {
-    const ctx = getAudioCtx();
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = type || 'sine';
-    osc.frequency.value = freq;
-    gain.gain.setValueAtTime(volume || 0.3, ctx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + duration);
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.start(ctx.currentTime);
-    osc.stop(ctx.currentTime + duration);
-  } catch (e) { /* silent fail */ }
+    initAudio();
+    const t = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type || 'sine'; osc.frequency.setValueAtTime(freq, t);
+    gain.gain.setValueAtTime(vol || 0.2, t);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    osc.start(t); osc.stop(t + dur);
+  } catch(e) {}
 }
 
-function playHit() {
-  playTone(880, 0.15, 'sine', 0.25);
-  setTimeout(() => playTone(1320, 0.2, 'sine', 0.2), 80);
+function sfxCorrect() {
+  playTone(523, 0.12, 'sine', 0.18);
+  setTimeout(() => playTone(659, 0.12, 'sine', 0.18), 120);
+  setTimeout(() => playTone(784, 0.25, 'sine', 0.18), 240);
+}
+function sfxWrong() {
+  playTone(220, 0.3, 'sawtooth', 0.12);
+  setTimeout(() => playTone(185, 0.4, 'sawtooth', 0.1), 150);
+}
+function sfxComplete() {
+  playTone(523, 0.15, 'sine', 0.2);
+  setTimeout(() => playTone(659, 0.15, 'sine', 0.2), 150);
+  setTimeout(() => playTone(784, 0.15, 'sine', 0.2), 300);
+  setTimeout(() => playTone(1047, 0.4, 'sine', 0.2), 450);
 }
 
-function playComplete() {
-  playTone(523, 0.15, 'sine', 0.25);
-  setTimeout(() => playTone(659, 0.15, 'sine', 0.25), 120);
-  setTimeout(() => playTone(784, 0.15, 'sine', 0.25), 240);
-  setTimeout(() => playTone(1047, 0.3, 'sine', 0.3), 360);
+/* ═══════════════════════════════════════
+   CONSTANTS
+   ═══════════════════════════════════════ */
+const STORAGE_KEY = 'physics_lens_ch4';
+const TOTAL_STEPS = 5;
+const STEP_NAMES = ['看演示', '试一试', '想一想', '练一练', '测一测'];
+
+const KNOWLEDGE = [
+  { label: '🔬 观察', title: '凸透镜与凹透镜',
+    body: '透镜分为<em>凸透镜</em>和<em>凹透镜</em>两种。<br>凸透镜：中间<em>厚</em>、边缘<em>薄</em>，对光有<em>会聚作用</em>。<br>凹透镜：中间<em>薄</em>、边缘<em>厚</em>，对光有<em>发散作用</em>。<br><br>平行于主光轴的光通过凸透镜后会聚在<em>焦点（F）</em>。',
+    formula: '', data: '',
+    tip: '点击播放观看光线经过透镜的偏折现象。' },
+  { label: '✋ 探索', title: '透镜的焦距',
+    body: '<em>焦距（f）</em>：焦点到光心的距离。焦距决定了透镜对光的偏折能力。<br>• 焦距越<em>短</em> → 会聚（发散）能力越<em>强</em><br>• 焦距越<em>长</em> → 会聚（发散）能力越<em>弱</em><br><br><em>光心（O）</em>：透镜的中心，过光心的光线方向不变。',
+    formula: '', data: '<table><tr><td>凸透镜</td><td>会聚作用</td></tr><tr><td>凹透镜</td><td>发散作用</td></tr><tr><td>焦距越短</td><td>偏折越强</td></tr></table>',
+    tip: '拖动滑块或点击切换按钮探索透镜特性。' },
+  { label: '💡 思考', title: '知识巩固',
+    body: '凸透镜对光有<em>会聚作用</em>，凹透镜对光有<em>发散作用</em>。<br><br>透镜在生活中的应用：<br>• <em>放大镜</em> → 凸透镜<br>• <em>近视眼镜</em> → 凹透镜<br>• <em>老花镜</em> → 凸透镜<br>• <em>照相机</em> → 凸透镜',
+    formula: '', data: '',
+    tip: '每题都有解析，仔细看解释能帮你理解得更扎实。' },
+  { label: '🎯 练习', title: '透镜练习',
+    body: '通过三个小游戏巩固透镜知识：<br>① 透镜辨识 — 区分凸透镜与凹透镜<br>② 焦距配对 — 匹配焦距与用途<br>③ 光路判断 — 判断透镜类型',
+    formula: '', data: '',
+    tip: '三个游戏全部过关即可进入测验。' },
+  { label: '📝 测验', title: '检测你的掌握',
+    body: '共 5 题，每题都有详细解析。答完查看得分和错题回顾。',
+    formula: '', data: '',
+    tip: '仔细审题，每题限选一项。答题后自动显示解析。' }
+];
+
+const PRACTICE_KNOWLEDGE = [
+  { label: '🔍 辨识', title: '凸透镜 vs 凹透镜',
+    body: '凸透镜中间厚边缘薄，对光会聚。<br>凹透镜中间薄边缘厚，对光发散。',
+    formula: '', data: '', tip: '' },
+  { label: '📏 配对', title: '焦距与应用',
+    body: '短焦距 → 会聚能力强（放大镜）<br>中焦距 → 普通成像（照相机）<br>长焦距 → 远距离观察（望远镜）<br>凹透镜 → 发散（近视眼镜）',
+    formula: '', data: '', tip: '' },
+  { label: '🎯 判断', title: '光路分析',
+    body: '观察光线的偏折方向判断透镜类型。<br>聚焦 → 凸透镜<br>发散 → 凹透镜',
+    formula: '', data: '', tip: '' }
+];
+
+const THINK_QS = [
+  { q: '凸透镜对光线有什么作用？', opts: ['会聚作用', '发散作用', '反射作用', '吸收作用'], ans: 0,
+    explain: '凸透镜中间厚、边缘薄，对光线有会聚作用。平行于主光轴的光通过凸透镜后会聚在焦点。' },
+  { q: '凹透镜对光线有什么作用？', opts: ['会聚作用', '发散作用', '反射作用', '折射作用'], ans: 1,
+    explain: '凹透镜中间薄、边缘厚，对光线有发散作用。平行光通过凹透镜后向外散开。' },
+  { q: '下列哪个是凸透镜在生活中的应用？', opts: ['近视眼镜', '放大镜', '汽车后视镜', '潜望镜'], ans: 1,
+    explain: '放大镜是凸透镜，物体放在焦点以内成放大的虚像。近视眼镜用凹透镜，后视镜是凸面镜，潜望镜用平面镜。' }
+];
+
+const QUIZ = [
+  { q: '凸透镜对光有什么作用？', opts: ['会聚作用', '发散作用', '反射作用', '没有作用'], ans: 0,
+    explain: '凸透镜对光有会聚作用，能将平行光会聚到焦点。' },
+  { q: '凹透镜对光有什么作用？', opts: ['会聚作用', '发散作用', '反射作用', '没有作用'], ans: 1,
+    explain: '凹透镜对光有发散作用，平行光通过后向外发散。' },
+  { q: '近视眼镜的镜片是什么透镜？', opts: ['凸透镜', '凹透镜', '平面镜', '三棱镜'], ans: 1,
+    explain: '近视眼镜用凹透镜矫正，利用凹透镜对光的发散作用。' },
+  { q: '老花镜（远视眼镜）的镜片是什么透镜？', opts: ['凸透镜', '凹透镜', '平面镜', '三棱镜'], ans: 0,
+    explain: '老花镜用凸透镜矫正，利用凸透镜对光的会聚作用。' },
+  { q: '凸透镜的焦距越短，说明它对光的会聚能力？', opts: ['越强', '越弱', '不变', '无法确定'], ans: 0,
+    explain: '焦距越短，光线经过透镜后偏折越剧烈，会聚能力越强。' }
+];
+
+/* ═══════════════════════════════════════
+   STATE
+   ═══════════════════════════════════════ */
+let curStep = 0;
+let stepDone = [false, false, false, false, false];
+let thinkIdx = 0;
+let thinkLocked = false;
+let practiceTab = 0;
+let practiceDone = [false, false, false];
+
+// Lens ID game
+let lensidIdx = 0;
+let lensidLocked = false;
+const LENSID_DATA = [
+  { desc: '中间厚、边缘薄', ans: 'convex' },
+  { desc: '对光有会聚作用', ans: 'convex' },
+  { desc: '中间薄、边缘厚', ans: 'concave' },
+  { desc: '对光有发散作用', ans: 'concave' },
+  { desc: '能做放大镜', ans: 'convex' }
+];
+
+// Focus Match game
+let matchDone = [false, false, false, false];
+const MATCH_DATA = [
+  { app: '放大镜', options: ['短焦距 (强会聚)', '中焦距 (成像)', '长焦距 (远望)', '凹透镜'], ans: 0 },
+  { app: '照相机', options: ['短焦距 (强会聚)', '中焦距 (成像)', '长焦距 (远望)', '凹透镜'], ans: 1 },
+  { app: '望远镜', options: ['短焦距 (强会聚)', '中焦距 (成像)', '长焦距 (远望)', '凹透镜'], ans: 2 },
+  { app: '近视眼镜', options: ['短焦距 (强会聚)', '中焦距 (成像)', '长焦距 (远望)', '凹透镜'], ans: 3 }
+];
+
+// Ray Trace game
+let raytraceIdx = 0;
+let raytraceLocked = false;
+const RAYTRACE_DATA = [
+  { svgId: 'converge', ans: 'convex', q: '三条光线经过透镜后汇聚到一点，这是哪种透镜？' },
+  { svgId: 'diverge', ans: 'concave', q: '三条光线经过透镜后向外散开，这是哪种透镜？' },
+  { svgId: 'converge2', ans: 'convex', q: '光线被透镜会聚到焦点，这是哪种透镜的作用？' }
+];
+
+let quizIdx = 0;
+let quizAnswers = [];
+let quizDone = false;
+let quizLocked = false;
+
+/* ═══════════════════════════════════════
+   STATE PERSISTENCE
+   ═══════════════════════════════════════ */
+function loadState() {
+  try {
+    const d = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+    stepDone = d.stepDone || [false, false, false, false, false];
+    quizAnswers = d.quizAnswers || [];
+    quizDone = d.quizDone || false;
+    practiceDone = d.practiceDone || [false, false, false];
+  } catch(e) {}
 }
 
-// ══════════════════════════════════════════
-// 5. DRAWING
-// ══════════════════════════════════════════
-function drawScene(highlight) {
-  ctx.clearRect(0, 0, W, H);
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      stepDone, quizAnswers, quizDone, practiceDone
+    }));
+  } catch(e) {}
+}
 
-  // Grid dots (subtle)
-  ctx.fillStyle = 'rgba(255,255,255,0.04)';
-  for (let x = 40; x < W; x += 40) {
-    ctx.beginPath(); ctx.arc(x, 40, 1, 0, Math.PI*2); ctx.fill();
+/* ═══════════════════════════════════════
+   NAVIGATION
+   ═══════════════════════════════════════ */
+function goStep(n) {
+  if (n < 0 || n >= TOTAL_STEPS) return;
+  curStep = n;
+  renderStep();
+  updateNav();
+}
+
+function allStepsDone() {
+  return stepDone.every(Boolean);
+}
+
+function updateNav() {
+  const dots = document.getElementById('stepDots');
+  dots.innerHTML = '';
+  for (let i = 0; i < TOTAL_STEPS; i++) {
+    const d = document.createElement('span');
+    d.className = 'dot' + (stepDone[i] ? ' done' : '') + (i === curStep ? ' active' : '');
+    d.style.cursor = 'pointer';
+    d.onclick = function() { goStep(i); };
+    dots.appendChild(d);
   }
-
-  // Main optical axis (horizontal dashed)
-  ctx.save();
-  ctx.setLineDash([4, 6]); ctx.strokeStyle = '#c7c7cc'; ctx.lineWidth = 1.2;
-  ctx.beginPath(); ctx.moveTo(20, CY); ctx.lineTo(W-20, CY); ctx.stroke();
-  ctx.restore();
-  ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.font = '11px -apple-system, sans-serif';
-  ctx.textAlign = 'left'; ctx.fillText('主光轴', W-65, CY-6);
-
-  // Draw rays (before lens: horizontal; after lens: refracted)
-  drawRays();
-
-  // Draw lens
-  drawLens();
-
-  // Draw optical center O
-  ctx.fillStyle = 'rgba(255,255,255,0.35)';
-  ctx.beginPath(); ctx.arc(CX, CY, 3, 0, Math.PI*2); ctx.fill();
-  ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.font = '11px -apple-system, sans-serif'; ctx.textAlign = 'center';
-  ctx.fillText('O', CX, CY + 16);
-
-  // Draw focus and focal length
-  drawFocus();
-
-  // Draw challenge targets
-  if (currentMission === 2) drawChallengeTargets();
-
-  // Highlight for observe mode
-  if (highlight) {
-    ctx.fillStyle = 'rgba(0,122,255,0.05)';
-    ctx.fillRect(0, 0, W, H);
-  }
-}
-
-function drawLens() {
-  ctx.save();
-  ctx.strokeStyle = '#007AFF'; ctx.lineWidth = 2.8;
-  ctx.shadowColor = 'rgba(0,122,255,0.12)'; ctx.shadowBlur = 6;
-
-  if (lensType === 'convex') {
-    // Convex: two arcs bulging outward
-    ctx.beginPath();
-    ctx.moveTo(CX, CY - LENS_HEIGHT);
-    ctx.quadraticCurveTo(CX - LENS_BULGE, CY, CX, CY + LENS_HEIGHT);
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.moveTo(CX, CY - LENS_HEIGHT);
-    ctx.quadraticCurveTo(CX + LENS_BULGE, CY, CX, CY + LENS_HEIGHT);
-    ctx.stroke();
+  const labels = document.getElementById('stepLabels');
+  labels.innerHTML = STEP_NAMES.map((n, i) =>
+    '<span class="sl' + (stepDone[i] ? ' done' : '') + (i === curStep ? ' active' : '') + '"' +
+    ' style="cursor:pointer;" onclick="goStep(' + i + ')"' +
+    '>' + n + '</span>'
+  ).join('');
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+  if (curStep === TOTAL_STEPS - 1) {
+    prevBtn.style.visibility = 'hidden';
+    nextBtn.style.visibility = 'visible';
+    nextBtn.textContent = '完成学习 🎉';
+    nextBtn.onclick = function() { window.location.href = 'index.html'; };
+    nextBtn.disabled = false;
   } else {
-    // Concave: two arcs bulging inward
-    ctx.beginPath();
-    ctx.moveTo(CX, CY - LENS_HEIGHT);
-    ctx.quadraticCurveTo(CX + LENS_BULGE, CY, CX, CY + LENS_HEIGHT);
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.moveTo(CX, CY - LENS_HEIGHT);
-    ctx.quadraticCurveTo(CX - LENS_BULGE, CY, CX, CY + LENS_HEIGHT);
-    ctx.stroke();
-  }
-
-  ctx.restore();
-
-  ctx.fillStyle = '#007AFF'; ctx.font = '11px -apple-system, sans-serif'; ctx.textAlign = 'center';
-  ctx.fillText(lensType === 'convex' ? '凸透镜' : '凹透镜', CX, CY + LENS_HEIGHT + 18);
-}
-
-function drawRays() {
-  const heights = [-RAY_SPACING, 0, RAY_SPACING];
-
-  for (let i = 0; i < heights.length; i++) {
-    const h = heights[i];
-    const yAtLens = CY + h;
-    const color = RAY_COLORS[i];
-
-    // Ray before lens (horizontal from left to lens)
-    ctx.save();
-    ctx.strokeStyle = color;
-    ctx.lineWidth = 2;
-    ctx.globalAlpha = 0.65;
-    ctx.beginPath();
-    ctx.moveTo(10, yAtLens);
-    ctx.lineTo(CX, yAtLens);
-    ctx.stroke();
-    ctx.restore();
-
-    if (Math.abs(h) < 1) {
-      // Middle ray: goes straight through optical center
-      ctx.save();
-      ctx.strokeStyle = color;
-      ctx.lineWidth = 2;
-      ctx.globalAlpha = 0.85;
-      ctx.beginPath();
-      ctx.moveTo(CX, yAtLens);
-      ctx.lineTo(W - 10, yAtLens);
-      ctx.stroke();
-      ctx.restore();
-    } else if (lensType === 'convex') {
-      // Convex: ray bends toward focus (CX+f, CY)
-      // Slope = -h/f (from lens point toward focus)
-      const slope = -h / focalLength;
-      const endX = W - 10;
-      const endY = yAtLens + slope * (endX - CX);
-      const clipEndY = Math.max(8, Math.min(H - 8, endY));
-
-      ctx.save();
-      ctx.strokeStyle = color;
-      ctx.lineWidth = 2;
-      ctx.globalAlpha = 0.85;
-      ctx.beginPath();
-      ctx.moveTo(CX, yAtLens);
-      ctx.lineTo(endX, clipEndY);
-      ctx.stroke();
-      ctx.restore();
-    } else {
-      // Concave: ray diverges, appears from virtual focus (CX-f, CY)
-      // Slope = h/f (away from axis)
-      const slope = h / focalLength;
-      const endX = W - 10;
-      const endY = yAtLens + slope * (endX - CX);
-      const clipEndY = Math.max(8, Math.min(H - 8, endY));
-
-      ctx.save();
-      ctx.strokeStyle = color;
-      ctx.lineWidth = 2;
-      ctx.globalAlpha = 0.85;
-      ctx.beginPath();
-      ctx.moveTo(CX, yAtLens);
-      ctx.lineTo(endX, clipEndY);
-      ctx.stroke();
-      ctx.restore();
-
-      // Dashed extension backward to virtual focus
-      ctx.save();
-      ctx.strokeStyle = color;
-      ctx.lineWidth = 1.2;
-      ctx.globalAlpha = 0.3;
-      ctx.setLineDash([3, 5]);
-      ctx.beginPath();
-      ctx.moveTo(CX, yAtLens);
-      ctx.lineTo(CX - focalLength, CY);
-      ctx.stroke();
-      ctx.restore();
-    }
+    prevBtn.style.visibility = 'hidden';
+    nextBtn.style.visibility = 'hidden';
   }
 }
 
-function drawFocus() {
-  const fPos = lensType === 'convex' ? CX + focalLength : CX - focalLength;
-  const isVirtual = lensType === 'concave';
-
-  // Focal length bracket (from CX to focus)
-  ctx.save();
-  ctx.strokeStyle = '#c7c7cc'; ctx.lineWidth = 1;
-  const bracketY = CY + 6;
-  const fEnd = lensType === 'convex' ? CX + focalLength : CX - focalLength;
-  ctx.beginPath();
-  ctx.moveTo(CX, bracketY);
-  ctx.lineTo(fEnd, bracketY);
-  ctx.stroke();
-  // Small ticks
-  ctx.beginPath();
-  ctx.moveTo(CX, bracketY - 3); ctx.lineTo(CX, bracketY + 3);
-  ctx.moveTo(fEnd, bracketY - 3); ctx.lineTo(fEnd, bracketY + 3);
-  ctx.stroke();
-  ctx.restore();
-
-  // Focal length label
-  ctx.fillStyle = 'rgba(255,255,255,0.35)';
-  ctx.font = '11px -apple-system, sans-serif';
-  ctx.textAlign = 'center';
-  const labelX = (CX + fEnd) / 2;
-  ctx.fillText(`f = ${Math.round(focalLength)}px`, labelX, bracketY + 16);
-
-  // Focus point
-  ctx.save();
-  if (isVirtual) {
-    ctx.strokeStyle = '#007AFF'; ctx.lineWidth = 2.5;
-    ctx.shadowColor = 'rgba(0,122,255,0.2)'; ctx.shadowBlur = 6;
-    ctx.beginPath(); ctx.arc(fPos, CY, 7, 0, Math.PI*2); ctx.stroke();
-    ctx.fillStyle = '#007AFF'; ctx.beginPath(); ctx.arc(fPos, CY, 3, 0, Math.PI*2); ctx.fill();
+/* ═══════════════════════════════════════
+   KNOWLEDGE PANEL
+   ═══════════════════════════════════════ */
+function updateKnowledge(step, subTab) {
+  let k;
+  if (step === 3 && subTab !== undefined) {
+    k = PRACTICE_KNOWLEDGE[subTab] || PRACTICE_KNOWLEDGE[0];
   } else {
-    ctx.fillStyle = '#007AFF';
-    ctx.shadowColor = 'rgba(0,122,255,0.3)'; ctx.shadowBlur = 8;
-    ctx.beginPath(); ctx.arc(fPos, CY, 7, 0, Math.PI*2); ctx.fill();
-    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(fPos, CY, 3, 0, Math.PI*2); ctx.fill();
+    k = KNOWLEDGE[step] || KNOWLEDGE[0];
   }
-  ctx.restore();
-
-  // F label (above)
-  ctx.fillStyle = '#007AFF';
-  ctx.font = 'bold 13px -apple-system, sans-serif';
-  ctx.textAlign = 'center';
-  ctx.fillText('F', fPos, CY - 12);
-
-  // Virtual focus label for concave
-  if (isVirtual) {
-    ctx.fillStyle = 'rgba(255,255,255,0.35)';
-    ctx.font = '10px -apple-system, sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText('(虚焦点)', fPos, CY + 32);
-  }
+  document.getElementById('kpLabel').textContent = k.label;
+  document.getElementById('kpTitle').textContent = k.title;
+  document.getElementById('kpBody').innerHTML = k.body;
+  const fSec = document.getElementById('kpFormulaSec');
+  if (k.formula) { fSec.style.display = ''; document.getElementById('kpFormula').innerHTML = k.formula; }
+  else { fSec.style.display = 'none'; }
+  const dSec = document.getElementById('kpDataSec');
+  if (k.data) { dSec.style.display = ''; document.getElementById('kpData').innerHTML = k.data; }
+  else { dSec.style.display = 'none'; }
 }
 
-function drawChallengeTargets() {
-  if (challengeIdx >= CHALLENGES.length) return;
-  const ch = CHALLENGES[challengeIdx];
-  if (!ch.showTarget) return;
-
-  let tx;
-  if (ch.requireType === 'concave') {
-    tx = CX - ch.targetF;
-  } else {
-    tx = CX + ch.targetF;
-  }
-
-  // Draw target marker
-  ctx.save();
-  ctx.fillStyle = '#FF3B30';
-  ctx.shadowColor = 'rgba(255,59,48,0.3)'; ctx.shadowBlur = 8;
-  ctx.beginPath(); ctx.arc(tx, CY, 6, 0, Math.PI*2); ctx.fill();
-  ctx.restore();
-
-  ctx.fillStyle = '#FF3B30';
-  ctx.font = 'bold 11px -apple-system, sans-serif';
-  ctx.textAlign = 'center';
-  ctx.fillText('▼ 目标位置', tx, CY + 38);
-}
-
-// ══════════════════════════════════════════
-// 6. DRAG INTERACTION
-// ══════════════════════════════════════════
-function getCanvasPos(e) {
-  const rect = canvas.getBoundingClientRect();
-  const scaleX = canvas.width / rect.width;
-  const scaleY = canvas.height / rect.height;
-  const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-  const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-  return { x: (clientX - rect.left) * scaleX, y: (clientY - rect.top) * scaleY };
-}
-
-function onPointerDown(e) {
-  if (currentMission === 0 || currentMission === 3) return;
-  const pos = getCanvasPos(e);
-
-  // Check if near focus point (mainly horizontal detection)
-  const fPos = lensType === 'convex' ? CX + focalLength : CX - focalLength;
-  if (Math.abs(pos.x - fPos) < 18 && Math.abs(pos.y - CY) < 25) {
-    isDraggingFocus = true;
-    e.preventDefault();
+/* ═══════════════════════════════════════
+   RENDER STEP
+   ═══════════════════════════════════════ */
+function renderStep() {
+  const view = document.getElementById('stepView');
+  updateKnowledge(curStep, curStep === 3 ? practiceTab : undefined);
+  switch (curStep) {
+    case 0: renderWatch(view); break;
+    case 1: renderTry(view); break;
+    case 2: renderThink(view); break;
+    case 3: renderPractice(view); break;
+    case 4: renderQuiz(view); break;
   }
 }
 
-function onPointerMove(e) {
-  e.preventDefault();
-  const pos = getCanvasPos(e);
-  mouseOverCanvas = true;
+/* ═══════════════════════════════════════
+   STEP 0: WATCH — Dual lens SVG comparison
+   ═══════════════════════════════════════ */
+let watchPlaying = false;
+let watchDone = false;
 
-  if (isDraggingFocus && (currentMission === 1 || currentMission === 2)) {
-    // Update focal length from drag position
-    let newF = Math.abs(pos.x - CX);
-    newF = Math.max(FOCUS_MIN, Math.min(FOCUS_MAX, newF));
-    focalLength = newF;
-    drawScene(false);
-    updateFocalDisplay();
+function renderWatch(v) {
+  const done = stepDone[0];
+  watchDone = done;
+  v.innerHTML =
+`<div class="watch-scene">
+  <svg viewBox="0 0 540 250">
+    <!-- ============ CONVEX (left) ============ -->
+    <!-- Optical axis -->
+    <line x1="10" y1="120" x2="260" y2="120" stroke="rgba(255,255,255,0.1)" stroke-dasharray="3,5"/>
+    <!-- Lens -->
+    <path d="M110,38 Q96,120 110,202" stroke="#007AFF" stroke-width="3" fill="none"/>
+    <path d="M110,38 Q124,120 110,202" stroke="#007AFF" stroke-width="3" fill="none"/>
+    <!-- Rays before lens -->
+    <line x1="12" y1="72" x2="110" y2="72" stroke="#FF9500" stroke-width="2" opacity="0.65"/>
+    <line x1="12" y1="120" x2="110" y2="120" stroke="#FFD60A" stroke-width="2" opacity="0.65"/>
+    <line x1="12" y1="168" x2="110" y2="168" stroke="#FF9500" stroke-width="2" opacity="0.65"/>
+    <!-- Rays after lens (converging) -->
+    <line x1="110" y1="72" x2="212" y2="120" stroke="#FF9500" stroke-width="2" opacity="${watchPlaying ? '0.9' : '0.5'}" class="${watchPlaying ? 'ray-flow' : ''}" stroke-dasharray="${watchPlaying ? '4 8' : 'none'}"/>
+    <line x1="110" y1="120" x2="260" y2="120" stroke="#FFD60A" stroke-width="2" opacity="${watchPlaying ? '0.9' : '0.5'}" class="${watchPlaying ? 'ray-flow' : ''}" stroke-dasharray="${watchPlaying ? '4 8' : 'none'}"/>
+    <line x1="110" y1="168" x2="212" y2="120" stroke="#FF9500" stroke-width="2" opacity="${watchPlaying ? '0.9' : '0.5'}" class="${watchPlaying ? 'ray-flow' : ''}" stroke-dasharray="${watchPlaying ? '4 8' : 'none'}"/>
+    <!-- Focus point -->
+    <circle cx="212" cy="120" r="${watchPlaying ? '7' : '5'}" fill="#007AFF" class="${watchPlaying ? 'focus-pulse' : ''}"/>
+    <text x="212" y="106" fill="#007AFF" font-size="11" text-anchor="middle" font-weight="bold">F</text>
+    <text x="212" y="148" fill="rgba(255,255,255,0.3)" font-size="9" text-anchor="middle">焦点</text>
+    <!-- Label -->
+    <text x="110" y="225" fill="#007AFF" font-size="12" font-weight="600" text-anchor="middle">凸透镜 · 会聚</text>
 
-    if (currentMission === 2) checkChallenge();
-  }
+    <!-- ============ CONCAVE (right) ============ -->
+    <!-- Optical axis -->
+    <line x1="280" y1="120" x2="530" y2="120" stroke="rgba(255,255,255,0.1)" stroke-dasharray="3,5"/>
+    <!-- Lens -->
+    <path d="M420,38 Q434,120 420,202" stroke="#007AFF" stroke-width="3" fill="none"/>
+    <path d="M420,38 Q406,120 420,202" stroke="#007AFF" stroke-width="3" fill="none"/>
+    <!-- Rays before lens -->
+    <line x1="282" y1="72" x2="420" y2="72" stroke="#FF9500" stroke-width="2" opacity="0.65"/>
+    <line x1="282" y1="120" x2="420" y2="120" stroke="#FFD60A" stroke-width="2" opacity="0.65"/>
+    <line x1="282" y1="168" x2="420" y2="168" stroke="#FF9500" stroke-width="2" opacity="0.65"/>
+    <!-- Rays after lens (diverging) -->
+    <line x1="420" y1="72" x2="530" y2="48" stroke="#FF9500" stroke-width="2" opacity="${watchPlaying ? '0.9' : '0.5'}" class="${watchPlaying ? 'ray-flow' : ''}" stroke-dasharray="${watchPlaying ? '4 8' : 'none'}"/>
+    <line x1="420" y1="120" x2="530" y2="120" stroke="#FFD60A" stroke-width="2" opacity="${watchPlaying ? '0.9' : '0.5'}" class="${watchPlaying ? 'ray-flow' : ''}" stroke-dasharray="${watchPlaying ? '4 8' : 'none'}"/>
+    <line x1="420" y1="168" x2="530" y2="192" stroke="#FF9500" stroke-width="2" opacity="${watchPlaying ? '0.9' : '0.5'}" class="${watchPlaying ? 'ray-flow' : ''}" stroke-dasharray="${watchPlaying ? '4 8' : 'none'}"/>
+    <!-- Dashed backward extensions -->
+    <line x1="420" y1="72" x2="340" y2="120" stroke="#FF9500" stroke-width="1" opacity="0.25" stroke-dasharray="3,4"/>
+    <line x1="420" y1="168" x2="340" y2="120" stroke="#FF9500" stroke-width="1" opacity="0.25" stroke-dasharray="3,4"/>
+    <!-- Virtual focus -->
+    <circle cx="340" cy="120" r="${watchPlaying ? '7' : '5'}" fill="none" stroke="#007AFF" stroke-width="2" class="${watchPlaying ? 'focus-pulse' : ''}"/>
+    <text x="340" y="106" fill="#007AFF" font-size="10" text-anchor="middle" font-weight="bold">F</text>
+    <text x="340" y="148" fill="rgba(255,255,255,0.3)" font-size="9" text-anchor="middle">虚焦点</text>
+    <!-- Label -->
+    <text x="420" y="225" fill="#007AFF" font-size="12" font-weight="600" text-anchor="middle">凹透镜 · 发散</text>
+
+    <!-- Separator -->
+    <line x1="270" y1="30" x2="270" y2="215" stroke="rgba(255,255,255,0.06)" stroke-width="1" stroke-dasharray="2,4"/>
+  </svg>
+  <div class="watch-cta">
+    ${done ? '<span class="watch-done">✅ 观察完成</span>' :
+      (watchPlaying ? '<span class="watch-hint">👁️ 光路演示中…凸透镜会聚，凹透镜发散</span>' :
+        '<button class="watch-btn" onclick="startWatch()">▶ 播放演示</button>')}
+    ${done && !watchPlaying ? '<button class="watch-btn" onclick="resetWatch()" style="font-size:12px;padding:8px 20px;background:rgba(255,255,255,0.06);color:var(--text-secondary)">🔄 再看一次</button>' : ''}
+  </div>
+</div>`;
 }
 
-function onPointerUp(e) {
-  if (isDraggingFocus) {
-    isDraggingFocus = false;
-    if (currentMission === 2) checkChallenge();
-  }
-}
-
-canvas.addEventListener('mousedown', onPointerDown);
-canvas.addEventListener('mousemove', onPointerMove);
-canvas.addEventListener('mouseup', onPointerUp);
-canvas.addEventListener('mouseleave', onPointerUp);
-canvas.addEventListener('touchstart', onPointerDown, { passive: true });
-canvas.addEventListener('touchmove', onPointerMove, { passive: false });
-canvas.addEventListener('touchend', onPointerUp, { passive: true });
-
-// ══════════════════════════════════════════
-// 7. UI UPDATES
-// ══════════════════════════════════════════
-function updateFocalDisplay() {
-  document.getElementById('focalValue').textContent = Math.round(focalLength);
-}
-
-function toggleLensType() {
-  lensType = lensType === 'convex' ? 'concave' : 'convex';
-  document.getElementById('lensToggle').textContent =
-    lensType === 'convex' ? '切换到凹透镜' : '切换到凸透镜';
-  drawScene(false);
-  updateFocalDisplay();
-  if (currentMission === 2) checkChallenge();
-}
-
-function showLensControls(show) {
-  document.getElementById('lensControls').style.display = show ? 'flex' : 'none';
-}
-
-function showToast(icon, text, sub) {
-  const t = document.getElementById('toast');
-  document.getElementById('toastIcon').textContent = icon;
-  document.getElementById('toastText').textContent = text;
-  document.getElementById('toastSub').textContent = sub || '';
-  t.classList.add('show');
-  setTimeout(() => t.classList.remove('show'), 1800);
-}
-
-function markMissionDone(idx) {
-  if (!state.done.includes(idx)) {
-    state.done.push(idx);
+function startWatch() {
+  watchPlaying = true;
+  renderWatch(document.getElementById('stepView'));
+  setTimeout(() => {
+    watchPlaying = false;
+    stepDone[0] = true;
+    watchDone = true;
     saveState();
-    updateTabs();
-    updateDots();
-  }
+    renderWatch(document.getElementById('stepView'));
+    updateNav();
+  }, 3500);
 }
 
-// ══════════════════════════════════════════
-// 8. OBSERVE MISSION
-// ══════════════════════════════════════════
-let observeTimer = null;
-
-function startObserve() {
-  if (observePhase === 1) return;
-  observePhase = 1;
-
-  const steps = [
-    { f: 100, type: 'convex', delay: 1600, label: '凸透镜：平行光线会聚到焦点 F' },
-    { f: 60, type: 'convex', delay: 1300, label: '焦距越短，会聚能力越强（偏折更剧烈）' },
-    { f: 160, type: 'convex', delay: 1300, label: '焦距越长，会聚点离透镜越远' },
-    { f: 80, type: 'concave', delay: 1600, label: '凹透镜：平行光线发散，反向延长线过虚焦点' },
-    { f: 50, type: 'concave', delay: 1300, label: '焦距越短，发散越明显' },
-    { f: 150, type: 'concave', delay: 1300, label: '焦距越长，发散越平缓' },
-  ];
-
-  let stepIdx = 0;
-
-  function step() {
-    if (stepIdx >= steps.length) {
-      observePhase = 2;
-      markMissionDone(0);
-      const desc = document.getElementById('missionDesc');
-      desc.innerHTML = '✅ 演示完成！凸透镜会聚光线，凹透镜发散光线。<br><br> <button onclick="startObserve()" style="padding:6px 16px;background:#007AFF;color:#fff;border:none;border-radius:8px;cursor:pointer;font-size:13px;">▶ 再看一次</button>';
-      showToast('✅', '观察完成', '试试"探索"任务拖拽焦点吧！');
-
-      // Reset to default
-      lensType = 'convex';
-      focalLength = 80;
-      document.getElementById('lensToggle').textContent = '切换到凹透镜';
-      drawScene(false);
-      updateFocalDisplay();
-      return;
-    }
-
-    const s = steps[stepIdx];
-    lensType = s.type;
-    focalLength = s.f;
-    document.getElementById('lensToggle').textContent =
-      lensType === 'convex' ? '切换到凹透镜' : '切换到凸透镜';
-    drawScene(true);
-    updateFocalDisplay();
-    document.getElementById('missionDesc').textContent = s.label;
-
-    stepIdx++;
-    observeTimer = setTimeout(step, s.delay);
-  }
-
-  step();
-}
-
-// ══════════════════════════════════════════
-// 9. EXPLORE MISSION
-// ══════════════════════════════════════════
-
-// ══════════════════════════════════════════
-// 10. CHALLENGE MISSION
-// ══════════════════════════════════════════
-function checkChallenge() {
-  if (currentMission !== 2) return;
-  const ch = CHALLENGES[challengeIdx];
-  if (!ch) return;
-
-  let passed = true;
-
-  // Check required lens type
-  if (ch.requireType && lensType !== ch.requireType) {
-    passed = false;
-  }
-
-  // Check focal length tolerance
-  if (Math.abs(focalLength - ch.targetF) > ch.tolerance) {
-    passed = false;
-  }
-
-  if (passed) {
-    challengeIdx++;
-    state.challengeIdx = challengeIdx;
-    saveState();
-
-    if (challengeIdx >= CHALLENGES.length) {
-      playComplete();
-      markMissionDone(2);
-      updateChallengeHud();
-      const desc = document.getElementById('missionDesc');
-      desc.innerHTML = '🎉 所有关卡挑战成功！你掌握了透镜的焦距调节！<br><br> <button onclick="resetChallenges()" style="padding:6px 16px;background:#007AFF;color:#fff;border:none;border-radius:8px;cursor:pointer;font-size:13px;">🔄 重新挑战</button>';
-      showToast('🏆', '全部通关！', '恭喜完成透镜闯关！');
-    } else {
-      playHit();
-      const nextGoal = CHALLENGES[challengeIdx] ? CHALLENGES[challengeIdx].goal : '';
-      showToast('⭐', '闯关成功！', nextGoal);
-      updateChallengeHud();
-
-      drawScene(false);
-      updateFocalDisplay();
-      const nextCh = CHALLENGES[challengeIdx];
-      document.getElementById('missionDesc').textContent = nextCh ? nextCh.goal : '';
-    }
-  }
-}
-
-function updateChallengeHud() {
-  const hud = document.getElementById('challengeHud');
-  if (currentMission === 2) {
-    hud.classList.add('show');
-    if (challengeIdx < CHALLENGES.length) {
-      document.getElementById('chLevel').textContent = `第 ${challengeIdx + 1}/${CHALLENGES.length} 关`;
-      document.getElementById('chGoal').textContent = CHALLENGES[challengeIdx].goal;
-    } else {
-      document.getElementById('chLevel').textContent = '🏆 全部通关';
-      document.getElementById('chGoal').textContent = '点击"↺ 重新挑战"再来一次';
-    }
-  } else {
-    hud.classList.remove('show');
-  }
-}
-
-function resetChallenges() {
-  challengeIdx = 0;
-  state.challengeIdx = 0;
-  state.done = state.done.filter(i => i !== 2);
+function resetWatch() {
+  stepDone[0] = false;
+  watchDone = false;
+  watchPlaying = false;
   saveState();
-  lensType = 'convex';
-  focalLength = 80;
-  document.getElementById('lensToggle').textContent = '切换到凹透镜';
-  document.getElementById('missionDesc').textContent = CHALLENGES[0].goal;
-  updateChallengeHud();
-  drawScene(false);
-  updateFocalDisplay();
-  updateTabs();
-  updateDots();
+  renderWatch(document.getElementById('stepView'));
+  updateNav();
 }
 
-// ══════════════════════════════════════════
-// 11. QUIZ MISSION
-// ══════════════════════════════════════════
-function shuffle(arr) {
-  for (let i = arr.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [arr[i], arr[j]] = [arr[j], arr[i]];
+/* ═══════════════════════════════════════
+   STEP 1: TRY — Interactive Lens Explorer
+   ═══════════════════════════════════════ */
+let exploreLensType = 'convex';
+let exploreFocal = 80;
+let exploreInteracted = false;
+
+function renderTry(v) {
+  const done = stepDone[1];
+  const w = 480, h = 220;
+  const cx = w / 2, cy = h / 2;
+  const lensH = 70, bulge = 14;
+  const heights = [-30, 0, 30];
+  const colors = ['#FF9500', '#FFD60A', '#FF9500'];
+
+  function rayAfter(x, y) {
+    const h = y - cy;
+    if (Math.abs(h) < 2) return { x2: w - 10, y2: y };
+    if (exploreLensType === 'convex') {
+      const slope = -h / exploreFocal;
+      return { x2: w - 10, y2: y + slope * (w - 10 - cx) };
+    } else {
+      const slope = h / exploreFocal;
+      return { x2: w - 10, y2: y + slope * (w - 10 - cx) };
+    }
   }
-  return arr;
+
+  let svg = `<svg viewBox="0 0 ${w} ${h}">`;
+  // Grid dots
+  for (let x = 40; x < w; x += 40) {
+    svg += `<circle cx="${x}" cy="20" r="0.8" fill="rgba(255,255,255,0.04)"/>`;
+  }
+  // Optical axis
+  svg += `<line x1="15" y1="${cy}" x2="${w - 15}" y2="${cy}" stroke="rgba(255,255,255,0.15)" stroke-dasharray="4,6"/>`;
+  // Lens
+  if (exploreLensType === 'convex') {
+    svg += `<path d="M${cx},${cy-lensH} Q${cx-bulge},${cy} ${cx},${cy+lensH}" stroke="#007AFF" stroke-width="2.8" fill="none"/>`;
+    svg += `<path d="M${cx},${cy-lensH} Q${cx+bulge},${cy} ${cx},${cy+lensH}" stroke="#007AFF" stroke-width="2.8" fill="none"/>`;
+  } else {
+    svg += `<path d="M${cx},${cy-lensH} Q${cx+bulge},${cy} ${cx},${cy+lensH}" stroke="#007AFF" stroke-width="2.8" fill="none"/>`;
+    svg += `<path d="M${cx},${cy-lensH} Q${cx-bulge},${cy} ${cx},${cy+lensH}" stroke="#007AFF" stroke-width="2.8" fill="none"/>`;
+  }
+  // Rays
+  for (let i = 0; i < 3; i++) {
+    const yL = cy + heights[i];
+    // Before lens
+    svg += `<line x1="8" y1="${yL}" x2="${cx}" y2="${yL}" stroke="${colors[i]}" stroke-width="2" opacity="0.6"/>`;
+    // After lens
+    const r = rayAfter(cx, yL);
+    const clipY = Math.max(10, Math.min(h - 10, r.y2));
+    svg += `<line x1="${cx}" y1="${yL}" x2="${r.x2}" y2="${clipY}" stroke="${colors[i]}" stroke-width="2.2" opacity="0.85"/>`;
+    // Dashed extension for concave
+    if (exploreLensType === 'concave' && Math.abs(heights[i]) > 2) {
+      svg += `<line x1="${cx}" y1="${yL}" x2="${cx - exploreFocal}" y2="${cy}" stroke="${colors[i]}" stroke-width="1" opacity="0.25" stroke-dasharray="3,4"/>`;
+    }
+  }
+  // Center mark O
+  svg += `<circle cx="${cx}" cy="${cy}" r="2.5" fill="rgba(255,255,255,0.3)"/>`;
+  svg += `<text x="${cx}" y="${cy + 14}" fill="rgba(255,255,255,0.3)" font-size="10" text-anchor="middle">O</text>`;
+  // Focus point
+  const fPos = exploreLensType === 'convex' ? cx + exploreFocal : cx - exploreFocal;
+  svg += `<circle cx="${fPos}" cy="${cy}" r="6" fill="#007AFF"/>`;
+  svg += `<text x="${fPos}" y="${cy - 10}" fill="#007AFF" font-size="12" font-weight="bold" text-anchor="middle">F</text>`;
+  // Focal length bracket
+  const bx = Math.min(cx, fPos);
+  const bx2 = Math.max(cx, fPos);
+  svg += `<line x1="${bx}" y1="${cy + 8}" x2="${bx2}" y2="${cy + 8}" stroke="rgba(255,255,255,0.15)" stroke-width="1"/>`;
+  svg += `<line x1="${bx}" y1="${cy + 5}" x2="${bx}" y2="${cy + 11}" stroke="rgba(255,255,255,0.15)" stroke-width="1"/>`;
+  svg += `<line x1="${bx2}" y1="${cy + 5}" x2="${bx2}" y2="${cy + 11}" stroke="rgba(255,255,255,0.15)" stroke-width="1"/>`;
+  svg += `<text x="${(bx + bx2) / 2}" y="${cy + 22}" fill="rgba(255,255,255,0.4)" font-size="10" text-anchor="middle">f = ${exploreFocal}</text>`;
+  // Lens label
+  svg += `<text x="${cx}" y="${cy + lensH + 18}" fill="#007AFF" font-size="12" font-weight="600" text-anchor="middle">${exploreLensType === 'convex' ? '凸透镜' : '凹透镜'}</text>`;
+  if (exploreLensType === 'concave') {
+    svg += `<text x="${fPos}" y="${cy + 34}" fill="rgba(255,255,255,0.3)" font-size="9" text-anchor="middle">(虚焦点)</text>`;
+  }
+  svg += '</svg>';
+
+  v.innerHTML =
+`<div class="try-scene">
+  <div class="try-svg-wrap">
+    ${svg}
+  </div>
+  <div class="lens-controls">
+    <button class="lens-btn ${exploreLensType === 'convex' ? 'active' : ''}" onclick="setLensType('convex')">凸透镜</button>
+    <button class="lens-btn ${exploreLensType === 'concave' ? 'active' : ''}" onclick="setLensType('concave')">凹透镜</button>
+    <div class="slider-row">
+      <label>📏 焦距</label>
+      <input type="range" min="30" max="180" value="${exploreFocal}" oninput="adjustFocal(this.value)">
+      <span class="val">${exploreFocal}</span>
+    </div>
+  </div>
+  ${done ? '<div class="try-explore-done">✅ 探索完成！你了解了透镜的会聚/发散特性</div>' :
+    '<div class="try-info">💡 切换透镜类型或拖动滑块调节焦距，观察光线变化</div>'}
+</div>`;
 }
 
-function startQuiz() {
-  quizQuestions = shuffle([...QUIZ_POOL]).slice(0, QUIZ_PER_ROUND);
-  quizIdx = 0;
-  const overlay = document.getElementById('quizOverlay');
-  overlay.classList.add('show');
-  showQuestion();
+function setLensType(t) {
+  exploreLensType = t;
+  if (!stepDone[1] && !exploreInteracted) {
+    exploreInteracted = true;
+  }
+  if (!stepDone[1]) {
+    stepDone[1] = true;
+    saveState();
+    updateNav();
+  }
+  renderTry(document.getElementById('stepView'));
 }
 
-function showQuestion() {
-  if (quizIdx >= quizQuestions.length) {
-    document.getElementById('quizOverlay').classList.remove('show');
-    document.querySelector('.canvas-wrap').classList.remove('quiz-active');
-    markMissionDone(3);
-    document.getElementById('missionDesc').innerHTML = '✅ 测验完成！ <button onclick="startQuiz()" style="padding:6px 16px;background:#007AFF;color:#fff;border:none;border-radius:8px;cursor:pointer;font-size:13px;">🔄 再来一轮</button>';
-    showToast('🎉', '全部完成！', '透镜知识已学完！');
+function adjustFocal(v) {
+  exploreFocal = parseInt(v);
+  if (!stepDone[1]) {
+    stepDone[1] = true;
+    saveState();
+    updateNav();
+  }
+  renderTry(document.getElementById('stepView'));
+}
+
+/* ═══════════════════════════════════════
+   STEP 2: THINK
+   ═══════════════════════════════════════ */
+function renderThink(v) {
+  if (thinkIdx >= THINK_QS.length && stepDone[2]) {
+    v.innerHTML =
+`<div class="think-scene">
+  <div class="game-complete" style="font-size:16px;">✅ 概念巩固已答完</div>
+  <div style="margin-top:8px;font-size:13px;color:var(--text-muted);">共 ${THINK_QS.length} 题</div>
+  <button class="action-btn" onclick="resetThink()" style="margin-top:12px;">🔄 重新回答</button>
+</div>`;
+    return;
+  }
+  const q = THINK_QS[thinkIdx];
+  if (!q) { stepDone[2] = true; saveState(); updateNav(); renderThink(v); return; }
+  v.innerHTML =
+`<div class="think-scene">
+  <div class="think-progress">
+    ${THINK_QS.map((_, i) => '<span class="tp' + (i < thinkIdx ? ' done' : i === thinkIdx ? ' active' : '') + '"></span>').join('')}
+  </div>
+  <div class="think-q">${thinkIdx + 1}/${THINK_QS.length}. ${q.q}</div>
+  <div class="think-opts">
+    ${q.opts.map((o, i) =>
+      '<div class="think-opt" data-idx="' + i + '" onclick="thinkSelect(this, ' + i + ')">' + o + '</div>'
+    ).join('')}
+  </div>
+  <div class="think-feedback" id="thinkFb"></div>
+  <button class="think-next" id="thinkNext" onclick="thinkNext()">下一题 →</button>
+</div>`;
+}
+
+function resetThink() {
+  thinkIdx = 0;
+  thinkLocked = false;
+  renderThink(document.getElementById('stepView'));
+}
+
+function thinkSelect(el, idx) {
+  if (thinkLocked) return;
+  thinkLocked = true;
+  const q = THINK_QS[thinkIdx];
+  const opts = document.querySelectorAll('.think-opt');
+  opts.forEach(o => o.disabled = true);
+  const correct = idx === q.ans;
+  if (correct) { el.classList.add('correct'); sfxCorrect(); }
+  else { el.classList.add('wrong'); opts[q.ans].classList.add('correct'); sfxWrong(); }
+  const fb = document.getElementById('thinkFb');
+  fb.textContent = (correct ? '✅ 正确！' : '❌ 不对哦。') + ' ' + q.explain;
+  fb.className = 'think-feedback show ' + (correct ? 'correct' : 'wrong');
+  document.getElementById('thinkNext').classList.add('show');
+}
+
+function thinkNext() {
+  thinkIdx++;
+  thinkLocked = false;
+  if (thinkIdx >= THINK_QS.length) {
+    stepDone[2] = true;
+    saveState();
+    updateNav();
+  }
+  renderThink(document.getElementById('stepView'));
+}
+
+/* ═══════════════════════════════════════
+   STEP 3: PRACTICE (3 mini-games)
+   ═══════════════════════════════════════ */
+function renderPractice(v) {
+  const allDone = practiceDone.every(Boolean);
+  if (allDone && !stepDone[3]) {
+    stepDone[3] = true;
+    saveState();
+    updateNav();
+  }
+  v.innerHTML =
+`<div class="practice-scene">
+  <div class="practice-tabs">
+    ${['🔍 透镜辨识', '📏 焦距配对', '🎯 光路判断'].map((n, i) =>
+      '<span class="pt' + (practiceDone[i] ? ' done' : '') + (i === practiceTab ? ' active' : '') + '" onclick="switchPractice(' + i + ')">' + n + '</span>'
+    ).join('')}
+  </div>
+  <div class="practice-area" id="practiceArea"></div>
+</div>`;
+  renderPracticeTab();
+}
+
+function switchPractice(i) {
+  practiceTab = i;
+  updateKnowledge(3, i);
+  renderPractice(document.getElementById('stepView'));
+}
+
+function checkPracticeComplete() {
+  if (practiceDone.every(Boolean) && !stepDone[3]) {
+    stepDone[3] = true;
+    saveState();
+    updateNav();
+  }
+}
+
+function renderPracticeTab() {
+  const area = document.getElementById('practiceArea');
+  if (!area) return;
+  if (practiceTab === 0) renderLensID(area);
+  else if (practiceTab === 1) renderMatch(area);
+  else renderRayTrace(area);
+}
+
+/* Game 1: Lens ID */
+function renderLensID(area) {
+  if (lensidIdx >= LENSID_DATA.length) {
+    area.innerHTML =
+`<div style="text-align:center;">
+  <div class="game-complete">✅ 透镜辨识练习完成</div>
+  <button class="action-btn" onclick="resetLensID()" style="margin-top:12px;">🔄 再来一次</button>
+</div>`;
+    return;
+  }
+  const item = LENSID_DATA[lensidIdx];
+  area.innerHTML =
+`<div class="lensid-scene">
+  <div class="lensid-progress">
+    ${LENSID_DATA.map((_, i) => '<span class="lp' + (i < lensidIdx ? ' done' : i < lensidIdx + 1 ? '' : '') + '"></span>').join('')}
+  </div>
+  <div style="font-size:13px;color:var(--text-secondary);">第 ${lensidIdx+1}/${LENSID_DATA.length} 题</div>
+  <div class="lensid-desc">"${item.desc}"</div>
+  <div style="font-size:14px;color:var(--text-secondary);text-align:center;">这是哪种透镜？</div>
+  <div class="lensid-btns">
+    <button class="lensid-btn" id="lensidBtn0" onclick="answerLensID(0)">凸透镜</button>
+    <button class="lensid-btn" id="lensidBtn1" onclick="answerLensID(1)">凹透镜</button>
+  </div>
+  <div class="think-feedback" id="lensidFb"></div>
+</div>`;
+}
+
+function answerLensID(idx) {
+  if (lensidLocked) return;
+  lensidLocked = true;
+  const item = LENSID_DATA[lensidIdx];
+  const correct = (idx === 0 && item.ans === 'convex') || (idx === 1 && item.ans === 'concave');
+  const btns = document.querySelectorAll('.lensid-btn');
+  btns.forEach(b => b.disabled = true);
+  if (correct) { btns[idx].classList.add('correct'); sfxCorrect(); }
+  else { btns[idx].classList.add('wrong'); btns[item.ans === 'convex' ? 0 : 1].classList.add('correct'); sfxWrong(); }
+  const fb = document.getElementById('lensidFb');
+  fb.textContent = correct ? '✅ 正确！' : '❌ 不对，这是' + (item.ans === 'convex' ? '凸透镜' : '凹透镜') + '。';
+  fb.className = 'think-feedback show ' + (correct ? 'correct' : 'wrong');
+  setTimeout(() => {
+    lensidIdx++;
+    if (lensidIdx >= LENSID_DATA.length) {
+      if (!practiceDone[0]) { practiceDone[0] = true; checkPracticeComplete(); }
+      sfxComplete();
+    }
+    lensidLocked = false;
+    renderPracticeTab();
+  }, 1000);
+}
+
+function resetLensID() {
+  lensidIdx = 0;
+  lensidLocked = false;
+  renderPracticeTab();
+}
+
+/* Game 2: Focus Match */
+function renderMatch(area) {
+  const allDone = matchDone.every(Boolean);
+  if (allDone) {
+    area.innerHTML =
+`<div style="text-align:center;">
+  <div class="game-complete">✅ 焦距配对完成</div>
+  <button class="action-btn" onclick="resetMatch()" style="margin-top:12px;">🔄 再来一次</button>
+</div>`;
+    return;
+  }
+  area.innerHTML =
+`<div class="match-scene">
+  <div style="font-size:13px;color:var(--text-secondary);text-align:center;">为每个应用选择正确的焦距类型</div>
+  ${MATCH_DATA.map((m, i) =>
+    '<div class="match-item" style="' + (matchDone[i] ? 'border-color:rgba(52,199,89,0.2);' : '') + '">' +
+      '<span class="mi-app">' + m.app + '</span>' +
+      '<select id="matSel' + i + '" ' + (matchDone[i] ? 'disabled' : '') + ' onchange="checkMatch(' + i + ')">' +
+        '<option value="">— 请选择 —</option>' +
+        m.options.map((o, j) => '<option value="' + j + '" ' + (matchDone[i] && j === m.ans ? 'selected' : '') + '>' + o + '</option>').join('') +
+      '</select>' +
+      '<span class="mi-status">' + (matchDone[i] ? '✅' : '') + '</span>' +
+    '</div>'
+  ).join('')}
+</div>`;
+}
+
+function checkMatch(idx) {
+  const sel = document.getElementById('matSel' + idx);
+  if (!sel || !sel.value) return;
+  const val = parseInt(sel.value);
+  if (val === MATCH_DATA[idx].ans) {
+    matchDone[idx] = true;
+    sfxCorrect();
+    sel.disabled = true;
+    if (matchDone.every(Boolean)) {
+      if (!practiceDone[1]) { practiceDone[1] = true; checkPracticeComplete(); }
+      sfxComplete();
+    }
+    renderMatch(document.getElementById('practiceArea'));
+  } else {
+    sfxWrong();
+    sel.value = '';
+    // Brief shake feedback
+    sel.style.borderColor = 'var(--error)';
+    setTimeout(() => sel.style.borderColor = '', 400);
+  }
+}
+
+function resetMatch() {
+  matchDone = [false, false, false, false];
+  renderMatch(document.getElementById('practiceArea'));
+}
+
+/* Game 3: Ray Trace */
+function renderRayTrace(area) {
+  if (raytraceIdx >= RAYTRACE_DATA.length) {
+    area.innerHTML =
+`<div style="text-align:center;">
+  <div class="game-complete">✅ 光路判断练习完成</div>
+  <button class="action-btn" onclick="resetRayTrace()" style="margin-top:12px;">🔄 再来一次</button>
+</div>`;
+    return;
+  }
+  const item = RAYTRACE_DATA[raytraceIdx];
+  const rw = 380, rh = 120;
+  const rcx = rw / 2, rcy = rh / 2;
+  const rlh = 40, rblg = 8;
+
+  function genRaySVG(mode) {
+    let s = `<svg viewBox="0 0 ${rw} ${rh}" style="max-width:100%;">`;
+    s += `<line x1="10" y1="${rcy}" x2="${rw-10}" y2="${rcy}" stroke="rgba(255,255,255,0.12)" stroke-dasharray="3,5"/>`;
+    // Lens
+    if (mode === 'convex') {
+      s += `<path d="M${rcx},${rcy-rlh} Q${rcx-rblg},${rcy} ${rcx},${rcy+rlh}" stroke="#007AFF" stroke-width="2.5" fill="none"/>`;
+      s += `<path d="M${rcx},${rcy-rlh} Q${rcx+rblg},${rcy} ${rcx},${rcy+rlh}" stroke="#007AFF" stroke-width="2.5" fill="none"/>`;
+    } else {
+      s += `<path d="M${rcx},${rcy-rlh} Q${rcx+rblg},${rcy} ${rcx},${rcy+rlh}" stroke="#007AFF" stroke-width="2.5" fill="none"/>`;
+      s += `<path d="M${rcx},${rcy-rlh} Q${rcx-rblg},${rcy} ${rcx},${rcy+rlh}" stroke="#007AFF" stroke-width="2.5" fill="none"/>`;
+    }
+    const hh = [-20, 0, 20];
+    const cols = ['#FF9500', '#FFD60A', '#FF9500'];
+    for (let i = 0; i < 3; i++) {
+      const yL = rcy + hh[i];
+      s += `<line x1="8" y1="${yL}" x2="${rcx}" y2="${yL}" stroke="${cols[i]}" stroke-width="1.8" opacity="0.6"/>`;
+      if (Math.abs(hh[i]) < 2) {
+        s += `<line x1="${rcx}" y1="${yL}" x2="${rw-8}" y2="${yL}" stroke="${cols[i]}" stroke-width="1.8" opacity="0.85"/>`;
+      } else if (mode === 'convex') {
+        const slp = -hh[i] / 80;
+        const ey = yL + slp * (rw - 8 - rcx);
+        s += `<line x1="${rcx}" y1="${yL}" x2="${rw-8}" y2="${Math.max(5, Math.min(rh-5, ey))}" stroke="${cols[i]}" stroke-width="1.8" opacity="0.85"/>`;
+      } else {
+        const slp = hh[i] / 80;
+        const ey = yL + slp * (rw - 8 - rcx);
+        s += `<line x1="${rcx}" y1="${yL}" x2="${rw-8}" y2="${Math.max(5, Math.min(rh-5, ey))}" stroke="${cols[i]}" stroke-width="1.8" opacity="0.85"/>`;
+        s += `<line x1="${rcx}" y1="${yL}" x2="${rcx - 80}" y2="${rcy}" stroke="${cols[i]}" stroke-width="0.8" opacity="0.2" stroke-dasharray="3,4"/>`;
+      }
+    }
+    s += '</svg>';
+    return s;
+  }
+
+  const modes = ['convex', 'concave', 'convex'];
+  area.innerHTML =
+`<div class="raytrace-scene">
+  <div class="raytrace-progress">
+    ${RAYTRACE_DATA.map((_, i) => '<span class="rp' + (i < raytraceIdx ? ' done' : '') + '"></span>').join('')}
+  </div>
+  <div style="font-size:13px;color:var(--text-secondary);">第 ${raytraceIdx+1}/${RAYTRACE_DATA.length} 题</div>
+  <div class="raytrace-svg">
+    ${genRaySVG(modes[raytraceIdx])}
+  </div>
+  <div class="raytrace-q">${item.q}</div>
+  <div class="raytrace-btns">
+    <button class="raytrace-btn" id="rtBtn0" onclick="answerRayTrace(0)">凸透镜</button>
+    <button class="raytrace-btn" id="rtBtn1" onclick="answerRayTrace(1)">凹透镜</button>
+  </div>
+  <div class="think-feedback" id="rtFb"></div>
+</div>`;
+}
+
+function answerRayTrace(idx) {
+  if (raytraceLocked) return;
+  raytraceLocked = true;
+  const item = RAYTRACE_DATA[raytraceIdx];
+  const correct = (idx === 0 && item.ans === 'convex') || (idx === 1 && item.ans === 'concave');
+  const btns = document.querySelectorAll('.raytrace-btn');
+  btns.forEach(b => b.disabled = true);
+  if (correct) { btns[idx].classList.add('correct'); sfxCorrect(); }
+  else { btns[idx].classList.add('wrong'); btns[item.ans === 'convex' ? 0 : 1].classList.add('correct'); sfxWrong(); }
+  const fb = document.getElementById('rtFb');
+  fb.textContent = correct ? '✅ 正确！' : '❌ 不对，这是' + (item.ans === 'convex' ? '凸透镜' : '凹透镜') + '的效果。';
+  fb.className = 'think-feedback show ' + (correct ? 'correct' : 'wrong');
+  setTimeout(() => {
+    raytraceIdx++;
+    if (raytraceIdx >= RAYTRACE_DATA.length) {
+      if (!practiceDone[2]) { practiceDone[2] = true; checkPracticeComplete(); }
+      sfxComplete();
+    }
+    raytraceLocked = false;
+    renderPracticeTab();
+  }, 1000);
+}
+
+function resetRayTrace() {
+  raytraceIdx = 0;
+  raytraceLocked = false;
+  renderPracticeTab();
+}
+
+/* ═══════════════════════════════════════
+   STEP 4: QUIZ
+   ═══════════════════════════════════════ */
+function renderQuiz(v) {
+  if (quizDone) {
+    const score = quizAnswers.filter(a => a === true).length;
+    v.innerHTML =
+`<div class="quiz-scene" style="align-items:center;">
+  <div style="text-align:center;">
+    <div class="quiz-result ${score >= 3 ? 'pass' : 'fail'}">${score >= 3 ? '🎉 通过！' : '📚 还需加油'}</div>
+    <div style="font-size:48px;font-weight:800;color:var(--text);margin:8px 0;">${score}<span style="font-size:20px;color:var(--text-muted);">/5</span></div>
+    <div class="quiz-detail">
+      ${QUIZ.map((q, i) =>
+        '<div class="quiz-detail-item"><span class="qdi-q">Q' + (i+1) + '. ' + q.q.slice(0, 24) + '</span>' +
+        '<span class="qdi-a ' + (quizAnswers[i] ? 'right' : 'wrong') + '">' + (quizAnswers[i] ? '✓' : '✗') + '</span></div>'
+      ).join('')}
+    </div>
+    <button class="action-btn" onclick="resetQuiz()">🔄 重新测验</button>
+  </div>
+</div>`;
     return;
   }
 
-  quizAnswered = false;
-  const q = quizQuestions[quizIdx];
-  document.getElementById('quizQ').innerHTML = `<span style="color:#007AFF;font-weight:400;">${quizIdx + 1}/${quizQuestions.length}</span> ${q.q}`;
-  document.getElementById('quizResult').textContent = '';
-  document.getElementById('quizNext').style.display = 'none';
-
-  const container = document.getElementById('quizOptions');
-  container.innerHTML = '';
-  q.opts.forEach((opt, i) => {
-    const el = document.createElement('div');
-    el.className = 'quiz-opt';
-    el.textContent = `${String.fromCharCode(65 + i)}) ${opt}`;
-    el.onclick = () => answerQuiz(i);
-    container.appendChild(el);
-  });
-}
-
-function answerQuiz(idx) {
-  if (quizAnswered) return;
-  quizAnswered = true;
-  const q = quizQuestions[quizIdx];
-  const opts = document.querySelectorAll('.quiz-opt');
-
-  opts.forEach((el, i) => {
-    if (i === q.ans) el.classList.add('correct');
-    else if (i === idx && i !== q.ans) el.classList.add('wrong');
-    el.onclick = null;
-  });
-
-  const resultDiv = document.getElementById('quizResult');
-  if (idx === q.ans) {
-    resultDiv.innerHTML = `<span style="color:#34C759;">✅ 正确！</span> ${q.explain}`;
-  } else {
-    resultDiv.innerHTML = `<span style="color:#FF3B30;">❌ 选错了。</span> 正确答案是 ${String.fromCharCode(65 + q.ans)}。${q.explain}`;
+  if (quizIdx >= QUIZ.length) {
+    quizDone = true;
+    saveState();
+    renderQuiz(v);
+    return;
   }
 
-  document.getElementById('quizNext').style.display = 'inline-block';
+  const q = QUIZ[quizIdx];
+  v.innerHTML =
+`<div class="quiz-scene">
+  <div style="font-size:13px;color:var(--text-secondary);text-align:center;">📝 第 ${quizIdx + 1}/${QUIZ.length} 题</div>
+  <div class="quiz-progress">
+    ${QUIZ.map((_, i) => '<span class="qp' + (i < quizIdx ? ' correct' : i === quizIdx ? ' active' : '') + '"></span>').join('')}
+  </div>
+  <div class="quiz-question">${q.q}</div>
+  <div class="quiz-opts">
+    ${q.opts.map((o, i) =>
+      '<div class="quiz-opt" onclick="quizSelect(this, ' + i + ')">' + o + '</div>'
+    ).join('')}
+  </div>
+  <div class="quiz-explain" id="quizExplain"></div>
+</div>`;
+}
+
+function quizSelect(el, idx) {
+  if (quizLocked) return;
+  quizLocked = true;
+  const q = QUIZ[quizIdx];
+  const opts = document.querySelectorAll('.quiz-opt');
+  opts.forEach(o => o.disabled = true);
+  const correct = idx === q.ans;
+  if (correct) { el.classList.add('correct'); sfxCorrect(); }
+  else { el.classList.add('wrong'); opts[q.ans].classList.add('correct'); sfxWrong(); }
+  quizAnswers[quizIdx] = correct;
+  const exp = document.getElementById('quizExplain');
+  exp.textContent = (correct ? '✅ ' : '❌ ') + q.explain;
+  exp.classList.add('show');
+  saveState();
+  setTimeout(() => { quizNext(); }, 2000);
 }
 
 function quizNext() {
   quizIdx++;
-  showQuestion();
-}
-
-// ══════════════════════════════════════════
-// 12. MISSION NAVIGATION
-// ══════════════════════════════════════════
-const KNOWLEDGE = {
-  0: {
-    title: '💡 认识透镜',
-    body: '📌 <em>凸透镜</em>：中间厚、边缘薄，对光有<em>会聚作用</em>。<br><br>' +
-         '📌 <em>凹透镜</em>：中间薄、边缘厚，对光有<em>发散作用</em>。<br><br>' +
-         '📌 <em>主光轴</em>：过透镜两个球面球心的直线。<br>' +
-         '📌 <em>光心（O）</em>：透镜的中心点。<br>' +
-         '📌 <em>焦点（F）</em>：平行于主光轴的光通过凸透镜后会聚的点。<br>' +
-         '📌 <em>焦距（f）</em>：焦点到光心的距离。'
-  },
-  1: {
-    title: '💡 透镜的焦距',
-    body: '🔑 <em>焦距（f）</em>是焦点到光心的距离，决定了透镜对光的偏折能力。<br><br>' +
-         '• 凸透镜的焦距越<em>短</em> → 会聚能力越<em>强</em><br>' +
-         '• 凹透镜的焦距越<em>短</em> → 发散作用越<em>明显</em><br><br>' +
-         '拖拽 🟠 <strong>F</strong> 点可以改变焦距，观察光线如何变化！'
-  },
-  2: {
-    title: '💡 三条特殊光线 & 透镜应用',
-    body: '🔦 <em>三条特殊光线</em>：<br>' +
-         '① 平行于主光轴 → <em>过焦点</em><br>' +
-         '② 过焦点 → <em>平行于主光轴</em><br>' +
-         '③ 过光心 → <em>方向不变</em><br><br>' +
-         '📷 <em>透镜在生活中的应用</em>：<br>' +
-         '• 照相机 → 凸透镜<br>' +
-         '• 近视眼镜 → 凹透镜<br>' +
-         '• 远视眼镜（老花镜）→ 凸透镜<br>' +
-         '• 放大镜 → 凸透镜'
-  },
-  3: {
-    title: '💡 检测你的掌握',
-    body: '通过几道选择题来检验你是否真正理解了透镜的知识。<br><br>' +
-         '记得关键点：凸透镜<em>会聚</em>、凹透镜<em>发散</em>、三条特殊光线：①平行过焦点 ②过焦点平行 ③过光心不变。'
+  quizLocked = false;
+  if (quizIdx >= QUIZ.length) {
+    quizDone = true;
+    saveState();
+    updateNav();
   }
-};
-
-function toggleKnowledge() {
-  const box = document.getElementById('knowledgeBox');
-  const toggle = document.getElementById('kbToggle');
-  box.classList.toggle('collapsed');
-  toggle.classList.toggle('open');
+  renderQuiz(document.getElementById('stepView'));
 }
 
-function setKnowledge(idx) {
-  const k = KNOWLEDGE[idx];
-  if (k) {
-    document.getElementById('kbTitle').textContent = k.title;
-    document.getElementById('kbBody').innerHTML = k.body;
-    const box = document.getElementById('knowledgeBox');
-    if (box.classList.contains('collapsed')) {
-      box.classList.remove('collapsed');
-      document.getElementById('kbToggle').classList.add('open');
-    }
-  }
-}
-
-function switchMission(idx) {
-  if (idx === currentMission) return;
-  if (observeTimer) { clearTimeout(observeTimer); observeTimer = null; }
-
-  currentMission = idx;
-  state.currentMission = idx;
+function resetQuiz() {
+  quizIdx = 0;
+  quizAnswers = [];
+  quizDone = false;
+  quizLocked = false;
   saveState();
-  updateTabs();
-  updateDots();
-
-  document.getElementById('challengeHud').classList.remove('show');
-  document.getElementById('quizOverlay').classList.remove('show');
-    document.querySelector('.canvas-wrap').classList.remove('quiz-active');
-
-  const m = MISSIONS[idx];
-  document.getElementById('missionLabel').textContent = m.label;
-  document.getElementById('missionTitle').textContent = m.title;
-
-  const descEl = document.getElementById('missionDesc');
-
-  switch (idx) {
-    case 0: // Observe
-      showLensControls(false);
-      setKnowledge(0);
-      observePhase = state.done.includes(0) ? 2 : 0;
-      lensType = 'convex';
-      focalLength = 80;
-      document.getElementById('lensToggle').textContent = '切换到凹透镜';
-      if (observePhase === 2) {
-        descEl.innerHTML = '✅ 已观看过演示。 <button onclick="startObserve()" style="padding:6px 16px;background:#007AFF;color:#fff;border:none;border-radius:8px;cursor:pointer;font-size:13px;">▶ 再看一次</button>';
-      } else {
-        descEl.innerHTML = `${m.desc} <button onclick="startObserve()" style="padding:6px 16px;background:#007AFF;color:#fff;border:none;border-radius:8px;cursor:pointer;font-size:13px;">▶ 播放演示</button>`;
-      }
-      drawScene(false);
-      break;
-
-    case 1: // Explore
-      showLensControls(true);
-      setKnowledge(1);
-      lensType = 'convex';
-      focalLength = 80;
-      document.getElementById('lensToggle').textContent = '切换到凹透镜';
-      descEl.textContent = '拖拽 🟠 F 点改变焦距，或者点击按钮切换透镜类型，观察光线变化！';
-      drawScene(false);
-      updateFocalDisplay();
-      // Auto-mark as done after exploration
-      setTimeout(() => {
-        if (currentMission === 1 && !state.done.includes(1)) {
-          markMissionDone(1);
-          descEl.innerHTML = '✅ 探索完成！你了解了焦距对光线偏折的影响！<br><br>试试 "🎯 挑战" 任务吧！';
-          showToast('✅', '探索完成', '了解了焦距的作用！');
-        }
-      }, 10000);
-      break;
-
-    case 2: // Challenge
-      showLensControls(true);
-      setKnowledge(2);
-      challengeIdx = state.challengeIdx || 0;
-      focalLength = 80;
-      lensType = 'convex';
-      document.getElementById('lensToggle').textContent = '切换到凹透镜';
-      if (challengeIdx >= CHALLENGES.length) {
-        descEl.innerHTML = '🎉 所有关卡已通关！ <button onclick="resetChallenges()" style="padding:6px 16px;background:#007AFF;color:#fff;border:none;border-radius:8px;cursor:pointer;font-size:13px;">🔄 重新挑战</button>';
-      } else {
-        descEl.textContent = CHALLENGES[challengeIdx].goal;
-      }
-      updateChallengeHud();
-      drawScene(false);
-      updateFocalDisplay();
-      break;
-
-    case 3: // Quiz
-      showLensControls(false);
-      setKnowledge(3);
-      drawScene(false);
-      if (state.done.includes(3)) {
-        descEl.innerHTML = '✅ 测验已完成！ <button onclick="startQuiz()" style="padding:6px 16px;background:#007AFF;color:#fff;border:none;border-radius:8px;cursor:pointer;font-size:13px;">🔄 再来一轮</button>';
-      } else {
-        descEl.textContent = m.desc;
-        startQuiz();
-      }
-      break;
-  }
+  renderQuiz(document.getElementById('stepView'));
+  updateNav();
 }
 
-// ══════════════════════════════════════════
-// 13. TABS & DOTS
-// ══════════════════════════════════════════
-function updateTabs() {
-  const container = document.getElementById('missionTabs');
-  container.innerHTML = '';
-  MISSIONS.forEach((m, i) => {
-    const el = document.createElement('div');
-    el.className = 'tab';
-    if (i === currentMission) el.classList.add('active');
-    else if (state.done.includes(i)) el.classList.add('done');
-    el.innerHTML = `${m.label}<span class="tab-check">${state.done.includes(i) ? '✅' : ''}</span>`;
-    el.onclick = () => switchMission(i);
-    container.appendChild(el);
-  });
-}
-
-function updateDots() {
-  document.getElementById('progressText').textContent = `${state.done.length}/${MISSIONS.length}`;
-  const container = document.getElementById('dotsContainer');
-  container.innerHTML = '';
-  MISSIONS.forEach((m, i) => {
-    const dot = document.createElement('span');
-    dot.className = 'dot';
-    if (state.done.includes(i)) dot.classList.add('done');
-    else if (i === currentMission) dot.classList.add('active');
-    container.appendChild(dot);
-  });
-}
-
-// ══════════════════════════════════════════
-// 14. INIT
-// ══════════════════════════════════════════
-function init() {
-  updateTabs();
-  updateDots();
-  switchMission(state.currentMission || 0);
-}
-
-init();
-
-function closeQuiz() { switchMission(0); }
+/* ═══════════════════════════════════════
+   INIT
+   ═══════════════════════════════════════ */
+loadState();
+const firstIncomplete = stepDone.indexOf(false);
+curStep = firstIncomplete >= 0 ? firstIncomplete : 0;
+renderStep();
+updateNav();
 </script>
 </body>
 </html>

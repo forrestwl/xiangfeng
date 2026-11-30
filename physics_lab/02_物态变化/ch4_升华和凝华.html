@@ -2,579 +2,325 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>物理实验室 · 升华和凝华</title>
 <style>
-/* NB_LAB */
+:root {
+  --bg: linear-gradient(135deg, #0c0e1a, #1a1e3a 30%, #0d1b2a 60%, #0a0e1a 100%);
+  --surface: rgba(255,255,255,0.04);
+  --surface-hover: rgba(255,255,255,0.07);
+  --border: rgba(255,255,255,0.06);
+  --border-active: rgba(255,149,0,0.3);
+  --text: #fff;
+  --text-secondary: rgba(255,255,255,0.45);
+  --text-muted: rgba(255,255,255,0.25);
+  --accent: #FF9500;
+  --accent-glow: rgba(255,149,0,0.2);
+  --success: #34C759;
+  --error: #FF3B30;
+  --radius: 14px;
+  --radius-sm: 8px;
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Helvetica Neue", sans-serif;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: var(--font); min-height: 100dvh; background: var(--bg); display: flex; justify-content: center; align-items: center; padding: 16px; position: relative; }
+body::before { content: ''; position: fixed; top: -50%; left: -50%; width: 200%; height: 200%; background: radial-gradient(ellipse at 20% 50%, rgba(255,149,0,0.06) 0%, transparent 50%), radial-gradient(ellipse at 80% 20%, rgba(79,172,254,0.04) 0%, transparent 50%); pointer-events: none; z-index: 0; }
+.app { width: 880px; max-width: 100vw; height: 94dvh; max-height: 740px; background: var(--surface); border: 1px solid var(--border); border-radius: 20px; backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); display: flex; flex-direction: column; overflow: hidden; position: relative; z-index: 1; }
+.top-bar { display: flex; align-items: center; padding: 10px 16px; background: rgba(255,255,255,0.03); border-bottom: 1px solid var(--border); flex-shrink: 0; gap: 10px; }
+.top-bar .back { font-size: 18px; cursor: pointer; opacity: 0.5; text-decoration: none; color: var(--text-secondary); transition: opacity .2s; line-height: 1; }
+.top-bar .back:hover { opacity: 1; color: var(--text); }
+.top-bar h1 { font-size: 14px; font-weight: 600; color: var(--text); flex: 1; }
+.top-bar .step-dots { display: flex; gap: 6px; }
+.top-bar .step-dots .dot { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,0.1); transition: all .3s; cursor: default; }
+.top-bar .step-dots .dot.active { background: var(--accent); box-shadow: 0 0 8px var(--accent-glow); }
+.top-bar .step-dots .dot.done { background: var(--success); }
+.body-area { flex: 1; display: flex; overflow: hidden; min-height: 0; }
+.knowledge-panel { width: 200px; flex-shrink: 0; padding: 16px; background: rgba(255,255,255,0.015); border-right: 1px solid var(--border); display: flex; flex-direction: column; gap: 12px; overflow-y: auto; }
+.knowledge-panel::-webkit-scrollbar { width: 3px; }
+.knowledge-panel::-webkit-scrollbar-thumb { background: rgba(255,255,255,.08); border-radius: 2px; }
+.kp-label { font-size: 10px; font-weight: 600; color: var(--accent); letter-spacing: 1px; margin-bottom: 4px; }
+.kp-title { font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+.kp-body { font-size: 12.5px; color: var(--text-secondary); line-height: 1.6; }
+.kp-body em { color: var(--accent); font-style: normal; }
+.kp-formula { margin-top: 6px; padding: 8px 10px; border-radius: var(--radius-sm); background: rgba(255,149,0,0.06); border: 1px solid rgba(255,149,0,0.12); font-size: 13px; color: var(--accent); font-family: "SF Mono", Menlo, monospace; text-align: center; }
+.kp-data { margin-top: 6px; }
+.kp-data table { width: 100%; border-collapse: collapse; font-size: 11px; }
+.kp-data td { padding: 3px 4px; color: var(--text-secondary); border-bottom: 1px solid rgba(255,255,255,0.04); }
+.kp-data td:last-child { text-align: right; color: var(--text); font-weight: 500; }
+.main-content { flex: 1; display: flex; align-items: center; justify-content: center; padding: 20px; overflow: auto; min-height: 0; }
+.main-content > .step-view { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; animation: fadeUp .35s ease; }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+.nav-bar { display: flex; align-items: center; justify-content: space-between; padding: 10px 16px; border-top: 1px solid var(--border); flex-shrink: 0; gap: 12px; }
+.nav-bar .step-labels { display: flex; gap: 2px; }
+.nav-bar .step-labels .sl { font-size: 10px; font-weight: 500; color: var(--text-muted); padding: 4px 8px; border-radius: 20px; transition: all .3s; white-space: nowrap; }
+.nav-bar .step-labels .sl.active { color: var(--text); background: rgba(255,149,0,0.12); }
+.nav-bar .step-labels .sl.done { color: var(--success); }
+.nav-btn { padding: 7px 18px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: transparent; color: var(--text-secondary); font-size: 12px; font-weight: 500; cursor: pointer; transition: all .2s; white-space: nowrap; }
+.nav-btn:hover { background: var(--surface-hover); color: var(--text); }
+.nav-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+.nav-btn.primary { background: linear-gradient(135deg, var(--accent), #e08500); color: #fff; border: none; font-weight: 600; }
+.nav-btn.primary:hover { box-shadow: 0 4px 16px var(--accent-glow); transform: translateY(-1px); }
 
-  body {
-    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Helvetica Neue", sans-serif;
-    min-height: 100dvh;
-    background: linear-gradient(135deg, #0c0e1a 0%, #1a1e3a 30%, #0d1b2a 60%, #0a0e1a 100%) !important;
-    display: flex; justify-content: center; align-items: center; margin: 0; position: relative;
-  }
-  body::before {
-    content: ''; position: fixed; top: -50%; left: -50%; width: 200%; height: 200%;
-    background: radial-gradient(ellipse at 20% 50%, rgba(255,149,0,0.08) 0%, transparent 50%),
-                radial-gradient(ellipse at 80% 20%, rgba(255,149,0,0.05) 0%, transparent 50%);
-    pointer-events: none; z-index: 0;
-  }
+/* Watch */
+.watch-scene { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.watch-scene svg { width: 100%; max-width: 380px; height: auto; }
+.watch-cta { margin-top: 16px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.watch-btn { padding: 12px 36px; border: none; border-radius: 12px; background: linear-gradient(135deg, var(--accent), #e08500); color: #fff; font-size: 15px; font-weight: 600; cursor: pointer; transition: all .25s; font-family: var(--font); }
+.watch-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 24px var(--accent-glow); }
+.watch-btn:disabled { opacity: 0.4; transform: none; box-shadow: none; cursor: default; }
+.watch-done { font-size: 14px; color: var(--success); font-weight: 600; }
+.watch-hint { font-size: 12px; color: var(--text-muted); }
+@keyframes sublFade { 0% { opacity: 0.8; } 100% { opacity: 0; transform: translateY(-20px); } }
+.subl-particle { animation: sublFade 2s ease-out infinite; }
 
-  /* COMPACT_V5 - balanced layout */
-  .app { height: 100dvh !important; max-height: 100dvh !important; }
-  .top-bar { padding: 6px 12px !important; min-height: 34px !important; }
-  .top-bar h1 { font-size: 12px !important; }
-  .top-bar .back { font-size: 14px !important; }
-  .top-bar .progress-dots .dot { width: 6px !important; height: 6px !important; }
-  .main-area { padding: 6px !important; gap: 6px !important; flex: 1 !important; min-height: 0 !important; overflow: hidden !important; }
-  .canvas-wrap { flex: 1 !important; min-height: 200px !important; max-height: none !important; overflow: hidden !important; position: relative !important; }
-  .canvas-wrap canvas { width: 100% !important; height: 100% !important; display: block !important; }
-.canvas-wrap.quiz-active { flex-shrink: 1 !important; min-height: 55dvh !important; max-height: 75dvh !important; }
-  .canvas-wrap.quiz-active canvas { display: none !important; }
-  .info-panel { padding: 4px 10px !important; flex-shrink: 0 !important; min-height: 50px !important; max-height: 30dvh !important; overflow-y: auto !important; }
-  .info-panel .mission-label { font-size: 9px !important; line-height: 14px !important; }
-  .info-panel .mission-title { font-size: 12px !important; line-height: 16px !important; margin: 0 !important; }
-  .info-panel .mission-desc { font-size: 11px !important; line-height: 15px !important; }
-  .info-panel .mission-desc button { padding: 3px 10px !important; font-size: 10px !important; border-radius: 6px !important; }
-  .info-panel .data-display, .info-panel .speed-display,
-  .info-panel .noise-display, .info-panel .sonar-display,
-  .info-panel .wave-controls, .info-panel .angle-display { margin-top: 2px !important; padding-top: 2px !important; gap: 6px !important; }
-  .info-panel .data-item, .info-panel .speed-item,
-  .info-panel .noise-item, .info-panel .sonar-item { font-size: 10px !important; }
-  .info-panel .data-item .value, .info-panel .speed-item .value { font-size: 12px !important; }
-  .info-panel .wave-controls input[type=range] { width: 60px !important; }
-  .mission-tabs { padding: 2px 8px 6px !important; flex-shrink: 0 !important; }
-  .mission-tabs .tab { padding: 5px 4px !important; font-size: 11px !important; border-radius: 6px !important; }
-  .mission-tabs .tab .tab-check { font-size: 9px !important; margin-top: 1px !important; }
-  .knowledge-box { padding: 3px 8px !important; }
-  .knowledge-box .kb-title { font-size: 9px !important; }
-  .knowledge-box .kb-body { font-size: 10px !important; line-height: 1.3 !important; }
-  .challenge-hud { padding: 4px 8px !important; font-size: 10px !important; top: 8px !important; right: 8px !important; }
-  .challenge-hud .ch-restart { padding: 2px 8px !important; font-size: 10px !important; }
-  .mode-toggle { padding: 3px 8px !important; font-size: 9px !important; top: 8px !important; left: 8px !important; }
-  .noise-btn, .timbre-btn, .app-btn, .lens-btn { padding: 4px 10px !important; font-size: 10px !important; }
+/* Try - Six transitions */
+.try-scene { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.transition-diagram { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 100%; max-width: 400px; }
+.state-row { display: flex; align-items: center; justify-content: center; gap: 10px; }
+.state-box { padding: 12px 20px; border-radius: var(--radius-sm); text-align: center; min-width: 90px; }
+.state-box.solid { background: rgba(52,199,89,0.1); border: 1px solid rgba(52,199,89,0.2); }
+.state-box.liquid { background: rgba(79,172,254,0.1); border: 1px solid rgba(79,172,254,0.2); }
+.state-box.gas { background: rgba(255,149,0,0.1); border: 1px solid rgba(255,149,0,0.2); }
+.state-box .sb-icon { font-size: 28px; }
+.state-box .sb-label { font-size: 13px; font-weight: 600; color: var(--text); margin-top: 2px; }
+.transition-arrow { display: flex; align-items: center; gap: 4px; font-size: 12px; cursor: pointer; padding: 4px 8px; border-radius: 6px; transition: all .2s; }
+.transition-arrow:hover { background: rgba(255,255,255,0.04); }
+.transition-arrow .ta-arrow { font-size: 18px; }
+.transition-arrow .ta-label { font-size: 10px; color: var(--text-muted); white-space: nowrap; }
+.transition-arrow.revealed .ta-label { color: var(--text-secondary); font-weight: 500; }
 
-  .top-bar { padding: 6px 12px !important; min-height: 36px !important; }
-  .top-bar h1 { font-size: 12px !important; }
-  .top-bar .back { font-size: 14px !important; line-height: 20px !important; }
-  .top-bar .progress-dots .dot { width: 6px !important; height: 6px !important; }
-  .main-area { padding: 4px !important; gap: 4px !important; flex: 1 !important; min-height: 0 !important; }
-  .canvas-wrap { flex-shrink: 0 !important; }
-.info-panel { padding: 4px 8px !important; flex: 1 !important; min-height: 30px !important; overflow-y: auto !important; }
-  .info-panel .mission-label { font-size: 9px !important; line-height: 14px !important; }
-  .info-panel .mission-title { font-size: 12px !important; line-height: 16px !important; margin: 0 !important; }
-  .info-panel .mission-desc { font-size: 11px !important; line-height: 15px !important; }
-  .info-panel .mission-desc button { padding: 3px 10px !important; font-size: 10px !important; border-radius: 6px !important; }
-  .info-panel .data-display, .info-panel .speed-display,
-  .info-panel .noise-display, .info-panel .sonar-display,
-  .info-panel .wave-controls, .info-panel .angle-display { margin-top: 3px !important; padding-top: 3px !important; gap: 6px !important; }
-  .info-panel .data-item, .info-panel .speed-item,
-  .info-panel .noise-item, .info-panel .sonar-item { font-size: 10px !important; }
-  .info-panel .data-item .value, .info-panel .speed-item .value { font-size: 12px !important; }
-  .info-panel .wave-controls input[type=range] { width: 60px !important; }
-  .mission-tabs { padding: 1px 6px 4px !important; flex-shrink: 0 !important; }
-  .mission-tabs .tab { padding: 4px 3px !important; font-size: 10px !important; border-radius: 6px !important; }
-  .mission-tabs .tab .tab-check { font-size: 9px !important; margin-top: 1px !important; }
-  .knowledge-box { padding: 3px 8px !important; }
-  .knowledge-box .kb-title { font-size: 9px !important; }
-  .canvas-wrap.quiz-active { min-height: 60dvh !important; flex-shrink: 1 !important; }
-  .canvas-wrap.quiz-active canvas { display: none !important; }
-  .challenge-hud { padding: 4px 8px !important; font-size: 10px !important; top: 8px !important; right: 8px !important; }
-  .challenge-hud .ch-restart { padding: 2px 8px !important; font-size: 10px !important; }
-  .mode-toggle { padding: 3px 8px !important; font-size: 9px !important; top: 8px !important; left: 8px !important; }
-  .noise-btn, .timbre-btn, .app-btn, .lens-btn { padding: 4px 10px !important; font-size: 10px !important; }
+/* Think */
+.think-scene { width: 100%; max-width: 440px; display: flex; flex-direction: column; gap: 16px; }
+.think-progress { display: flex; gap: 6px; justify-content: center; }
+.think-progress .tp { width: 40px; height: 3px; border-radius: 2px; background: rgba(255,255,255,0.08); transition: all .3s; }
+.think-progress .tp.active { background: var(--accent); }
+.think-progress .tp.done { background: var(--success); }
+.think-progress .tp.wrong { background: var(--error); }
+.think-q { font-size: 16px; font-weight: 600; color: var(--text); text-align: center; margin-bottom: 4px; }
+.think-opts { display: flex; flex-direction: column; gap: 8px; }
+.think-opt { padding: 12px 16px; border-radius: var(--radius-sm); cursor: pointer; background: var(--surface); border: 1px solid var(--border); color: var(--text-secondary); font-size: 14px; transition: all .2s; text-align: left; }
+.think-opt:hover { border-color: var(--border-active); background: rgba(255,149,0,0.04); color: var(--text); }
+.think-opt.correct { border-color: var(--success) !important; background: rgba(52,199,89,0.08) !important; color: var(--success) !important; }
+.think-opt.wrong { border-color: var(--error) !important; background: rgba(255,59,48,0.06) !important; color: var(--error) !important; }
+.think-opt:disabled { cursor: default; }
+.think-feedback { padding: 10px 14px; border-radius: var(--radius-sm); font-size: 12px; line-height: 1.5; display: none; animation: fadeUp .2s ease; }
+.think-feedback.show { display: block; }
+.think-feedback.correct { background: rgba(52,199,89,0.06); border: 1px solid rgba(52,199,89,0.12); color: var(--success); }
+.think-feedback.wrong { background: rgba(255,59,48,0.06); border: 1px solid rgba(255,59,48,0.12); color: var(--error); }
+.think-next { align-self: center; padding: 8px 24px; border: none; border-radius: var(--radius-sm); background: var(--accent); color: #fff; font-size: 13px; font-weight: 600; cursor: pointer; display: none; font-family: var(--font); }
+.think-next.show { display: block; }
 
-  .app { background: rgba(255,255,255,0.04) !important; border: 1px solid rgba(255,255,255,0.06) !important; backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); position: relative; z-index: 1; }
-  .top-bar { background: rgba(255,255,255,0.03) !important; border-bottom: 1px solid rgba(255,255,255,0.06) !important; }
-  .top-bar h1, .top-bar h2 { color: #fff !important; }
-  .top-bar .back { color: rgba(255,255,255,0.5) !important; }
-  .top-bar .back:hover { color: #fff !important; }
-  .top-bar .progress-dots .dot { background: rgba(255,255,255,0.1) !important; }
-  .top-bar .progress-dots .dot.active { background: #FF9500 !important; }
-  .top-bar .progress-dots .dot.done { background: #34C759 !important; }
-  .canvas-wrap { background: rgba(10,12,26,0.6) !important; border-color: rgba(255,255,255,0.06) !important; }
-  .canvas-wrap canvas { filter: brightness(1.05) contrast(1.05); }
-  .info-panel { background: rgba(255,255,255,0.03) !important; border-color: rgba(255,255,255,0.06) !important; }
-  .info-panel .mission-label, .card .num { color: #FF9500 !important; }
-  .info-panel .mission-title, .card h3, .hero h1, .top-bar h1 { color: #fff !important; }
-  .info-panel .mission-desc, p, .card p, .hero p { color: rgba(255,255,255,0.4) !important; }
-  .info-panel .mission-desc button, .card .status.new, .tab.active { background: #FF9500 !important; color: #fff !important; border: none !important; }
-  .mission-tabs .tab { background: rgba(255,255,255,0.03) !important; border-color: rgba(255,255,255,0.08) !important; color: rgba(255,255,255,0.3) !important; }
-  .mission-tabs .tab:hover { border-color: #FF9500 !important; color: #FF9500 !important; }
-  .mission-tabs .tab.active { background: #FF9500 !important; color: #fff !important; border-color: #FF9500 !important; }
-  .mission-tabs .tab.done { border-color: #34C759 !important; color: #34C759 !important; }
-  .challenge-hud, .mode-toggle { background: rgba(0,0,0,0.5) !important; backdrop-filter: blur(10px) !important; }
+/* Practice */
+.practice-scene { width: 100%; display: flex; flex-direction: column; gap: 12px; align-items: center; }
+.practice-tabs { display: flex; gap: 6px; }
+.practice-tabs .pt { padding: 6px 14px; border-radius: 20px; font-size: 11px; font-weight: 500; cursor: pointer; transition: all .2s; background: var(--surface); border: 1px solid var(--border); color: var(--text-muted); }
+.practice-tabs .pt.active { background: rgba(255,149,0,0.1); border-color: rgba(255,149,0,0.2); color: var(--accent); }
+.practice-tabs .pt.done { color: var(--success); border-color: rgba(52,199,89,0.2); }
+.practice-area { flex: 1; width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; }
 
-  .knowledge-box { background: rgba(255,149,0,0.08) !important; border-left-color: #FF9500 !important; }
-  .knowledge-box .kb-title, .knowledge-box .kb-toggle { color: #FF9500 !important; }
-  .knowledge-box .kb-body, .card p, .hero p { color: rgba(255,255,255,0.7) !important; }
-  .knowledge-box .kb-body em { color: #FF9500 !important; }
-  .knowledge-box .kb-formula { background: rgba(255,255,255,0.06) !important; border-color: rgba(255,255,255,0.1) !important; color: #fff !important; }
-  .card { background: rgba(255,255,255,0.04) !important; border: 1px solid rgba(255,255,255,0.06) !important; backdrop-filter: blur(20px) !important; color: #fff !important; }
-  .card:hover { border-color: #FF9500 !important; transform: translateY(-2px); }
-  .card .status.done { background: rgba(52,199,89,0.12) !important; color: #34C759 !important; border: 1px solid rgba(52,199,89,0.15) !important; }
-  .card .status.new { background: rgba(255,149,0,0.1) !important; color: #FF9500 !important; border: 1px solid rgba(255,149,0,0.15) !important; }
-  .card .status.partial { background: rgba(255,255,255,0.05) !important; color: rgba(255,255,255,0.4) !important; border: 1px solid rgba(255,255,255,0.08) !important; }
-  .hero .progress-module, .module-progress { color: #FF9500 !important; background: rgba(255,149,0,0.1) !important; border: 1px solid rgba(255,149,0,0.15) !important; }
+/* Match game */
+.match-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; max-width: 460px; }
+.match-card { padding: 12px; border-radius: var(--radius-sm); cursor: pointer; background: var(--surface); border: 1px solid var(--border); color: var(--text-secondary); font-size: 13px; transition: all .2s; text-align: center; }
+.match-card:hover { border-color: var(--border-active); }
+.match-card.selected { border-color: var(--accent); background: rgba(255,149,0,0.08); color: var(--accent); }
+.match-card.matched { border-color: var(--success); background: rgba(52,199,89,0.08); color: var(--success); cursor: default; }
 
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-  body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", sans-serif; background: #f5f5f7; color: #1d1d1f; height: 100dvh; display: flex; justify-content: center; align-items: center; }
-  .app { width: 820px; max-width: 96vw; height: 100dvh; max-height: 100dvh; background: #fff; border-radius: 20px; box-shadow: 0 20px 60px rgba(0,0,0,0.08); display: flex; flex-direction: column; overflow: hidden; }
-  .top-bar { display: flex; align-items: center; padding: 14px 20px; flex-shrink: 0; background: #fafafa; border-bottom: 1px solid #e8e8ed; }
-  .top-bar .back { font-size: 20px; cursor: pointer; opacity: 0.6; }
-  .top-bar .back:hover { opacity: 1; }
-  .top-bar h1 { font-size: 15px; font-weight: 600; margin-left: 10px; flex: 1; }
-  .top-bar .progress-dots { display: flex; gap: 6px; align-items: center; }
-  .top-bar .progress-dots .dot { width: 8px; height: 8px; border-radius: 50%; background: #e8e8ed; }
-  .top-bar .progress-dots .dot.active { background: #FF9500; }
-  .top-bar .progress-dots .dot.done { background: #34C759; }
-  .main-area { padding: 10px; flex: 1; display: flex; flex-direction: column; overflow: hidden; gap: 8px; }
-  .canvas-wrap { position: relative; background: #fff; border-radius: 14px; border: 1px solid #e8e8ed; overflow: hidden; flex-shrink: 0; }
-  .canvas-wrap canvas { display: block; width: 100%; height: auto; cursor: pointer; touch-action: none; }
-  .info-panel { background: #fafafa; border-radius: 14px; border: 1px solid #e8e8ed; padding: 10px 16px; overflow-y: auto; min-height: 0; }
-  .info-panel .mission-label { font-size: 11px; font-weight: 600; color: #FF9500; letter-spacing: 0.5px; }
-  .info-panel .mission-title { font-size: 15px; font-weight: 600; margin: 0 0 2px; }
-  .info-panel .mission-desc { font-size: 13px; color: #86868b; line-height: 1.4; }
-  .info-panel .info-display { display: flex; gap: 16px; margin-top: 6px; padding-top: 6px; border-top: 1px solid #e8e8ed; flex-wrap: wrap; }
-  .info-panel .info-item { font-size: 12px; }
-  .info-panel .info-item .label { color: #86868b; }
-  .info-panel .info-item .value { font-weight: 600; font-size: 15px; color: #FF9500; }
-  .mission-tabs { display: flex; gap: 4px; padding: 2px 10px 8px; flex-shrink: 0; }
-  .mission-tabs .tab { flex: 1; padding: 8px 4px; border-radius: 8px; border: 1px solid #e8e8ed; background: #fff; text-align: center; cursor: pointer; font-size: 12px; font-weight: 500; color: #86868b; transition: all 0.2s; }
-  .mission-tabs .tab:hover { border-color: #FF9500; color: #FF9500; }
-  .mission-tabs .tab.active { background: #FF9500; color: #fff; border-color: #FF9500; }
-  .mission-tabs .tab.done { border-color: #34C759; color: #34C759; }
-  .mission-tabs .tab .tab-check { font-size: 11px; display: block; margin-top: 2px; }
-  .challenge-hud { position: absolute; top: 12px; right: 12px; background: rgba(0,0,0,0.7); backdrop-filter: blur(10px); border-radius: 10px; padding: 8px 14px; color: #fff; font-size: 13px; display: none; z-index: 5; }
-  .challenge-hud.show { display: block; }
-  .challenge-hud .ch-level { font-weight: 600; margin-bottom: 2px; }
-  .challenge-hud .ch-goal { color: #aaa; font-size: 12px; }
-  .challenge-hud .ch-restart { margin-top: 6px; padding: 4px 10px; background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.25); border-radius: 6px; color: #fff; font-size: 11px; cursor: pointer; }
-  .quiz-overlay { position: absolute; inset: 0; background: rgba(255,255,255,0.85); backdrop-filter: blur(20px); display: none; flex-direction: column; align-items: center; justify-content: center; padding: 30px; z-index: 10; }
-  .quiz-overlay.show { display: flex; background: rgba(10,12,26,0.92) !important; backdrop-filter: blur(20px) !important; -webkit-backdrop-filter: blur(20px) !important; }
-  .quiz-overlay .quiz-q { font-size: 18px; font-weight: 600; text-align: center; max-width: 480px; margin-bottom: 20px; line-height: 1.5; }
-  .quiz-overlay .quiz-options { display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: 400px; }
-  .quiz-overlay .quiz-opt { padding: 14px 20px; background: #fff; border: 1.5px solid #e8e8ed; border-radius: 12px; font-size: 15px; cursor: pointer; transition: all 0.2s; text-align: left; }
-  .quiz-overlay .quiz-opt:hover { border-color: #FF9500; background: #fff8e8; }
-  .quiz-overlay .quiz-opt.correct { border-color: #34C759; background: #e8f8ee; }
-  .quiz-overlay .quiz-opt.wrong { border-color: #FF3B30; background: #ffe8e6; }
-  .quiz-overlay .quiz-result { margin-top: 16px; font-size: 15px; font-weight: 500; max-width: 420px; text-align: center; }
-  .quiz-overlay .quiz-next { margin-top: 14px; padding: 10px 30px; background: #FF9500; color: #fff; border: none; border-radius: 10px; font-size: 15px; font-weight: 500; cursor: pointer; }
+/* Classification game */
+.classify-scene { width: 100%; max-width: 440px; display: flex; flex-direction: column; gap: 10px; align-items: center; }
+.classify-row { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: var(--radius-sm); background: var(--surface); border: 1px solid var(--border); width: 100%; }
+.classify-row .cr-label { flex: 1; font-size: 14px; font-weight: 600; color: var(--text); }
+.classify-btns { display: flex; gap: 6px; }
+.classify-btn { padding: 4px 14px; border-radius: 20px; font-size: 11px; font-weight: 500; cursor: pointer; border: 1px solid var(--border); background: transparent; color: var(--text-muted); transition: all .2s; font-family: var(--font); }
+.classify-btn:hover { border-color: var(--border-active); }
+.classify-btn.correct { background: rgba(52,199,89,0.1) !important; border-color: rgba(52,199,89,0.2) !important; color: var(--success) !important; }
+.classify-btn.active-subl { background: rgba(255,59,48,0.1); border-color: rgba(255,59,48,0.2); color: #FF3B30; }
+.classify-btn.active-dep { background: rgba(79,172,254,0.1); border-color: rgba(79,172,254,0.2); color: #4facfe; }
 
-  .knowledge-box { padding: 6px 12px; background: #fff8e8; border-radius: 10px; border-left: 3px solid #FF9500; flex-shrink: 0; cursor: pointer; user-select: none; }
-  .knowledge-box .kb-title { font-weight: 600; font-size: 11px; color: #FF9500; letter-spacing: 0.3px; display: flex; align-items: center; gap: 4px; }
-  .knowledge-box .kb-toggle { font-size: 9px; color: #FF9500; opacity: 0.5; transition: transform 0.2s; }
-  .knowledge-box .kb-toggle.open { transform: rotate(90deg); }
-  .knowledge-box .kb-body { font-size: 11.5px; color: #1d1d1f; line-height: 1.5; margin-top: 3px; }
-  .knowledge-box .kb-body em { color: #FF9500; font-style: normal; font-weight: 500; }
-  .knowledge-box .kb-formula { display: inline-block; background: #fff; border: 1px solid #f5e0c0; border-radius: 5px; padding: 1px 8px; font-family: "SF Mono", monospace; font-size: 12px; font-weight: 600; color: #1d1d1f; margin: 0 2px; }
-  .knowledge-box.collapsed .kb-body { display: none; }
+/* Cycle fill game */
+.cycle-scene { width: 100%; max-width: 440px; display: flex; flex-direction: column; gap: 10px; align-items: center; }
+.cycle-slot { display: flex; align-items: center; gap: 10px; padding: 8px 14px; border-radius: var(--radius-sm); background: var(--surface); border: 1px solid var(--border); width: 100%; }
+.cycle-slot .cs-icon { font-size: 22px; width: 30px; text-align: center; }
+.cycle-slot .cs-arrow { font-size: 12px; color: var(--text-muted); }
+.cycle-slot select { padding: 4px 10px; border-radius: 6px; border: 1px solid var(--border); background: rgba(255,255,255,0.06); color: var(--text); font-size: 12px; font-family: var(--font); outline: none; cursor: pointer; }
+.cycle-slot select:focus { border-color: var(--accent); }
+.cycle-slot .cs-correct { color: var(--success); font-size: 12px; }
 
-  @media (max-width: 600px) { .mission-tabs .tab { font-size: 11px; padding: 8px 4px; } }
+/* Common */
+.game-complete { text-align: center; font-size: 16px; font-weight: 700; color: var(--success); animation: celebrate 0.5s ease; }
+@keyframes celebrate { 0% { transform: scale(1); } 50% { transform: scale(1.15); } 100% { transform: scale(1); } }
+.action-btn { padding: 8px 20px; border: none; border-radius: var(--radius-sm); background: var(--accent); color: #fff; font-size: 13px; font-weight: 600; cursor: pointer; transition: all .2s; font-family: var(--font); }
+.action-btn:hover { transform: translateY(-1px); box-shadow: 0 4px 16px var(--accent-glow); }
+
+/* Quiz */
+.quiz-scene { width: 100%; max-width: 440px; display: flex; flex-direction: column; gap: 16px; }
+.quiz-progress { display: flex; gap: 6px; justify-content: center; }
+.quiz-progress .qp { width: 36px; height: 3px; border-radius: 2px; background: rgba(255,255,255,0.08); transition: all .3s; }
+.quiz-progress .qp.active { background: var(--accent); }
+.quiz-progress .qp.correct { background: var(--success); }
+.quiz-progress .qp.wrong { background: var(--error); }
+.quiz-question { font-size: 16px; font-weight: 600; color: var(--text); text-align: center; margin-bottom: 4px; }
+.quiz-opts { display: flex; flex-direction: column; gap: 8px; }
+.quiz-opt { padding: 12px 16px; border-radius: var(--radius-sm); cursor: pointer; background: var(--surface); border: 1px solid var(--border); color: var(--text-secondary); font-size: 14px; transition: all .2s; text-align: left; }
+.quiz-opt:hover { border-color: var(--border-active); background: rgba(255,149,0,0.04); color: var(--text); }
+.quiz-opt.correct { border-color: var(--success) !important; background: rgba(52,199,89,0.08) !important; color: var(--success) !important; }
+.quiz-opt.wrong { border-color: var(--error) !important; background: rgba(255,59,48,0.06) !important; color: var(--error) !important; }
+.quiz-opt:disabled { cursor: default; }
+.quiz-explain { padding: 10px 14px; border-radius: var(--radius-sm); font-size: 12px; line-height: 1.5; display: none; background: rgba(79,172,254,0.06); border: 1px solid rgba(79,172,254,0.1); color: var(--text-secondary); animation: fadeUp .2s ease; }
+.quiz-explain.show { display: block; }
+.quiz-result { text-align: center; font-size: 24px; font-weight: 800; margin-bottom: 8px; }
+.quiz-result.pass { color: var(--success); }
+.quiz-result.fail { color: var(--error); }
+.quiz-detail { font-size: 12px; color: var(--text-muted); text-align: center; margin-bottom: 12px; }
+.quiz-detail-item { display: flex; justify-content: space-between; padding: 4px 0; border-bottom: 1px solid rgba(255,255,255,0.04); }
+.quiz-detail-item .qdi-q { color: var(--text-secondary); }
+.quiz-detail-item .qdi-a { font-weight: 500; }
+.quiz-detail-item .qdi-a.right { color: var(--success); }
+.quiz-detail-item .qdi-a.wrong { color: var(--error); }
+
+@media (max-width: 720px) { .knowledge-panel { display: none; } .app { border-radius: 14px; max-height: 96dvh; } .body-area { flex-direction: column; } .nav-bar .step-labels { display: none; } .top-bar h1 { font-size: 12px; } .match-grid { grid-template-columns: 1fr; } }
+@media (max-width: 480px) { body { padding: 8px; } .top-bar { padding: 8px 12px; } .main-content { padding: 12px; } .nav-bar { padding: 8px 12px; } }
 </style>
 </head>
 <body>
+
 <div class="app">
   <div class="top-bar">
-    <span class="back" onclick="location.href='index.html'">←</span>
-    <h1>升华和凝华</h1>
-    <div class="progress-dots" id="progressDots">
-      <span class="dot" id="pdot0"></span><span class="dot" id="pdot1"></span>
-      <span class="dot" id="pdot2"></span><span class="dot" id="pdot3"></span>
-    </div>
+    <a class="back" href="index.html">←</a>
+    <h1>❄️ 升华和凝华</h1>
+    <div class="step-dots" id="stepDots"></div>
   </div>
-  <div class="main-area">
-    <div class="canvas-wrap">
-      <canvas id="labCanvas" width="780" height="320"></canvas>
-      <div class="challenge-hud" id="challengeHud">
-        <div class="ch-level" id="chLevel">第 1/5 关</div>
-        <div class="ch-goal" id="chGoal">目标加载中...</div>
-        <div class="ch-restart" onclick="resetChallenges()">重来</div>
-      </div>
-      <div class="quiz-overlay" id="quizOverlay">
-        <div class="quiz-q" id="quizQ">题目加载中...</div>
-        <div class="quiz-options" id="quizOptions"></div>
-        <div class="quiz-result" id="quizResult"></div>
-        <button class="quiz-next" id="quizNext" onclick="nextQuiz()">下一题</button>
-        <button class="quiz-close" id="quizClose" onclick="closeQuiz()" style="margin-top:10px;padding:6px 16px;background:rgba(255,255,255,0.1);color:rgba(255,255,255,0.6);border:1px solid rgba(255,255,255,0.15);border-radius:8px;cursor:pointer;font-size:12px;">✕ 关闭</button>
-      </div>
-    </div>
-    <div class="info-panel">
-      <div class="mission-label" id="missionLabel">观察</div>
-      <div class="mission-title" id="missionTitle">干冰升华</div>
-      <div class="mission-desc" id="missionDesc">观察干冰（固态CO₂）升华和碘凝华现象。</div>
-      <div class="info-display" id="infoDisplay">
-        <div class="info-item"><span class="label">现象: </span><span class="value" id="dispPhen">干冰升华</span></div>
-      </div>
-      <div class="knowledge-box collapsed" id="knowledgeBox" onclick="toggleKnowledge()">
-        <div class="kb-title"><span class="kb-toggle" id="kbToggle">▶</span> 💡 <span id="kbTitle">知识要点</span></div>
-        <div class="kb-body" id="kbBody"></div>
-      </div>
-    </div>
+  <div class="body-area">
+    <aside class="knowledge-panel" id="knowledgePanel">
+      <div class="kp-section"><div class="kp-label" id="kpLabel">📖 学习目标</div><div class="kp-title" id="kpTitle">加载中...</div><div class="kp-body" id="kpBody"></div></div>
+      <div class="kp-section" id="kpFormulaSec" style="display:none"><div class="kp-label">📐 公式</div><div class="kp-formula" id="kpFormula"></div></div>
+      <div class="kp-section" id="kpDataSec" style="display:none"><div class="kp-label">📊 数据</div><div class="kp-data" id="kpData"></div></div>
+    </aside>
+    <main class="main-content" id="mainContent"><div class="step-view" id="stepView"><div style="text-align:center;color:var(--text-muted);font-size:14px;">加载中...</div></div></main>
   </div>
-  <div class="mission-tabs" id="missionTabs"></div>
+  <div class="nav-bar">
+    <button class="nav-btn" id="prevBtn" onclick="goStep(curStep - 1)">◀ 上一页</button>
+    <div class="step-labels" id="stepLabels"></div>
+    <button class="nav-btn primary" id="nextBtn" onclick="goStep(curStep + 1)">下一页 ▶</button>
+  </div>
 </div>
+
 <script>
-const STORAGE_KEY = 'physics_wen_tai_bian_hua_ch4';
-const saved = (() => { try { return JSON.parse(localStorage.getItem(STORAGE_KEY)); } catch(e) {} return null; })() || {};
-let state = { done: saved.done || [], currentMission: saved.currentMission || 0, challengeIdx: saved.challengeIdx || 0, quizIdx: saved.quizIdx || 0, quizDone: saved.quizDone || [] };
-function saveState() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch(e) {} }
+let audioCtx=null;
+function initAudio(){if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==='suspended')audioCtx.resume();}
+function playTone(f,d,t,v,s){try{initAudio();const tt=audioCtx.currentTime+(s||0);const o=audioCtx.createOscillator();const g=audioCtx.createGain();o.type=t||'sine';o.frequency.setValueAtTime(f,tt);g.gain.setValueAtTime(v||0.25,tt);g.gain.exponentialRampToValueAtTime(0.001,tt+d);o.connect(g);g.connect(audioCtx.destination);o.start(tt);o.stop(tt+d);}catch(e){}}
+function sfxCorrect(){playTone(523,0.12,'sine',0.18);setTimeout(()=>playTone(659,0.12,'sine',0.18),120);setTimeout(()=>playTone(784,0.25,'sine',0.18),240);}
+function sfxWrong(){playTone(220,0.3,'sawtooth',0.12);setTimeout(()=>playTone(185,0.4,'sawtooth',0.1),150);}
 
-const MISSIONS = [
-  { id: 'observe', label: '观察', title: '干冰升华与碘凝华', desc: '观察干冰升华产生白雾，碘蒸气凝华成碘晶体。点击切换。', doneLabel: '已观看' },
-  { id: 'explore', label: '探索', title: '六种物态变化', desc: '点击物态变化名称查看对应关系。', doneLabel: '已探索' },
-  { id: 'challenge', label: '挑战', title: '自然现象归类', desc: '判断自然现象属于哪种物态变化。', doneLabel: '已闯关' },
-  { id: 'quiz', label: '测验', title: '知识检测', desc: '完成选择题巩固知识。', doneLabel: '已完成' }
+const STORAGE_KEY='physics_subl_ch4',TOTAL_STEPS=5,STEP_NAMES=['看演示','试一试','想一想','练一练','测一测'];
+const KNOWLEDGE=[
+  {label:'🔬 观察',title:'升华与凝华',body:'<em>升华</em>：固态→气态，<em>吸热</em><br><em>凝华</em>：气态→固态，<em>放热</em><br>干冰（固态CO₂）升华吸热，使周围温度降低。<br>碘受热升华成紫色蒸气，遇冷凝华成碘晶体。',formula:'升华（固→气）吸热<br>凝华（气→固）放热',data:'<table><tr><td>干冰</td><td>-78.5°C 升华</td></tr><tr><td>碘</td><td>113°C 升华</td></tr></table>',tip:'点击播放观察干冰升华和碘升华凝华演示。'},
+  {label:'🔬 探索',title:'六种物态变化',body:'六种物态变化：<br><em>熔化</em>：固→液，吸热<br><em>凝固</em>：液→固，放热<br><em>汽化</em>：液→气，吸热<br><em>液化</em>：气→液，放热<br><em>升华</em>：固→气，吸热<br><em>凝华</em>：气→固，放热',formula:'',data:'<table><tr><td>过程</td><td>方向</td><td>吸/放热</td></tr><tr><td>熔化</td><td>固→液</td><td>吸热</td></tr><tr><td>凝固</td><td>液→固</td><td>放热</td></tr><tr><td>汽化</td><td>液→气</td><td>吸热</td></tr><tr><td>液化</td><td>气→液</td><td>放热</td></tr><tr><td>升华</td><td>固→气</td><td>吸热</td></tr><tr><td>凝华</td><td>气→固</td><td>放热</td></tr></table>',tip:'在六种物态变化中，吸热和放热各三种，点击箭头查看。'},
+  {label:'💡 思考',title:'自然现象中的升华和凝华',body:'生活中升华现象：<br>• 樟脑丸（萘）变小（升华）<br>• 干冰用于人工降雨（升华吸热使水蒸气液化）<br>• 雪人变小不融化（升华）<br><br>生活中凝华现象：<br>• 霜的形成（凝华）<br>• 雾凇（凝华）<br>• 冬天窗玻璃上的冰花（凝华）',formula:'',data:'',tip:'辨别自然现象属于升华还是凝华。'},
+  {label:'🎯 练习',title:'巩固知识',body:'通过配对、分类和填空三个小游戏，<br>巩固六种物态变化的名称、方向和吸放热关系。',formula:'',data:'',tip:'完成三个小游戏。'},
+  {label:'📝 测验',title:'检测你的掌握',body:'共 5 题，每题都有详细解析。答完查看得分和错题回顾。',formula:'',data:'',tip:'注意区分升华和凝华的方向和吸放热。'}
+];
+const PRACTICE_KNOWLEDGE=[
+  {label:'🔗 配对',title:'变化名称匹配',body:'将物态变化名称与现象配对',formula:'',data:'',tip:''},
+  {label:'🔍 分类',title:'自然现象判断',body:'判断属于升华还是凝华',formula:'',data:'',tip:''},
+  {label:'🔄 填空',title:'物态变化循环',body:'填写完整的物态变化循环图',formula:'',data:'',tip:''}
+];
+const QUIZ=[
+  {q:'下列现象中属于升华的是？',opts:['冰融化成水','湿衣服晾干','樟脑丸变小','水结成冰'],ans:2,explain:'樟脑丸（萘）从固态直接变成气态扩散到空气中，是升华现象。冰融化是熔化，晾干是汽化，结冰是凝固。'},
+  {q:'霜的形成属于什么物态变化？',opts:['凝固','液化','凝华','凝固'],ans:2,explain:'霜是空气中的水蒸气在温度低于0°C时直接凝华成固态的冰晶，属于凝华现象，放出热量。'},
+  {q:'干冰用于人工降雨，利用了什么原理？',opts:['干冰熔化吸热','干冰汽化吸热','干冰升华吸热','干冰凝华放热'],ans:2,explain:'干冰（固态CO₂）升华吸热，使周围温度急剧降低，空气中的水蒸气遇冷液化成小水滴，形成降雨。'},
+  {q:'冬天玻璃窗上的冰花出现在哪一侧？',opts:['外侧','内侧','两侧都有','取决于天气'],ans:1,explain:'室内温暖的水蒸气遇到冰冷的玻璃窗凝华成冰花，所以冰花出现在玻璃的内侧。'},
+  {q:'六种物态变化中，属于吸热的有几个？',opts:['2个','3个','4个','6个'],ans:1,explain:'吸热过程有3个：熔化（固→液）、汽化（液→气）、升华（固→气）。放热过程也有3个：凝固、液化、凝华。'}
 ];
 
-const CHALLENGES = [
-  { goal: '衣柜中的樟脑丸变小消失，是___现象？(0=升华,1=凝华,2=汽化)', answer: 0, unit: '', tolerance: 0 },
-  { goal: '冬天窗户玻璃上的冰花，是___现象？(0=升华,1=凝华,2=凝固)', answer: 1, unit: '', tolerance: 0 },
-  { goal: '干冰人工降雨时，干冰升华___热使水蒸气冷凝？(0=吸热,1=放热)', answer: 0, unit: '', tolerance: 0 },
-  { goal: '灯泡用久了内壁发黑，是钨丝先升华后___的结果？(0=熔化,1=凝华,2=凝固)', answer: 1, unit: '', tolerance: 0 },
-  { goal: '雪人没有融化却变小了，是___现象？(0=熔化,1=升华,2=汽化)', answer: 1, unit: '', tolerance: 0 }
+let curStep=0,stepDone=[f,f,f,f,f],thinkIdx=0,thinkLocked=false,practiceTab=0,practiceDone=[false,false,false];
+let transRevealed=[false,false,false,false,false,false];
+let matchItems=[],matchSelected=null,matchDoneCount=0,matchGameDone=false;
+let classifyItems=[],classifyIdx=0,classifyGameDone=false;
+let cycleItems=[],cycleDone=false;
+let quizIdx=0,quizAnswers=[],quizDone=false,quizLocked=false;
+function f(){return false;}
+
+function loadState(){try{const d=JSON.parse(localStorage.getItem(STORAGE_KEY)||'{}');stepDone=d.stepDone||[false,false,false,false,false];quizAnswers=d.quizAnswers||[];quizDone=d.quizDone||false;}catch(e){}}
+function saveState(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify({stepDone,quizAnswers,quizDone}));}catch(e){}}
+function goStep(n){if(n<0||n>=TOTAL_STEPS)return;curStep=n;renderStep();updateNav();}
+function allStepsDone(){return stepDone.every(Boolean);}
+
+function updateNav(){
+  const dots=document.getElementById('stepDots');dots.innerHTML='';
+  for(let i=0;i<TOTAL_STEPS;i++){const d=document.createElement('span');d.className='dot'+(stepDone[i]?' done':'')+(i===curStep?' active':'');d.style.cursor='pointer';d.onclick=function(){goStep(i);};dots.appendChild(d);}
+  const labels=document.getElementById('stepLabels');
+  labels.innerHTML=STEP_NAMES.map((n,i)=>'<span class="sl'+(stepDone[i]?' done':'')+(i===curStep?' active':'')+'" style="cursor:pointer;" onclick="goStep('+i+')">'+n+'</span>').join('');
+  const p=document.getElementById('prevBtn'),n=document.getElementById('nextBtn');
+  if(curStep===TOTAL_STEPS-1){p.style.visibility='hidden';n.style.visibility='visible';n.textContent='完成学习 🎉';n.onclick=function(){window.location.href='index.html';};n.disabled=false;}
+  else{p.style.visibility='hidden';n.style.visibility='hidden';}
+}
+function updateKnowledge(step,subTab){let k=(step===3&&subTab!==undefined)?(PRACTICE_KNOWLEDGE[subTab]||PRACTICE_KNOWLEDGE[0]):(KNOWLEDGE[step]||KNOWLEDGE[0]);document.getElementById('kpLabel').textContent=k.label;document.getElementById('kpTitle').textContent=k.title;document.getElementById('kpBody').innerHTML=k.body;const f=document.getElementById('kpFormulaSec');if(k.formula){f.style.display='';document.getElementById('kpFormula').innerHTML=k.formula;}else{f.style.display='none';}const d=document.getElementById('kpDataSec');if(k.data){d.style.display='';document.getElementById('kpData').innerHTML=k.data;}else{d.style.display='none';}}
+function renderStep(){const v=document.getElementById('stepView');updateKnowledge(curStep,curStep===3?practiceTab:undefined);switch(curStep){case 0:renderWatch(v);break;case 1:renderTry(v);break;case 2:renderThink(v);break;case 3:renderPractice(v);break;case 4:renderQuiz(v);break;}}
+
+/* STEP 0: WATCH */
+let watchPlay=false;
+function renderWatch(v){const done=stepDone[0];v.innerHTML=`<div class="watch-scene"><svg viewBox="0 0 380 310"><!-- Dry ice left --><rect x="40" y="180" width="80" height="60" rx="8" fill="rgba(200,200,200,0.15)" stroke="rgba(255,255,255,0.1)" stroke-width="1"/><text x="80" y="215" text-anchor="middle" font-size="14" fill="${watchPlay?'rgba(200,200,200,0.5)':'rgba(255,255,255,0.4)'}">🧊</text><text x="80" y="255" text-anchor="middle" font-size="11" fill="rgba(255,255,255,0.3)">干冰</text>${watchPlay?'<text x="80" y="200" text-anchor="middle" font-size="10" fill="rgba(200,200,200,0.4)" class="subl-particle">💨</text><text x="80" y="195" text-anchor="middle" font-size="10" fill="rgba(200,200,200,0.4)" class="subl-particle" style="animation-delay:0.5s;">💨</text><text x="80" y="190" text-anchor="middle" font-size="10" fill="rgba(200,200,200,0.4)" class="subl-particle" style="animation-delay:1s;">💨</text>':''}<!-- Arrow --><text x="130" y="212" font-size="16" fill="${watchPlay?'var(--accent)':'rgba(255,255,255,0.15)'}">${watchPlay?'⬆ 升华吸热':'⬆'}</text><!-- Iodine right --><rect x="210" y="180" width="100" height="60" rx="8" fill="rgba(180,100,180,0.1)" stroke="rgba(180,100,180,0.15)" stroke-width="1"/><text x="260" y="215" text-anchor="middle" font-size="14" fill="${watchPlay?'rgba(180,100,180,0.5)':'rgba(255,255,255,0.4)'}">🔮</text><text x="260" y="255" text-anchor="middle" font-size="11" fill="rgba(255,255,255,0.3)">碘</text>${watchPlay?'<text x="255" y="198" text-anchor="middle" font-size="10" fill="rgba(180,100,180,0.4)" class="subl-particle" style="animation-delay:0.2s;">💜</text><text x="265" y="193" text-anchor="middle" font-size="10" fill="rgba(180,100,180,0.4)" class="subl-particle" style="animation-delay:0.6s;">💜</text>':''}<!-- Label top --><text x="190" y="40" text-anchor="middle" font-size="14" font-weight="600" fill="${watchPlay?'var(--accent)':'rgba(255,255,255,0.3)'}">${watchPlay?'升华：固态 → 气态（吸热）':'点击播放演示'}</text><!-- Examples --><rect x="40" y="270" width="300" height="28" rx="6" fill="rgba(255,255,255,0.02)" stroke="rgba(255,255,255,0.04)" stroke-width="1"/><text x="190" y="288" text-anchor="middle" font-size="10" fill="rgba(255,255,255,0.2)">干冰升华制冷 · 碘受热升华成紫色蒸气 · 樟脑丸变小</text></svg><div class="watch-cta">${done?'<span class="watch-done">✅ 观察完成</span>':(watchPlay?'<span class="watch-hint">⏳ 升华演示中...</span>':'<button class="watch-btn" onclick="startWatch()">▶ 播放演示</button>')}${done&&!watchPlay?'<button class="watch-btn" onclick="resetWatch()" style="font-size:12px;padding:8px 20px;background:rgba(255,255,255,0.06);color:var(--text-secondary)">🔄 再看一次</button>':''}</div></div>`;}
+function startWatch(){watchPlay=true;renderWatch(document.getElementById('stepView'));setTimeout(()=>{watchPlay=false;stepDone[0]=true;saveState();renderWatch(document.getElementById('stepView'));updateNav();},4000);}
+function resetWatch(){stepDone[0]=false;watchPlay=false;saveState();renderWatch(document.getElementById('stepView'));updateNav();}
+
+/* STEP 1: TRY - Six transitions */
+function renderTry(v){const done=stepDone[1];v.innerHTML=`<div class="try-scene"><div style="font-size:14px;font-weight:600;color:var(--text);">六种物态变化</div><div class="transition-diagram"><div class="state-row"><div class="state-box solid"><div class="sb-icon">🧊</div><div class="sb-label">固态</div></div></div><div class="transition-arrow" onclick="toggleTrans(0)"><span class="ta-arrow">⬇️</span><span class="ta-label">${transRevealed[0]?'熔化（吸热）':'点击展开'}</span></div><div class="transition-arrow" onclick="toggleTrans(4)"><span class="ta-arrow">⬆️</span><span class="ta-label">${transRevealed[4]?'升华（吸热）':'点击展开'}</span></div><div class="state-row"><div class="state-box liquid"><div class="sb-icon">💧</div><div class="sb-label">液态</div></div></div><div class="transition-arrow" onclick="toggleTrans(2)"><span class="ta-arrow">⬆️</span><span class="ta-label">${transRevealed[2]?'汽化（吸热）':'点击展开'}</span></div><div class="transition-arrow" onclick="toggleTrans(3)"><span class="ta-arrow">⬇️</span><span class="ta-label">${transRevealed[3]?'液化（放热）':'点击展开'}</span></div><div class="state-row"><div class="state-box gas"><div class="sb-icon">💨</div><div class="sb-label">气态</div></div></div><div class="transition-arrow" onclick="toggleTrans(5)"><span class="ta-arrow">⬆️</span><span class="ta-label">${transRevealed[5]?'凝华（放热）':'点击展开'}</span></div><div class="transition-arrow" onclick="toggleTrans(1)"><span class="ta-arrow">⬇️</span><span class="ta-label">${transRevealed[1]?'凝固（放热）':'点击展开'}</span></div></div><div style="font-size:12px;color:var(--text-muted);text-align:center;margin-top:4px;">点击各箭头查看对应的物态变化名称和吸放热</div>${done?'':'<button class="action-btn" onclick="finishTry()" style="font-size:12px;padding:8px 20px;">👆 已了解六种变化</button>'}</div>`;}
+function toggleTrans(idx){transRevealed[idx]=true;if(!stepDone[1]){stepDone[1]=true;saveState();updateNav();}renderTry(document.getElementById('stepView'));}
+function finishTry(){if(!stepDone[1]){stepDone[1]=true;saveState();updateNav();}renderTry(document.getElementById('stepView'));}
+
+/* STEP 2: THINK */
+const THINK_QS=[
+  {q:'下列哪个现象是升华？',opts:['冰化成水','樟脑丸变小','水结成冰','露水形成'],ans:1,explain:'樟脑丸从固态直接变成气态扩散到空气中，是升华现象。冰化水是熔化，结冰是凝固，露水是液化。'},
+  {q:'冬天窗玻璃上的冰花是什么现象？',opts:['凝固','液化','凝华','凝固'],ans:2,explain:'冰花是室内温暖的水蒸气遇到冰冷的玻璃窗直接凝华成固态冰晶，属于凝华，放出热量。'},
+  {q:'干冰升华时是吸热还是放热？',opts:['吸热','放热','既不吸热也不放热','有时吸热有时放热'],ans:0,explain:'升华是吸热过程。干冰升华时从周围环境吸收大量热量，使温度降低，所以常用于制冷和人工降雨。'}
 ];
+function renderThink(v){if(thinkIdx>=THINK_QS.length&&stepDone[2]){v.innerHTML=`<div class="think-scene"><div class="game-complete">✅ 已答完</div><button class="action-btn" onclick="resetThink()" style="margin-top:12px;">🔄 重新回答</button></div>`;return;}const q=THINK_QS[thinkIdx];if(!q){stepDone[2]=true;saveState();updateNav();renderThink(v);return;}v.innerHTML=`<div class="think-scene"><div class="think-progress">${THINK_QS.map((_,i)=>'<span class="tp'+(i<thinkIdx?' done':i===thinkIdx?' active':'')+'"></span>').join('')}</div><div class="think-q">${thinkIdx+1}/${THINK_QS.length}. ${q.q}</div><div class="think-opts">${q.opts.map((o,i)=>'<div class="think-opt" onclick="thinkSelect(this,'+i+')">'+o+'</div>').join('')}</div><div class="think-feedback" id="thinkFb"></div><button class="think-next" id="thinkNext" onclick="thinkNext()">下一题 →</button></div>`;}
+function resetThink(){thinkIdx=0;thinkLocked=false;renderThink(document.getElementById('stepView'));}
+function thinkSelect(el,idx){if(thinkLocked)return;thinkLocked=true;const q=THINK_QS[thinkIdx];const opts=document.querySelectorAll('.think-opt');opts.forEach(o=>o.disabled=true);const c=idx===q.ans;if(c){el.classList.add('correct');sfxCorrect();}else{el.classList.add('wrong');opts[q.ans].classList.add('correct');sfxWrong();}const fb=document.getElementById('thinkFb');fb.textContent=(c?'✅ 正确！':'❌ 不对哦。')+' '+q.explain;fb.className='think-feedback show '+(c?'correct':'wrong');document.getElementById('thinkNext').classList.add('show');}
+function thinkNext(){thinkIdx++;thinkLocked=false;if(thinkIdx>=THINK_QS.length){stepDone[2]=true;saveState();updateNav();}renderThink(document.getElementById('stepView'));}
 
-const QUIZ_POOL = [
-  { q: '升华是指物质从什么状态直接变成什么状态？', opts: ['A. 固态→液态', 'B. 固态→气态', 'C. 液态→气态', 'D. 气态→固态'], ans: 1, explain: '升华是物质从固态直接变成气态的过程，不经过液态。升华吸热。' },
-  { q: '下列现象中属于凝华的是？', opts: ['A. 冰变成水', 'B. 湿衣服变干', 'C. 霜的形成', 'D. 水沸腾'], ans: 2, explain: '霜是空气中的水蒸气遇冷凝华形成的冰晶。凝华过程放出热量。' },
-  { q: '干冰升华时，周围会出现大量白雾，这是因为？', opts: ['A. 干冰变成白雾', 'B. 水蒸气液化', 'C. 二氧化碳液化', 'D. 空气凝结'], ans: 1, explain: '干冰升华吸热使周围温度降低，空气中的水蒸气遇冷液化成小水滴，形成白雾。' },
-  { q: '下列物态变化中，需要吸热的是？', opts: ['A. 凝华', 'B. 液化', 'C. 升华', 'D. 凝固'], ans: 2, explain: '升华（固态→气态）需要吸收热量。凝华、液化、凝固都是放热过程。' },
-  { q: '冬天冰冻的衣服变干（没有化成水），属于什么现象？', opts: ['A. 熔化', 'B. 汽化', 'C. 升华', 'D. 液化'], ans: 2, explain: '冰冻的衣服上的冰直接从固态变成水蒸气，不经过液态，属于升华现象。' }
-];
+/* STEP 3: PRACTICE */
+function renderPractice(v){const allDone=practiceDone.every(Boolean);if(allDone&&!stepDone[3]){stepDone[3]=true;saveState();updateNav();}v.innerHTML=`<div class="practice-scene"><div class="practice-tabs">${['🔗 配对名称','🔍 分类判断','🔄 填空循环'].map((n,i)=>'<span class="pt'+(practiceDone[i]?' done':'')+(i===practiceTab?' active':'')+'" onclick="switchPractice('+i+')">'+n+'</span>').join('')}</div><div class="practice-area" id="practiceArea"></div></div>`;renderPracticeTab();}
+function switchPractice(i){practiceTab=i;updateKnowledge(3,i);renderPractice(document.getElementById('stepView'));}
+function checkPracticeComplete(){if(practiceDone.every(Boolean)&&!stepDone[3]){stepDone[3]=true;saveState();updateNav();}}
+function renderPracticeTab(){const a=document.getElementById('practiceArea');if(!a)return;if(practiceTab===0)renderMatchGame(a);else if(practiceTab===1)renderClassifyGame(a);else renderCycleGame(a);}
 
-const canvas = document.getElementById('labCanvas');
-const ctx = canvas.getContext('2d');
-let animId = null, animTime = 0, isPlaying = false;
-let observeMode = 0; // 0=干冰升华, 1=碘凝华
-let exploreIdx = -1;
+/* Game 1: Match */
+function renderMatchGame(area){if(matchGameDone){area.innerHTML=`<div style="text-align:center;"><div class="game-complete">🔗 配对完成！</div><button class="action-btn" onclick="resetMatchGame()" style="margin-top:12px;">🔄 再来一次</button></div>`;return;}if(matchItems.length===0){matchItems=[{label:'🧊→💧 冰变水',match:'熔化'},{label:'💧→🧊 水变冰',match:'凝固'},{label:'💧→💨 水蒸气',match:'汽化'},{label:'💨→💧 露水',match:'液化'},{label:'🧊→💨 樟脑丸变小',match:'升华'},{label:'💨→🧊 霜',match:'凝华'}];const shuffledNames=['熔化','凝固','汽化','液化','升华','凝华'];for(let i=shuffledNames.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[shuffledNames[i],shuffledNames[j]]=[shuffledNames[j],shuffledNames[i]];}matchItems=matchItems.map((p,i)=>({...p,shuffledMatch:shuffledNames[i]}));matchDoneCount=0;}const matched=matchItems.filter(p=>p.matched).length;area.innerHTML=`<div style="width:100%;max-width:460px;text-align:center;"><div style="font-size:13px;color:var(--text-secondary);margin-bottom:8px;">将现象与物态变化名称配对</div><div style="display:flex;gap:16px;justify-content:center;"><div style="flex:1;display:flex;flex-direction:column;gap:6px;">${matchItems.map((p,i)=>'<div class="match-card'+(p.matched?' matched':(matchSelected===i?' selected':''))+'" onclick="'+(p.matched?'':'selectMatchLeft('+i+')')+'" style="font-weight:600;">'+p.label+'</div>').join('')}</div><div style="flex:1;display:flex;flex-direction:column;gap:6px;">${matchItems.map(p=>'<div class="match-card'+(p.matched?' matched':'')+'" onclick="'+(p.matched?'':'selectMatchRight(\''+p.match+'\')')+'">'+(p.matched?('✅ '+p.match):p.shuffledMatch)+'</div>').join('')}</div></div><div id="matchFb" style="margin-top:8px;font-size:13px;min-height:20px;"></div><div style="margin-top:4px;font-size:11px;color:var(--text-muted);">已匹配 ${matched}/${matchItems.length}</div></div>`;}
+function selectMatchLeft(idx){matchSelected=idx;renderMatchGame(document.getElementById('practiceArea'));}
+function selectMatchRight(name){if(matchSelected===null){const fb=document.getElementById('matchFb');if(fb)fb.textContent='👆 先点击左侧现象';return;}const p=matchItems[matchSelected];if(!p||p.matched)return;const c=p.match===name;if(c){sfxCorrect();p.matched=true;matchSelected=null;matchDoneCount=matchItems.filter(x=>x.matched).length;if(matchDoneCount>=matchItems.length){matchGameDone=true;if(!practiceDone[0]){practiceDone[0]=true;checkPracticeComplete();}}renderMatchGame(document.getElementById('practiceArea'));}else{sfxWrong();const fb=document.getElementById('matchFb');if(fb)fb.textContent='❌ 配不对，再想想！';matchSelected=null;setTimeout(()=>renderMatchGame(document.getElementById('practiceArea')),500);}}
+function resetMatchGame(){matchItems=[];matchSelected=null;matchDoneCount=0;matchGameDone=false;renderPracticeTab();}
 
-// Six state changes data
-const CHANGES = [
-  { from: '固态', to: '液态', name: '熔化', icon: '🧊→💧', color: '#FF9500', ex: '冰融化成水' },
-  { from: '液态', to: '固态', name: '凝固', icon: '💧→🧊', color: '#007AFF', ex: '水结成冰' },
-  { from: '液态', to: '气态', name: '汽化', icon: '💧→💨', color: '#34C759', ex: '水蒸发为水蒸气' },
-  { from: '气态', to: '液态', name: '液化', icon: '💨→💧', color: '#FF3B30', ex: '水蒸气液化' },
-  { from: '固态', to: '气态', name: '升华', icon: '🧊→💨', color: '#AF52DE', ex: '干冰升华' },
-  { from: '气态', to: '固态', name: '凝华', icon: '💨→🧊', color: '#FF9500', ex: '霜的形成' }
-];
-
-function roundRect(ctx, x, y, w, h, r) {
-  ctx.beginPath(); ctx.moveTo(x+r,y); ctx.lineTo(x+w-r,y); ctx.arcTo(x+w,y,x+w,y+r,r);
-  ctx.lineTo(x+w,y+h-r); ctx.arcTo(x+w,y+h,x+w-r,y+h,r); ctx.lineTo(x+r,y+h);
-  ctx.arcTo(x,y+h,x,y+h-r,r); ctx.lineTo(x,y+r); ctx.arcTo(x,y,x+r,y,r); ctx.closePath();
+/* Game 2: Classify */
+function renderClassifyGame(area){
+  if(classifyGameDone){area.innerHTML=`<div style="text-align:center;"><div class="game-complete">🔍 分类完成！</div><button class="action-btn" onclick="resetClassifyGame()" style="margin-top:12px;">🔄 再来一次</button></div>`;return;}
+  if(classifyItems.length===0){classifyItems=[{label:'霜的形成',answer:'dep'},{label:'樟脑丸变小',answer:'subl'},{label:'雾凇',answer:'dep'},{label:'干冰人工降雨',answer:'subl'},{label:'雪人变小',answer:'subl'},{label:'冰花',answer:'dep'}];}
+  if(classifyIdx>=classifyItems.length){classifyGameDone=true;if(!practiceDone[1]){practiceDone[1]=true;checkPracticeComplete();}renderClassifyGame(area);return;}
+  const remaining=classifyItems.filter((_,i)=>i>=classifyIdx);
+  area.innerHTML=`<div class="classify-scene"><div style="font-size:13px;color:var(--text-secondary);">判断是升华还是凝华</div>${remaining.map((item,idx)=>`<div class="classify-row"><span style="font-size:22px;width:30px;text-align:center;">${item.answer==='subl'?'🧊':'💨'}</span><span class="cr-label">${item.label}</span><div class="classify-btns"><button class="classify-btn" onclick="classifyChoose(${idx},'subl')">🔥 升华（吸热）</button><button class="classify-btn" onclick="classifyChoose(${idx},'dep')">❄️ 凝华（放热）</button></div></div>`).join('')}<div id="classifyFb" style="margin-top:6px;font-size:13px;min-height:20px;"></div></div>`;
 }
+function classifyChoose(idx,choice){const item=classifyItems.filter((_,i)=>i>=classifyIdx)[idx];if(!item)return;const c=choice===item.answer;if(c){sfxCorrect();classifyIdx++;setTimeout(()=>renderClassifyGame(document.getElementById('practiceArea')),400);}else{sfxWrong();const fb=document.getElementById('classifyFb');fb.innerHTML='❌ '+item.label+'是<strong>'+(item.answer==='subl'?'升华（吸热）':'凝华（放热）')+'</strong>，再试试其他！';}}
+function resetClassifyGame(){classifyItems=[];classifyIdx=0;classifyGameDone=false;renderPracticeTab();}
 
-function drawScene() {
-  const W = canvas.width, H = canvas.height;
-  ctx.clearRect(0, 0, W, H);
-  const mission = state.currentMission;
-  if (mission === 0) drawObserve(W, H);
-  else if (mission === 1) drawExplore(W, H);
-  else if (mission === 2) drawChallenge(W, H);
+/* Game 3: Cycle Fill */
+function renderCycleGame(area){if(cycleDone){area.innerHTML=`<div style="text-align:center;"><div class="game-complete">🔄 循环填空完成！</div><button class="action-btn" onclick="resetCycleGame()" style="margin-top:12px;">🔄 再来一次</button></div>`;return;}
+  if(cycleItems.length===0){cycleItems=[{icon:'🧊',label:'固态',arrow:'⬇️',answer:'熔化',dir:'固→液',done:false},{icon:'💧',label:'液态',arrow:'⬇️',answer:'凝固',dir:'液→固',done:false},{icon:'💧',label:'液态',arrow:'⬆️',answer:'汽化',dir:'液→气',done:false},{icon:'💨',label:'气态',arrow:'⬇️',answer:'液化',dir:'气→液',done:false},{icon:'🧊',label:'固态',arrow:'⬆️',answer:'升华',dir:'固→气',done:false},{icon:'💨',label:'气态',arrow:'⬆️',answer:'凝华',dir:'气→固',done:false}];}
+  const allDone=cycleItems.every(c=>c.done);
+  if(allDone&&!cycleDone){cycleDone=true;if(!practiceDone[2]){practiceDone[2]=true;checkPracticeComplete();}renderCycleGame(area);return;}
+  area.innerHTML=`<div class="cycle-scene"><div style="font-size:13px;color:var(--text-secondary);">选择正确的物态变化名称</div>${cycleItems.map((item,idx)=>`<div class="cycle-slot"><span class="cs-icon">${item.icon}</span><span class="cs-arrow">${item.arrow}</span><span class="cs-icon">${['💧','🧊','💨','💧','💨','🧊'][idx]}</span><span style="flex:1;font-size:13px;color:var(--text-muted);">(${item.dir})</span>${item.done?'<span class="cs-correct">✅ '+item.answer+'</span>':'<select onchange="cycleSelect('+idx+',this.value)"><option value="">请选择...</option><option value="熔化">熔化</option><option value="凝固">凝固</option><option value="汽化">汽化</option><option value="液化">液化</option><option value="升华">升华</option><option value="凝华">凝华</option></select>'}</div>`).join('')}</div>`;
 }
+function cycleSelect(idx,val){if(!val)return;const item=cycleItems[idx];if(!item||item.done)return;const c=val===item.answer;if(c){sfxCorrect();item.done=true;if(cycleItems.every(x=>x.done)){cycleDone=true;if(!practiceDone[2]){practiceDone[2]=true;checkPracticeComplete();}}renderCycleGame(document.getElementById('practiceArea'));}else{sfxWrong();}}
+function resetCycleGame(){cycleItems=[];cycleDone=false;renderPracticeTab();}
 
-function drawObserve(W, H) {
-  if (observeMode === 0) {
-    // Dry ice sublimation
-    ctx.fillStyle = '#e8f0f8'; ctx.fillRect(0, 0, W, H);
-    // Table
-    ctx.fillStyle = '#c8b898'; ctx.fillRect(80, H-80, W-160, 20);
-    // Dry ice block
-    ctx.fillStyle = '#141626'; ctx.strokeStyle = 'rgba(255,255,255,0.1)'; ctx.lineWidth = 2;
-    roundRect(ctx, W/2-50, H-120, 100, 50, 6); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = 'rgba(255,255,255,0.08)'; ctx.font = '12px sans-serif'; ctx.textAlign = 'center';
-    ctx.fillText('干冰 (-78.5°C)', W/2, H-95);
-    // CO2 cloud (white mist)
-    if (isPlaying) {
-      for (let i = 0; i < 20; i++) {
-        const px = W/2 - 60 + Math.sin(animTime*2 + i*1.5)*80 + (i-10)*4;
-        const py = H-135 - (animTime*1.5 + i*8) % 100;
-        const alpha = Math.max(0, 0.5 - ((animTime*1.5 + i*8) % 100) / 200);
-        ctx.fillStyle = 'rgba(220,230,240,'+alpha+')';
-        ctx.beginPath(); ctx.arc(px, py, 8+Math.sin(animTime+i)*3, 0, Math.PI*2); ctx.fill();
-      }
-    }
-    ctx.fillStyle = 'rgba(255,255,255,0.65)'; ctx.font = '13px sans-serif'; ctx.textAlign = 'center';
-    ctx.fillText('固态CO₂（干冰）→ 气态CO₂（升华吸热）', W/2, 40);
-  } else {
-    // Iodine deposition
-    ctx.fillStyle = '#f5f0e0'; ctx.fillRect(0, 0, W, H);
-    // Test tube / flask
-    ctx.fillStyle = 'rgba(200,220,240,0.3)'; ctx.strokeStyle = 'rgba(100,150,200,0.5)'; ctx.lineWidth = 2;
-    roundRect(ctx, W/2-60, 50, 120, 200, 10); ctx.fill(); ctx.stroke();
-    // Iodine crystals at bottom
-    ctx.fillStyle = '#8B5CF6';
-    for (let i = 0; i < 8; i++) {
-      const cx = W/2-40 + Math.random()*80;
-      const cy = 220 + Math.random()*20;
-      ctx.beginPath(); ctx.arc(cx, cy, 3+Math.random()*3, 0, Math.PI*2); ctx.fill();
-    }
-    ctx.fillStyle = 'rgba(255,255,255,0.65)'; ctx.font = '11px sans-serif'; ctx.textAlign = 'center';
-    ctx.fillText('碘晶体', W/2, 255);
-    // Iodine vapor (purple)
-    if (isPlaying) {
-      for (let i = 0; i < 12; i++) {
-        const vx = W/2-40 + Math.sin(animTime+i*2)*40;
-        const vy = 200 - (animTime*2 + i*15) % 160;
-        ctx.fillStyle = 'rgba(139,92,246,'+(0.4 - vy/400)+')';
-        ctx.beginPath(); ctx.arc(vx, vy, 4+Math.sin(animTime+i)*2, 0, Math.PI*2); ctx.fill();
-      }
-      // Crystals forming at top (cool area)
-      if (animTime > 2) {
-        for (let i = 0; i < 6; i++) {
-          const cx = W/2-35 + Math.sin(i*2.3)*40;
-          const cy = 65 + Math.sin(i*1.7)*15;
-          ctx.fillStyle = '#8B5CF6';
-          ctx.beginPath(); ctx.arc(cx, cy, 2+Math.sin(animTime*0.5+i)*1.5, 0, Math.PI*2); ctx.fill();
-        }
-      }
-    }
-    ctx.fillStyle = 'rgba(255,255,255,0.65)'; ctx.font = '13px sans-serif'; ctx.textAlign = 'center';
-    ctx.fillText('碘蒸气上升，遇冷→碘晶体（凝华放热）', W/2, 310);
-  }
-  // Toggle button
-  const btnW = 120, btnH = 32;
-  const startX = (W - (2*btnW + 10)) / 2;
-  ['干冰升华', '碘凝华'].forEach((m, i) => {
-    const bx = startX + i*(btnW+10);
-    ctx.fillStyle = i === observeMode ? '#AF52DE' : '#eee';
-    roundRect(ctx, bx, 10, btnW, btnH, 8); ctx.fill();
-    ctx.fillStyle = i === observeMode ? '#fff' : '#666';
-    ctx.font = '12px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText(m, bx+btnW/2, btnH/2+10);
-  });
-  ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.font = '11px sans-serif'; ctx.textAlign = 'center';
-  ctx.fillText('点击上方切换实验，点击画布播放', W/2, H - 10);
-}
+/* STEP 4: QUIZ */
+function renderQuiz(v){if(quizDone){const s=quizAnswers.filter(a=>a===true).length;v.innerHTML=`<div class="quiz-scene" style="align-items:center;"><div style="text-align:center;"><div class="quiz-result ${s>=3?'pass':'fail'}">${s>=3?'🎉 通过！':'📚 还需加油'}</div><div style="font-size:48px;font-weight:800;color:var(--text);margin:8px 0;">${s}<span style="font-size:20px;color:var(--text-muted);">/5</span></div><div class="quiz-detail">${QUIZ.map((q,i)=>'<div class="quiz-detail-item"><span class="qdi-q">Q'+(i+1)+'. '+q.q.slice(0,24)+'</span><span class="qdi-a '+(quizAnswers[i]?'right':'wrong')+'">'+(quizAnswers[i]?'✓':'✗')+'</span></div>').join('')}</div><button class="action-btn" onclick="resetQuiz()">🔄 重新测验</button></div></div>`;return;}if(quizIdx>=QUIZ.length){quizDone=true;saveState();renderQuiz(v);return;}const q=QUIZ[quizIdx];v.innerHTML=`<div class="quiz-scene"><div style="font-size:13px;color:var(--text-secondary);text-align:center;">📝 第 ${quizIdx+1}/${QUIZ.length} 题</div><div class="quiz-progress">${QUIZ.map((_,i)=>'<span class="qp'+(i<quizIdx?' correct':i===quizIdx?' active':'')+'"></span>').join('')}</div><div class="quiz-question">${q.q}</div><div class="quiz-opts">${q.opts.map((o,i)=>'<div class="quiz-opt" onclick="quizSelect(this,'+i+')">'+o+'</div>').join('')}</div><div class="quiz-explain" id="quizExplain"></div></div>`;}
+function quizSelect(el,idx){if(quizLocked)return;quizLocked=true;const q=QUIZ[quizIdx];const opts=document.querySelectorAll('.quiz-opt');opts.forEach(o=>o.disabled=true);const c=idx===q.ans;if(c){el.classList.add('correct');sfxCorrect();}else{el.classList.add('wrong');opts[q.ans].classList.add('correct');sfxWrong();}quizAnswers[quizIdx]=c;const exp=document.getElementById('quizExplain');exp.textContent=(c?'✅ ':'❌ ')+q.explain;exp.classList.add('show');saveState();setTimeout(()=>{quizNext();},2000);}
+function quizNext(){quizIdx++;quizLocked=false;if(quizIdx>=QUIZ.length){quizDone=true;saveState();updateNav();}renderQuiz(document.getElementById('stepView'));}
+function resetQuiz(){quizIdx=0;quizAnswers=[];quizDone=false;quizLocked=false;saveState();renderQuiz(document.getElementById('stepView'));updateNav();}
 
-function drawExplore(W, H) {
-  ctx.fillStyle = '#141626'; ctx.fillRect(0, 0, W, H);
-  // Title
-  ctx.fillStyle = '#ffffff'; ctx.font = '15px sans-serif'; ctx.textAlign = 'center';
-  ctx.fillText('六种物态变化', W/2, 25);
-  // Draw 6 change buttons in 2x3 grid
-  const cols = 3, rows = 2;
-  const cw = 140, ch = 48, gap = 10;
-  const startX = (W - (cols*cw + (cols-1)*gap)) / 2;
-  const startY = 45;
-  CHANGES.forEach((c, i) => {
-    const col = i % cols, row = Math.floor(i / cols);
-    const bx = startX + col*(cw+gap), by = startY + row*(ch+gap);
-    const isSelected = exploreIdx === i;
-    ctx.fillStyle = isSelected ? c.color : '#fff';
-    ctx.strokeStyle = isSelected ? c.color : '#ddd';
-    ctx.lineWidth = 2;
-    roundRect(ctx, bx, by, cw, ch, 10); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = isSelected ? '#fff' : c.color;
-    ctx.font = 'bold 14px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText(c.icon+' '+c.name, bx+cw/2, by+ch/2+2);
-  });
-  // Detail panel
-  if (exploreIdx >= 0) {
-    const c = CHANGES[exploreIdx];
-    const py = startY + 2*(ch+gap) + 10;
-    ctx.fillStyle = '#141626'; roundRect(ctx, 60, py, W-120, 80, 10); ctx.fill();
-    ctx.fillStyle = c.color; ctx.font = 'bold 14px sans-serif'; ctx.textAlign = 'center';
-    ctx.fillText(c.name+'：'+c.from+' → '+c.to, W/2, py+25);
-    ctx.fillStyle = 'rgba(255,255,255,0.65)'; ctx.font = '13px sans-serif';
-    ctx.fillText('实例：'+c.ex, W/2, py+50);
-    const heat = (exploreIdx === 0 || exploreIdx === 2 || exploreIdx === 4) ? '吸热' : '放热';
-    ctx.fillStyle = '#FF9500'; ctx.font = '12px sans-serif';
-    ctx.fillText('过程'+heat, W/2, py+70);
-  }
-  ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.font = '11px sans-serif'; ctx.textAlign = 'center';
-  ctx.fillText('点击上方按钮查看各物态变化的详情', W/2, H - 10);
-}
-
-function drawChallenge(W, H) {
-  ctx.fillStyle = '#141626'; ctx.fillRect(0, 0, W, H);
-  const ch = CHALLENGES[state.challengeIdx] || CHALLENGES[0];
-  ctx.fillStyle = '#ffffff'; ctx.font = '15px sans-serif'; ctx.textAlign = 'center';
-  const maxW = W - 40; let lines = [], line = '';
-  for (let c of ch.goal) { line += c; if (ctx.measureText(line).width > maxW && line.length > 10) { lines.push(line); line = ''; } }
-  if (line) lines.push(line);
-  let y = 50; lines.forEach(l => { ctx.fillText(l.trim(), W/2, y); y += 28; });
-  // Visual hints
-  ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.font = '13px sans-serif'; ctx.textAlign = 'center';
-  if (state.challengeIdx === 0) ctx.fillText('🧳 樟脑丸由固态直接变为气态', W/2, y+20);
-  else if (state.challengeIdx === 1) ctx.fillText('❄️ 冰花是水蒸气直接变成冰晶', W/2, y+20);
-  else if (state.challengeIdx === 2) ctx.fillText('☁️ 干冰升华 → 降温 → 水蒸气液化', W/2, y+20);
-  else if (state.challengeIdx === 3) ctx.fillText('💡 钨丝先变成钨蒸气，再附着在玻璃上', W/2, y+20);
-  else if (state.challengeIdx === 4) ctx.fillText('⛄ 雪不经熔化直接变成水蒸气', W/2, y+20);
-  ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.font = '13px sans-serif'; ctx.textAlign = 'center';
-  ctx.fillText('点击画面输入答案', W/2, H - 15);
-}
-
-function animate() {
-  if (isPlaying) animTime += 0.05;
-  drawScene();
-  animId = requestAnimationFrame(animate);
-}
-
-function switchMission(idx) {
-  state.currentMission = idx; saveState(); updateUI(); drawScene(); setKnowledge(idx);
-}
-
-function updateUI() {
-  const m = MISSIONS[state.currentMission];
-  document.getElementById('missionLabel').textContent = m.label;
-  document.getElementById('missionTitle').textContent = m.title;
-  const desc = document.getElementById('missionDesc');
-  const done = state.done.includes(state.currentMission);
-  desc.textContent = state.currentMission === 0
-    ? (done ? '✅ 已观看' : '点击画布播放，切换实验')
-    : state.currentMission === 1
-    ? (done ? '✅ 已探索' : '点击查看各物态变化')
-    : state.currentMission === 2
-    ? (done ? '🎉 闯关完成！' : `第 ${state.challengeIdx+1}/${CHALLENGES.length} 关`)
-    : (done ? '✅ 已测验' : '点击下方开始测验');
-  document.getElementById('infoDisplay').style.display = state.currentMission === 0 ? 'flex' : 'none';
-  if (state.currentMission === 0) {
-    document.getElementById('dispPhen').textContent = observeMode === 0 ? '干冰升华' : '碘凝华';
-  }
-  document.getElementById('missionTabs').innerHTML = MISSIONS.map((m,i) => {
-    const isActive = i === state.currentMission, isDone = state.done.includes(i);
-    return `<div class="${isActive?'tab active':isDone?'tab done':'tab'}" onclick="switchMission(${i})">${m.label}${isDone?'<span class="tab-check">✓</span>':''}</div>`;
-  }).join('');
-  MISSIONS.forEach((_, i) => {
-    document.getElementById('pdot'+i).className = state.done.includes(i) ? 'dot done' : i === state.currentMission ? 'dot active' : 'dot';
-  });
-  document.getElementById('challengeHud').className = state.currentMission === 2 ? 'challenge-hud show' : 'challenge-hud';
-  if (state.currentMission === 2) {
-    document.getElementById('chLevel').textContent = '第 '+(state.challengeIdx+1)+'/'+CHALLENGES.length+' 关';
-    document.getElementById('chGoal').textContent = (CHALLENGES[state.challengeIdx]?.goal||'').slice(0,30)+'...';
-  }
-  document.getElementById('quizOverlay').className = state.currentMission === 3 && state.quizIdx < QUIZ_POOL.length ? 'quiz-overlay show' : 'quiz-overlay';
-  document.querySelector('.canvas-wrap').className = state.currentMission === 3 && state.quizIdx < QUIZ_POOL.length ? 'canvas-wrap quiz-active' : 'canvas-wrap';
-
-  if (state.currentMission === 3 && state.quizIdx < QUIZ_POOL.length) showQuiz();  if (state.currentMission === 3 && state.quizIdx < QUIZ_POOL.length) showQuiz();
-}
-
-canvas.addEventListener('click', (e) => {
-  const rect = canvas.getBoundingClientRect();
-  const scaleX = canvas.width / rect.width, scaleY = canvas.height / rect.height;
-  const x = (e.clientX - rect.left) * scaleX, y = (e.clientY - rect.top) * scaleY;
-  const W = canvas.width;
-  if (state.currentMission === 0) {
-    const btnW = 120, btnH = 32, startX = (W - (2*btnW + 10)) / 2;
-    if (y >= 10 && y <= 10+btnH) {
-      if (x >= startX && x <= startX+btnW) { observeMode = 0; isPlaying = true; animTime = 0; if (!state.done.includes(0)) { state.done.push(0); saveState(); updateUI(); } }
-      if (x >= startX+btnW+10 && x <= startX+2*btnW+10) { observeMode = 1; isPlaying = true; animTime = 0; if (!state.done.includes(0)) { state.done.push(0); saveState(); updateUI(); } }
-    } else {
-      isPlaying = !isPlaying; if (isPlaying) animTime = 0;
-    }
-  } else if (state.currentMission === 1) {
-    const cols = 3, cw = 140, ch = 48, gap = 10;
-    const startX = (W - (cols*cw + (cols-1)*gap)) / 2, startY = 45;
-    for (let i = 0; i < CHANGES.length; i++) {
-      const col = i % cols, row = Math.floor(i / cols);
-      const bx = startX + col*(cw+gap), by = startY + row*(ch+gap);
-      if (x >= bx && x <= bx+cw && y >= by && y <= by+ch) {
-        exploreIdx = i;
-        if (!state.done.includes(1)) { state.done.push(1); saveState(); }
-        updateUI(); return;
-      }
-    }
-  } else if (state.currentMission === 2) {
-    if (state.done.includes(2)) return;
-    const ch = CHALLENGES[state.challengeIdx]; if (!ch) return;
-    const userInput = prompt('输入答案（数字）:', ''); if (userInput === null) return;
-    const num = parseFloat(userInput); if (isNaN(num)) return;
-    if (Math.abs(num - ch.answer) <= ch.tolerance) {
-      state.challengeIdx++;
-      if (state.challengeIdx >= CHALLENGES.length) { if (!state.done.includes(2)) state.done.push(2); alert('恭喜通关！'); }
-      else alert('回答正确！继续下一关');
-      saveState(); updateUI();
-    } else alert('答案不对，再想想！');
-  }
-});
-
-function resetChallenges() {
-  state.challengeIdx = 0; const idx = state.done.indexOf(2); if(idx>=0) state.done.splice(idx,1);
-  saveState(); updateUI();
-}
-function showQuiz() {
-  if (state.quizIdx >= QUIZ_POOL.length) { if(!state.done.includes(3)){state.done.push(3);saveState();} updateUI(); return; }
-  const q = QUIZ_POOL[state.quizIdx];
-  document.getElementById('quizQ').textContent = (state.quizIdx+1)+'. '+q.q;
-  document.getElementById('quizOptions').innerHTML = q.opts.map((o,i)=>'<div class="quiz-opt" onclick="selectQuiz('+i+')">'+o+'</div>').join('');
-  document.getElementById('quizResult').textContent = '';
-  document.getElementById('quizNext').style.display = 'none';
-  document.getElementById('quizOverlay').className = 'quiz-overlay show';
-  document.querySelector('.canvas-wrap').className = state.currentMission === 3 && state.quizIdx < QUIZ_POOL.length ? 'canvas-wrap quiz-active' : 'canvas-wrap';
-}
-function selectQuiz(idx) {
-  const q = QUIZ_POOL[state.quizIdx];
-  document.querySelectorAll('.quiz-opt').forEach((el,i)=>{ el.style.pointerEvents='none'; if(i===q.ans) el.className='quiz-opt correct'; else if(i===idx&&idx!==q.ans) el.className='quiz-opt wrong'; });
-  document.getElementById('quizResult').textContent = idx===q.ans ? '正确！'+q.explain : '正确答案是 '+q.opts[q.ans]+'。'+q.explain;
-  document.getElementById('quizNext').style.display = 'block';
-}
-function nextQuiz() { state.quizIdx++; saveState(); showQuiz(); }
-
-// ══════════════════════════════════════════
-// KNOWLEDGE
-// ══════════════════════════════════════════
-const KNOWLEDGE = {
-  0: {
-    title: '💡 认识升华和凝华',
-    body: '<em>升华</em>：物质从固态<em>直接</em>变成气态，不经过液态（如干冰升华、冰冻衣服变干）\n\n' +
-         '<em>凝华</em>：物质从气态<em>直接</em>变成固态，不经过液态（如霜的形成、窗花）\n\n' +
-         '升华<em>吸热</em>，凝华<em>放热</em>。'
-  },
-  1: {
-    title: '💡 物态变化的吸热与放热',
-    body: '六种物态变化的吸放热规律：\n\n' +
-         '<em>吸热</em>（固态→液态→气态）：\n' +
-         '熔化（吸热）→ 汽化（吸热）→ 升华（吸热）\n\n' +
-         '<em>放热</em>（气态→液态→固态）：\n' +
-         '液化（放热）→ 凝固（放热）→ 凝华（放热）\n\n' +
-         '记忆口诀："<em>熔汽升，吸吸吸；液凝凝，放放放</em>"'
-  },
-  2: {
-    title: '💡 自然现象中的升华与凝华',
-    body: '生活中的升华和凝华现象：\n\n' +
-         '<em>升华</em>实例：\n' +
-         '• 干冰（固态CO₂）升华吸热 → 人工降雨、舞台烟雾\n' +
-         '• 樟脑丸变小消失\n' +
-         '• 雪人没有融化却变小\n' +
-         '• 冰冻衣服变干\n\n' +
-         '<em>凝华</em>实例：\n' +
-         '• 霜的形成\n' +
-         '• 冬天窗户上的冰花\n' +
-         '• 灯泡内壁发黑（钨丝先升华后凝华）'
-  },
-  3: {
-    title: '💡 检测你的掌握',
-    body: '通过几道选择题来检验你是否理解了升华和凝华。\n\n' +
-         '关键点：<em>固态↔气态直接转变</em>、<em>升华吸热凝华放热</em>、<em>区分六种物态变化</em>。'
-  }
-};
-
-function toggleKnowledge() {
-  const box = document.getElementById('knowledgeBox');
-  const toggle = document.getElementById('kbToggle');
-  box.classList.toggle('collapsed');
-  toggle.classList.toggle('open');
-}
-
-function setKnowledge(idx) {
-  const k = KNOWLEDGE[idx];
-  if (k) {
-    document.getElementById('kbTitle').textContent = k.title;
-    document.getElementById('kbBody').innerHTML = k.body.replace(/\n/g, '<br>');
-    const box = document.getElementById('knowledgeBox');
-    if (box.classList.contains('collapsed')) {
-      box.classList.remove('collapsed');
-      document.getElementById('kbToggle').classList.add('open');
-    }
-  }
-}
-
-switchMission(state.currentMission);
-animate();
-
-function closeQuiz() { switchMission(0); }
+loadState();const firstIncomplete=stepDone.indexOf(false);curStep=firstIncomplete>=0?firstIncomplete:0;
+renderStep();updateNav();
 </script>
 </body>
 </html>

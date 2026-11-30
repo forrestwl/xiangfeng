@@ -2,1030 +2,1011 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>物理实验室 · 光的反射</title>
 <style>
-/* NB_LAB */
+/* ═══════════════════════════════════════
+   THEME & BASE
+   ═══════════════════════════════════════ */
+:root {
+  --bg: linear-gradient(135deg, #0c0e1a, #0a1630 30%, #0d1b2a 60%, #0a0e1a 100%);
+  --surface: rgba(255,255,255,0.04);
+  --surface-hover: rgba(255,255,255,0.07);
+  --border: rgba(255,255,255,0.06);
+  --border-active: rgba(0,122,255,0.3);
+  --text: #fff;
+  --text-secondary: rgba(255,255,255,0.45);
+  --text-muted: rgba(255,255,255,0.25);
+  --accent: #007AFF;
+  --accent-glow: rgba(0,122,255,0.2);
+  --success: #34C759;
+  --error: #FF3B30;
+  --radius: 14px;
+  --radius-sm: 8px;
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Helvetica Neue", sans-serif;
+}
 
-  body {
-    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Helvetica Neue", sans-serif;
-    min-height: 100dvh;
-    background: linear-gradient(135deg, #0c0e1a 0%, #1a1e3a 30%, #0d1b2a 60%, #0a0e1a 100%) !important;
-    display: flex; justify-content: center; align-items: center; margin: 0; position: relative;
-  }
-  body::before {
-    content: ''; position: fixed; top: -50%; left: -50%; width: 200%; height: 200%;
-    background: radial-gradient(ellipse at 20% 50%, rgba(0,122,255,0.08) 0%, transparent 50%),
-                radial-gradient(ellipse at 80% 20%, rgba(0,122,255,0.05) 0%, transparent 50%);
-    pointer-events: none; z-index: 0;
-  }
+* { margin: 0; padding: 0; box-sizing: border-box; }
 
-  /* COMPACT_V5 - balanced layout */
-  .app { height: 100dvh !important; max-height: 100dvh !important; }
-  .top-bar { padding: 6px 12px !important; min-height: 34px !important; }
-  .top-bar h1 { font-size: 12px !important; }
-  .top-bar .back { font-size: 14px !important; }
-  .top-bar .progress-dots .dot { width: 6px !important; height: 6px !important; }
-  .main-area { padding: 6px !important; gap: 6px !important; flex: 1 !important; min-height: 0 !important; overflow: hidden !important; }
-  .canvas-wrap { flex: 1 !important; min-height: 200px !important; max-height: none !important; overflow: hidden !important; position: relative !important; }
-  .canvas-wrap canvas { width: 100% !important; height: 100% !important; display: block !important; }
-.canvas-wrap.quiz-active { flex-shrink: 1 !important; min-height: 55dvh !important; max-height: 75dvh !important; }
-  .canvas-wrap.quiz-active canvas { display: none !important; }
-  .info-panel { padding: 4px 10px !important; flex-shrink: 0 !important; min-height: 50px !important; max-height: 30dvh !important; overflow-y: auto !important; }
-  .info-panel .mission-label { font-size: 9px !important; line-height: 14px !important; }
-  .info-panel .mission-title { font-size: 12px !important; line-height: 16px !important; margin: 0 !important; }
-  .info-panel .mission-desc { font-size: 11px !important; line-height: 15px !important; }
-  .info-panel .mission-desc button { padding: 3px 10px !important; font-size: 10px !important; border-radius: 6px !important; }
-  .info-panel .data-display, .info-panel .speed-display,
-  .info-panel .noise-display, .info-panel .sonar-display,
-  .info-panel .wave-controls, .info-panel .angle-display { margin-top: 2px !important; padding-top: 2px !important; gap: 6px !important; }
-  .info-panel .data-item, .info-panel .speed-item,
-  .info-panel .noise-item, .info-panel .sonar-item { font-size: 10px !important; }
-  .info-panel .data-item .value, .info-panel .speed-item .value { font-size: 12px !important; }
-  .info-panel .wave-controls input[type=range] { width: 60px !important; }
-  .mission-tabs { padding: 2px 8px 6px !important; flex-shrink: 0 !important; }
-  .mission-tabs .tab { padding: 5px 4px !important; font-size: 11px !important; border-radius: 6px !important; }
-  .mission-tabs .tab .tab-check { font-size: 9px !important; margin-top: 1px !important; }
-  .knowledge-box { padding: 3px 8px !important; }
-  .knowledge-box .kb-title { font-size: 9px !important; }
-  .knowledge-box .kb-body { font-size: 10px !important; line-height: 1.3 !important; }
-  .challenge-hud { padding: 4px 8px !important; font-size: 10px !important; top: 8px !important; right: 8px !important; }
-  .challenge-hud .ch-restart { padding: 2px 8px !important; font-size: 10px !important; }
-  .mode-toggle { padding: 3px 8px !important; font-size: 9px !important; top: 8px !important; left: 8px !important; }
-  .noise-btn, .timbre-btn, .app-btn, .lens-btn { padding: 4px 10px !important; font-size: 10px !important; }
+body {
+  font-family: var(--font);
+  min-height: 100dvh;
+  background: var(--bg);
+  display: flex; justify-content: center; align-items: center;
+  padding: 16px; position: relative;
+}
+body::before {
+  content: ''; position: fixed; top: -50%; left: -50%; width: 200%; height: 200%;
+  background: radial-gradient(ellipse at 20% 50%, rgba(0,122,255,0.06) 0%, transparent 50%),
+              radial-gradient(ellipse at 80% 20%, rgba(79,172,254,0.04) 0%, transparent 50%);
+  pointer-events: none; z-index: 0;
+}
 
-  .top-bar { padding: 6px 12px !important; min-height: 36px !important; }
-  .top-bar h1 { font-size: 12px !important; }
-  .top-bar .back { font-size: 14px !important; line-height: 20px !important; }
-  .top-bar .progress-dots .dot { width: 6px !important; height: 6px !important; }
-  .main-area { padding: 4px !important; gap: 4px !important; flex: 1 !important; min-height: 0 !important; }
-  .canvas-wrap { flex-shrink: 0 !important; }
-.info-panel { padding: 4px 8px !important; flex: 1 !important; min-height: 30px !important; overflow-y: auto !important; }
-  .info-panel .mission-label { font-size: 9px !important; line-height: 14px !important; }
-  .info-panel .mission-title { font-size: 12px !important; line-height: 16px !important; margin: 0 !important; }
-  .info-panel .mission-desc { font-size: 11px !important; line-height: 15px !important; }
-  .info-panel .mission-desc button { padding: 3px 10px !important; font-size: 10px !important; border-radius: 6px !important; }
-  .info-panel .data-display, .info-panel .speed-display,
-  .info-panel .noise-display, .info-panel .sonar-display,
-  .info-panel .wave-controls, .info-panel .angle-display { margin-top: 3px !important; padding-top: 3px !important; gap: 6px !important; }
-  .info-panel .data-item, .info-panel .speed-item,
-  .info-panel .noise-item, .info-panel .sonar-item { font-size: 10px !important; }
-  .info-panel .data-item .value, .info-panel .speed-item .value { font-size: 12px !important; }
-  .info-panel .wave-controls input[type=range] { width: 60px !important; }
-  .mission-tabs { padding: 1px 6px 4px !important; flex-shrink: 0 !important; }
-  .mission-tabs .tab { padding: 4px 3px !important; font-size: 10px !important; border-radius: 6px !important; }
-  .mission-tabs .tab .tab-check { font-size: 9px !important; margin-top: 1px !important; }
-  .knowledge-box { padding: 3px 8px !important; }
-  .knowledge-box .kb-title { font-size: 9px !important; }
-  .challenge-hud { padding: 4px 8px !important; font-size: 10px !important; top: 8px !important; right: 8px !important; }
-  .challenge-hud .ch-restart { padding: 2px 8px !important; font-size: 10px !important; }
-  .mode-toggle { padding: 3px 8px !important; font-size: 9px !important; top: 8px !important; left: 8px !important; }
-  .noise-btn, .timbre-btn, .app-btn, .lens-btn { padding: 4px 10px !important; font-size: 10px !important; }
+/* ═══════════════════════════════════════
+   APP CONTAINER
+   ═══════════════════════════════════════ */
+.app {
+  width: 880px; max-width: 100vw; height: 94dvh; max-height: 740px;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 20px; backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
+  display: flex; flex-direction: column; overflow: hidden;
+  position: relative; z-index: 1;
+}
 
-  .app { background: rgba(255,255,255,0.04) !important; border: 1px solid rgba(255,255,255,0.06) !important; backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); position: relative; z-index: 1; }
-  .top-bar { background: rgba(255,255,255,0.03) !important; border-bottom: 1px solid rgba(255,255,255,0.06) !important; }
-  .top-bar h1, .top-bar h2 { color: #fff !important; }
-  .top-bar .back { color: rgba(255,255,255,0.5) !important; }
-  .top-bar .back:hover { color: #fff !important; }
-  .top-bar .progress-dots .dot { background: rgba(255,255,255,0.1) !important; }
-  .top-bar .progress-dots .dot.active { background: #007AFF !important; }
-  .top-bar .progress-dots .dot.done { background: #34C759 !important; }
-  .canvas-wrap { background: rgba(10,12,26,0.6) !important; border-color: rgba(255,255,255,0.06) !important; }
-  .canvas-wrap canvas { filter: brightness(1.05) contrast(1.05); }
-  .info-panel { background: rgba(255,255,255,0.03) !important; border-color: rgba(255,255,255,0.06) !important; }
-  .info-panel .mission-label, .card .num { color: #007AFF !important; }
-  .info-panel .mission-title, .card h3, .hero h1, .top-bar h1 { color: #fff !important; }
-  .info-panel .mission-desc, p, .card p, .hero p { color: rgba(255,255,255,0.4) !important; }
-  .info-panel .mission-desc button, .card .status.new, .tab.active { background: #007AFF !important; color: #fff !important; border: none !important; }
-  .mission-tabs .tab { background: rgba(255,255,255,0.03) !important; border-color: rgba(255,255,255,0.08) !important; color: rgba(255,255,255,0.3) !important; }
-  .mission-tabs .tab:hover { border-color: #007AFF !important; color: #007AFF !important; }
-  .mission-tabs .tab.active { background: #007AFF !important; color: #fff !important; border-color: #007AFF !important; }
-  .mission-tabs .tab.done { border-color: #34C759 !important; color: #34C759 !important; }
-  .challenge-hud, .mode-toggle { background: rgba(0,0,0,0.5) !important; backdrop-filter: blur(10px) !important; }
+/* ═══ TOP BAR ═══ */
+.top-bar {
+  display: flex; align-items: center; padding: 10px 16px;
+  background: rgba(255,255,255,0.03); border-bottom: 1px solid var(--border);
+  flex-shrink: 0; gap: 10px;
+}
+.top-bar .back {
+  font-size: 18px; cursor: pointer; opacity: 0.5; text-decoration: none; color: var(--text-secondary);
+  transition: opacity .2s; line-height: 1;
+}
+.top-bar .back:hover { opacity: 1; color: var(--text); }
+.top-bar h1 { font-size: 14px; font-weight: 600; color: var(--text); flex: 1; }
+.top-bar .step-dots { display: flex; gap: 6px; }
+.top-bar .step-dots .dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: rgba(255,255,255,0.1); transition: all .3s; cursor: default;
+}
+.top-bar .step-dots .dot.active { background: var(--accent); box-shadow: 0 0 8px var(--accent-glow); }
+.top-bar .step-dots .dot.done { background: var(--success); }
 
-  .knowledge-box { background: rgba(0,122,255,0.08) !important; border-left-color: #007AFF !important; }
-  .knowledge-box .kb-title, .knowledge-box .kb-toggle { color: #007AFF !important; }
-  .knowledge-box .kb-body, .card p, .hero p { color: rgba(255,255,255,0.7) !important; }
-  .knowledge-box .kb-body em { color: #007AFF !important; }
-  .knowledge-box .kb-formula { background: rgba(255,255,255,0.06) !important; border-color: rgba(255,255,255,0.1) !important; color: #fff !important; }
-  .card { background: rgba(255,255,255,0.04) !important; border: 1px solid rgba(255,255,255,0.06) !important; backdrop-filter: blur(20px) !important; color: #fff !important; }
-  .card:hover { border-color: #007AFF !important; transform: translateY(-2px); }
-  .card .status.done { background: rgba(52,199,89,0.12) !important; color: #34C759 !important; border: 1px solid rgba(52,199,89,0.15) !important; }
-  .card .status.new { background: rgba(0,122,255,0.1) !important; color: #007AFF !important; border: 1px solid rgba(0,122,255,0.15) !important; }
-  .card .status.partial { background: rgba(255,255,255,0.05) !important; color: rgba(255,255,255,0.4) !important; border: 1px solid rgba(255,255,255,0.08) !important; }
-  .hero .progress-module, .module-progress { color: #007AFF !important; background: rgba(0,122,255,0.1) !important; border: 1px solid rgba(0,122,255,0.15) !important; }
+/* ═══ BODY AREA ═══ */
+.body-area {
+  flex: 1; display: flex; overflow: hidden; min-height: 0;
+}
 
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-  body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", sans-serif; background: #f5f5f7; color: #1d1d1f; height: 100dvh; display: flex; justify-content: center; align-items: center; margin: 0; }
+/* ═══ KNOWLEDGE PANEL (left) — no tip section ═══ */
+.knowledge-panel {
+  width: 200px; flex-shrink: 0; padding: 16px;
+  background: rgba(255,255,255,0.015);
+  border-right: 1px solid var(--border);
+  display: flex; flex-direction: column; gap: 12px;
+  overflow-y: auto;
+  transition: opacity .3s;
+}
+.knowledge-panel::-webkit-scrollbar { width: 3px; }
+.knowledge-panel::-webkit-scrollbar-thumb { background: rgba(255,255,255,.08); border-radius: 2px; }
+.kp-section { }
+.kp-label { font-size: 10px; font-weight: 600; color: var(--accent); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 4px; }
+.kp-title { font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+.kp-body { font-size: 12.5px; color: var(--text-secondary); line-height: 1.6; }
+.kp-body em { color: var(--accent); font-style: normal; }
+.kp-formula {
+  margin-top: 6px; padding: 8px 10px; border-radius: var(--radius-sm);
+  background: rgba(0,122,255,0.06); border: 1px solid rgba(0,122,255,0.12);
+  font-size: 13px; color: var(--accent); font-family: "SF Mono", Menlo, monospace; text-align: center;
+}
+.kp-data { margin-top: 6px; }
+.kp-data table { width: 100%; border-collapse: collapse; font-size: 11px; }
+.kp-data td { padding: 3px 4px; color: var(--text-secondary); border-bottom: 1px solid rgba(255,255,255,0.04); }
+.kp-data td:last-child { text-align: right; color: var(--text); font-weight: 500; }
 
-  .app { width: 820px; max-width: 96vw; height: 100dvh; max-height: 100dvh; background: #fff; border-radius: 20px; box-shadow: 0 20px 60px rgba(0,0,0,0.08); display: flex; flex-direction: column; overflow: hidden; }
-  .top-bar { display: flex; align-items: center; padding: 14px 20px; flex-shrink: 0; background: #fafafa; border-bottom: 1px solid #e8e8ed; }
-  .top-bar .back { font-size: 20px; cursor: pointer; opacity: 0.6; }
-  .top-bar .back:hover { opacity: 1; }
-  .top-bar h1 { font-size: 15px; font-weight: 600; margin-left: 10px; flex:1; }
-  .top-bar .progress-dots { font-size: 13px; color: #86868b; display: flex; gap: 6px; align-items: center; }
-  .top-bar .progress-dots .dot { width: 8px; height: 8px; border-radius: 50%; background: #e8e8ed; }
-  .top-bar .progress-dots .dot.active { background: #007AFF; }
-  .top-bar .progress-dots .dot.done { background: #34C759; }
+/* ═══ MAIN CONTENT (right) ═══ */
+.main-content {
+  flex: 1; display: flex; align-items: center; justify-content: center;
+  padding: 20px; overflow: auto; min-height: 0;
+  position: relative;
+}
+.main-content > .step-view {
+  width: 100%; height: 100%; display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  animation: fadeUp .35s ease;
+}
+@keyframes fadeUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
 
-  .main-area { padding: 10px; flex: 1; display: flex; flex-direction: column; overflow: hidden; gap: 8px; }
-  .canvas-wrap { position: relative; background: #fff; border-radius: 14px; border: 1px solid #e8e8ed; overflow: hidden; flex-shrink: 0; }
-  .canvas-wrap canvas { display: block; width: 100%; height: auto; cursor: grab; touch-action: none; }
-  .canvas-wrap canvas:active { cursor: grabbing; }
+/* ═══ NAV BAR (bottom) ═══ */
+.nav-bar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 16px; border-top: 1px solid var(--border);
+  flex-shrink: 0; gap: 12px;
+}
+.nav-bar .step-labels { display: flex; gap: 2px; }
+.nav-bar .step-labels .sl {
+  font-size: 10px; font-weight: 500; color: var(--text-muted);
+  padding: 4px 8px; border-radius: 20px; transition: all .3s;
+  white-space: nowrap;
+}
+.nav-bar .step-labels .sl.active { color: var(--text); background: rgba(0,122,255,0.12); }
+.nav-bar .step-labels .sl.done { color: var(--success); }
+.nav-btn {
+  padding: 7px 18px; border: 1px solid var(--border); border-radius: var(--radius-sm);
+  background: transparent; color: var(--text-secondary); font-size: 12px; font-weight: 500;
+  cursor: pointer; transition: all .2s; white-space: nowrap;
+}
+.nav-btn:hover { background: var(--surface-hover); color: var(--text); }
+.nav-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+.nav-btn.primary {
+  background: linear-gradient(135deg, var(--accent), #0066CC);
+  color: #fff; border: none; font-weight: 600;
+}
+.nav-btn.primary:hover { box-shadow: 0 4px 16px var(--accent-glow); transform: translateY(-1px); }
+.nav-btn.primary:disabled { opacity: 0.4; box-shadow: none; transform: none; }
 
-  .info-panel { background: #fafafa; border-radius: 14px; border: 1px solid #e8e8ed; padding: 10px 16px; overflow-y: auto; min-height: 0; }
-  .info-panel .mission-label { font-size: 11px; font-weight: 600; color: #007AFF; letter-spacing: 0.5px; text-transform: uppercase; }
-  .info-panel .mission-title { font-size: 15px; font-weight: 600; margin: 0 0 2px; }
-  .info-panel .mission-desc { font-size: 13px; color: #86868b; line-height: 1.4; }
-  .info-panel .angle-display { display: flex; gap: 16px; margin-top: 6px; padding-top: 6px; border-top: 1px solid #e8e8ed; }
-  .info-panel .angle-item { font-size: 12px; }
-  .info-panel .angle-item .label { color: #86868b; }
-  .info-panel .angle-item .value { font-weight: 600; font-size: 15px; }
-  .info-panel .angle-item .value.incident { color: #FF9500; }
-  .info-panel .angle-item .value.reflected { color: #007AFF; }
-  .info-panel .angle-item .value.equal { color: #34C759; font-weight: 700; }
+/* ═══════════════════════════════════════
+   STEP 0: WATCH (Reflection Animation)
+   ═══════════════════════════════════════ */
+.watch-scene {
+  position: relative; width: 100%; height: 100%;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+}
+.watch-scene svg { width: 100%; max-width: 420px; height: auto; }
+.watch-cta {
+  margin-top: 8px; display: flex; flex-direction: column; align-items: center; gap: 8px;
+}
+.watch-btn {
+  padding: 12px 36px; border: none; border-radius: 12px;
+  background: linear-gradient(135deg, var(--accent), #0066CC);
+  color: #fff; font-size: 15px; font-weight: 600; cursor: pointer;
+  transition: all .25s; font-family: var(--font);
+}
+.watch-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 24px var(--accent-glow); }
+.watch-btn:disabled { opacity: 0.4; transform: none; box-shadow: none; cursor: default; }
+.watch-done { font-size: 14px; color: var(--success); font-weight: 600; animation: fadeUp .3s ease; }
+.watch-hint { font-size: 12px; color: var(--text-muted); }
+@keyframes rayGlow {
+  0%, 100% { stroke-opacity: 0.4; }
+  50% { stroke-opacity: 1; }
+}
+.ray-glow { animation: rayGlow 0.8s ease-in-out infinite; }
+@keyframes arcPulse {
+  0%, 100% { stroke-opacity: 0.2; }
+  50% { stroke-opacity: 0.7; }
+}
+.arc-pulse { animation: arcPulse 1s ease-in-out infinite; }
 
-  .mission-tabs { display: flex; gap: 4px; padding: 2px 10px 8px; flex-shrink: 0; }
-  .mission-tabs .tab { flex: 1; padding: 8px 4px; border-radius: 8px; border: 1px solid #e8e8ed; background: #fff; text-align: center; cursor: pointer; font-size: 12px; font-weight: 500; color: #86868b; transition: all 0.2s; }
-  .mission-tabs .tab:hover { border-color: #007AFF; color: #007AFF; }
-  .mission-tabs .tab.active { background: #007AFF; color: #fff; border-color: #007AFF; }
-  .mission-tabs .tab.done { border-color: #34C759; color: #34C759; }
-  .mission-tabs .tab .tab-check { font-size: 11px; display: block; margin-top: 2px; }
+/* ═══ STEP 1: TRY (Interactive Reflection) ═══ */
+.try-scene {
+  width: 100%; display: flex; flex-direction: column; align-items: center; gap: 10px;
+}
+.try-angle-display {
+  display: flex; gap: 16px; justify-content: center; width: 100%; max-width: 380px;
+}
+.try-angle-item {
+  padding: 6px 14px; border-radius: var(--radius-sm);
+  text-align: center; font-size: 12px; font-weight: 600;
+  background: rgba(255,255,255,0.03); border: 1px solid var(--border);
+  flex: 1;
+}
+.try-angle-item .angle-label { font-size: 10px; color: var(--text-muted); display: block; }
+.try-angle-item .val { font-size: 20px; color: var(--accent); display: block; margin-top: 2px; }
+.try-slider-row {
+  display: flex; align-items: center; gap: 10px;
+  width: 100%; max-width: 380px;
+}
+.try-slider-row label { font-size: 11px; color: var(--text-secondary); white-space: nowrap; width: 60px; }
+.try-slider-row input[type=range] {
+  flex: 1; height: 4px; -webkit-appearance: none; appearance: none;
+  background: rgba(255,255,255,0.1); border-radius: 2px; outline: none;
+}
+.try-slider-row input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%;
+  background: var(--accent); cursor: pointer; border: none;
+  box-shadow: 0 0 8px var(--accent-glow);
+}
+.try-slider-row .val { font-size: 14px; font-weight: 600; color: var(--text); width: 36px; text-align: right; }
+.try-confirm {
+  padding: 8px 20px; border: none; border-radius: var(--radius-sm);
+  background: var(--accent); color: #fff; font-size: 12px; font-weight: 600;
+  cursor: pointer; transition: all .2s; font-family: var(--font);
+}
+.try-confirm:hover { transform: translateY(-1px); box-shadow: 0 4px 16px var(--accent-glow); }
+.try-hint {
+  width: 100%; margin-top: 4px; padding: 8px 12px;
+  background: rgba(255,255,255,0.04); border-radius: 8px;
+  font-size: 13px; color: var(--text-secondary); text-align: center;
+}
 
-  /* Challenge overlay */
-  .challenge-hud { position: absolute; top: 12px; right: 12px; background: rgba(0,0,0,0.7); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-radius: 10px; padding: 8px 14px; color: #fff; font-size: 13px; display: none; }
-  .challenge-hud.show { display: block; }
-  .challenge-hud .ch-level { font-weight: 600; margin-bottom: 2px; }
-  .challenge-hud .ch-goal { color: #aaa; font-size: 12px; }
-  .challenge-hud .ch-restart { margin-top: 6px; padding: 4px 10px; background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.25); border-radius: 6px; color: #fff; font-size: 11px; cursor: pointer; }
+/* ═══ STEP 2: THINK ═══ */
+.think-scene {
+  width: 100%; max-width: 440px; display: flex; flex-direction: column; gap: 16px;
+}
+.think-progress {
+  display: flex; gap: 6px; justify-content: center;
+}
+.think-progress .tp {
+  width: 40px; height: 3px; border-radius: 2px; background: rgba(255,255,255,0.08); transition: all .3s;
+}
+.think-progress .tp.active { background: var(--accent); }
+.think-progress .tp.done { background: var(--success); }
+.think-progress .tp.wrong { background: var(--error); }
+.think-q { font-size: 16px; font-weight: 600; color: var(--text); text-align: center; margin-bottom: 4px; }
+.think-opts { display: flex; flex-direction: column; gap: 8px; }
+.think-opt {
+  padding: 12px 16px; border-radius: var(--radius-sm); cursor: pointer;
+  background: var(--surface); border: 1px solid var(--border);
+  color: var(--text-secondary); font-size: 14px;
+  transition: all .2s; text-align: left;
+}
+.think-opt:hover { border-color: var(--border-active); background: rgba(0,122,255,0.04); color: var(--text); }
+.think-opt.correct { border-color: var(--success) !important; background: rgba(52,199,89,0.08) !important; color: var(--success) !important; }
+.think-opt.wrong { border-color: var(--error) !important; background: rgba(255,59,48,0.06) !important; color: var(--error) !important; }
+.think-opt:disabled { cursor: default; }
+.think-feedback {
+  padding: 10px 14px; border-radius: var(--radius-sm);
+  font-size: 12px; line-height: 1.5; display: none;
+  animation: fadeUp .2s ease;
+}
+.think-feedback.show { display: block; }
+.think-feedback.correct { background: rgba(52,199,89,0.06); border: 1px solid rgba(52,199,89,0.12); color: var(--success); }
+.think-feedback.wrong { background: rgba(255,59,48,0.06); border: 1px solid rgba(255,59,48,0.12); color: var(--error); }
+.think-next {
+  align-self: center; padding: 8px 24px; border: none; border-radius: var(--radius-sm);
+  background: var(--accent); color: #fff; font-size: 13px; font-weight: 600;
+  cursor: pointer; display: none; font-family: var(--font);
+}
+.think-next.show { display: block; }
 
-  /* Success toast */
-  .toast { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(0.8); background: rgba(0,0,0,0.8); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border-radius: 16px; padding: 20px 32px; color: #fff; text-align: center; opacity: 0; pointer-events: none; transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); }
-  .toast.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-  .toast .toast-icon { font-size: 40px; }
-  .toast .toast-text { font-size: 17px; font-weight: 600; margin-top: 6px; }
-  .toast .toast-sub { font-size: 13px; color: #aaa; margin-top: 3px; }
+/* ═══ STEP 3: PRACTICE (Mini-games) ═══ */
+.practice-scene {
+  width: 100%; display: flex; flex-direction: column; gap: 12px;
+  align-items: center;
+}
+.practice-tabs {
+  display: flex; gap: 6px;
+}
+.practice-tabs .pt {
+  padding: 6px 14px; border-radius: 20px; font-size: 11px; font-weight: 500;
+  cursor: pointer; transition: all .2s;
+  background: var(--surface); border: 1px solid var(--border); color: var(--text-muted);
+}
+.practice-tabs .pt.active { background: rgba(0,122,255,0.1); border-color: rgba(0,122,255,0.2); color: var(--accent); }
+.practice-tabs .pt.done { color: var(--success); border-color: rgba(52,199,89,0.2); }
+.practice-area {
+  flex: 1; width: 100%; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 12px;
+  position: relative;
+}
 
-  /* Quiz overlay */
-  .quiz-overlay { position: absolute; inset: 0; background: rgba(255,255,255,0.85); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); display: none; flex-direction: column; align-items: center; justify-content: center; padding: 30px; z-index: 10; }
-  .quiz-overlay.show { display: flex; background: rgba(10,12,26,0.92) !important; backdrop-filter: blur(20px) !important; -webkit-backdrop-filter: blur(20px) !important; }
-  .quiz-overlay .quiz-q { font-size: 18px; font-weight: 600; text-align: center; max-width: 480px; margin-bottom: 20px; line-height: 1.5; }
-  .quiz-overlay .quiz-options { display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: 400px; }
-  .quiz-overlay .quiz-opt { padding: 14px 20px; background: #fff; border: 1.5px solid #e8e8ed; border-radius: 12px; font-size: 15px; cursor: pointer; transition: all 0.2s; text-align: left; }
-  .quiz-overlay .quiz-opt:hover { border-color: #007AFF; background: #f0f7ff; }
-  .quiz-overlay .quiz-opt.correct { border-color: #34C759; background: #e8f8ee; color: #1d1d1f; }
-  .quiz-overlay .quiz-opt.wrong { border-color: #FF3B30; background: #ffe8e6; color: #1d1d1f; }
-  .quiz-overlay .quiz-result { margin-top: 16px; font-size: 15px; font-weight: 500; }
-  .quiz-overlay .quiz-next { margin-top: 14px; padding: 10px 30px; background: #007AFF; color: #fff; border: none; border-radius: 10px; font-size: 15px; font-weight: 500; cursor: pointer; }
+/* Game 1: Angle Match */
+.angle-match-scene { width: 100%; max-width: 380px; display: flex; flex-direction: column; gap: 10px; align-items: center; }
+.angle-target {
+  font-size: 28px; font-weight: 800; color: var(--text);
+  background: rgba(0,122,255,0.06); border: 1px solid rgba(0,122,255,0.12);
+  padding: 6px 24px; border-radius: 12px;
+}
+.angle-current {
+  font-size: 38px; font-weight: 800;
+  transition: color .3s;
+}
+.angle-current.match { color: var(--success); }
+.angle-current.mismatch { color: var(--text); }
+.angle-bar {
+  width: 100%; height: 6px; background: rgba(255,255,255,0.06); border-radius: 3px; overflow: hidden;
+}
+.angle-fill {
+  height: 100%; border-radius: 3px; transition: width .1s;
+  background: linear-gradient(90deg, var(--error), var(--accent), var(--success));
+}
 
-  .knowledge-box { padding: 6px 12px; background: #f0f7ff; border-radius: 10px; border-left: 3px solid #007AFF; flex-shrink: 0; cursor: pointer; user-select: none; }
-  .knowledge-box .kb-title { font-weight: 600; font-size: 11px; color: #007AFF; letter-spacing: 0.3px; display: flex; align-items: center; gap: 4px; }
-  .knowledge-box .kb-toggle { font-size: 9px; color: #007AFF; opacity: 0.5; transition: transform 0.2s; }
-  .knowledge-box .kb-toggle.open { transform: rotate(90deg); }
-  .knowledge-box .kb-body { font-size: 11.5px; color: #1d1d1f; line-height: 1.5; margin-top: 3px; }
-  .knowledge-box .kb-body em { color: #007AFF; font-style: normal; font-weight: 500; }
-  .knowledge-box .kb-formula { display: inline-block; background: #fff; border: 1px solid #dce8f5; border-radius: 5px; padding: 1px 8px; font-family: "SF Mono", monospace; font-size: 12px; font-weight: 600; color: #1d1d1f; margin: 0 2px; }
-  .knowledge-box.collapsed .kb-body { display: none; }
+/* Game 2: Classification */
+.classify-scene { width: 100%; max-width: 380px; display: flex; flex-direction: column; gap: 10px; align-items: center; }
+.classify-item {
+  padding: 14px 20px; border-radius: var(--radius); text-align: center;
+  background: rgba(255,255,255,0.03); border: 1px solid var(--border);
+  width: 100%;
+}
+.classify-item .ci-icon { font-size: 30px; margin-bottom: 4px; }
+.classify-item .ci-label { font-size: 17px; font-weight: 600; color: var(--text); margin-bottom: 2px; }
+.classify-item .ci-desc { font-size: 12px; color: var(--text-muted); }
+.classify-btns { display: flex; gap: 10px; width: 100%; }
+.classify-btn {
+  flex: 1; padding: 10px; border: 1px solid var(--border); border-radius: var(--radius-sm);
+  background: var(--surface); color: var(--text-secondary); font-size: 13px; font-weight: 500;
+  cursor: pointer; transition: all .2s; font-family: var(--font);
+}
+.classify-btn:hover { border-color: var(--border-active); color: var(--text); }
+.classify-btn:disabled { opacity: 0.5; cursor: default; }
+.classify-btn.correct { border-color: var(--success) !important; background: rgba(52,199,89,0.08) !important; color: var(--success) !important; }
+.classify-btn.wrong { border-color: var(--error) !important; background: rgba(255,59,48,0.06) !important; color: var(--error) !important; }
 
-  @media (max-width: 600px) {
-    .app { border-radius: 0; max-width: 100vw; max-height: 100dvh; }
-    .main-area { padding: 6px; gap: 6px; }
-    .mission-tabs .tab { font-size: 11px; padding: 8px 4px; }
-    .mission-tabs { padding: 2px 6px 6px; }
-    .info-panel { padding: 8px 10px; }
-  }
+/* Game 3: Plane Mirror */
+.mirror-scene { width: 100%; max-width: 400px; display: flex; flex-direction: column; gap: 8px; align-items: center; }
+.mirror-visual { width: 100%; }
+.mirror-visual svg { width: 100%; max-height: 180px; }
+.mirror-slider-row {
+  display: flex; align-items: center; gap: 10px; width: 100%; max-width: 380px;
+}
+.mirror-slider-row label { font-size: 11px; color: var(--text-muted); white-space: nowrap; }
+.mirror-slider-row input[type=range] {
+  flex: 1; height: 4px; -webkit-appearance: none; appearance: none;
+  background: rgba(255,255,255,0.1); border-radius: 2px; outline: none;
+}
+.mirror-slider-row input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%;
+  background: var(--accent); cursor: pointer; border: none;
+  box-shadow: 0 0 8px var(--accent-glow);
+}
+.mirror-slider-row .val { font-size: 13px; font-weight: 600; color: var(--text); width: 40px; text-align: right; }
+.mirror-info {
+  display: flex; gap: 14px; justify-content: center; font-size: 11px; color: var(--text-secondary);
+}
+.mirror-info .mi-item { text-align: center; }
+.mirror-info .mi-item .mi-v { color: var(--text); font-weight: 600; }
+
+/* Celebration */
+@keyframes celebrate {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.15); }
+  100% { transform: scale(1); }
+}
+.celebrate { animation: celebrate 0.5s ease; }
+.confetti-container { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 9999; }
+@keyframes confettiFall {
+  0% { transform: translateY(-10px) rotate(0); opacity: 1; }
+  100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+}
+.confetti-piece {
+  position: absolute; top: -20px; width: 8px; height: 8px; border-radius: 1px;
+  animation: confettiFall 1.5s ease-out forwards;
+}
+
+/* ═══ STEP 4: QUIZ ═══ */
+.quiz-scene { width: 100%; max-width: 440px; display: flex; flex-direction: column; gap: 16px; }
+.quiz-progress { display: flex; gap: 6px; justify-content: center; }
+.quiz-progress .qp {
+  width: 36px; height: 3px; border-radius: 2px; background: rgba(255,255,255,0.08); transition: all .3s;
+}
+.quiz-progress .qp.active { background: var(--accent); }
+.quiz-progress .qp.correct { background: var(--success); }
+.quiz-progress .qp.wrong { background: var(--error); }
+.quiz-question { font-size: 16px; font-weight: 600; color: var(--text); text-align: center; margin-bottom: 4px; }
+.quiz-opts { display: flex; flex-direction: column; gap: 8px; }
+.quiz-opt {
+  padding: 12px 16px; border-radius: var(--radius-sm); cursor: pointer;
+  background: var(--surface); border: 1px solid var(--border);
+  color: var(--text-secondary); font-size: 14px; transition: all .2s; text-align: left;
+}
+.quiz-opt:hover { border-color: var(--border-active); background: rgba(0,122,255,0.04); color: var(--text); }
+.quiz-opt.correct { border-color: var(--success) !important; background: rgba(52,199,89,0.08) !important; color: var(--success) !important; }
+.quiz-opt.wrong { border-color: var(--error) !important; background: rgba(255,59,48,0.06) !important; color: var(--error) !important; }
+.quiz-opt:disabled { cursor: default; }
+.quiz-explain {
+  padding: 10px 14px; border-radius: var(--radius-sm);
+  font-size: 12px; line-height: 1.5; display: none;
+  background: rgba(79,172,254,0.06); border: 1px solid rgba(79,172,254,0.1); color: var(--text-secondary);
+  animation: fadeUp .2s ease;
+}
+.quiz-explain.show { display: block; }
+.quiz-result {
+  text-align: center; font-size: 24px; font-weight: 800; margin-bottom: 8px;
+}
+.quiz-result.pass { color: var(--success); }
+.quiz-result.fail { color: var(--error); }
+.quiz-detail { font-size: 12px; color: var(--text-muted); text-align: center; margin-bottom: 12px; }
+.quiz-detail-item { display: flex; justify-content: space-between; padding: 4px 0; border-bottom: 1px solid rgba(255,255,255,0.04); }
+.quiz-detail-item .qdi-q { color: var(--text-secondary); }
+.quiz-detail-item .qdi-a { font-weight: 500; }
+.quiz-detail-item .qdi-a.right { color: var(--success); }
+.quiz-detail-item .qdi-a.wrong { color: var(--error); }
+
+/* Common */
+.game-complete {
+  text-align: center; font-size: 16px; font-weight: 700; color: var(--success);
+  animation: celebrate 0.5s ease;
+}
+.action-btn {
+  padding: 8px 20px; border: none; border-radius: var(--radius-sm);
+  background: var(--accent); color: #fff; font-size: 13px; font-weight: 600;
+  cursor: pointer; transition: all .2s; font-family: var(--font);
+}
+.action-btn:hover { transform: translateY(-1px); box-shadow: 0 4px 16px var(--accent-glow); }
+
+/* Scrollbar */
+.main-content::-webkit-scrollbar,
+.knowledge-panel::-webkit-scrollbar { width: 3px; }
+.main-content::-webkit-scrollbar-thumb { background: rgba(255,255,255,.06); border-radius: 2px; }
+
+/* Responsive */
+@media (max-width: 720px) {
+  .knowledge-panel { display: none; }
+  .app { border-radius: 14px; max-height: 96dvh; }
+  .body-area { flex-direction: column; }
+  .nav-bar .step-labels { display: none; }
+  .top-bar h1 { font-size: 12px; }
+}
+@media (max-width: 480px) {
+  body { padding: 8px; }
+  .top-bar { padding: 8px 12px; }
+  .main-content { padding: 12px; }
+  .nav-bar { padding: 8px 12px; }
+}
 </style>
 </head>
 <body>
+
 <div class="app">
-  <!-- Top Bar -->
+  <!-- TOP BAR -->
   <div class="top-bar">
-    <span class="back" onclick="location.href='index.html'">←</span>
-    <h1>光的反射</h1>
-    <div class="progress-dots">
-      进度 <span id="progressText">0/4</span>
-      <span id="dotsContainer"></span>
-    </div>
+    <a class="back" href="index.html">←</a>
+    <h1>🔦 光的反射</h1>
+    <div class="step-dots" id="stepDots"></div>
   </div>
 
-  <!-- Main Area -->
-  <div class="main-area">
-    <div class="canvas-wrap" id="canvasWrap">
-      <canvas id="simCanvas" width="760" height="240"></canvas>
-      <div class="challenge-hud" id="challengeHud">
-        <div class="ch-level" id="chLevel">第 1 关</div>
-        <div class="ch-goal" id="chGoal">让反射光射中目标</div>
-        <button class="ch-restart" onclick="resetChallenges()">↺ 重新挑战</button>
-        <button class="quiz-close" id="quizClose" onclick="closeQuiz()" style="margin-top:10px;padding:6px 16px;background:rgba(255,255,255,0.1);color:rgba(255,255,255,0.6);border:1px solid rgba(255,255,255,0.15);border-radius:8px;cursor:pointer;font-size:12px;">✕ 关闭</button>
+  <!-- BODY -->
+  <div class="body-area">
+    <!-- Knowledge Panel (left) — no tip section -->
+    <aside class="knowledge-panel" id="knowledgePanel">
+      <div class="kp-section">
+        <div class="kp-label" id="kpLabel">📖 学习目标</div>
+        <div class="kp-title" id="kpTitle">加载中...</div>
+        <div class="kp-body" id="kpBody"></div>
       </div>
-      <div class="toast" id="toast">
-        <div class="toast-icon" id="toastIcon">✅</div>
-        <div class="toast-text" id="toastText">任务完成！</div>
-        <div class="toast-sub" id="toastSub">真棒！继续下一关</div>
+      <div class="kp-section" id="kpFormulaSec" style="display:none">
+        <div class="kp-label">📐 公式</div>
+        <div class="kp-formula" id="kpFormula"></div>
       </div>
-      <div class="quiz-overlay" id="quizOverlay">
+      <div class="kp-section" id="kpDataSec" style="display:none">
+        <div class="kp-label">📊 数据</div>
+        <div class="kp-data" id="kpData"></div>
+      </div>
+    </aside>
 
-    showQuiz();        <div class="quiz-q" id="quizQ">题目加载中...</div>
-        <div class="quiz-options" id="quizOptions"></div>
-        <div class="quiz-result" id="quizResult"></div>
-        <button class="quiz-next" id="quizNext" style="display:none" onclick="quizNext()">下一题 →</button>
+    <!-- Main Content (right) -->
+    <main class="main-content" id="mainContent">
+      <div class="step-view" id="stepView">
+        <div style="text-align:center;color:var(--text-muted);font-size:14px;">加载中...</div>
       </div>
-    </div>
-
-    <div class="info-panel">
-      <div class="mission-label" id="missionLabel">🔬 观察</div>
-      <div class="mission-title" id="missionTitle">光的反射演示</div>
-      <div class="mission-desc" id="missionDesc">观看激光射向平面镜后如何反射</div>
-      <div class="angle-display" id="angleDisplay" style="display:none">
-        <div class="angle-item">入射角 <span class="value incident" id="incAngle">0°</span></div>
-        <div class="angle-item">反射角 <span class="value reflected" id="refAngle">0°</span></div>
-        <div class="angle-item"><span class="value equal" id="equalSign">= 相等</span></div>
-      </div>
-      <div class="knowledge-box collapsed" id="knowledgeBox" onclick="toggleKnowledge()">
-        <div class="kb-title"><span class="kb-toggle" id="kbToggle">▶</span> 💡 <span id="kbTitle">知识要点</span></div>
-        <div class="kb-body" id="kbBody"></div>
-      </div>
-    </div>
+    </main>
   </div>
 
-  <!-- Mission Tabs -->
-  <div class="mission-tabs" id="missionTabs"></div>
+  <!-- NAV BAR -->
+  <div class="nav-bar">
+    <button class="nav-btn" id="prevBtn" onclick="goStep(curStep - 1)">◀ 上一页</button>
+    <div class="step-labels" id="stepLabels"></div>
+    <button class="nav-btn primary" id="nextBtn" onclick="goStep(curStep + 1)">下一页 ▶</button>
+  </div>
 </div>
 
 <script>
-// ══════════════════════════════════════════
-// 1. DATA
-// ══════════════════════════════════════════
-const MISSIONS = [
-  {
-    id: 'observe', label: '🔬 观察', title: '光的反射演示',
-    desc: '观看一束激光射向平面镜，观察光的反射现象。点击"播放"按钮观看演示。',
-    doneLabel: '已观看'
-  },
-  {
-    id: 'explore', label: '✋ 探索', title: '拖拽激光笔',
-    desc: '用手指或鼠标拖拽激光笔，改变入射角，观察反射角如何变化。发现规律了吗？',
-    doneLabel: '已探索'
-  },
-  {
-    id: 'challenge', label: '🎯 挑战', title: '反射闯关',
-    desc: '调整激光笔的角度，让反射光照到指定的目标！',
-    doneLabel: '已闯关'
-  },
-  {
-    id: 'quiz', label: '⭐ 测验', title: '知识检测',
-    desc: '完成几道选择题，巩固今天学的知识。',
-    doneLabel: '已完成'
-  }
-];
-
-const CHALLENGES = [
-  { goal: '让反射光射中右侧的 🎯 靶心', targetX: 0.28, targetY: 0.25, tolerance: 0.05 },
-  { goal: '让反射光射中左侧的 🎯 靶心', targetX: -0.28, targetY: 0.25, tolerance: 0.05 },
-  { goal: '让入射角等于 45°', targetAngle: 45, tolerance: 3 },
-  { goal: '让入射角等于 60°', targetAngle: 60, tolerance: 3 },
-  { goal: '光线沿法线方向入射（入射角=0°）', targetAngle: 0, tolerance: 3 }
-];
-
-const QUIZ_POOL = [
-  { q: '入射光线与镜面的夹角为 30°，则反射角为？', opts: ['30°', '60°', '90°', '120°'], ans: 1,
-    explain: '入射角是入射光线与法线的夹角。镜面夹角 30°，则与法线夹角 60°（90-30=60）。反射角 = 入射角 = 60°。' },
-  { q: '下列哪个现象属于光的反射？', opts: ['海市蜃楼', '水中倒影', '小孔成像', '筷子弯折'], ans: 1,
-    explain: '水中倒影是平面镜反射形成的。海市蜃楼和筷子弯折是折射，小孔成像是光的直线传播。' },
-  { q: '一束光垂直射向平面镜，反射角为？', opts: ['0°', '45°', '90°', '180°'], ans: 0,
-    explain: '垂直入射时，入射光线与法线重合，入射角为 0°，所以反射角也为 0°。' },
-  { q: '关于光的反射，下列说法正确的是？', opts: ['入射角等于反射角', '反射角等于入射角', '入射光线和反射光线在同一平面内', '以上都对'], ans: 3,
-    explain: '反射定律：三线共面、两线分居、两角相等。注意因果关系：反射角由入射角决定。' },
-  { q: '阳光照射到白色墙壁上，发生了？', opts: ['镜面反射', '漫反射', '折射', '色散'], ans: 1,
-    explain: '墙壁表面粗糙不平，光照射上去发生漫反射，所以各个方向都能看到。' },
-  { q: '黑板反光"晃眼"是由于光在黑板上发生了？', opts: ['漫反射', '镜面反射', '折射', '直线传播'], ans: 1,
-    explain: '黑板局部被磨光滑后发生镜面反射，使特定方向的光特别强，导致"晃眼"。' },
-  { q: '入射光线与法线夹角为 50°，则反射光线与入射光线的夹角为？', opts: ['50°', '100°', '25°', '90°'], ans: 1,
-    explain: '反射角 = 入射角 = 50°，反射光线与入射光线的夹角 = 反射角 + 入射角 = 100°。' },
-  { q: '我们能从不同方向看到同一个物体，是因为光在物体表面发生了？', opts: ['镜面反射', '漫反射', '折射', '色散'], ans: 1,
-    explain: '物体表面凹凸不平，光发生漫反射后向各个方向反射，所以各个方向的人都能看到。' },
-  { q: '反射光线与镜面的夹角为 40°，则入射角为？', opts: ['40°', '50°', '80°', '100°'], ans: 1,
-    explain: '入射角是入射光线与法线的夹角。镜面夹角 40°，则与法线夹角 50°（90-40=50）。' },
-  { q: '晚上用手电筒垂直照射桌面上的平面镜，从侧面看，谁更亮？', opts: ['镜子亮', '白纸亮', '一样亮', '都不亮'], ans: 1,
-    explain: '镜子发生镜面反射，光垂直向上反射，侧面看不到；白纸发生漫反射，光向各个方向散射，侧面能看到。所以侧面看白纸更亮。' }
-];
-
-const QUIZ_PER_ROUND = 5;
-let quizQuestions = [];
-
-// ══════════════════════════════════════════
-// 2. STATE
-// ══════════════════════════════════════════
-const STORAGE_KEY = 'physics_optics_ch2';
-let state = loadState();
-
-function defaultState() {
-  return { done: [], currentMission: 0, challengeIdx: 0, quizIdx: 0, quizDone: [] };
+/* ═══════════════════════════════════════
+   AUDIO SYSTEM (Web Audio API)
+   ═══════════════════════════════════════ */
+let audioCtx = null;
+function initAudio() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (audioCtx.state === 'suspended') audioCtx.resume();
 }
+function playTone(freq, dur, type, vol, delay) {
+  try {
+    initAudio();
+    const t = audioCtx.currentTime + (delay||0);
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type||'sine'; osc.frequency.setValueAtTime(freq, t);
+    gain.gain.setValueAtTime(vol||0.2, t);
+    gain.gain.exponentialRampToValueAtTime(0.001, t+dur);
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    osc.start(t); osc.stop(t+dur);
+  } catch(e) {}
+}
+function sfxWhoosh() {
+  try {
+    initAudio(); const t = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator(); const gain = audioCtx.createGain();
+    osc.type='sine'; osc.frequency.setValueAtTime(200,t); osc.frequency.exponentialRampToValueAtTime(600,t+0.3);
+    gain.gain.setValueAtTime(0.08,t); gain.gain.exponentialRampToValueAtTime(0.001,t+0.35);
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    osc.start(t); osc.stop(t+0.35);
+  } catch(e) {}
+}
+function sfxCorrect() {
+  playTone(523,0.12,'sine',0.18); setTimeout(()=>playTone(659,0.12,'sine',0.18),120);
+  setTimeout(()=>playTone(784,0.25,'sine',0.18),240);
+}
+function sfxWrong() {
+  playTone(220,0.3,'sawtooth',0.12); setTimeout(()=>playTone(185,0.4,'sawtooth',0.1),150);
+}
+function sfxPing() { playTone(880,0.15,'sine',0.08); }
+function sfxWin() {
+  playTone(523,0.15,'sine',0.2); setTimeout(()=>playTone(659,0.15,'sine',0.2),150);
+  setTimeout(()=>playTone(784,0.15,'sine',0.2),300); setTimeout(()=>playTone(1047,0.4,'sine',0.2),450);
+}
+
+/* ═══════════════════════════════════════
+   CONSTANTS
+   ═══════════════════════════════════════ */
+const STORAGE_KEY = 'physics_reflect_ch2';
+const TOTAL_STEPS = 5;
+const STEP_NAMES = ['看演示', '试一试', '想一想', '练一练', '测一测'];
+
+const KNOWLEDGE = [
+  { label:'🔬 观察', title:'光的反射现象',
+    body:'光射到物体表面时，<em>有一部分光被反射回去</em>，这种现象叫光的反射。<br>入射光线、反射光线和法线<em>在同一平面内</em>。',
+    formula:'', data:'' },
+  { label:'🔬 探索', title:'光的反射定律',
+    body:'① 三线共面：反射光线、入射光线和法线在同一平面内。<br>② 两线分居：反射光线和入射光线分居<em>法线两侧</em>。<br>③ 两角相等：<em>反射角等于入射角</em>。',
+    formula:'β = α （反射角 = 入射角）',
+    data:'<table><tr><td>入射角</td><td>反射角</td></tr><tr><td>30°</td><td>30°</td></tr><tr><td>45°</td><td>45°</td></tr><tr><td>60°</td><td>60°</td></tr></table>' },
+  { label:'💡 思考', title:'反射分类与平面镜',
+    body:'<em>镜面反射</em>：光滑表面，平行光反射后仍平行。<br><em>漫反射</em>：粗糙表面，反射光向四面八方。<br>二者都遵循<em>反射定律</em>。<br><em>平面镜</em>：等大、等距、虚像、对称。',
+    formula:'', data:'' },
+  { label:'🎯 练习', title:'反射角匹配与判断',
+    body:'反射角始终等于入射角。判断反射类型看<em>表面光滑程度</em>。<br>平面镜所成的像是<em>虚像</em>，像与物关于镜面对称。',
+    formula:'β = α',
+    data:'<table><tr><td>镜面反射</td><td>光滑表面</td></tr><tr><td>漫反射</td><td>粗糙表面</td></tr><tr><td>平面镜</td><td>等大虚像</td></tr></table>' },
+  { label:'📝 测验', title:'检测你的掌握',
+    body:'共 5 题，涵盖反射定律、镜面/漫反射区分、平面镜成像特点。答完查看得分和错题回顾。',
+    formula:'', data:'' }
+];
+
+const PRACTICE_KNOWLEDGE = [
+  { label:'🎯 数据', title:'角度匹配', body:'入射角始终等于反射角',
+    formula:'β = α',
+    data:'<table><tr><td>入射角</td><td>反射角</td></tr><tr><td>30°</td><td>30°</td></tr><tr><td>45°</td><td>45°</td></tr></table>' },
+  { label:'🔍 分类', title:'镜面 vs 漫反射',
+    body:'镜面：光滑表面，平行反射。漫反射：粗糙表面，各方向反射。',
+    formula:'', data:'<table><tr><td>类型</td><td>表面</td><td>特点</td></tr><tr><td>镜面</td><td>光滑</td><td>平行反射</td></tr><tr><td>漫</td><td>粗糙</td><td>四面八方</td></tr></table>' },
+  { label:'🪞 原理', title:'平面镜成像',
+    body:'像与物关于镜面对称', formula:'',
+    data:'<table><tr><td>大小</td><td>等大</td></tr><tr><td>虚实</td><td>虚像</td></tr><tr><td>距离</td><td>物距=像距</td></tr><tr><td>方向</td><td>左右相反</td></tr></table>' }
+];
+
+const THINK_QS = [
+  { q:'光射到平面镜上发生反射时，反射角与入射角的关系是？', opts:['反射角大于入射角','反射角等于入射角','反射角小于入射角','反射角与入射角无关'], ans:1,
+    explain:'反射定律第三条：反射角等于入射角。注意因果关系——先有入射角，反射角由入射角决定。' },
+  { q:'我们能从不同角度看到黑板上的字，是因为光在黑板上发生了？', opts:['镜面反射','漫反射','折射','全反射'], ans:1,
+    explain:'黑板表面粗糙，光射到上面发生漫反射，向各个方向反射，所以我们从各个角度都能看到。' },
+  { q:'关于平面镜成像，下列说法错误的是？', opts:['像与物大小相等','像是实像','像到镜面距离等于物到镜面距离','像与物的连线与镜面垂直'], ans:1,
+    explain:'平面镜所成的像是虚像（不是实像），由反射光线反向延长会聚而成，不能在光屏上呈现。' }
+];
+
+const QUIZ = [
+  { q:'光的反射定律中，反射光线、入射光线和法线的位置关系是？', opts:['在同一直线上','在同一平面内','在法线同侧','在镜面上'], ans:1,
+    explain:'反射定律第一条：三线共面——反射光线、入射光线和法线都在同一平面内。' },
+  { q:'一束光与镜面成30°角射到平面镜上，反射角是多少？', opts:['30°','60°','90°','120°'], ans:1,
+    explain:'入射角是光线与法线的夹角。光线与镜面成30°，则与法线成60°（90-30=60），所以入射角=60°，反射角=60°。' },
+  { q:'镜面反射和漫反射的共同点是？', opts:['都遵循光的反射定律','反射面都光滑','反射光线都平行','反射效果相同'], ans:0,
+    explain:'镜面反射和漫反射都遵循光的反射定律。区别仅在于反射面的光滑程度不同。' },
+  { q:'一个人站在平面镜前2m处，他的像距离他多远？', opts:['1m','2m','4m','6m'], ans:2,
+    explain:'像到镜面距离=物到镜面距离=2m，所以像与人相距2m+2m=4m。' },
+  { q:'平面镜成像中，关于像的特点描述正确的是？', opts:['像是倒立的实像','像是缩小的虚像','像与物关于镜面对称','像比物暗'], ans:2,
+    explain:'平面镜成像特点：像与物等大、等距、左右相反、关于镜面对称，且为虚像。' }
+];
+
+/* ═══════════════════════════════════════
+   STATE
+   ═══════════════════════════════════════ */
+let curStep = 0;
+let stepDone = [false,false,false,false,false];
+let thinkIdx = 0, thinkLocked = false;
+let practiceTab = 0, practiceDone = [false,false,false];
+let game1Target = 45, game1Matched = false;
+let classifyIdx = 0, classifyCorrect = 0, classifyLocked = false;
+let mirrorDist = 60;
+let quizIdx = 0, quizAnswers = [], quizDone = false, quizLocked = false;
+let watchPlaying = false, watchAngle = 30, watchTimer = null;
+let tryAngle = 30;
+
 function loadState() {
-  try { const d = JSON.parse(localStorage.getItem(STORAGE_KEY)); return d && typeof d === 'object' ? d : defaultState(); }
-  catch { return defaultState(); }
+  try { const d = JSON.parse(localStorage.getItem(STORAGE_KEY)||'{}');
+    stepDone = d.stepDone||[false,false,false,false,false];
+    quizAnswers = d.quizAnswers||[]; quizDone = d.quizDone||false;
+  } catch(e) {}
 }
 function saveState() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  try { localStorage.setItem(STORAGE_KEY,JSON.stringify({stepDone,quizAnswers,quizDone})); } catch(e) {}
 }
 
-// ══════════════════════════════════════════
-// 3. CANVAS SETUP
-// ══════════════════════════════════════════
-const canvas = document.getElementById('simCanvas');
-const ctx = canvas.getContext('2d');
-const W = canvas.width, H = canvas.height;
-const CX = W / 2, CY = H - 50;
-const MIRROR_LEN = 280;
-const LASER_RADIUS = 140;
-const TARGET_RADIUS = 14;
-
-let mouseX = CX - 80, mouseY = CY - LASER_RADIUS;
-let isDragging = false;
-let currentMission = state.currentMission;
-let challengeIdx = state.challengeIdx;
-let quizIdx = state.quizIdx;
-let quizAnswered = false;
-let animeId = null;
-let observePhase = 0; // 0=idle, 1=playing, 2=done
-
-// ══════════════════════════════════════════
-// 4. SOUND
-// ══════════════════════════════════════════
-let audioCtx = null;
-
-function getAudioCtx() {
-  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-  return audioCtx;
+/* ═══════════════════════════════════════
+   NAVIGATION
+   ═══════════════════════════════════════ */
+function goStep(n) {
+  if (n<0||n>=TOTAL_STEPS) return;
+  if (watchTimer){clearInterval(watchTimer);watchTimer=null;watchPlaying=false;}
+  curStep=n; renderStep(); updateNav();
 }
-
-function playTone(freq, duration, type, volume) {
-  try {
-    const ctx = getAudioCtx();
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = type || 'sine';
-    osc.frequency.value = freq;
-    gain.gain.setValueAtTime(volume || 0.3, ctx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + duration);
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.start(ctx.currentTime);
-    osc.stop(ctx.currentTime + duration);
-  } catch (e) { /* silent fail */ }
-}
-
-function playHit() {
-  playTone(880, 0.15, 'sine', 0.25);
-  setTimeout(() => playTone(1320, 0.2, 'sine', 0.2), 80);
-}
-
-function playComplete() {
-  playTone(523, 0.15, 'sine', 0.25);
-  setTimeout(() => playTone(659, 0.15, 'sine', 0.25), 120);
-  setTimeout(() => playTone(784, 0.15, 'sine', 0.25), 240);
-  setTimeout(() => playTone(1047, 0.3, 'sine', 0.3), 360);
-}
-
-// ══════════════════════════════════════════
-// 5. PHYSICS
-// ══════════════════════════════════════════
-function getAngle() {
-  const dx = mouseX - CX, dy = mouseY - CY;
-  return Math.atan2(Math.abs(dx), -dy);
-}
-
-function getLaserPoint() {
-  const dx = mouseX - CX, dy = mouseY - CY;
-  const dist = Math.sqrt(dx*dx + dy*dy);
-  if (dist < 10) return { x: CX, y: CY - LASER_RADIUS };
-  const r = Math.min(dist, LASER_RADIUS + 30);
-  return { x: CX + dx / dist * r, y: CY + dy / dist * r };
-}
-
-function clampLaser() {
-  const p = getLaserPoint();
-  if (p.y > CY - 20) p.y = CY - 20;
-  mouseX = p.x; mouseY = p.y;
-}
-
-function reflectRay(angle) {
-  return { incident: angle, reflected: angle };
-}
-
-function getReflectedEnd(angle) {
-  const side = mouseX < CX ? -1 : 1;
-  const dx = -side * Math.sin(angle);
-  const dy = -Math.cos(angle);
-  let t = Infinity;
-  if (dx > 0) t = Math.min(t, (W - CX) / dx);
-  if (dx < 0) t = Math.min(t, -CX / dx);
-  if (dy > 0) t = Math.min(t, (H - CY) / dy);
-  if (dy < 0) t = Math.min(t, -CY / dy);
-  return { x: CX + dx * t, y: CY + dy * t };
-}
-
-function distToRay(px, py, ox, oy, dx, dy) {
-  const ex = px - ox, ey = py - oy;
-  const dot = ex * dx + ey * dy;
-  if (dot < 0) return Infinity;
-  return Math.abs(ex * dy - ey * dx) / Math.hypot(dx, dy);
-}
-
-// ══════════════════════════════════════════
-// 5. DRAWING
-// ══════════════════════════════════════════
-function drawScene(highlight) {
-  ctx.clearRect(0, 0, W, H);
-  const angle = getAngle();
-  const ray = reflectRay(angle);
-  const side = mouseX < CX ? -1 : 1;
-
-  // Grid dots (subtle)
-  ctx.fillStyle = 'rgba(255,255,255,0.04)';
-  for (let x = 40; x < W; x += 40) {
-    ctx.beginPath(); ctx.arc(x, 40, 1, 0, Math.PI*2); ctx.fill();
+function updateNav() {
+  const dots = document.getElementById('stepDots'); dots.innerHTML='';
+  for(let i=0;i<TOTAL_STEPS;i++){
+    const d=document.createElement('span');
+    d.className='dot'+(stepDone[i]?' done':'')+(i===curStep?' active':'');
+    d.style.cursor='pointer'; d.onclick=function(){goStep(i);}; dots.appendChild(d);
   }
+  const labels = document.getElementById('stepLabels');
+  labels.innerHTML = STEP_NAMES.map((n,i)=>'<span class="sl'+(stepDone[i]?' done':'')+(i===curStep?' active':'')+'" style="cursor:pointer;" onclick="goStep('+i+')">'+n+'</span>').join('');
+  const prevBtn=document.getElementById('prevBtn'), nextBtn=document.getElementById('nextBtn');
+  if(curStep===TOTAL_STEPS-1){
+    prevBtn.style.visibility='hidden'; nextBtn.style.visibility='visible';
+    nextBtn.textContent='完成学习 🎉'; nextBtn.onclick=function(){window.location.href='index.html';}; nextBtn.disabled=false;
+  } else { prevBtn.style.visibility='hidden'; nextBtn.style.visibility='hidden'; }
+}
 
+/* ═══════════════════════════════════════
+   KNOWLEDGE PANEL
+   ═══════════════════════════════════════ */
+function updateKnowledge(step, subTab) {
+  let k;
+  if(step===3 && subTab!==undefined) k = PRACTICE_KNOWLEDGE[subTab]||PRACTICE_KNOWLEDGE[0];
+  else k = KNOWLEDGE[step]||KNOWLEDGE[0];
+  document.getElementById('kpLabel').textContent=k.label;
+  document.getElementById('kpTitle').textContent=k.title;
+  document.getElementById('kpBody').innerHTML=k.body;
+  const fSec=document.getElementById('kpFormulaSec');
+  if(k.formula){fSec.style.display='';document.getElementById('kpFormula').innerHTML=k.formula;}
+  else fSec.style.display='none';
+  const dSec=document.getElementById('kpDataSec');
+  if(k.data){dSec.style.display='';document.getElementById('kpData').innerHTML=k.data;}
+  else dSec.style.display='none';
+}
+
+function renderStep() {
+  const view=document.getElementById('stepView');
+  updateKnowledge(curStep, curStep===3?practiceTab:undefined);
+  switch(curStep){
+    case 0: renderWatch(view);break;
+    case 1: renderTry(view);break;
+    case 2: renderThink(view);break;
+    case 3: renderPractice(view);break;
+    case 4: renderQuiz(view);break;
+  }
+}
+
+/* ═══════════════════════════════════════
+   SVG HELPERS
+   ═══════════════════════════════════════ */
+const CX=200, CY=230, RAY_LEN=155, ARC_R=35;
+function incEnd(a){const r=a*Math.PI/180;return[CX-RAY_LEN*Math.sin(r),CY-RAY_LEN*Math.cos(r)];}
+function refEnd(a){const r=a*Math.PI/180;return[CX+RAY_LEN*Math.sin(a*Math.PI/180),CY-RAY_LEN*Math.cos(a*Math.PI/180)];}
+function arcPath(side,angle){
+  let pts=[];
+  for(let i=0;i<=16;i++){
+    const a=angle*i/16*Math.PI/180;
+    let x=side==='left'?CX-ARC_R*Math.sin(a):CX+ARC_R*Math.sin(a), y=CY-ARC_R*Math.cos(a);
+    pts.push((i===0?'M':'L')+x.toFixed(1)+','+y.toFixed(1));
+  }
+  return pts.join(' ');
+}
+function reflectionSVG(angle,opts){
+  const o=opts||{},glow=o.glow||false,hideAngle=o.hideAngle||false;
+  const ie=incEnd(angle), re=refEnd(angle);
+  const arrow=14, aL=angle*Math.PI/180;
+  function arr(x1,y1,x2,y2){
+    const dx=x2-x1,dy=y2-y1,l=Math.sqrt(dx*dx+dy*dy);if(l<1)return'';
+    const ux=dx/l,uy=dy/l,mx=x1+ux*l/2,my=y1+uy*l/2,px=mx-ux*arrow,py=my-uy*arrow;
+    return 'M'+px.toFixed(1)+','+py.toFixed(1)+' l'+(-uy*5).toFixed(1)+','+(ux*5).toFixed(1)+
+      ' M'+px.toFixed(1)+','+py.toFixed(1)+' l'+(uy*5).toFixed(1)+','+(-ux*5).toFixed(1);
+  }
+  let s=`<svg viewBox="0 0 400 280" style="max-width:100%;">
+    <defs><linearGradient id="mg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="rgba(255,255,255,0.12)"/><stop offset="50%" stop-color="rgba(255,255,255,0.25)"/><stop offset="100%" stop-color="rgba(255,255,255,0.4)"/></linearGradient></defs>`;
   // Mirror
-  ctx.save();
-  ctx.shadowColor = 'rgba(0,0,0,0.08)'; ctx.shadowBlur = 6;
-  ctx.fillStyle = '#c7c7cc'; ctx.fillRect(CX - MIRROR_LEN/2, CY - 3, MIRROR_LEN, 6);
-  ctx.fillStyle = '#8e8e93'; ctx.fillRect(CX - MIRROR_LEN/2, CY + 3, MIRROR_LEN, 2);
-  ctx.restore();
-  ctx.fillStyle = '#8e8e93'; ctx.font = '12px -apple-system, sans-serif'; ctx.textAlign = 'center';
-  ctx.fillText('平面镜', CX, CY + 24);
-
-  // Normal line (dashed)
-  ctx.save();
-  ctx.setLineDash([4, 6]); ctx.strokeStyle = '#c7c7cc'; ctx.lineWidth = 1.2;
-  ctx.beginPath(); ctx.moveTo(CX, CY - 10); ctx.lineTo(CX, CY - LASER_RADIUS - 20); ctx.stroke();
-  ctx.restore();
-  ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.font = '11px -apple-system, sans-serif'; ctx.textAlign = 'center';
-  ctx.fillText('法线', CX, CY - LASER_RADIUS - 28);
-
+  s+=`<rect x="25" y="228" width="350" height="5" rx="2" fill="url(#mg)"/>`;
+  for(let x=35;x<370;x+=14) s+=`<line x1="${x}" y1="233" x2="${x+5}" y2="238" stroke="rgba(255,255,255,0.08)" stroke-width="1.5"/>`;
+  // Normal
+  s+=`<line x1="${CX}" y1="${CY}" x2="${CX}" y2="35" stroke="rgba(255,255,255,0.25)" stroke-width="1.5" stroke-dasharray="6,4"/>`;
+  s+=`<text x="${CX+6}" y="45" font-size="10" fill="rgba(255,255,255,0.25)">法线</text>`;
   // Incident ray
-  const laser = { x: mouseX, y: mouseY };
-  ctx.save();
-  ctx.shadowColor = 'rgba(255, 149, 0, 0.5)'; ctx.shadowBlur = 12;
-  ctx.strokeStyle = '#FF9500'; ctx.lineWidth = 2.5;
-  ctx.beginPath(); ctx.moveTo(laser.x, laser.y); ctx.lineTo(CX, CY); ctx.stroke();
-  ctx.restore();
-
+  const ic=glow?' class="ray-glow" style="stroke:#FFD700;"':'';
+  s+=`<line x1="${CX}" y1="${CY}" x2="${ie[0].toFixed(1)}" y2="${ie[1].toFixed(1)}" stroke="#FFD700" stroke-width="2.5" stroke-linecap="round"${ic}/>`;
+  s+=`<path d="${arr(CX,CY,ie[0],ie[1])}" stroke="#FFD700" stroke-width="2" fill="none"/>`;
   // Reflected ray
-  const refEnd = getReflectedEnd(angle);
-  ctx.save();
-  ctx.shadowColor = 'rgba(0, 122, 255, 0.5)'; ctx.shadowBlur = 12;
-  ctx.strokeStyle = '#007AFF'; ctx.lineWidth = 2.5;
-  ctx.beginPath(); ctx.moveTo(CX, CY); ctx.lineTo(refEnd.x, refEnd.y); ctx.stroke();
-  ctx.restore();
-
-  // Laser source (draggable)
-  ctx.save();
-  ctx.shadowColor = 'rgba(0,0,0,0.15)'; ctx.shadowBlur = 8;
-  ctx.fillStyle = '#FF9500'; ctx.beginPath(); ctx.arc(laser.x, laser.y, 10, 0, Math.PI*2); ctx.fill();
-  ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(laser.x, laser.y, 5, 0, Math.PI*2); ctx.fill();
-  ctx.restore();
-  ctx.fillStyle = '#FF9500'; ctx.font = 'bold 11px -apple-system, sans-serif'; ctx.textAlign = 'center';
-  ctx.fillText('激光笔', laser.x, laser.y + 24);
-
-  // Angle arc - incident
-  const incAngle = angle * 180 / Math.PI;
-  ctx.strokeStyle = '#FF9500'; ctx.lineWidth = 1.5;
-  ctx.beginPath();
-  const startA = -Math.PI/2, endA = -Math.PI/2 + (side > 0 ? 1 : -1) * angle;
-  ctx.arc(CX, CY, 36, startA, endA);
-  ctx.stroke();
-  ctx.fillStyle = '#FF9500'; ctx.font = '12px -apple-system, sans-serif';
-  const labelX = CX + (side > 0 ? 1 : -1) * 46;
-  const labelY = CY - 36;
-  ctx.textAlign = side > 0 ? 'left' : 'right';
-  // Only show angle when mission is explore or challenge
-  if (currentMission >= 1) {
-    ctx.fillText(`${Math.round(incAngle)}°`, labelX, labelY + 4);
+  const rc=glow?' class="ray-glow" style="stroke:#FF9500;"':'';
+  s+=`<line x1="${CX}" y1="${CY}" x2="${re[0].toFixed(1)}" y2="${re[1].toFixed(1)}" stroke="#FF9500" stroke-width="2.5" stroke-linecap="round"${rc}/>`;
+  s+=`<path d="${arr(CX,CY,re[0],re[1])}" stroke="#FF9500" stroke-width="2" fill="none"/>`;
+  // Point of incidence
+  s+=`<circle cx="${CX}" cy="${CY}" r="3" fill="var(--accent)"/><circle cx="${CX}" cy="${CY}" r="5" fill="none" stroke="var(--accent)" stroke-width="1" opacity="0.4"/>`;
+  // Arcs
+  if(angle>2){
+    const ac=glow?' class="arc-pulse"':'';
+    s+=`<path d="${arcPath('left',angle)}" stroke="rgba(255,214,0,0.5)" stroke-width="1.5" fill="none"${ac}/>`;
+    s+=`<path d="${arcPath('right',angle)}" stroke="rgba(255,149,0,0.5)" stroke-width="1.5" fill="none"${ac}/>`;
   }
-
-  // Angle arc - reflected
-  ctx.strokeStyle = '#007AFF'; ctx.lineWidth = 1.5;
-  ctx.beginPath();
-  const rsA = -Math.PI/2, rsE = -Math.PI/2 - (side > 0 ? 1 : -1) * angle;
-  ctx.arc(CX, CY, 30, rsA, rsE);
-  ctx.stroke();
-  if (currentMission >= 1) {
-    ctx.fillStyle = '#007AFF'; ctx.font = '12px -apple-system, sans-serif';
-    const rlx = CX - (side > 0 ? 1 : -1) * 40;
-    ctx.textAlign = side > 0 ? 'right' : 'left';
-    ctx.fillText(`${Math.round(incAngle)}°`, rlx, CY - 28);
+  // Angle labels
+  if(!hideAngle&&angle>5){
+    const ha=angle/2*Math.PI/180;
+    const lx=CX-(ARC_R+22)*Math.sin(ha),ly=CY-(ARC_R+22)*Math.cos(ha);
+    const rx=CX+(ARC_R+22)*Math.sin(ha),ry=CY-(ARC_R+22)*Math.cos(ha);
+    s+=`<text x="${lx.toFixed(1)}" y="${(ly+4).toFixed(1)}" text-anchor="middle" font-size="11" fill="#FFD700" font-weight="600">α</text>`;
+    s+=`<text x="${rx.toFixed(1)}" y="${(ry+4).toFixed(1)}" text-anchor="middle" font-size="11" fill="#FF9500" font-weight="600">β</text>`;
   }
-
-  // Target (for challenges)
-  if (currentMission === 2 && challengeIdx < CHALLENGES.length) {
-    const ch = CHALLENGES[challengeIdx];
-    if (ch.targetX !== undefined && ch.targetY !== undefined) {
-      const tx = CX + ch.targetX * W, ty = CY - ch.targetY * H;
-      ctx.save();
-      ctx.shadowColor = 'rgba(255,59,48,0.4)'; ctx.shadowBlur = 10;
-      ctx.fillStyle = '#FF3B30'; ctx.beginPath(); ctx.arc(tx, ty, TARGET_RADIUS, 0, Math.PI*2); ctx.fill();
-      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(tx, ty, 6, 0, Math.PI*2); ctx.fill();
-      ctx.restore();
-      ctx.fillStyle = '#FF3B30'; ctx.font = 'bold 11px -apple-system, sans-serif'; ctx.textAlign = 'center';
-      ctx.fillText('🎯', tx, ty - 22);
-
-      // Check hit using ray-line distance
-      const side = mouseX < CX ? -1 : 1;
-      const rdx = -side * Math.sin(angle), rdy = -Math.cos(angle);
-      const hitDist = distToRay(tx, ty, CX, CY, rdx, rdy);
-      if (hitDist < TARGET_RADIUS + 8 && challengeIdx < CHALLENGES.length) {
-        ctx.fillStyle = '#34C759'; ctx.font = 'bold 16px -apple-system, sans-serif';
-        ctx.fillText('✅ 命中！', tx, ty + 40);
-      }
-    }
+  // Ray labels
+  if(angle>10){
+    s+=`<text x="${((CX+ie[0])/2-30).toFixed(1)}" y="${((CY+ie[1])/2-8).toFixed(1)}" font-size="10" fill="rgba(255,214,0,0.6)">入射光线</text>`;
+    s+=`<text x="${((CX+re[0])/2+10).toFixed(1)}" y="${((CY+re[1])/2-8).toFixed(1)}" font-size="10" fill="rgba(255,149,0,0.6)">反射光线</text>`;
   }
-
-  // Highlight for observe mode
-  if (highlight) {
-    ctx.fillStyle = 'rgba(0,122,255,0.06)';
-    ctx.fillRect(0, 0, W, H);
-  }
+  s+=`<text x="18" y="218" font-size="10" fill="rgba(255,255,255,0.15)">镜面</text></svg>`;
+  return s;
 }
 
-// ══════════════════════════════════════════
-// 6. DRAG INTERACTION
-// ══════════════════════════════════════════
-function getCanvasPos(e) {
-  const rect = canvas.getBoundingClientRect();
-  const scaleX = canvas.width / rect.width;
-  const scaleY = canvas.height / rect.height;
-  const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-  const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-  return { x: (clientX - rect.left) * scaleX, y: (clientY - rect.top) * scaleY };
+/* ═══════════════════════════════════════
+   STEP 0: WATCH
+   ═══════════════════════════════════════ */
+function renderWatch(v){
+  const done=stepDone[0];
+  v.innerHTML=`<div class="watch-scene">
+    ${reflectionSVG(watchAngle,{glow:watchPlaying})}
+    <div class="watch-cta">
+      ${done?'<span class="watch-done">✅ 观察完成</span>':
+        (watchPlaying?'<span class="watch-hint">🔦 α = '+Math.round(watchAngle)+'° | β = '+Math.round(watchAngle)+'°</span><span class="watch-done" style="font-size:13px;">⏳ 演示中</span>':
+          '<button class="watch-btn" onclick="startWatch()">▶ 播放演示</button>')}
+      ${done&&!watchPlaying?'<button class="watch-btn" onclick="resetWatch()" style="font-size:12px;padding:8px 20px;background:rgba(255,255,255,0.06);color:var(--text-secondary)">🔄 再看一次</button>':''}
+    </div>
+    ${!done&&!watchPlaying?'<div style="margin-top:6px;font-size:12px;color:var(--text-muted);">💡 点击播放，观察入射角 α 与反射角 β 始终相等</div>':''}
+  </div>`;
+}
+function startWatch(){
+  watchPlaying=true; watchAngle=5; let dir=1; sfxWhoosh();
+  if(watchTimer)clearInterval(watchTimer);
+  watchTimer=setInterval(()=>{
+    watchAngle+=dir*1.5;
+    if(watchAngle>=70){dir=-1;sfxWhoosh();}
+    if(watchAngle<=5){dir=1;sfxWhoosh();}
+    const v=document.getElementById('stepView').querySelector('.watch-scene');
+    if(v) v.innerHTML=reflectionSVG(watchAngle,{glow:true})+
+      '<div class="watch-cta"><span class="watch-hint">🔦 α = '+Math.round(watchAngle)+'° | β = '+Math.round(watchAngle)+'°</span><span class="watch-done" style="font-size:13px;">⏳ 演示中</span></div>';
+  },50);
+  setTimeout(()=>{
+    if(watchTimer){clearInterval(watchTimer);watchTimer=null;}
+    watchPlaying=false; stepDone[0]=true; saveState();
+    renderWatch(document.getElementById('stepView')); updateNav();
+  },6000);
+}
+function resetWatch(){
+  stepDone[0]=false; watchPlaying=false; watchAngle=30;
+  if(watchTimer){clearInterval(watchTimer);watchTimer=null;}
+  saveState(); renderWatch(document.getElementById('stepView')); updateNav();
 }
 
-function onPointerDown(e) {
-  if (currentMission === 0) return;
-  isDragging = true;
+/* ═══════════════════════════════════════
+   STEP 1: TRY
+   ═══════════════════════════════════════ */
+function renderTry(v){
+  const done=stepDone[1];
+  v.innerHTML=`<div class="try-scene">
+    ${reflectionSVG(tryAngle,{glow:false})}
+    <div class="try-angle-display">
+      <div class="try-angle-item"><span class="angle-label">入射角 α</span><span class="val">${Math.round(tryAngle)}°</span></div>
+      <div class="try-angle-item"><span class="angle-label">反射角 β</span><span class="val">${Math.round(tryAngle)}°</span></div>
+    </div>
+    <div class="try-slider-row">
+      <label>🎯 入射角</label>
+      <input type="range" min="0" max="85" value="${tryAngle}" oninput="adjustTry(this.value)">
+      <span class="val">${Math.round(tryAngle)}°</span>
+    </div>
+    ${!done?'<button class="try-confirm" onclick="finishTry()">✅ 我发现了——反射角 = 入射角！</button>':
+      '<div style="padding:8px 16px;background:rgba(52,199,89,0.08);border:1px solid rgba(52,199,89,0.12);border-radius:var(--radius-sm);color:var(--success);font-size:13px;font-weight:600;">✅ 已掌握光的反射定律</div>'}
+    <div class="try-hint">💡 拖动滑块改变入射角，观察反射角始终等于入射角</div>
+  </div>`;
 }
+function adjustTry(v){tryAngle=parseInt(v);renderTry(document.getElementById('stepView'));}
+function finishTry(){stepDone[1]=true;saveState();updateNav();renderTry(document.getElementById('stepView'));}
 
-function onPointerMove(e) {
-  e.preventDefault();
-  const pos = getCanvasPos(e);
-  if (isDragging && currentMission > 0 && currentMission < 3) {
-    mouseX = pos.x; mouseY = pos.y;
-    clampLaser();
-    drawScene(false);
-    updateAngleDisplay();
-
-    // Check challenge objective
-    if (currentMission === 2) checkChallenge();
-  } else if (currentMission >= 0) {
-    // Hover updates laser position in observe after demo, and in explore/challenge
-    if (currentMission > 0) {
-      mouseX = pos.x; mouseY = pos.y;
-      clampLaser();
-      drawScene(false);
-      updateAngleDisplay();
-      if (currentMission === 2) checkChallenge();
-    }
-  }
-}
-
-function onPointerUp(e) {
-  isDragging = false;
-  if (currentMission === 2) checkChallenge();
-}
-
-canvas.addEventListener('mousedown', onPointerDown);
-canvas.addEventListener('mousemove', onPointerMove);
-canvas.addEventListener('mouseup', onPointerUp);
-canvas.addEventListener('mouseleave', onPointerUp);
-canvas.addEventListener('touchstart', onPointerDown, { passive: true });
-canvas.addEventListener('touchmove', onPointerMove, { passive: false });
-canvas.addEventListener('touchend', onPointerUp, { passive: true });
-
-// ══════════════════════════════════════════
-// 7. UI UPDATES
-// ══════════════════════════════════════════
-function updateAngleDisplay() {
-  const angle = Math.round(getAngle() * 180 / Math.PI);
-  document.getElementById('incAngle').textContent = angle + '°';
-  document.getElementById('refAngle').textContent = angle + '°';
-}
-
-function showToast(icon, text, sub) {
-  const t = document.getElementById('toast');
-  document.getElementById('toastIcon').textContent = icon;
-  document.getElementById('toastText').textContent = text;
-  document.getElementById('toastSub').textContent = sub || '';
-  t.classList.add('show');
-  setTimeout(() => t.classList.remove('show'), 1800);
-}
-
-function markMissionDone(idx) {
-  if (!state.done.includes(idx)) {
-    state.done.push(idx);
-    saveState();
-    updateTabs();
-    updateDots();
-  }
-}
-
-// ══════════════════════════════════════════
-// 8. OBSERVE MISSION
-// ══════════════════════════════════════════
-let observeTimer = null;
-
-function startObserve() {
-  if (observePhase === 1) return;
-  observePhase = 1;
-
-  const steps = [
-    { angle: 10, delay: 400 },
-    { angle: 25, delay: 300 },
-    { angle: 40, delay: 300 },
-    { angle: 55, delay: 400 },
-    { angle: 35, delay: 300 },
-    { angle: 15, delay: 300 },
-    { angle: 45, delay: 500, pause: true }
-  ];
-
-  let stepIdx = 0;
-  const demoAngle = 45;
-  const side = -1;
-
-  function step() {
-    if (stepIdx >= steps.length) {
-      observePhase = 2;
-      markMissionDone(0);
-      document.getElementById('missionDesc').innerHTML = '✅ 演示完成！你可以点击"✋ 探索"继续学习。 <button onclick="startObserve()" style="padding:6px 16px;background:#007AFF;color:#fff;border:none;border-radius:8px;cursor:pointer;font-size:13px;">▶ 再看一次</button>';
-      showToast('✅', '观察完成', '现在试试拖拽激光笔吧！');
-
-      // Set laser to a nice starting position
-      const finalAngle = 45 * Math.PI / 180;
-      mouseX = CX - LASER_RADIUS * Math.sin(finalAngle);
-      mouseY = CY - LASER_RADIUS * Math.cos(finalAngle);
-      drawScene(false);
-      updateAngleDisplay();
-      return;
-    }
-
-    const s = steps[stepIdx];
-    const rad = s.angle * Math.PI / 180;
-    mouseX = CX - LASER_RADIUS * Math.sin(rad);
-    mouseY = CY - LASER_RADIUS * Math.cos(rad);
-    drawScene(true);
-    updateAngleDisplay();
-    document.getElementById('missionDesc').textContent =
-      `入射角 = ${s.angle}°  →  反射角 = ${s.angle}°   入射角 = 反射角！`;
-
-    stepIdx++;
-    observeTimer = setTimeout(step, s.delay);
-  }
-
-  step();
-}
-
-// ══════════════════════════════════════════
-// 9. EXPLORE MISSION
-// ══════════════════════════════════════════
-function checkExploreInsight() {
-  // After user drags around a bit, show the insight
-  const angle = Math.round(getAngle() * 180 / Math.PI);
-  document.getElementById('missionDesc').textContent =
-    `拖拽激光笔改变入射角！入射角 = ${angle}°，反射角 = ${angle}° —— 它们总是相等的！`;
-}
-
-// ══════════════════════════════════════════
-// 10. CHALLENGE MISSION
-// ══════════════════════════════════════════
-function checkChallenge() {
-  if (currentMission !== 2) return;
-  const ch = CHALLENGES[challengeIdx];
-  if (!ch) return;
-
-  const angle = getAngle();
-  const angleDeg = Math.round(angle * 180 / Math.PI);
-  let passed = false;
-
-  if (ch.targetAngle !== undefined) {
-    passed = Math.abs(angleDeg - ch.targetAngle) <= ch.tolerance;
-  } else if (ch.targetX !== undefined) {
-    const side = mouseX < CX ? -1 : 1;
-    const rdx = -side * Math.sin(angle), rdy = -Math.cos(angle);
-    const tx = CX + ch.targetX * W, ty = CY - ch.targetY * H;
-    passed = distToRay(tx, ty, CX, CY, rdx, rdy) < TARGET_RADIUS + 8;
-  }
-
-  if (passed) {
-    challengeIdx++;
-    state.challengeIdx = challengeIdx;
-    saveState();
-
-    if (challengeIdx >= CHALLENGES.length) {
-      playComplete();
-      markMissionDone(2);
-      updateChallengeHud();
-      document.getElementById('missionDesc').innerHTML = '🎉 所有关卡挑战成功！你掌握了光的反射定律！ <button onclick="resetChallenges()" style="padding:6px 16px;background:#007AFF;color:#fff;border:none;border-radius:8px;cursor:pointer;font-size:13px;">🔄 重新挑战</button>';
-      showToast('🏆', '全部通关！', '恭喜完成反射闯关！');
-    } else {
-      playHit();
-      showToast('⭐', '闯关成功！', CHALLENGES[challengeIdx] ? `下一关：${CHALLENGES[challengeIdx].goal}` : '');
-      updateChallengeHud();
-      // Reset laser position for next challenge
-      mouseX = CX - 80; mouseY = CY - LASER_RADIUS;
-      drawScene(false);
-      updateAngleDisplay();
-      document.getElementById('missionDesc').textContent = CHALLENGES[challengeIdx].goal;
-    }
-  }
-}
-
-function updateChallengeHud() {
-  const hud = document.getElementById('challengeHud');
-  if (currentMission === 2) {
-    hud.classList.add('show');
-    if (challengeIdx < CHALLENGES.length) {
-      document.getElementById('chLevel').textContent = `第 ${challengeIdx + 1}/${CHALLENGES.length} 关`;
-      document.getElementById('chGoal').textContent = CHALLENGES[challengeIdx].goal;
-    } else {
-      document.getElementById('chLevel').textContent = '🏆 全部通关';
-      document.getElementById('chGoal').textContent = '点击"↺ 重新挑战"再来一次';
-    }
-  } else {
-    hud.classList.remove('show');
-  }
-}
-
-function resetChallenges() {
-  challengeIdx = 0;
-  state.challengeIdx = 0;
-  state.done = state.done.filter(i => i !== 2);
-  saveState();
-  document.getElementById('missionDesc').textContent = CHALLENGES[0].goal;
-  updateChallengeHud();
-  mouseX = CX - 80; mouseY = CY - LASER_RADIUS;
-  drawScene(false);
-  updateAngleDisplay();
-  updateTabs();
-  updateDots();
-}
-
-// ══════════════════════════════════════════
-// 11. QUIZ MISSION
-// ══════════════════════════════════════════
-function shuffle(arr) {
-  for (let i = arr.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [arr[i], arr[j]] = [arr[j], arr[i]];
-  }
-  return arr;
-}
-
-function startQuiz() {
-  quizQuestions = shuffle([...QUIZ_POOL]).slice(0, QUIZ_PER_ROUND);
-  quizIdx = 0;
-  const overlay = document.getElementById('quizOverlay');
-  overlay.classList.add('show');
-  showQuestion();
-}
-
-function showQuestion() {
-  if (quizIdx >= quizQuestions.length) {
-    document.getElementById('quizOverlay').classList.remove('show');
-    document.querySelector('.canvas-wrap').classList.remove('quiz-active');
-    markMissionDone(3);
-    document.getElementById('missionDesc').innerHTML = '✅ 测验完成！ <button onclick="startQuiz()" style="padding:6px 16px;background:#007AFF;color:#fff;border:none;border-radius:8px;cursor:pointer;font-size:13px;">🔄 再来一轮</button>';
-    showToast('🎉', '全部完成！', '光的反射已学完！');
+/* ═══════════════════════════════════════
+   STEP 2: THINK
+   ═══════════════════════════════════════ */
+function renderThink(v){
+  if(thinkIdx>=THINK_QS.length&&stepDone[2]){
+    v.innerHTML=`<div class="think-scene"><div class="game-complete">✅ 概念巩固已答完</div>
+      <div style="margin-top:8px;font-size:13px;color:var(--text-muted);">共 ${THINK_QS.length} 题</div>
+      <button class="action-btn" onclick="resetThink()" style="margin-top:12px;">🔄 重新回答</button></div>`;
     return;
   }
-
-  quizAnswered = false;
-  const q = quizQuestions[quizIdx];
-  document.getElementById('quizQ').innerHTML = `<span style="color:#007AFF;font-weight:400;">${quizIdx + 1}/${quizQuestions.length}</span> ${q.q}`;
-  document.getElementById('quizResult').textContent = '';
-  document.getElementById('quizNext').style.display = 'none';
-
-  const container = document.getElementById('quizOptions');
-  container.innerHTML = '';
-  q.opts.forEach((opt, i) => {
-    const el = document.createElement('div');
-    el.className = 'quiz-opt';
-    el.textContent = `${String.fromCharCode(65 + i)}) ${opt}`;
-    el.onclick = () => answerQuiz(i);
-    container.appendChild(el);
-  });
+  const q=THINK_QS[thinkIdx];
+  if(!q){stepDone[2]=true;saveState();updateNav();renderThink(v);return;}
+  v.innerHTML=`<div class="think-scene">
+    <div class="think-progress">${THINK_QS.map((_,i)=>'<span class="tp'+(i<thinkIdx?' done':i===thinkIdx?' active':'')+'"></span>').join('')}</div>
+    <div class="think-q">${thinkIdx+1}/${THINK_QS.length}. ${q.q}</div>
+    <div class="think-opts">${q.opts.map((o,i)=>'<div class="think-opt" data-idx="'+i+'" onclick="thinkSelect(this,'+i+')">'+o+'</div>').join('')}</div>
+    <div class="think-feedback" id="thinkFb"></div>
+    <button class="think-next" id="thinkNext" onclick="thinkNext()">下一题 →</button>
+  </div>`;
+}
+function resetThink(){thinkIdx=0;thinkLocked=false;renderThink(document.getElementById('stepView'));}
+function thinkSelect(el,idx){
+  if(thinkLocked)return; thinkLocked=true;
+  const q=THINK_QS[thinkIdx]; const opts=document.querySelectorAll('.think-opt');
+  opts.forEach(o=>o.disabled=true);
+  const c=idx===q.ans;
+  if(c){el.classList.add('correct');sfxCorrect();}else{el.classList.add('wrong');opts[q.ans].classList.add('correct');sfxWrong();}
+  const fb=document.getElementById('thinkFb');
+  fb.textContent=(c?'✅ 正确！':'❌ 不对哦。')+' '+q.explain;
+  fb.className='think-feedback show '+(c?'correct':'wrong');
+  document.getElementById('thinkNext').classList.add('show');
+}
+function thinkNext(){
+  thinkIdx++; thinkLocked=false;
+  if(thinkIdx>=THINK_QS.length){stepDone[2]=true;saveState();updateNav();}
+  renderThink(document.getElementById('stepView'));
 }
 
-function answerQuiz(idx) {
-  if (quizAnswered) return;
-  quizAnswered = true;
-  const q = quizQuestions[quizIdx];
-  const opts = document.querySelectorAll('.quiz-opt');
+/* ═══════════════════════════════════════
+   STEP 3: PRACTICE
+   ═══════════════════════════════════════ */
+function renderPractice(v){
+  const allDone=practiceDone.every(Boolean);
+  if(allDone&&!stepDone[3]){stepDone[3]=true;saveState();updateNav();}
+  v.innerHTML=`<div class="practice-scene">
+    <div class="practice-tabs">${['🎯 角度匹配','🔍 反射分类','🪞 平面镜成像'].map((n,i)=>'<span class="pt'+(practiceDone[i]?' done':'')+(i===practiceTab?' active':'')+'" onclick="switchPractice('+i+')">'+n+'</span>').join('')}</div>
+    <div class="practice-area" id="practiceArea"></div>
+  </div>`;
+  renderPracticeTab();
+}
+function switchPractice(i){practiceTab=i;updateKnowledge(3,i);renderPractice(document.getElementById('stepView'));}
+function checkPracticeComplete(){if(practiceDone.every(Boolean)&&!stepDone[3]){stepDone[3]=true;saveState();updateNav();}}
+function renderPracticeTab(){const a=document.getElementById('practiceArea');if(!a)return;if(practiceTab===0)renderAngleMatch(a);else if(practiceTab===1)renderClassify(a);else renderPlaneMirror(a);}
 
-  opts.forEach((el, i) => {
-    if (i === q.ans) el.classList.add('correct');
-    else if (i === idx && i !== q.ans) el.classList.add('wrong');
-    el.onclick = null;
-  });
-
-  const resultDiv = document.getElementById('quizResult');
-  if (idx === q.ans) {
-    resultDiv.innerHTML = `<span style="color:#34C759;">✅ 正确！</span> ${q.explain}`;
-  } else {
-    resultDiv.innerHTML = `<span style="color:#FF3B30;">❌ 选错了。</span> 正确答案是 ${String.fromCharCode(65 + q.ans)}。${q.explain}`;
+/* Game 1: Angle Match */
+function renderAngleMatch(area){
+  if(game1Matched){
+    area.innerHTML=`<div style="text-align:center;"><div class="game-complete">🎯 匹配成功</div>
+      <div style="font-size:13px;color:var(--text-muted);margin-top:6px;">你已掌握入射角 = 反射角！</div>
+      <button class="action-btn" onclick="resetAngleMatch()" style="margin-top:10px;">🔄 再来一次</button></div>`;
+    return;
   }
-
-  document.getElementById('quizNext').style.display = 'inline-block';
+  const diff=Math.abs(tryAngle-game1Target), match=diff<=2;
+  area.innerHTML=`<div class="angle-match-scene">
+    <div style="font-size:13px;color:var(--text-secondary);text-align:center;">请将入射角调至目标角度</div>
+    <div class="angle-target" style="font-size:32px;padding:4px 24px;">🎯 ${game1Target}°</div>
+    <div class="angle-current ${match?'match':'mismatch'}">${Math.round(tryAngle)}°</div>
+    <div class="angle-bar"><div class="angle-fill" style="width:${(tryAngle/90*100).toFixed(0)}%;"></div></div>
+    <div style="display:flex;gap:10px;align-items:center;width:100%;">
+      <span style="font-size:11px;color:var(--text-muted);">0°</span>
+      <input type="range" min="1" max="85" value="${tryAngle}" oninput="updateAngleMatch(this.value)" style="flex:1;">
+      <span style="font-size:11px;color:var(--text-muted);">85°</span>
+    </div>
+    ${match?'<button class="action-btn" onclick="completeAngleMatch()" style="animation:celebrate 0.5s;">✅ 确认匹配</button>':
+      '<div style="font-size:12px;color:var(--text-muted);">差值: '+diff+'° | 继续调整</div>'}
+    <div style="margin-top:4px;padding:8px 12px;background:rgba(255,255,255,0.04);border-radius:8px;font-size:13px;color:var(--text-secondary);text-align:center;">💡 拖动滑块使入射角接近目标角度（误差 ≤ 2°）</div>
+  </div>`;
 }
+function updateAngleMatch(v){tryAngle=parseInt(v);sfxPing();renderAngleMatch(document.getElementById('practiceArea'));}
+function completeAngleMatch(){game1Matched=true;if(!practiceDone[0]){practiceDone[0]=true;checkPracticeComplete();}sfxWin();renderAngleMatch(document.getElementById('practiceArea'));}
+function resetAngleMatch(){game1Matched=false;game1Target=15+Math.floor(Math.random()*60);tryAngle=Math.floor(game1Target/2);renderAngleMatch(document.getElementById('practiceArea'));}
 
-function quizNext() {
-  quizIdx++;
-  showQuestion();
-}
-
-// ══════════════════════════════════════════
-// 12. MISSION NAVIGATION
-// ══════════════════════════════════════════
-const KNOWLEDGE = {
-  0: {
-    title: '💡 认识光的反射',
-    body: '光射到物体表面时，<em>有一部分光会被反射回去</em>，这种现象叫做光的反射。\n\n' +
-         '我们称 <em>入射光线</em>（射向镜面的光）和 <em>反射光线</em>（被镜面反射出去的光）。\n' +
-         '过入射点 <em>垂直于镜面的直线</em> 叫做法线。'
-  },
-  1: {
-    title: '💡 反射定律',
-    body: '🎯 核心规律：<em>反射角等于入射角</em>（<span class="kb-formula">∠r = ∠i</span>）\n\n' +
-         '入射角是入射光线与法线的夹角，反射角是反射光线与法线的夹角。\n\n' +
-         '无论你怎么改变入射角，反射角 <em>始终相等</em>！这就是光的反射定律的核心。'
-  },
-  2: {
-    title: '💡 反射定律的应用',
-    body: '利用反射定律，我们可以 <em>精确控制光的传播方向</em>。\n\n' +
-         '几个特殊角度：\n' +
-         '• <em>垂直入射</em>（0°）→ 光沿原路返回\n' +
-         '• <em>45°入射</em> → 反射光转90°\n' +
-         '• <em>60°入射</em> → 反射光转120°\n\n' +
-         '调整激光笔的入射角，让反射光精确命中目标吧！'
-  },
-  3: {
-    title: '💡 检测你的掌握',
-    body: '通过几道选择题来检验你是否真正理解了光的反射定律。\n\n' +
-         '记得关键点：<em>反射角等于入射角</em>，且反射光线、入射光线和法线在同一平面内。'
+/* Game 2: Classification */
+const CLASSIFY_ITEMS=[
+  {label:'平静的湖面',icon:'🏞️',desc:'月光洒在平静的湖面上',ans:'specular'},
+  {label:'毛玻璃',icon:'🪟',desc:'透过毛玻璃看不清对面',ans:'diffuse'},
+  {label:'抛光金属',icon:'🔪',desc:'不锈钢刀面反光耀眼',ans:'specular'},
+  {label:'白纸',icon:'📄',desc:'从各方向都能看清白纸上的字',ans:'diffuse'},
+  {label:'穿衣镜',icon:'🪞',desc:'镜子中看到清晰的像',ans:'specular'},
+  {label:'粗糙墙壁',icon:'🧱',desc:'墙壁各方向都能看到',ans:'diffuse'}
+];
+function renderClassify(area){
+  if(classifyIdx>=CLASSIFY_ITEMS.length){
+    const pct=classifyCorrect/CLASSIFY_ITEMS.length;
+    area.innerHTML=`<div style="text-align:center;"><div class="game-complete">${pct>=0.7?'✅':'📚'} 分类练习完成</div>
+      <div style="font-size:14px;color:var(--text-secondary);margin:8px 0;">正确率: ${classifyCorrect}/${CLASSIFY_ITEMS.length} (${Math.round(pct*100)}%)</div>
+      ${pct>=0.7?'<div style="font-size:13px;color:var(--success);">🎉 你已能区分镜面反射和漫反射！</div>':'<div style="font-size:13px;color:var(--text-muted);">再试一次吧</div>'}
+      <button class="action-btn" onclick="resetClassify()" style="margin-top:10px;">🔄 重新挑战</button></div>`;
+    return;
   }
-};
-
-function toggleKnowledge() {
-  const box = document.getElementById('knowledgeBox');
-  const toggle = document.getElementById('kbToggle');
-  box.classList.toggle('collapsed');
-  toggle.classList.toggle('open');
+  const item=CLASSIFY_ITEMS[classifyIdx];
+  area.innerHTML=`<div class="classify-scene">
+    <div style="font-size:13px;color:var(--text-secondary);text-align:center;">第 ${classifyIdx+1}/${CLASSIFY_ITEMS.length} 题 — 判断反射类型</div>
+    <div class="classify-item"><div class="ci-icon">${item.icon}</div><div class="ci-label">${item.label}</div><div class="ci-desc">${item.desc}</div></div>
+    <div class="classify-btns">
+      <button class="classify-btn" id="specBtn" onclick="classifySelect('specular')">🪞 镜面反射</button>
+      <button class="classify-btn" id="diffBtn" onclick="classifySelect('diffuse')">📄 漫反射</button>
+    </div>
+    <div style="font-size:11px;color:var(--text-muted);">💡 镜面：光滑表面 | 漫反射：粗糙表面</div>
+  </div>`;
 }
+function classifySelect(ans){
+  if(classifyLocked)return; classifyLocked=true;
+  const item=CLASSIFY_ITEMS[classifyIdx];
+  const c=ans===item.ans;
+  if(c){classifyCorrect++;sfxCorrect();}else sfxWrong();
+  document.getElementById('specBtn').disabled=true; document.getElementById('diffBtn').disabled=true;
+  if(c) document.getElementById(ans+'Btn').classList.add('correct');
+  else{document.getElementById(ans+'Btn').classList.add('wrong');document.getElementById(item.ans+'Btn').classList.add('correct');}
+  setTimeout(()=>{classifyIdx++;classifyLocked=false;if(classifyIdx>=CLASSIFY_ITEMS.length&&!practiceDone[1]){practiceDone[1]=true;checkPracticeComplete();}renderClassify(document.getElementById('practiceArea'));},1200);
+}
+function resetClassify(){classifyIdx=0;classifyCorrect=0;classifyLocked=false;renderClassify(document.getElementById('practiceArea'));}
 
-function setKnowledge(idx) {
-  const k = KNOWLEDGE[idx];
-  if (k) {
-    document.getElementById('kbTitle').textContent = k.title;
-    document.getElementById('kbBody').innerHTML = k.body.replace(/\n/g, '<br>');
-    // Auto-expand when switching to a new mission
-    const box = document.getElementById('knowledgeBox');
-    if (box.classList.contains('collapsed')) {
-      box.classList.remove('collapsed');
-      document.getElementById('kbToggle').classList.add('open');
-    }
+/* Game 3: Plane Mirror */
+function renderPlaneMirror(area){
+  const d=mirrorDist, mx=200, ox=mx-d, ix=mx+d;
+  area.innerHTML=`<div class="mirror-scene">
+    <div style="font-size:13px;color:var(--text-secondary);text-align:center;">拖动滑块移动物体，观察虚像位置</div>
+    <div class="mirror-visual">
+      <svg viewBox="0 0 400 170" style="max-width:100%;">
+        <line x1="${mx}" y1="15" x2="${mx}" y2="148" stroke="rgba(0,122,255,0.5)" stroke-width="3" stroke-linecap="round"/>
+        <line x1="${mx+5}" y1="15" x2="${mx+5}" y2="148" stroke="rgba(0,122,255,0.08)" stroke-width="1"/>
+        <line x1="${mx+10}" y1="15" x2="${mx+10}" y2="148" stroke="rgba(0,122,255,0.04)" stroke-width="1"/>
+        <text x="${mx}" y="162" text-anchor="middle" font-size="10" fill="rgba(0,122,255,0.3)">镜面</text>
+        <line x1="${ox}" y1="145" x2="${ox}" y2="60" stroke="#FFD700" stroke-width="3" stroke-linecap="round"/>
+        <polygon points="${ox-6},70 ${ox+6},70 ${ox},55" fill="#FFD700"/>
+        <text x="${ox}" y="45" text-anchor="middle" font-size="10" fill="#FFD700">物</text>
+        <line x1="${ix}" y1="145" x2="${ix}" y2="60" stroke="rgba(255,149,0,0.5)" stroke-width="3" stroke-linecap="round" stroke-dasharray="5,4"/>
+        <polygon points="${ix-6},70 ${ix+6},70 ${ix},55" fill="rgba(255,149,0,0.5)"/>
+        <text x="${ix}" y="45" text-anchor="middle" font-size="10" fill="rgba(255,149,0,0.5)">像（虚像）</text>
+        <line x1="${ox}" y1="60" x2="${mx}" y2="110" stroke="rgba(255,214,0,0.12)" stroke-width="1" stroke-dasharray="3,3"/>
+        <line x1="${mx}" y1="110" x2="${ix}" y2="60" stroke="rgba(255,255,255,0.06)" stroke-width="1" stroke-dasharray="3,3"/>
+        <line x1="${ox}" y1="152" x2="${mx}" y2="152" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+        <line x1="${mx}" y1="152" x2="${ix}" y2="152" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+        <text x="${(ox+mx)/2}" y="161" text-anchor="middle" font-size="9" fill="rgba(255,255,255,0.15)">${d}</text>
+        <text x="${(mx+ix)/2}" y="161" text-anchor="middle" font-size="9" fill="rgba(255,255,255,0.15)">${d}</text>
+        <text x="25" y="140" font-size="20">👁️</text>
+      </svg>
+    </div>
+    <div class="mirror-slider-row">
+      <label>📏 物距</label>
+      <input type="range" min="20" max="120" value="${d}" oninput="adjustMirror(this.value)">
+      <span class="val">${d}</span>
+    </div>
+    <div class="mirror-info">
+      <div class="mi-item">物距 <span class="mi-v">${d}</span></div>
+      <div class="mi-item">像距 <span class="mi-v">${d}</span></div>
+      <div class="mi-item">大小 <span class="mi-v">等大</span></div>
+    </div>
+    <div style="margin-top:2px;padding:8px 12px;background:rgba(255,255,255,0.04);border-radius:8px;font-size:13px;color:var(--text-secondary);text-align:center;">💡 像与物关于镜面对称：物距 = 像距，像物等大</div>
+    ${!practiceDone[2]?'<button class="action-btn" onclick="finishMirror()" style="font-size:12px;padding:6px 16px;">✅ 理解了平面镜成像</button>':''}
+  </div>`;
+}
+function adjustMirror(v){mirrorDist=parseInt(v);renderPlaneMirror(document.getElementById('practiceArea'));}
+function finishMirror(){if(!practiceDone[2]){practiceDone[2]=true;checkPracticeComplete();sfxWin();}renderPlaneMirror(document.getElementById('practiceArea'));}
+
+/* ═══════════════════════════════════════
+   STEP 4: QUIZ
+   ═══════════════════════════════════════ */
+function renderQuiz(v){
+  if(quizDone){
+    const score=quizAnswers.filter(a=>a===true).length;
+    v.innerHTML=`<div class="quiz-scene" style="align-items:center;"><div style="text-align:center;">
+      <div class="quiz-result ${score>=3?'pass':'fail'}">${score>=3?'🎉 通过！':'📚 还需加油'}</div>
+      <div style="font-size:48px;font-weight:800;color:var(--text);margin:8px 0;">${score}<span style="font-size:20px;color:var(--text-muted);">/5</span></div>
+      <div class="quiz-detail">${QUIZ.map((q,i)=>'<div class="quiz-detail-item"><span class="qdi-q">Q'+(i+1)+'. '+q.q.slice(0,24)+'</span><span class="qdi-a '+(quizAnswers[i]?'right':'wrong')+'">'+(quizAnswers[i]?'✓':'✗')+'</span></div>').join('')}</div>
+      <button class="action-btn" onclick="resetQuiz()">🔄 重新测验</button></div></div>`;
+    return;
   }
+  if(quizIdx>=QUIZ.length){quizDone=true;saveState();renderQuiz(v);return;}
+  const q=QUIZ[quizIdx];
+  v.innerHTML=`<div class="quiz-scene">
+    <div style="font-size:13px;color:var(--text-secondary);text-align:center;">📝 第 ${quizIdx+1}/${QUIZ.length} 题</div>
+    <div class="quiz-progress">${QUIZ.map((_,i)=>'<span class="qp'+(i<quizIdx?' correct':i===quizIdx?' active':'')+'"></span>').join('')}</div>
+    <div class="quiz-question">${q.q}</div>
+    <div class="quiz-opts">${q.opts.map((o,i)=>'<div class="quiz-opt" onclick="quizSelect(this,'+i+')">'+o+'</div>').join('')}</div>
+    <div class="quiz-explain" id="quizExplain"></div>
+  </div>`;
 }
-
-function switchMission(idx) {
-  if (idx === currentMission) return;
-  // Clean up
-  if (observeTimer) { clearTimeout(observeTimer); observeTimer = null; }
-
-  currentMission = idx;
-  state.currentMission = idx;
-  saveState();
-  updateTabs();
-  updateDots();
-
-  const canvasWrap = document.getElementById('canvasWrap');
-
-  // Reset UI
-  document.getElementById('challengeHud').classList.remove('show');
-  document.getElementById('quizOverlay').classList.remove('show');
-    document.querySelector('.canvas-wrap').classList.remove('quiz-active');
-
-  const m = MISSIONS[idx];
-  document.getElementById('missionLabel').textContent = m.label;
-  document.getElementById('missionTitle').textContent = m.title;
-
-  const angleDisplay = document.getElementById('angleDisplay');
-  const descEl = document.getElementById('missionDesc');
-
-  switch (idx) {
-    case 0: // Observe
-      angleDisplay.style.display = 'none';
-      setKnowledge(0);
-      observePhase = state.done.includes(0) ? 2 : 0;
-      if (observePhase === 2) {
-        descEl.textContent = '✅ 已观看过演示。再次播放或点击其他任务继续。';
-        // Add replay button
-        descEl.innerHTML = '✅ 已观看过演示。 <button onclick="startObserve()" style="padding:6px 16px;background:#007AFF;color:#fff;border:none;border-radius:8px;cursor:pointer;font-size:13px;">▶ 再看一次</button>';
-      } else {
-        descEl.textContent = m.desc;
-        // Add play button
-        descEl.innerHTML = `${m.desc} <button onclick="startObserve()" style="padding:6px 16px;background:#007AFF;color:#fff;border:none;border-radius:8px;cursor:pointer;font-size:13px;">▶ 播放演示</button>`;
-      }
-      // Set laser to default position
-      mouseX = CX - 80; mouseY = CY - LASER_RADIUS;
-      drawScene(false);
-      break;
-
-    case 1: // Explore
-      angleDisplay.style.display = 'flex';
-      setKnowledge(1);
-      descEl.textContent = '随意拖拽 🟠 激光笔，观察反射角的变化。发现什么规律了吗？提示：入射角始终 = 反射角！';
-      updateAngleDisplay();
-      drawScene(false);
-      // Auto-mark as done after 5 seconds of exploration
-      setTimeout(() => {
-        if (currentMission === 1 && !state.done.includes(1)) {
-          markMissionDone(1);
-          descEl.textContent = '✅ ✅ 探索完成！你发现了反射定律：反射角 = 入射角！';
-        }
-      }, 8000);
-      break;
-
-    case 2: // Challenge
-      angleDisplay.style.display = 'flex';
-      setKnowledge(2);
-      challengeIdx = state.challengeIdx || 0;
-      if (challengeIdx >= CHALLENGES.length) {
-        descEl.innerHTML = '🎉 所有关卡已通关！ <button onclick="resetChallenges()" style="padding:6px 16px;background:#007AFF;color:#fff;border:none;border-radius:8px;cursor:pointer;font-size:13px;">🔄 重新挑战</button>';
-      } else {
-        descEl.textContent = CHALLENGES[challengeIdx].goal;
-      }
-      updateChallengeHud();
-      updateAngleDisplay();
-      drawScene(false);
-      break;
-
-    case 3: // Quiz
-      angleDisplay.style.display = 'none';
-      setKnowledge(3);
-      drawScene(false);
-      if (state.done.includes(3)) {
-        descEl.innerHTML = '✅ 测验已完成！ <button onclick="startQuiz()" style="padding:6px 16px;background:#007AFF;color:#fff;border:none;border-radius:8px;cursor:pointer;font-size:13px;">🔄 再来一轮</button>';
-      } else {
-        descEl.textContent = m.desc;
-        startQuiz();
-      }
-      break;
-      break;
-  }
+function quizSelect(el,idx){
+  if(quizLocked)return; quizLocked=true;
+  const q=QUIZ[quizIdx]; const opts=document.querySelectorAll('.quiz-opt');
+  opts.forEach(o=>o.disabled=true);
+  const c=idx===q.ans;
+  if(c){el.classList.add('correct');sfxCorrect();}else{el.classList.add('wrong');opts[q.ans].classList.add('correct');sfxWrong();}
+  quizAnswers[quizIdx]=c;
+  const exp=document.getElementById('quizExplain');
+  exp.textContent=(c?'✅ ':'❌ ')+q.explain; exp.classList.add('show');
+  saveState(); setTimeout(()=>{quizNext();},2000);
 }
+function quizNext(){quizIdx++;quizLocked=false;if(quizIdx>=QUIZ.length){quizDone=true;saveState();updateNav();}renderQuiz(document.getElementById('stepView'));}
+function resetQuiz(){quizIdx=0;quizAnswers=[];quizDone=false;quizLocked=false;saveState();renderQuiz(document.getElementById('stepView'));updateNav();}
 
-// ══════════════════════════════════════════
-// 13. TABS & DOTS
-// ══════════════════════════════════════════
-function updateTabs() {
-  const container = document.getElementById('missionTabs');
-  container.innerHTML = '';
-  MISSIONS.forEach((m, i) => {
-    const el = document.createElement('div');
-    el.className = 'tab';
-    if (i === currentMission) el.classList.add('active');
-    else if (state.done.includes(i)) el.classList.add('done');
-    el.innerHTML = `${m.label}<span class="tab-check">${state.done.includes(i) ? '✅' : ''}</span>`;
-    el.onclick = () => switchMission(i);
-    container.appendChild(el);
-  });
-}
-
-function updateDots() {
-  document.getElementById('progressText').textContent = `${state.done.length}/${MISSIONS.length}`;
-  const container = document.getElementById('dotsContainer');
-  container.innerHTML = '';
-  MISSIONS.forEach((m, i) => {
-    const dot = document.createElement('span');
-    dot.className = 'dot';
-    if (state.done.includes(i)) dot.classList.add('done');
-    else if (i === currentMission) dot.classList.add('active');
-    container.appendChild(dot);
-  });
-}
-
-// ══════════════════════════════════════════
-// 14. INIT
-// ══════════════════════════════════════════
-function init() {
-  updateTabs();
-  updateDots();
-  switchMission(state.currentMission || 0);
-}
-
-init();
-
-function closeQuiz() { switchMission(0); }
+/* ═══════════════════════════════════════
+   INIT
+   ═══════════════════════════════════════ */
+loadState();
+const firstIncomplete=stepDone.indexOf(false);
+curStep=firstIncomplete>=0?firstIncomplete:0;
+game1Target=15+Math.floor(Math.random()*60);
+if(tryAngle>85||tryAngle<0)tryAngle=30;
+renderStep();
+updateNav();
 </script>
 </body>
 </html>

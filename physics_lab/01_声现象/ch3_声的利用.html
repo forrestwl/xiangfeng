@@ -2,776 +2,2051 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>物理实验室 · 声的利用</title>
 <style>
-/* NB_LAB */
+/* ═══════════════════════════════════════
+   THEME & BASE
+   ═══════════════════════════════════════ */
+:root {
+  --bg: linear-gradient(135deg, #0c0e1a, #1a1e3a 30%, #0d1b2a 60%, #0a0e1a 100%);
+  --surface: rgba(255,255,255,0.04);
+  --surface-hover: rgba(255,255,255,0.07);
+  --border: rgba(255,255,255,0.06);
+  --border-active: rgba(255,149,0,0.3);
+  --text: #fff;
+  --text-secondary: rgba(255,255,255,0.45);
+  --text-muted: rgba(255,255,255,0.25);
+  --accent: #FF9500;
+  --accent-glow: rgba(255,149,0,0.2);
+  --success: #34C759;
+  --error: #FF3B30;
+  --radius: 14px;
+  --radius-sm: 8px;
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Helvetica Neue", sans-serif;
+}
 
-  body {
-    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Helvetica Neue", sans-serif;
-    min-height: 100dvh;
-    background: linear-gradient(135deg, #0c0e1a 0%, #1a1e3a 30%, #0d1b2a 60%, #0a0e1a 100%) !important;
-    display: flex; justify-content: center; align-items: center; margin: 0; position: relative;
-  }
-  body::before {
-    content: ''; position: fixed; top: -50%; left: -50%; width: 200%; height: 200%;
-    background: radial-gradient(ellipse at 20% 50%, rgba(255,149,0,0.08) 0%, transparent 50%),
-                radial-gradient(ellipse at 80% 20%, rgba(255,149,0,0.05) 0%, transparent 50%);
-    pointer-events: none; z-index: 0;
-  }
+* { margin: 0; padding: 0; box-sizing: border-box; }
 
-  /* COMPACT_V5 - balanced layout */
-  .app { height: 100dvh !important; max-height: 100dvh !important; }
-  .top-bar { padding: 6px 12px !important; min-height: 34px !important; }
-  .top-bar h1 { font-size: 12px !important; }
-  .top-bar .back { font-size: 14px !important; }
-  .top-bar .progress-dots .dot { width: 6px !important; height: 6px !important; }
-  .main-area { padding: 6px !important; gap: 6px !important; flex: 1 !important; min-height: 0 !important; overflow: hidden !important; }
-  .canvas-wrap { flex: 1 !important; min-height: 200px !important; max-height: none !important; overflow: hidden !important; position: relative !important; }
-  .canvas-wrap canvas { width: 100% !important; height: 100% !important; display: block !important; }
-.canvas-wrap.quiz-active { flex-shrink: 1 !important; min-height: 55dvh !important; max-height: 75dvh !important; }
-  .canvas-wrap.quiz-active canvas { display: none !important; }
-  .info-panel { padding: 4px 10px !important; flex-shrink: 0 !important; min-height: 50px !important; max-height: 30dvh !important; overflow-y: auto !important; }
-  .info-panel .mission-label { font-size: 9px !important; line-height: 14px !important; }
-  .info-panel .mission-title { font-size: 12px !important; line-height: 16px !important; margin: 0 !important; }
-  .info-panel .mission-desc { font-size: 11px !important; line-height: 15px !important; }
-  .info-panel .mission-desc button { padding: 3px 10px !important; font-size: 10px !important; border-radius: 6px !important; }
-  .info-panel .data-display, .info-panel .speed-display,
-  .info-panel .noise-display, .info-panel .sonar-display,
-  .info-panel .wave-controls, .info-panel .angle-display { margin-top: 2px !important; padding-top: 2px !important; gap: 6px !important; }
-  .info-panel .data-item, .info-panel .speed-item,
-  .info-panel .noise-item, .info-panel .sonar-item { font-size: 10px !important; }
-  .info-panel .data-item .value, .info-panel .speed-item .value { font-size: 12px !important; }
-  .info-panel .wave-controls input[type=range] { width: 60px !important; }
-  .mission-tabs { padding: 2px 8px 6px !important; flex-shrink: 0 !important; }
-  .mission-tabs .tab { padding: 5px 4px !important; font-size: 11px !important; border-radius: 6px !important; }
-  .mission-tabs .tab .tab-check { font-size: 9px !important; margin-top: 1px !important; }
-  .knowledge-box { padding: 3px 8px !important; }
-  .knowledge-box .kb-title { font-size: 9px !important; }
-  .knowledge-box .kb-body { font-size: 10px !important; line-height: 1.3 !important; }
-  .challenge-hud { padding: 4px 8px !important; font-size: 10px !important; top: 8px !important; right: 8px !important; }
-  .challenge-hud .ch-restart { padding: 2px 8px !important; font-size: 10px !important; }
-  .mode-toggle { padding: 3px 8px !important; font-size: 9px !important; top: 8px !important; left: 8px !important; }
-  .noise-btn, .timbre-btn, .app-btn, .lens-btn { padding: 4px 10px !important; font-size: 10px !important; }
+body {
+  font-family: var(--font);
+  min-height: 100dvh;
+  background: var(--bg);
+  display: flex; justify-content: center; align-items: center;
+  padding: 16px; position: relative;
+}
+body::before {
+  content: ''; position: fixed; top: -50%; left: -50%; width: 200%; height: 200%;
+  background: radial-gradient(ellipse at 20% 50%, rgba(255,149,0,0.06) 0%, transparent 50%),
+              radial-gradient(ellipse at 80% 20%, rgba(79,172,254,0.04) 0%, transparent 50%);
+  pointer-events: none; z-index: 0;
+}
 
-  .top-bar { padding: 6px 12px !important; min-height: 36px !important; }
-  .top-bar h1 { font-size: 12px !important; }
-  .top-bar .back { font-size: 14px !important; line-height: 20px !important; }
-  .top-bar .progress-dots .dot { width: 6px !important; height: 6px !important; }
-  .main-area { padding: 4px !important; gap: 4px !important; flex: 1 !important; min-height: 0 !important; }
-  .canvas-wrap { flex-shrink: 0 !important; }
-.info-panel { padding: 4px 8px !important; flex: 1 !important; min-height: 30px !important; overflow-y: auto !important; }
-  .info-panel .mission-label { font-size: 9px !important; line-height: 14px !important; }
-  .info-panel .mission-title { font-size: 12px !important; line-height: 16px !important; margin: 0 !important; }
-  .info-panel .mission-desc { font-size: 11px !important; line-height: 15px !important; }
-  .info-panel .mission-desc button { padding: 3px 10px !important; font-size: 10px !important; border-radius: 6px !important; }
-  .info-panel .data-display, .info-panel .speed-display,
-  .info-panel .noise-display, .info-panel .sonar-display,
-  .info-panel .wave-controls, .info-panel .angle-display { margin-top: 3px !important; padding-top: 3px !important; gap: 6px !important; }
-  .info-panel .data-item, .info-panel .speed-item,
-  .info-panel .noise-item, .info-panel .sonar-item { font-size: 10px !important; }
-  .info-panel .data-item .value, .info-panel .speed-item .value { font-size: 12px !important; }
-  .info-panel .wave-controls input[type=range] { width: 60px !important; }
-  .mission-tabs { padding: 1px 6px 4px !important; flex-shrink: 0 !important; }
-  .mission-tabs .tab { padding: 4px 3px !important; font-size: 10px !important; border-radius: 6px !important; }
-  .mission-tabs .tab .tab-check { font-size: 9px !important; margin-top: 1px !important; }
-  .knowledge-box { padding: 3px 8px !important; }
-  .knowledge-box .kb-title { font-size: 9px !important; }
-  .canvas-wrap.quiz-active { min-height: 60dvh !important; flex-shrink: 1 !important; }
-  .canvas-wrap.quiz-active canvas { display: none !important; }
-  .challenge-hud { padding: 4px 8px !important; font-size: 10px !important; top: 8px !important; right: 8px !important; }
-  .challenge-hud .ch-restart { padding: 2px 8px !important; font-size: 10px !important; }
-  .mode-toggle { padding: 3px 8px !important; font-size: 9px !important; top: 8px !important; left: 8px !important; }
-  .noise-btn, .timbre-btn, .app-btn, .lens-btn { padding: 4px 10px !important; font-size: 10px !important; }
+/* ═══════════════════════════════════════
+   APP CONTAINER
+   ═══════════════════════════════════════ */
+.app {
+  width: 880px; max-width: 100vw; height: 94dvh; max-height: 740px;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 20px; backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
+  display: flex; flex-direction: column; overflow: hidden;
+  position: relative; z-index: 1;
+}
 
-  .app { background: rgba(255,255,255,0.04) !important; border: 1px solid rgba(255,255,255,0.06) !important; backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); position: relative; z-index: 1; }
-  .top-bar { background: rgba(255,255,255,0.03) !important; border-bottom: 1px solid rgba(255,255,255,0.06) !important; }
-  .top-bar h1, .top-bar h2 { color: #fff !important; }
-  .top-bar .back { color: rgba(255,255,255,0.5) !important; }
-  .top-bar .back:hover { color: #fff !important; }
-  .top-bar .progress-dots .dot { background: rgba(255,255,255,0.1) !important; }
-  .top-bar .progress-dots .dot.active { background: #FF9500 !important; }
-  .top-bar .progress-dots .dot.done { background: #34C759 !important; }
-  .canvas-wrap { background: rgba(10,12,26,0.6) !important; border-color: rgba(255,255,255,0.06) !important; }
-  .canvas-wrap canvas { filter: brightness(1.05) contrast(1.05); }
-  .info-panel { background: rgba(255,255,255,0.03) !important; border-color: rgba(255,255,255,0.06) !important; }
-  .info-panel .mission-label, .card .num { color: #FF9500 !important; }
-  .info-panel .mission-title, .card h3, .hero h1, .top-bar h1 { color: #fff !important; }
-  .info-panel .mission-desc, p, .card p, .hero p { color: rgba(255,255,255,0.4) !important; }
-  .info-panel .mission-desc button, .card .status.new, .tab.active { background: #FF9500 !important; color: #fff !important; border: none !important; }
-  .mission-tabs .tab { background: rgba(255,255,255,0.03) !important; border-color: rgba(255,255,255,0.08) !important; color: rgba(255,255,255,0.3) !important; }
-  .mission-tabs .tab:hover { border-color: #FF9500 !important; color: #FF9500 !important; }
-  .mission-tabs .tab.active { background: #FF9500 !important; color: #fff !important; border-color: #FF9500 !important; }
-  .mission-tabs .tab.done { border-color: #34C759 !important; color: #34C759 !important; }
-  .challenge-hud, .mode-toggle { background: rgba(0,0,0,0.5) !important; backdrop-filter: blur(10px) !important; }
+/* ═══ TOP BAR ═══ */
+.top-bar {
+  display: flex; align-items: center; padding: 10px 16px;
+  background: rgba(255,255,255,0.03); border-bottom: 1px solid var(--border);
+  flex-shrink: 0; gap: 10px;
+}
+.top-bar .back {
+  font-size: 18px; cursor: pointer; opacity: 0.5; text-decoration: none; color: var(--text-secondary);
+  transition: opacity .2s; line-height: 1;
+}
+.top-bar .back:hover { opacity: 1; color: var(--text); }
+.top-bar h1 { font-size: 14px; font-weight: 600; color: var(--text); flex: 1; }
+.top-bar .step-dots { display: flex; gap: 6px; }
+.top-bar .step-dots .dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: rgba(255,255,255,0.1); transition: all .3s; cursor: default;
+}
+.top-bar .step-dots .dot.active { background: var(--accent); box-shadow: 0 0 8px var(--accent-glow); }
+.top-bar .step-dots .dot.done { background: var(--success); }
+.top-bar .step-dots .dot.current-done { background: var(--accent); box-shadow: 0 0 8px var(--accent-glow); }
 
-  .knowledge-box { background: rgba(255,149,0,0.08) !important; border-left-color: #FF9500 !important; }
-  .knowledge-box .kb-title, .knowledge-box .kb-toggle { color: #FF9500 !important; }
-  .knowledge-box .kb-body, .card p, .hero p { color: rgba(255,255,255,0.7) !important; }
-  .knowledge-box .kb-body em { color: #FF9500 !important; }
-  .knowledge-box .kb-formula { background: rgba(255,255,255,0.06) !important; border-color: rgba(255,255,255,0.1) !important; color: #fff !important; }
-  .card { background: rgba(255,255,255,0.04) !important; border: 1px solid rgba(255,255,255,0.06) !important; backdrop-filter: blur(20px) !important; color: #fff !important; }
-  .card:hover { border-color: #FF9500 !important; transform: translateY(-2px); }
-  .card .status.done { background: rgba(52,199,89,0.12) !important; color: #34C759 !important; border: 1px solid rgba(52,199,89,0.15) !important; }
-  .card .status.new { background: rgba(255,149,0,0.1) !important; color: #FF9500 !important; border: 1px solid rgba(255,149,0,0.15) !important; }
-  .card .status.partial { background: rgba(255,255,255,0.05) !important; color: rgba(255,255,255,0.4) !important; border: 1px solid rgba(255,255,255,0.08) !important; }
-  .hero .progress-module, .module-progress { color: #FF9500 !important; background: rgba(255,149,0,0.1) !important; border: 1px solid rgba(255,149,0,0.15) !important; }
+/* ═══ BODY AREA ═══ */
+.body-area {
+  flex: 1; display: flex; overflow: hidden; min-height: 0;
+}
 
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-  body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", sans-serif; background: #f5f5f7; color: #1d1d1f; height: 100dvh; display: flex; justify-content: center; align-items: center; margin: 0; }
-  .app { width: 820px; max-width: 96vw; height: 100dvh; max-height: 100dvh; background: #fff; border-radius: 20px; box-shadow: 0 20px 60px rgba(0,0,0,0.08); display: flex; flex-direction: column; overflow: hidden; }
-  .top-bar { display: flex; align-items: center; padding: 14px 20px; flex-shrink: 0; background: #fafafa; border-bottom: 1px solid #e8e8ed; }
-  .top-bar .back { font-size: 20px; cursor: pointer; opacity: 0.6; }
-  .top-bar .back:hover { opacity: 1; }
-  .top-bar h1 { font-size: 15px; font-weight: 600; margin-left: 10px; flex:1; }
-  .top-bar .progress-dots { font-size: 13px; color: #86868b; display: flex; gap: 6px; align-items: center; }
-  .top-bar .progress-dots .dot { width: 8px; height: 8px; border-radius: 50%; background: #e8e8ed; }
-  .top-bar .progress-dots .dot.active { background: #34C759; }
-  .top-bar .progress-dots .dot.done { background: #34C759; }
-  .main-area { padding: 10px; flex: 1; display: flex; flex-direction: column; overflow: hidden; gap: 8px; }
-  .canvas-wrap { position: relative; background: #fff; border-radius: 14px; border: 1px solid #e8e8ed; overflow: hidden; flex-shrink: 0; }
-  .canvas-wrap canvas { display: block; width: 100%; height: auto; cursor: pointer; }
-  .info-panel { background: #fafafa; border-radius: 14px; border: 1px solid #e8e8ed; padding: 10px 16px; overflow-y: auto; min-height: 0; }
-  .info-panel .mission-label { font-size: 11px; font-weight: 600; color: #34C759; letter-spacing: 0.5px; text-transform: uppercase; }
-  .info-panel .mission-title { font-size: 15px; font-weight: 600; margin: 0 0 2px; }
-  .info-panel .mission-desc { font-size: 13px; color: #86868b; line-height: 1.4; }
-  .info-panel .sonar-display { display: flex; gap: 16px; margin-top: 6px; padding-top: 6px; border-top: 1px solid #e8e8ed; flex-wrap: wrap; }
-  .info-panel .sonar-item { font-size: 12px; }
-  .info-panel .sonar-item .label { color: #86868b; }
-  .info-panel .sonar-item .value { font-weight: 600; font-size: 14px; color: #34C759; }
-  .mission-tabs { display: flex; gap: 4px; padding: 2px 10px 8px; flex-shrink: 0; }
-  .mission-tabs .tab { flex: 1; padding: 8px 4px; border-radius: 8px; border: 1px solid #e8e8ed; background: #fff; text-align: center; cursor: pointer; font-size: 12px; font-weight: 500; color: #86868b; transition: all 0.2s; }
-  .mission-tabs .tab:hover { border-color: #34C759; color: #34C759; }
-  .mission-tabs .tab.active { background: #34C759; color: #fff; border-color: #34C759; }
-  .mission-tabs .tab.done { border-color: #34C759; color: #34C759; }
-  .mission-tabs .tab .tab-check { font-size: 11px; display: block; margin-top: 2px; }
-  .challenge-hud { position: absolute; top: 12px; right: 12px; background: rgba(0,0,0,0.7); backdrop-filter: blur(10px); border-radius: 10px; padding: 8px 14px; color: #fff; font-size: 13px; display: none; }
-  .challenge-hud.show { display: block; }
-  .challenge-hud .ch-level { font-weight: 600; margin-bottom: 2px; }
-  .challenge-hud .ch-goal { color: #aaa; font-size: 12px; }
-  .challenge-hud .ch-restart { margin-top: 6px; padding: 4px 10px; background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.25); border-radius: 6px; color: #fff; font-size: 11px; cursor: pointer; }
-  .quiz-overlay { position: absolute; inset: 0; background: rgba(255,255,255,0.85); backdrop-filter: blur(20px); display: none; flex-direction: column; align-items: center; justify-content: center; padding: 30px; z-index: 10; }
-  .quiz-overlay.show { display: flex; background: rgba(10,12,26,0.92) !important; backdrop-filter: blur(20px) !important; -webkit-backdrop-filter: blur(20px) !important; }
-  .quiz-overlay .quiz-q { font-size: 18px; font-weight: 600; text-align: center; max-width: 480px; margin-bottom: 20px; line-height: 1.5; }
-  .quiz-overlay .quiz-options { display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: 400px; }
-  .quiz-overlay .quiz-opt { padding: 14px 20px; background: #fff; border: 1.5px solid #e8e8ed; border-radius: 12px; font-size: 15px; cursor: pointer; transition: all 0.2s; text-align: left; }
-  .quiz-overlay .quiz-opt:hover { border-color: #34C759; background: #e8f8ee; }
-  .quiz-overlay .quiz-opt.correct { border-color: #34C759; background: #e8f8ee; }
-  .quiz-overlay .quiz-opt.wrong { border-color: #FF3B30; background: #ffe8e6; }
-  .quiz-overlay .quiz-result { margin-top: 16px; font-size: 15px; font-weight: 500; }
-  .quiz-overlay .quiz-next { margin-top: 14px; padding: 10px 30px; background: #34C759; color: #fff; border: none; border-radius: 10px; font-size: 15px; font-weight: 500; cursor: pointer; }
-  .app-btn { padding: 8px 16px; border-radius: 8px; border: 1px solid #34C759; background: #fff; color: #34C759; font-size: 12px; font-weight: 500; cursor: pointer; margin: 2px; }
-  .app-btn:hover, .app-btn.active { background: #34C759; color: #fff; }
+/* ═══ KNOWLEDGE PANEL (left) ═══ */
+.knowledge-panel {
+  width: 200px; flex-shrink: 0; padding: 16px;
+  background: rgba(255,255,255,0.015);
+  border-right: 1px solid var(--border);
+  display: flex; flex-direction: column; gap: 12px;
+  overflow-y: auto;
+  transition: opacity .3s;
+}
+.knowledge-panel::-webkit-scrollbar { width: 3px; }
+.knowledge-panel::-webkit-scrollbar-thumb { background: rgba(255,255,255,.08); border-radius: 2px; }
+.kp-section { }
+.kp-label { font-size: 10px; font-weight: 600; color: var(--accent); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 4px; }
+.kp-title { font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+.kp-body { font-size: 12.5px; color: var(--text-secondary); line-height: 1.6; }
+.kp-body em { color: var(--accent); font-style: normal; }
+.kp-formula {
+  margin-top: 6px; padding: 8px 10px; border-radius: var(--radius-sm);
+  background: rgba(255,149,0,0.06); border: 1px solid rgba(255,149,0,0.12);
+  font-size: 13px; color: var(--accent); font-family: "SF Mono", Menlo, monospace; text-align: center;
+}
+.kp-data { margin-top: 6px; }
+.kp-data table { width: 100%; border-collapse: collapse; font-size: 11px; }
+.kp-data td { padding: 3px 4px; color: var(--text-secondary); border-bottom: 1px solid rgba(255,255,255,0.04); }
+.kp-data td:last-child { text-align: right; color: var(--text); font-weight: 500; }
+.kp-tip {
+  margin-top: auto; padding: 10px 12px; border-radius: var(--radius-sm);
+  background: rgba(79,172,254,0.06); border: 1px solid rgba(79,172,254,0.1);
+  display: flex; gap: 8px; align-items: flex-start;
+}
+.kp-tip .tip-icon { font-size: 14px; flex-shrink: 0; margin-top: 1px; }
+.kp-tip .tip-text { font-size: 11px; color: rgba(255,255,255,0.5); line-height: 1.5; }
 
-  .knowledge-box { padding: 6px 12px; background: #fff8e8; border-radius: 10px; border-left: 3px solid #FF9500; flex-shrink: 0; cursor: pointer; user-select: none; }
-  .knowledge-box .kb-title { font-weight: 600; font-size: 11px; color: #FF9500; letter-spacing: 0.3px; display: flex; align-items: center; gap: 4px; }
-  .knowledge-box .kb-toggle { font-size: 9px; color: #FF9500; opacity: 0.5; transition: transform 0.2s; }
-  .knowledge-box .kb-toggle.open { transform: rotate(90deg); }
-  .knowledge-box .kb-body { font-size: 11.5px; color: #1d1d1f; line-height: 1.5; margin-top: 3px; }
-  .knowledge-box .kb-body em { color: #FF9500; font-style: normal; font-weight: 500; }
-  .knowledge-box .kb-formula { display: inline-block; background: #fff; border: 1px solid #f5e0c0; border-radius: 5px; padding: 1px 8px; font-family: "SF Mono", monospace; font-size: 12px; font-weight: 600; color: #1d1d1f; margin: 0 2px; }
-  .knowledge-box.collapsed .kb-body { display: none; }
+/* ═══ MAIN CONTENT (right) ═══ */
+.main-content {
+  flex: 1; display: flex; align-items: center; justify-content: center;
+  padding: 20px; overflow: auto; min-height: 0;
+  position: relative;
+}
+.main-content > .step-view {
+  width: 100%; height: 100%; display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  animation: fadeUp .35s ease;
+}
+@keyframes fadeUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
 
-  @media (max-width: 600px) { .mission-tabs .tab { font-size: 11px; padding: 8px 4px; } .mission-tabs { padding: 2px 6px 6px; } }
+/* ═══ NAV BAR (bottom) ═══ */
+.nav-bar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 16px; border-top: 1px solid var(--border);
+  flex-shrink: 0; gap: 12px;
+}
+.nav-bar .step-labels { display: flex; gap: 2px; }
+.nav-bar .step-labels .sl {
+  font-size: 10px; font-weight: 500; color: var(--text-muted);
+  padding: 4px 8px; border-radius: 20px; transition: all .3s;
+  white-space: nowrap;
+}
+.nav-bar .step-labels .sl.active { color: var(--text); background: rgba(255,149,0,0.12); }
+.nav-bar .step-labels .sl.done { color: var(--success); }
+.nav-btn {
+  padding: 7px 18px; border: 1px solid var(--border); border-radius: var(--radius-sm);
+  background: transparent; color: var(--text-secondary); font-size: 12px; font-weight: 500;
+  cursor: pointer; transition: all .2s; white-space: nowrap;
+}
+.nav-btn:hover { background: var(--surface-hover); color: var(--text); }
+.nav-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+.nav-btn.primary {
+  background: linear-gradient(135deg, var(--accent), #e08500);
+  color: #fff; border: none; font-weight: 600;
+}
+.nav-btn.primary:hover { box-shadow: 0 4px 16px var(--accent-glow); transform: translateY(-1px); }
+.nav-btn.primary:disabled { opacity: 0.4; box-shadow: none; transform: none; }
+
+/* ═══════════════════════════════════════
+   STEP 0: WATCH (Sonar)
+   ═══════════════════════════════════════ */
+.watch-scene {
+  position: relative; width: 100%; height: 100%;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+}
+.watch-scene svg { width: 100%; max-width: 420px; height: auto; }
+.watch-cta {
+  margin-top: 16px; display: flex; flex-direction: column; align-items: center; gap: 10px;
+}
+.watch-btn {
+  padding: 12px 36px; border: none; border-radius: 12px;
+  background: linear-gradient(135deg, var(--accent), #e08500);
+  color: #fff; font-size: 15px; font-weight: 600; cursor: pointer;
+  transition: all .25s; font-family: var(--font);
+}
+.watch-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 24px var(--accent-glow); }
+.watch-btn:disabled { opacity: 0.4; transform: none; box-shadow: none; cursor: default; }
+.watch-done { font-size: 14px; color: var(--success); font-weight: 600; animation: fadeUp .3s ease; }
+.watch-hint { font-size: 12px; color: var(--text-muted); }
+
+/* Sonar animations */
+@keyframes sonarPulse {
+  0% { r: 8; opacity: 0.7; }
+  100% { r: 110; opacity: 0; }
+}
+@keyframes sonarEcho {
+  0% { r: 110; opacity: 0; }
+  100% { r: 8; opacity: 0.5; }
+}
+@keyframes sonarPulseRect {
+  0% { transform: scale(0.05); opacity: 0.6; }
+  100% { transform: scale(1); opacity: 0; }
+}
+.sonar-pulse-ring {
+  animation: sonarPulseRect 1.8s ease-out infinite;
+  transform-origin: center;
+}
+.sonar-pulse-ring:nth-child(2) { animation-delay: 0.6s; }
+.sonar-pulse-ring:nth-child(3) { animation-delay: 1.2s; }
+
+@keyframes fishSwim {
+  0% { transform: translateX(-20px); opacity: 0; }
+  20% { opacity: 1; }
+  80% { opacity: 1; }
+  100% { transform: translateX(20px); opacity: 0; }
+}
+.fish-swim { animation: fishSwim 4s ease-in-out infinite; }
+
+@keyframes shipBob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-2px); }
+}
+.ship-bobbing { animation: shipBob 2s ease-in-out infinite; }
+
+@keyframes waterWave {
+  0% { d: path("M0,50 Q50,42 100,50 Q150,58 200,50 Q250,42 300,50 Q350,58 400,50 L420,50 L420,55 L0,55 Z"); }
+  50% { d: path("M0,50 Q50,58 100,50 Q150,42 200,50 Q250,58 300,50 Q350,42 400,50 L420,50 L420,55 L0,55 Z"); }
+  100% { d: path("M0,50 Q50,42 100,50 Q150,58 200,50 Q250,42 300,50 Q350,58 400,50 L420,50 L420,55 L0,55 Z"); }
+}
+.water-wave { animation: waterWave 3s ease-in-out infinite; }
+
+@keyframes echoDetect {
+  0%, 100% { opacity: 0; transform: scale(0.8); }
+  50% { opacity: 1; transform: scale(1); }
+}
+.echo-detect-text { animation: echoDetect 0.5s ease-in-out 3; }
+
+/* ═══ STEP 1: TRY (Three Apps) ═══ */
+.try-scene {
+  width: 100%; display: flex; flex-direction: column; align-items: center; gap: 12px;
+}
+.app-cards {
+  display: flex; gap: 10px; width: 100%; max-width: 420px;
+}
+.app-card {
+  flex: 1; padding: 14px 8px; border-radius: var(--radius-sm);
+  background: var(--surface); border: 1px solid var(--border);
+  text-align: center; cursor: pointer; transition: all .2s;
+}
+.app-card:hover { border-color: var(--border-active); background: rgba(255,149,0,0.04); }
+.app-card.active { border-color: var(--accent); background: rgba(255,149,0,0.08); }
+.app-card .app-icon { font-size: 28px; display: block; margin-bottom: 4px; }
+.app-card .app-name { font-size: 12px; font-weight: 600; color: var(--text); }
+.app-card .app-label { font-size: 10px; color: var(--text-muted); margin-top: 2px; }
+.app-visual {
+  width: 100%; max-width: 380px; height: 140px; border-radius: var(--radius-sm);
+  background: rgba(0,0,0,0.2); border: 1px solid var(--border);
+  position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center;
+}
+.app-desc {
+  font-size: 13px; color: var(--text-secondary); text-align: center; padding: 4px 12px;
+  max-width: 380px; line-height: 1.5;
+}
+.app-visual svg { width: 100%; height: 100%; }
+
+/* Bubbles animation for cleaning */
+@keyframes bubbleRise {
+  0% { transform: translateY(0); opacity: 0.7; }
+  100% { transform: translateY(-80px); opacity: 0; }
+}
+.bubble { animation: bubbleRise 2s ease-in infinite; }
+.bubble:nth-child(2) { animation-delay: 0.4s; }
+.bubble:nth-child(3) { animation-delay: 0.8s; }
+.bubble:nth-child(4) { animation-delay: 1.2s; }
+.bubble:nth-child(5) { animation-delay: 1.6s; }
+
+/* B-scan animation */
+@keyframes scanLine {
+  0% { transform: translateY(0); }
+  100% { transform: translateY(120px); }
+}
+.scan-line { animation: scanLine 1.5s linear infinite; }
+
+/* App pulse */
+@keyframes appPulse {
+  0% { r: 10; opacity: 0.6; }
+  100% { r: 50; opacity: 0; }
+}
+.app-pulse { animation: appPulse 1.2s ease-out infinite; }
+.app-pulse:nth-child(2) { animation-delay: 0.4s; }
+.app-pulse:nth-child(3) { animation-delay: 0.8s; }
+
+/* ═══ STEP 2: THINK (Question Cards) ═══ */
+.think-scene {
+  width: 100%; max-width: 440px; display: flex; flex-direction: column; gap: 16px;
+}
+.think-progress {
+  display: flex; gap: 6px; justify-content: center;
+}
+.think-progress .tp {
+  width: 40px; height: 3px; border-radius: 2px; background: rgba(255,255,255,0.08); transition: all .3s;
+}
+.think-progress .tp.active { background: var(--accent); }
+.think-progress .tp.done { background: var(--success); }
+.think-progress .tp.wrong { background: var(--error); }
+.think-q { font-size: 16px; font-weight: 600; color: var(--text); text-align: center; margin-bottom: 4px; }
+.think-opts { display: flex; flex-direction: column; gap: 8px; }
+.think-opt {
+  padding: 12px 16px; border-radius: var(--radius-sm); cursor: pointer;
+  background: var(--surface); border: 1px solid var(--border);
+  color: var(--text-secondary); font-size: 14px;
+  transition: all .2s; text-align: left;
+}
+.think-opt:hover { border-color: var(--border-active); background: rgba(255,149,0,0.04); color: var(--text); }
+.think-opt.correct { border-color: var(--success) !important; background: rgba(52,199,89,0.08) !important; color: var(--success) !important; }
+.think-opt.wrong { border-color: var(--error) !important; background: rgba(255,59,48,0.06) !important; color: var(--error) !important; }
+.think-opt:disabled { cursor: default; }
+.think-feedback {
+  padding: 10px 14px; border-radius: var(--radius-sm);
+  font-size: 12px; line-height: 1.5; display: none;
+  animation: fadeUp .2s ease;
+}
+.think-feedback.show { display: block; }
+.think-feedback.correct { background: rgba(52,199,89,0.06); border: 1px solid rgba(52,199,89,0.12); color: var(--success); }
+.think-feedback.wrong { background: rgba(255,59,48,0.06); border: 1px solid rgba(255,59,48,0.12); color: var(--error); }
+.think-next {
+  align-self: center; padding: 8px 24px; border: none; border-radius: var(--radius-sm);
+  background: var(--accent); color: #fff; font-size: 13px; font-weight: 600;
+  cursor: pointer; display: none; font-family: var(--font);
+}
+.think-next.show { display: block; }
+
+/* ═══ STEP 3: PRACTICE (Mini-games) ═══ */
+.practice-scene {
+  width: 100%; display: flex; flex-direction: column; gap: 12px;
+  align-items: center;
+}
+.practice-tabs {
+  display: flex; gap: 6px;
+}
+.practice-tabs .pt {
+  padding: 6px 14px; border-radius: 20px; font-size: 11px; font-weight: 500;
+  cursor: pointer; transition: all .2s;
+  background: var(--surface); border: 1px solid var(--border); color: var(--text-muted);
+}
+.practice-tabs .pt.active { background: rgba(255,149,0,0.1); border-color: rgba(255,149,0,0.2); color: var(--accent); }
+.practice-tabs .pt.done { color: var(--success); border-color: rgba(52,199,89,0.2); }
+.practice-area {
+  flex: 1; width: 100%; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 14px;
+  position: relative;
+}
+
+/* Game 1: Echo Calculator */
+.echo-calc { width: 100%; max-width: 400px; display: flex; flex-direction: column; gap: 14px; align-items: center; }
+.echo-diagram {
+  position: relative; width: 100%; height: 80px;
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+.echo-diagram .person { position: absolute; bottom: 0; left: 10px; font-size: 26px; }
+.echo-diagram .wall {
+  position: absolute; bottom: 0; right: 20px;
+  width: 8px; height: 60px; background: #5a4a3a; border-radius: 4px;
+}
+.echo-diagram .arrow-line { position: absolute; top: 20px; left: 50px; right: 40px; height: 2px; background: rgba(255,149,0,0.2); }
+.echo-diagram .arrow-line::after { content: '→'; position: absolute; right: -14px; top: -8px; color: var(--accent); font-size: 14px; }
+.echo-diagram .arrow-line::before { content: '←'; position: absolute; left: -14px; top: -8px; color: var(--accent); font-size: 14px; }
+.echo-diagram .dist-label { position: absolute; top: 6px; left: 50%; transform: translateX(-50%); font-size: 10px; color: var(--text-muted); }
+.echo-input-row {
+  display: flex; gap: 12px; align-items: center; width: 100%;
+}
+.echo-input-row .eir-group {
+  flex: 1; display: flex; flex-direction: column; gap: 2px;
+}
+.echo-input-row .eir-group label { font-size: 11px; color: var(--text-muted); }
+.echo-input-row .eir-group input {
+  padding: 8px 12px; border-radius: var(--radius-sm); border: 1px solid var(--border);
+  background: var(--surface); color: var(--text); font-size: 14px; font-weight: 600; font-family: var(--font); outline: none;
+}
+.echo-input-row .eir-group input:focus { border-color: var(--accent); }
+.echo-result-box {
+  padding: 10px 16px; border-radius: var(--radius-sm); font-size: 13px; font-weight: 600;
+  text-align: center; width: 100%; min-height: 44px; display: flex; align-items: center; justify-content: center;
+}
+.echo-result-box.ok { background: rgba(52,199,89,0.06); border: 1px solid rgba(52,199,89,0.12); color: var(--success); }
+.echo-result-box.near { background: rgba(255,149,0,0.06); border: 1px solid rgba(255,149,0,0.12); color: var(--accent); }
+.echo-result-box.wrong { background: rgba(255,59,48,0.06); border: 1px solid rgba(255,59,48,0.1); color: var(--error); }
+
+/* Game 2: Classification */
+.classify-game { width: 100%; max-width: 420px; display: flex; flex-direction: column; gap: 10px; }
+.classify-zones {
+  display: flex; gap: 8px; width: 100%;
+}
+.classify-zone {
+  flex: 1; padding: 8px; border-radius: var(--radius-sm);
+  border: 1px dashed rgba(255,255,255,0.12); min-height: 100px;
+  display: flex; flex-direction: column; gap: 4px;
+}
+.classify-zone .cz-title { font-size: 11px; font-weight: 600; text-align: center; color: var(--text); margin-bottom: 4px; }
+.classify-zone.ultra { border-color: rgba(0,122,255,0.2); background: rgba(0,122,255,0.03); }
+.classify-zone.infra { border-color: rgba(255,149,0,0.2); background: rgba(255,149,0,0.03); }
+.classify-item {
+  padding: 6px 10px; border-radius: 6px; font-size: 11px; font-weight: 500;
+  cursor: pointer; transition: all .2s; text-align: center;
+  background: var(--surface); border: 1px solid var(--border); color: var(--text-secondary);
+}
+.classify-item:hover { border-color: var(--border-active); color: var(--text); }
+.classify-item.in-ultra { border-color: rgba(0,122,255,0.3); background: rgba(0,122,255,0.08); color: #4facfe; }
+.classify-item.in-infra { border-color: rgba(255,149,0,0.3); background: rgba(255,149,0,0.08); color: var(--accent); }
+.classify-item.correct-mark { border-color: var(--success) !important; background: rgba(52,199,89,0.08) !important; color: var(--success) !important; }
+.classify-item.wrong-mark { border-color: var(--error) !important; background: rgba(255,59,48,0.06) !important; color: var(--error) !important; }
+.classify-pool {
+  display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; padding: 8px;
+  border-radius: var(--radius-sm); background: rgba(255,255,255,0.02);
+  min-height: 40px;
+}
+
+/* Game 3: Matching */
+.match-game { width: 100%; max-width: 420px; display: flex; flex-direction: column; gap: 12px; }
+.match-pairs { display: flex; flex-direction: column; gap: 8px; }
+.match-row {
+  display: flex; gap: 8px; align-items: stretch;
+}
+.match-app {
+  flex: 1; padding: 10px 12px; border-radius: var(--radius-sm);
+  background: var(--surface); border: 1px solid var(--border);
+  font-size: 12px; font-weight: 600; color: var(--text); text-align: center;
+  cursor: pointer; transition: all .2s;
+  display: flex; align-items: center; justify-content: center;
+}
+.match-app:hover { border-color: var(--border-active); background: rgba(255,149,0,0.04); }
+.match-app.selected { border-color: var(--accent); background: rgba(255,149,0,0.08); }
+.match-app.matched { border-color: var(--success); background: rgba(52,199,89,0.08); color: var(--success); cursor: default; }
+.match-desc {
+  flex: 1.5; padding: 10px 12px; border-radius: var(--radius-sm);
+  background: var(--surface); border: 1px solid var(--border);
+  font-size: 11px; color: var(--text-secondary); text-align: center;
+  cursor: pointer; transition: all .2s;
+  display: flex; align-items: center; justify-content: center; line-height: 1.4;
+}
+.match-desc:hover { border-color: var(--border-active); background: rgba(255,149,0,0.04); color: var(--text); }
+.match-desc.selected { border-color: var(--accent); background: rgba(255,149,0,0.08); }
+.match-desc.matched { border-color: var(--success); background: rgba(52,199,89,0.08); color: var(--success); cursor: default; }
+
+/* Celebration */
+@keyframes celebrate {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.15); }
+  100% { transform: scale(1); }
+}
+.celebrate { animation: celebrate 0.5s ease; }
+.confetti-container { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 9999; }
+@keyframes confettiFall {
+  0% { transform: translateY(-10px) rotate(0); opacity: 1; }
+  100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+}
+.confetti-piece {
+  position: absolute; top: -20px; width: 8px; height: 8px; border-radius: 1px;
+  animation: confettiFall 1.5s ease-out forwards;
+}
+
+/* ═══ STEP 4: QUIZ ═══ */
+.quiz-scene { width: 100%; max-width: 440px; display: flex; flex-direction: column; gap: 16px; }
+.quiz-header { font-size: 14px; font-weight: 600; color: var(--text); text-align: center; }
+.quiz-progress { display: flex; gap: 6px; justify-content: center; }
+.quiz-progress .qp {
+  width: 36px; height: 3px; border-radius: 2px; background: rgba(255,255,255,0.08); transition: all .3s;
+}
+.quiz-progress .qp.active { background: var(--accent); }
+.quiz-progress .qp.correct { background: var(--success); }
+.quiz-progress .qp.wrong { background: var(--error); }
+.quiz-question { font-size: 16px; font-weight: 600; color: var(--text); text-align: center; margin-bottom: 4px; }
+.quiz-opts { display: flex; flex-direction: column; gap: 8px; }
+.quiz-opt {
+  padding: 12px 16px; border-radius: var(--radius-sm); cursor: pointer;
+  background: var(--surface); border: 1px solid var(--border);
+  color: var(--text-secondary); font-size: 14px; transition: all .2s; text-align: left;
+}
+.quiz-opt:hover { border-color: var(--border-active); background: rgba(255,149,0,0.04); color: var(--text); }
+.quiz-opt.correct { border-color: var(--success) !important; background: rgba(52,199,89,0.08) !important; color: var(--success) !important; }
+.quiz-opt.wrong { border-color: var(--error) !important; background: rgba(255,59,48,0.06) !important; color: var(--error) !important; }
+.quiz-opt:disabled { cursor: default; }
+.quiz-explain {
+  padding: 10px 14px; border-radius: var(--radius-sm);
+  font-size: 12px; line-height: 1.5; display: none;
+  background: rgba(79,172,254,0.06); border: 1px solid rgba(79,172,254,0.1); color: var(--text-secondary);
+  animation: fadeUp .2s ease;
+}
+.quiz-explain.show { display: block; }
+.quiz-result {
+  text-align: center; font-size: 24px; font-weight: 800; margin-bottom: 8px;
+}
+.quiz-result.pass { color: var(--success); }
+.quiz-result.fail { color: var(--error); }
+.quiz-detail { font-size: 12px; color: var(--text-muted); text-align: center; margin-bottom: 12px; }
+.quiz-detail-item { display: flex; justify-content: space-between; padding: 4px 0; border-bottom: 1px solid rgba(255,255,255,0.04); }
+.quiz-detail-item .qdi-q { color: var(--text-secondary); }
+.quiz-detail-item .qdi-a { font-weight: 500; }
+.quiz-detail-item .qdi-a.right { color: var(--success); }
+.quiz-detail-item .qdi-a.wrong { color: var(--error); }
+
+/* Common */
+.game-complete {
+  text-align: center; font-size: 16px; font-weight: 700; color: var(--success);
+  animation: celebrate 0.5s ease;
+}
+.close-btn {
+  padding: 6px 12px; border: none; border-radius: var(--radius-sm);
+  background: rgba(255,255,255,0.06); color: var(--text-secondary); cursor: pointer; font-size: 12px;
+  transition: all .2s; font-family: var(--font);
+}
+.close-btn:hover { background: var(--surface-hover); color: var(--text); }
+.action-btn {
+  padding: 8px 20px; border: none; border-radius: var(--radius-sm);
+  background: var(--accent); color: #fff; font-size: 13px; font-weight: 600;
+  cursor: pointer; transition: all .2s; font-family: var(--font);
+}
+.action-btn:hover { transform: translateY(-1px); box-shadow: 0 4px 16px var(--accent-glow); }
+.action-btn:disabled { opacity: 0.4; cursor: default; transform: none; box-shadow: none; }
+.check-btn {
+  padding: 8px 20px; border: none; border-radius: var(--radius-sm);
+  background: var(--success); color: #fff; font-size: 13px; font-weight: 600;
+  cursor: pointer; transition: all .2s; font-family: var(--font);
+}
+.check-btn:hover { opacity: 0.9; transform: translateY(-1px); }
+.check-btn:disabled { opacity: 0.4; cursor: default; transform: none; }
+
+/* ═══ SCROLLBAR ═══ */
+.main-content::-webkit-scrollbar,
+.knowledge-panel::-webkit-scrollbar { width: 3px; }
+.main-content::-webkit-scrollbar-thumb { background: rgba(255,255,255,.06); border-radius: 2px; }
+
+/* ═══ CSS FOR STEP 2: Think - Interactive Sections ═══ */
+.think-section {
+  width: 100%; max-width: 440px; display: flex; flex-direction: column; gap: 14px;
+  align-items: center;
+}
+.think-section-nav {
+  display: flex; gap: 8px; justify-content: center; width: 100%;
+}
+.think-section-nav .sn {
+  padding: 6px 14px; border-radius: 20px; font-size: 10px; font-weight: 500;
+  cursor: pointer; transition: all .2s;
+  background: var(--surface); border: 1px solid var(--border); color: var(--text-muted);
+}
+.think-section-nav .sn.active { background: rgba(255,149,0,0.1); border-color: rgba(255,149,0,0.2); color: var(--accent); }
+.think-section-nav .sn.done { color: var(--success); border-color: rgba(52,199,89,0.2); }
+
+/* Bat cave prediction */
+.think-bat-scene svg {
+  width: 100%; max-width: 380px; height: auto;
+  border-radius: var(--radius-sm);
+}
+.think-bat-question {
+  font-size: 15px; font-weight: 600; color: var(--text); text-align: center;
+  line-height: 1.5; margin: 8px 0;
+}
+.think-bat-options {
+  display: flex; gap: 8px; width: 100%; max-width: 380px;
+}
+.think-bat-opt {
+  flex: 1; padding: 10px 6px; border-radius: var(--radius-sm);
+  background: var(--surface); border: 1px solid var(--border);
+  text-align: center; cursor: pointer; transition: all .3s;
+  font-size: 12px; font-weight: 500; color: var(--text-secondary);
+}
+.think-bat-opt:hover { border-color: var(--border-active); background: rgba(255,149,0,0.04); color: var(--text); }
+.think-bat-opt.selected {
+  border-color: var(--accent); background: rgba(255,149,0,0.08); color: var(--accent);
+}
+.think-bat-opt:disabled { cursor: default; opacity: 0.6; }
+
+/* Neutral reveal box */
+.think-reveal {
+  width: 100%; max-width: 380px; padding: 12px 16px;
+  border-radius: var(--radius-sm); font-size: 12.5px; line-height: 1.6;
+  background: rgba(79,172,254,0.06); border: 1px solid rgba(79,172,254,0.1);
+  color: var(--text-secondary); display: none; animation: fadeUp .3s ease;
+}
+.think-reveal.show { display: block; }
+.think-reveal em { color: var(--accent); font-style: normal; }
+
+/* Frequency cards */
+.think-freq-scale svg {
+  width: 100%; max-width: 380px; height: auto;
+}
+.think-freq-cards {
+  display: flex; flex-direction: column; gap: 8px; width: 100%; max-width: 380px;
+}
+.think-freq-card {
+  padding: 12px 16px; border-radius: var(--radius-sm);
+  background: var(--surface); border: 1px solid var(--border);
+  cursor: pointer; transition: all .3s;
+  font-size: 13px; color: var(--text-secondary); line-height: 1.5;
+}
+.think-freq-card:hover { border-color: var(--border-active); background: rgba(255,149,0,0.04); color: var(--text); }
+.think-freq-card.revealed {
+  border-color: var(--accent); background: rgba(255,149,0,0.06); color: var(--text);
+}
+.think-freq-card .tfc-q { font-weight: 600; margin-bottom: 4px; color: var(--text); }
+.think-freq-card .tfc-a { display: none; margin-top: 6px; font-size: 12px; color: var(--text-secondary); line-height: 1.6; }
+.think-freq-card .tfc-a.show { display: block; }
+.think-freq-card:disabled { cursor: default; }
+
+/* Flip cards */
+.think-flip-row {
+  display: flex; gap: 10px; width: 100%; max-width: 420px;
+}
+.think-flip-card {
+  flex: 1; height: 170px; perspective: 800px; cursor: pointer;
+}
+.think-flip-card .tfc-inner {
+  position: relative; width: 100%; height: 100%;
+  transition: transform 0.6s; transform-style: preserve-3d;
+  border-radius: var(--radius-sm);
+}
+.think-flip-card.flipped .tfc-inner { transform: rotateY(180deg); }
+.think-flip-card .tfc-front,
+.think-flip-card .tfc-back {
+  position: absolute; width: 100%; height: 100%;
+  backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  border-radius: var(--radius-sm);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 10px; text-align: center;
+}
+.think-flip-card .tfc-front {
+  background: var(--surface); border: 1px solid var(--border);
+  color: var(--text);
+}
+.think-flip-card .tfc-front .tfc-icon { font-size: 32px; margin-bottom: 6px; }
+.think-flip-card .tfc-front .tfc-title { font-size: 13px; font-weight: 600; }
+.think-flip-card .tfc-front .tfc-hint { font-size: 10px; color: var(--text-muted); margin-top: 4px; }
+.think-flip-card .tfc-back {
+  background: rgba(255,149,0,0.06); border: 1px solid rgba(255,149,0,0.15);
+  color: var(--text-secondary); transform: rotateY(180deg);
+  font-size: 11px; line-height: 1.5;
+}
+.think-flip-card .tfc-back em { color: var(--accent); font-style: normal; }
+
+/* ═══ CSS FOR STEP 3: Practice - New Games ═══ */
+
+/* Game 1: Sonar Simulator */
+.sonar-sim {
+  width: 100%; max-width: 420px; display: flex; flex-direction: column; gap: 12px; align-items: center;
+}
+.sonar-sim svg {
+  width: 100%; max-width: 300px; height: auto;
+  border-radius: var(--radius-sm); background: rgba(0,0,0,0.2);
+}
+.sonar-controls {
+  width: 100%; display: flex; flex-direction: column; gap: 8px; align-items: center;
+}
+.sonar-slider-row {
+  width: 100%; display: flex; align-items: center; gap: 10px;
+}
+.sonar-slider-row label { font-size: 11px; color: var(--text-muted); white-space: nowrap; }
+.sonar-slider-row input[type="range"] {
+  flex: 1; -webkit-appearance: none; height: 4px;
+  border-radius: 2px; background: rgba(255,255,255,0.1); outline: none;
+}
+.sonar-slider-row input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 16px; height: 16px;
+  border-radius: 50%; background: var(--accent); cursor: pointer;
+}
+.sonar-result-box {
+  width: 100%; padding: 10px 14px; border-radius: var(--radius-sm);
+  font-size: 13px; font-weight: 600; text-align: center; min-height: 40px;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(79,172,254,0.06); border: 1px solid rgba(79,172,254,0.12);
+  color: var(--text-secondary);
+}
+.sonar-result-box.success { background: rgba(52,199,89,0.06); border: 1px solid rgba(52,199,89,0.12); color: var(--success); }
+.sonar-result-box.emitting { background: rgba(255,149,0,0.06); border: 1px solid rgba(255,149,0,0.12); color: var(--accent); }
+
+@keyframes sonarSimPulse {
+  0% { transform: scaleY(0.02); opacity: 0.8; transform-origin: center top; }
+  100% { transform: scaleY(1); opacity: 0; transform-origin: center top; }
+}
+@keyframes sonarSimEcho {
+  0% { transform: scaleY(0.02); opacity: 0.6; transform-origin: center bottom; }
+  100% { transform: scaleY(1); opacity: 0; transform-origin: center bottom; }
+}
+
+/* Game 2: Frequency Explorer */
+.freq-explorer {
+  width: 100%; max-width: 440px; display: flex; flex-direction: column; gap: 14px; align-items: center;
+}
+.freq-scale-container {
+  width: 100%; position: relative; padding: 0 10px;
+}
+.freq-scale-bg {
+  width: 100%; height: 40px; border-radius: 20px; display: flex; overflow: hidden;
+  position: relative;
+}
+.freq-scale-bg .infra-zone { flex: 0 0 20%; background: linear-gradient(90deg, rgba(0,122,255,0.3), rgba(0,122,255,0.15)); }
+.freq-scale-bg .audio-zone { flex: 0 0 60%; background: linear-gradient(90deg, rgba(52,199,89,0.15), rgba(52,199,89,0.3)); }
+.freq-scale-bg .ultra-zone { flex: 0 0 20%; background: linear-gradient(90deg, rgba(255,59,48,0.15), rgba(255,59,48,0.3)); }
+.freq-marker {
+  position: absolute; top: -4px; width: 3px; height: 48px;
+  background: var(--accent); border-radius: 2px;
+  transition: left 0.1s; pointer-events: none;
+  box-shadow: 0 0 6px var(--accent-glow);
+}
+.freq-marker::before {
+  content: '▼'; position: absolute; top: -16px; left: 50%;
+  transform: translateX(-50%); font-size: 10px; color: var(--accent);
+}
+.freq-labels {
+  width: 100%; display: flex; justify-content: space-between; margin-top: 4px;
+  font-size: 9px; color: var(--text-muted);
+}
+.freq-slider-row {
+  width: 100%; display: flex; align-items: center; gap: 12px;
+}
+.freq-slider-row input[type="range"] {
+  flex: 1; -webkit-appearance: none; height: 4px;
+  border-radius: 2px; background: rgba(255,255,255,0.1); outline: none;
+}
+.freq-slider-row input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 20px; height: 20px;
+  border-radius: 50%; background: var(--accent); cursor: pointer;
+}
+.freq-value-display {
+  font-size: 16px; font-weight: 800; color: var(--text);
+  font-family: "SF Mono", Menlo, monospace;
+}
+.freq-status {
+  font-size: 13px; color: var(--text-secondary); text-align: center;
+}
+.freq-marks {
+  width: 100%; display: flex; justify-content: space-between; margin-top: -2px;
+  position: relative; height: 20px;
+}
+.freq-marks .fm {
+  position: absolute; font-size: 9px; color: var(--text-muted);
+  white-space: nowrap; transform: translateX(-50%);
+}
+
+/* Game 3: App Lab */
+.app-lab {
+  width: 100%; max-width: 440px; display: flex; flex-direction: column; gap: 14px; align-items: center;
+}
+.app-lab-grid {
+  display: flex; gap: 10px; width: 100%;
+}
+.app-lab-panel {
+  flex: 1; padding: 16px 8px; border-radius: var(--radius-sm);
+  background: var(--surface); border: 1px solid var(--border);
+  text-align: center; cursor: pointer; transition: all .3s;
+}
+.app-lab-panel:hover { border-color: var(--border-active); background: rgba(255,149,0,0.04); }
+.app-lab-panel.active { border-color: var(--accent); background: rgba(255,149,0,0.08); }
+.app-lab-panel.done { border-color: var(--success); background: rgba(52,199,89,0.06); }
+.app-lab-panel .alp-icon { font-size: 36px; display: block; margin-bottom: 6px; }
+.app-lab-panel .alp-title { font-size: 13px; font-weight: 600; color: var(--text); }
+.app-lab-panel .alp-label { font-size: 10px; color: var(--text-muted); margin-top: 4px; }
+.app-lab-visual {
+  width: 100%; max-width: 380px; height: 120px; border-radius: var(--radius-sm);
+  background: rgba(0,0,0,0.2); border: 1px solid var(--border);
+  position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center;
+}
+.app-lab-visual svg { width: 100%; height: 100%; }
+@keyframes labPulse {
+  0% { r: 6; opacity: 0.7; }
+  100% { r: 60; opacity: 0; }
+}
+
+/* ═══ RESPONSIVE ═══ */
+@media (max-width: 720px) {
+  .knowledge-panel { display: none; }
+  .app { border-radius: 14px; max-height: 96dvh; }
+  .body-area { flex-direction: column; }
+  .nav-bar .step-labels { display: none; }
+  .top-bar h1 { font-size: 12px; }
+  .app-cards { flex-direction: column; gap: 6px; }
+  .app-card { padding: 10px 6px; }
+  .app-card .app-icon { font-size: 22px; }
+  .classify-zones { flex-direction: column; }
+  .match-row { flex-direction: column; }
+  .think-bat-options { flex-direction: column; }
+  .think-flip-row { flex-direction: column; align-items: center; }
+  .think-flip-card { max-width: 200px; }
+  .app-lab-grid { flex-direction: column; gap: 6px; }
+  .freq-marks { display: none; }
+}
+@media (max-width: 480px) {
+  body { padding: 8px; }
+  .top-bar { padding: 8px 12px; }
+  .main-content { padding: 12px; }
+  .nav-bar { padding: 8px 12px; }
+  .sonar-sim svg { max-width: 240px; }
+  .think-flip-card { height: 140px; }
+  .app-lab-visual { height: 90px; }
+}
 </style>
 </head>
 <body>
+
 <div class="app">
+  <!-- TOP BAR -->
   <div class="top-bar">
-    <span class="back" onclick="location.href='index.html'">←</span>
-    <h1>声的利用</h1>
-    <div class="progress-dots" id="progressDots">
-      <span class="dot" id="pdot0"></span><span class="dot" id="pdot1"></span>
-      <span class="dot" id="pdot2"></span><span class="dot" id="pdot3"></span>
-    </div>
+    <a class="back" href="index.html">←</a>
+    <h1>🔊 声的利用</h1>
+    <div class="step-dots" id="stepDots"></div>
   </div>
 
-  <div class="main-area">
-    <div class="canvas-wrap">
-      <canvas id="labCanvas" width="780" height="300"></canvas>
-      <div class="challenge-hud" id="challengeHud">
-        <div class="ch-level" id="chLevel">🎯 第 1/5 关</div>
-        <div class="ch-goal" id="chGoal">目标加载中...</div>
-        <div class="ch-restart" onclick="resetChallenges()">🔄 重来</div>
+  <!-- BODY -->
+  <div class="body-area">
+    <!-- Knowledge Panel (left) -->
+    <aside class="knowledge-panel" id="knowledgePanel">
+      <div class="kp-section">
+        <div class="kp-label" id="kpLabel">📖 学习目标</div>
+        <div class="kp-title" id="kpTitle">加载中...</div>
+        <div class="kp-body" id="kpBody"></div>
       </div>
-      <div class="quiz-overlay" id="quizOverlay">
-        <div class="quiz-q" id="quizQ">题目加载中...</div>
-        <div class="quiz-options" id="quizOptions"></div>
-        <div class="quiz-result" id="quizResult"></div>
-        <button class="quiz-next" id="quizNext" onclick="nextQuiz()">下一题</button>
-        <button class="quiz-close" id="quizClose" onclick="closeQuiz()" style="margin-top:10px;padding:6px 16px;background:rgba(255,255,255,0.1);color:rgba(255,255,255,0.6);border:1px solid rgba(255,255,255,0.15);border-radius:8px;cursor:pointer;font-size:12px;">✕ 关闭</button>
+      <div class="kp-section" id="kpFormulaSec" style="display:none">
+        <div class="kp-label">📐 公式</div>
+        <div class="kp-formula" id="kpFormula"></div>
       </div>
-    </div>
-    <div class="info-panel">
-      <div class="mission-label" id="missionLabel">🔬 观察</div>
-      <div class="mission-title" id="missionTitle">声呐工作原理</div>
-      <div class="mission-desc" id="missionDesc">观看声呐如何利用超声波回声测距。</div>
-      <div class="sonar-display" id="sonarDisplay">
-        <div class="sonar-item"><span class="label">距离: </span><span class="value" id="dispDist">0 m</span></div>
-        <div class="sonar-item"><span class="label">应用: </span><span class="value" id="dispApp">声呐</span></div>
+      <div class="kp-section" id="kpDataSec" style="display:none">
+        <div class="kp-label">📊 数据</div>
+        <div class="kp-data" id="kpData"></div>
       </div>
-      <div class="knowledge-box collapsed" id="knowledgeBox" onclick="toggleKnowledge()">
-        <div class="kb-title"><span class="kb-toggle" id="kbToggle">▶</span> 💡 <span id="kbTitle">知识要点</span></div>
-        <div class="kb-body" id="kbBody"></div>
+    </aside>
+
+    <!-- Main Content (right) -->
+    <main class="main-content" id="mainContent">
+      <div class="step-view" id="stepView">
+        <div style="text-align:center;color:var(--text-muted);font-size:14px;">加载中...</div>
       </div>
-    </div>
+    </main>
   </div>
-  <div class="mission-tabs" id="missionTabs"></div>
+
+  <!-- NAV BAR -->
+  <div class="nav-bar">
+    <button class="nav-btn" id="prevBtn" onclick="goStep(curStep - 1)">◀ 上一页</button>
+    <div class="step-labels" id="stepLabels"></div>
+    <button class="nav-btn primary" id="nextBtn" onclick="goStep(curStep + 1)">下一页 ▶</button>
+  </div>
 </div>
 
 <script>
+/* ═══════════════════════════════════════
+   SOUND SYSTEM (Web Audio API)
+   ═══════════════════════════════════════ */
+let audioCtx = null;
+
+function initAudio() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+}
+
+function playTone(freq, dur, type = 'sine', vol = 0.25, startDelay = 0) {
+  try {
+    initAudio();
+    const t = audioCtx.currentTime + startDelay;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type; osc.frequency.setValueAtTime(freq, t);
+    gain.gain.setValueAtTime(vol, t);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    osc.start(t); osc.stop(t + dur);
+  } catch(e) { /* audio unavailable */ }
+}
+
+// Step 0: Sonar ping — 超声波脉冲
+function sfxSonarPing() {
+  playTone(2500, 0.08, 'sine', 0.15);
+  playTone(1800, 0.06, 'sine', 0.08, 0.02);
+}
+function sfxSonarEcho() {
+  playTone(1600, 0.1, 'sine', 0.06, 0);
+}
+
+// Step 1: App sounds
+function sfxAppSwitch(appIdx) {
+  const notes = [2000, 1500, 1000]; // sonar, B超, cleaning
+  playTone(notes[appIdx], 0.3, 'sine', 0.12);
+  setTimeout(() => playTone(notes[appIdx] + 200, 0.15, 'sine', 0.06), 100);
+}
+
+// Step 2/4: 正确/错误音效
+function sfxCorrect() {
+  playTone(523, 0.12, 'sine', 0.18);
+  setTimeout(() => playTone(659, 0.12, 'sine', 0.18), 120);
+  setTimeout(() => playTone(784, 0.25, 'sine', 0.18), 240);
+}
+function sfxWrong() {
+  playTone(220, 0.3, 'sawtooth', 0.12);
+  setTimeout(() => playTone(185, 0.4, 'sawtooth', 0.1), 150);
+}
+
+// Step 3: Game sounds
+function sfxGameMatch() {
+  playTone(660, 0.15, 'sine', 0.15);
+  setTimeout(() => playTone(880, 0.2, 'sine', 0.15), 120);
+}
+function sfxGameWin() {
+  playTone(523, 0.15, 'sine', 0.2);
+  setTimeout(() => playTone(659, 0.15, 'sine', 0.2), 150);
+  setTimeout(() => playTone(784, 0.15, 'sine', 0.2), 300);
+  setTimeout(() => playTone(1047, 0.4, 'sine', 0.2), 450);
+}
+function sfxClick() {
+  playTone(1200, 0.05, 'sine', 0.08);
+}
+
+/* ═══════════════════════════════════════
+   CONSTANTS
+   ═══════════════════════════════════════ */
 const STORAGE_KEY = 'physics_sound_ch3';
-const saved = (() => { try { return JSON.parse(localStorage.getItem(STORAGE_KEY)); } catch(e) {} return null; })() || {};
-let state = { done: saved.done || [], currentMission: saved.currentMission || 0, challengeIdx: saved.challengeIdx || 0, quizIdx: saved.quizIdx || 0, quizDone: saved.quizDone || [] };
-function saveState() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch(e) {} }
+const TOTAL_STEPS = 5;
+const STEP_NAMES = ['看演示', '试一试', '想一想', '练一练', '测一测'];
 
-const MISSIONS = [
-  { id: 'observe', label: '🔬 观察', title: '声呐测距', desc: '观看声呐发射超声波并接收回波的完整过程。', doneLabel: '已观看' },
-  { id: 'explore', label: '✋ 探索', title: '声学应用模拟', desc: '点击切换声呐、B超、超声波清洗等应用场景。', doneLabel: '已探索' },
-  { id: 'challenge', label: '🎯 挑战', title: '声学应用闯关', desc: '完成回声测距计算和声学应用配对。', doneLabel: '已闯关' },
-  { id: 'quiz', label: '⭐ 测验', title: '知识检测', desc: '完成选择题，巩固声的利用知识。', doneLabel: '已完成' }
+const KNOWLEDGE = [
+  { label: '🔬 观察', title: '超声波与次声波',
+    body: '按频率划分：<em>次声波</em> &lt; 20 Hz，<em>超声波</em> &gt; 20000 Hz。<br>人耳听不到超声波和次声波。<br>蝙蝠、海豚利用<em>超声波</em>进行回声定位。',
+    formula: '', data: '<table><tr><td>次声波</td><td>&lt; 20 Hz</td></tr><tr><td>可听声</td><td>20 ~ 20000 Hz</td></tr><tr><td>超声波</td><td>&gt; 20000 Hz</td></tr></table>',
+    tip: '点击「播放」观察声呐发射超声波并接收回波的完整过程。' },
+  { label: '✋ 探索', title: '声学应用',
+    body: '<em>声呐</em>：利用超声波在水中传播进行测距定位。<br><em>B超</em>：超声波穿透人体，不同组织反射差异生成图像。<br><em>超声波清洗</em>：利用空化效应产生微小气泡去污。',
+    formula: 's = v × t ÷ 2（回声测距）', data: '',
+    tip: '点击不同应用卡片，查看各自的工作原理和可视化效果。' },
+  { label: '💡 思考', title: '探索声学世界',
+    body: '通过预测验证、数据归纳和翻卡探索，理解超声波和次声波的不同应用。<br><em>回声定位</em>是自然界的声呐系统。<br>声波按频率分为三类：<em>次声波</em>、可听声、<em>超声波</em>。',
+    formula: '', data: '<table><tr><td>次声波</td><td>&lt; 20 Hz</td></tr><tr><td>超声波</td><td>&gt; 20000 Hz</td></tr></table>',
+    tip: '点击各版块内容深入理解声波的分类与应用。' },
+  { label: '🎯 练习', title: '回声测距与应用分类',
+    body: '回声测距：<em>s = v × t ÷ 2</em>（s是距离，v是声速，t是往返时间）<br>超声波和次声波有不同应用场景。',
+    formula: 's = v × t ÷ 2', data: '<table><tr><td>类型</td><td>频率范围</td><td>应用</td></tr><tr><td>超声波</td><td>&gt;20000Hz</td><td>声呐/B超/清洗</td></tr><tr><td>次声波</td><td>&lt;20Hz</td><td>地震/海啸预警</td></tr></table>',
+    tip: '掌握回声测距公式是关键。练习三个小游戏巩固知识。' },
+  { label: '📝 测验', title: '检测你的掌握',
+    body: '共 5 题，关于声的利用知识点。答题后自动显示解析。',
+    formula: '', data: '',
+    tip: '仔细审题，每题限选一项。答完查看得分和错题回顾。' }
 ];
 
-const CHALLENGES = [
-  { goal: '声呐发射超声波后0.6s收到回波，鱼群距离多少m？（水中声速1500m/s）', answer: 450, tolerance: 10 },
-  { goal: '一束超声波入射人体，2.6×10⁻⁴s后收到回波，组织深度多少cm？（人体软组织声速1540m/s）', answer: 20, tolerance: 2 },
-  { goal: '蝙蝠发出超声波0.02s后收到回波，障碍物距离多少cm？（空气中声速340m/s）', answer: 340, tolerance: 10 },
-  { goal: '下列哪个不是超声波的利用？A.声呐 B.B超 C.次声波预报 D.超声波清洗', answer: 2, tolerance: 0 },
-  { goal: '海深4500m，声呐信号发出到收到回波需多少秒？（海水中声速1500m/s）', answer: 6, tolerance: 0.5 }
+/* 练一练 三个小游戏的知识面板 */
+const PRACTICE_KNOWLEDGE = [
+  { label: '📐 公式', title: '回声测距',
+    body: '',
+    formula: 's = v × t ÷ 2',
+    data: '<table><tr><td>空气中声速</td><td>340 m/s</td></tr><tr><td>水中声速</td><td>1500 m/s</td></tr></table>',
+    tip: '' },
+  { label: '🎵 频率', title: '频率与听觉',
+    body: '',
+    formula: '', data: '<table><tr><td>次声波</td><td>&lt; 20Hz</td></tr><tr><td>可听声</td><td>20-20000Hz</td></tr><tr><td>超声波</td><td>&gt; 20000Hz</td></tr></table>',
+    tip: '' },
+  { label: '🧪 应用', title: '三大声学应用',
+    body: '声呐、B超、超声清洗是超声波最重要的三大应用。',
+    formula: '', data: '<table><tr><td>声呐</td><td>超声波测距定位</td></tr><tr><td>B超</td><td>超声波人体成像</td></tr><tr><td>超声清洗</td><td>超声波空化去污</td></tr></table>',
+    tip: '' }
 ];
 
-const QUIZ_POOL = [
-  { q: '声呐利用什么波来探测？', opts: ['A. 次声波', 'B. 超声波', 'C. 可听声', 'D. 电磁波'], ans: 1, explain: '声呐利用超声波（频率高于20000Hz）在水中传播进行测距定位。' },
-  { q: 'B超检查利用了超声波的什么特性？', opts: ['A. 方向性好', 'B. 穿透能力强', 'C. 可以获得较清晰的内部图像', 'D. 以上都是'], ans: 3, explain: 'B超利用超声波方向性好、穿透力强、能成像的特点来检查人体内部组织。' },
-  { q: '超声波清洗器利用的是？', opts: ['A. 回声', 'B. 超声空化效应', 'C. 多普勒效应', 'D. 共振'], ans: 1, explain: '超声波在液体中产生空化效应，形成大量微小气泡爆破，从而清洗物体表面。' },
-  { q: '下列动物中，利用超声波捕食的是？', opts: ['A. 猫头鹰', 'B. 蝙蝠', 'C. 老鹰', 'D. 海豚'], ans: 1, explain: '蝙蝠发出超声波，通过接收回波来定位障碍物和猎物，这叫回声定位。' },
-  { q: '次声波的频率范围是？', opts: ['A. 低于20Hz', 'B. 20-20000Hz', 'C. 高于20000Hz', 'D. 高于200000Hz'], ans: 0, explain: '次声波频率低于20Hz，人耳听不到。地震、火山爆发等会产生次声波。' }
+// Quiz questions
+const QUIZ = [
+  { q: '声呐利用什么波来探测目标？', opts: ['次声波', '超声波', '可听声', '电磁波'], ans: 1,
+    explain: '声呐利用超声波（频率高于20000Hz）在水中传播进行测距定位。' },
+  { q: 'B超检查利用了超声波的哪些特性？', opts: ['只有方向性好', '只有穿透力强', '只有能成像', '以上都是'], ans: 3,
+    explain: 'B超利用超声波方向性好、穿透力强、能成像的特点来检查人体内部组织。' },
+  { q: '超声波清洗器利用的是什么效应？', opts: ['回声效应', '空化效应', '多普勒效应', '共振效应'], ans: 1,
+    explain: '超声波在液体中产生空化效应，形成大量微小气泡爆破，从而清洗物体表面。' },
+  { q: '下列动物中，利用超声波回声定位捕食的是？', opts: ['猫头鹰', '蝙蝠', '老鹰', '海豚'], ans: 1,
+    explain: '蝙蝠发出超声波，通过接收回波来定位障碍物和猎物，这叫回声定位。海豚也利用超声波通信。' },
+  { q: '次声波的频率范围是？', opts: ['低于20Hz', '20-20000Hz', '高于20000Hz', '高于200000Hz'], ans: 0,
+    explain: '次声波频率低于20Hz，人耳听不到。地震、火山喷发、海啸等自然现象会产生次声波。' }
 ];
 
-const canvas = document.getElementById('labCanvas');
-const ctx = canvas.getContext('2d');
-let animTime = 0, animId, isPlaying = false;
-let exploreApp = 0; // 0=sonar, 1=ultrasound, 2=cleaning
+/* ═══════════════════════════════════════
+   STATE
+   ═══════════════════════════════════════ */
+let curStep = 0;
+let stepDone = [false, false, false, false, false];
+// Step 2: Think sections
+let thinkSection = 0;
+let thinkSectionDone = [false, false, false];
+let thinkBatSelected = null; // null | string (which option was clicked)
+let thinkFreqCards = [false, false]; // which cards revealed
+let thinkFlipCards = [false, false, false]; // which cards flipped
+let practiceTab = 0;
+let practiceDone = [false, false, false];
+let sonarPlaying = false;
+let sonarDone = false;
+let sonarPulseTimer = null;
+let appIdx = 0;
+let appDone = [false, false, false];
+let quizIdx = 0;
+let quizAnswers = [];
+let quizDone = false;
 
-const APPS = [
-  { name: '声呐', icon: '🚢', desc: '发射超声波 → 遇障碍反射 → 接收回波 → 计算距离' },
-  { name: 'B超', icon: '🏥', desc: '超声波穿透人体 → 不同组织反射差异 → 生成图像' },
-  { name: '超声波清洗', icon: '🧼', desc: '超声波在液体中产生空化效应 → 气泡爆破去污' }
-];
+// Step 3 Game 1: Sonar Simulator
+let sonarSimCount = 0;
+let sonarSimDepth = 80; // meters
+let sonarSimAnimating = false;
 
-function drawScene() {
-  const W = canvas.width, H = canvas.height;
-  ctx.fillStyle = '#141626';
-  ctx.fillRect(0, 0, W, H);
+// Step 3 Game 2: Frequency Explorer
+let freqExplorerValue = 1000; // Hz
+let freqZonesVisited = [false, false, false]; // infra, audio, ultra
+let freqPlaying = false;
+let freqOsc = null;
+let freqGainNode = null;
 
-  if (state.currentMission === 0) drawSonarDemo(W, H);
-  else if (state.currentMission === 1) drawExploreScene(W, H);
-  else if (state.currentMission === 2) drawChallengeScene(W, H);
+// Step 3 Game 3: App Lab
+let appLabClicked = [false, false, false];
+let appLabActive = -1;
+
+function loadState() {
+  try {
+    const d = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+    stepDone = d.stepDone || [false, false, false, false, false];
+    quizAnswers = d.quizAnswers || [];
+    quizDone = d.quizDone || false;
+    practiceDone = d.practiceDone || [false, false, false];
+  } catch(e) { /* defaults */ }
 }
 
-function drawSonarDemo(W, H) {
-  // Ship at top
-  ctx.fillStyle = 'rgba(255,255,255,0.65)';
-  ctx.beginPath();
-  ctx.moveTo(W/2-30, 20);
-  ctx.lineTo(W/2-40, 50);
-  ctx.lineTo(W/2+40, 50);
-  ctx.lineTo(W/2+30, 20);
-  ctx.closePath();
-  ctx.fill();
-  ctx.fillStyle = 'rgba(255,255,255,0.45)';
-  ctx.fillRect(W/2-5, 30, 10, 20);
-  // Ship label
-  ctx.fillStyle = '#ffffff';
-  ctx.font = '11px sans-serif';
-  ctx.textAlign = 'center';
-  ctx.fillText('🚢 声呐', W/2, 18);
-
-  // Water
-  ctx.fillStyle = 'rgba(0,122,255,0.08)';
-  ctx.fillRect(0, 50, W, 250);
-  // Water waves
-  ctx.strokeStyle = 'rgba(0,122,255,0.15)';
-  ctx.lineWidth = 1;
-  for (let i = 0; i < 5; i++) {
-    ctx.beginPath();
-    for (let x = 0; x < W; x += 2) {
-      const y = 55 + i * 20 + Math.sin((x + animTime * 2) * 0.02) * 3;
-      x === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
-    }
-    ctx.stroke();
-  }
-
-  // Sea floor
-  ctx.fillStyle = '#c8a060';
-  ctx.beginPath();
-  ctx.moveTo(0, H-20);
-  for (let x = 0; x <= W; x += 10) {
-    const y = H - 20 + Math.sin(x * 0.03 + 1) * 8;
-    ctx.lineTo(x, y);
-  }
-  ctx.lineTo(W, H);
-  ctx.lineTo(0, H);
-  ctx.closePath();
-  ctx.fill();
-
-  // Fish school
-  if (animTime > 80) {
-    for (let i = 0; i < 5; i++) {
-      const fx = 200 + i * 30 + Math.sin(animTime * 0.02 + i) * 20;
-      const fy = 160 + Math.sin(animTime * 0.03 + i * 2) * 10;
-      ctx.fillStyle = '#FF9500';
-      ctx.font = '16px sans-serif';
-      ctx.fillText('🐟', fx, fy);
-    }
-  }
-
-  // Sonar waves
-  if (isPlaying) {
-    const t = animTime;
-    // Transmit pulse
-    const pulseY = 55 + (t * 2 % 240);
-    if (pulseY < H - 30) {
-      const alpha = Math.max(0, 1 - pulseY / 280);
-      ctx.strokeStyle = `rgba(0, 200, 100, ${alpha})`;
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.arc(W/2, 55, pulseY, 0, Math.PI * 2);
-      ctx.stroke();
-    }
-
-    // Echo return
-    const echoDelay = 80;
-    if (t > echoDelay) {
-      const echoY = 55 + ((t - echoDelay) * 2 % 240);
-      if (echoY < H - 30) {
-        const alpha = Math.max(0, 1 - echoY / 280);
-        ctx.strokeStyle = `rgba(255, 100, 50, ${alpha})`;
-        ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        ctx.arc(W/2, 55, echoY, 0, Math.PI * 2);
-        ctx.stroke();
-      }
-    }
-
-    // Distance display
-    const dist = Math.round((t * 2 % 240) * 5);
-    document.getElementById('dispDist').textContent = dist + ' m';
-    if (animTime > 120) {
-      ctx.fillStyle = '#34C759';
-      ctx.font = '13px sans-serif';
-      ctx.fillText('✅ 检出鱼群！距离约 ' + (animTime > 120 ? '450' : '?') + ' m', W/2, H-40);
-    }
-  }
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      stepDone, quizAnswers, quizDone, practiceDone
+    }));
+  } catch(e) {}
 }
 
-function drawExploreScene(W, H) {
-  const app = APPS[exploreApp];
+/* ═══════════════════════════════════════
+   NAVIGATION
+   ═══════════════════════════════════════ */
+function goStep(n) {
+  if (n < 0 || n >= TOTAL_STEPS) return;
+  // Stop any looping sounds from previous step
+  stopSonarPulses();
+  curStep = n;
+  renderStep();
+  updateNav();
+}
 
-  // App selector buttons
-  const btnW = 120, btnH = 36;
-  const startX = (W - (btnW * 3 + 20)) / 2;
-  APPS.forEach((a, i) => {
-    const bx = startX + i * (btnW + 10);
-    const by = 8;
-    ctx.fillStyle = i === exploreApp ? '#34C759' : '#eee';
-    roundRect(ctx, bx, by, btnW, btnH, 8);
-    ctx.fill();
-    ctx.fillStyle = i === exploreApp ? '#fff' : '#666';
-    ctx.font = '13px sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(a.icon + ' ' + a.name, bx + btnW/2, by + btnH/2);
-  });
+function allStepsDone() {
+  return stepDone.every(Boolean);
+}
 
-  // Scene
-  if (exploreApp === 0) {
-    drawSonarMini(W, H);
-  } else if (exploreApp === 1) {
-    drawBScan(W, H);
+function updateNav() {
+  const allDone = allStepsDone();
+  const dots = document.getElementById('stepDots');
+  dots.innerHTML = '';
+  for (let i = 0; i < TOTAL_STEPS; i++) {
+    const d = document.createElement('span');
+    d.className = 'dot' + (stepDone[i] ? ' done' : '') + (i === curStep ? ' active' : '');
+    d.style.cursor = 'pointer';
+    d.onclick = function() { goStep(i); };
+    dots.appendChild(d);
+  }
+  const labels = document.getElementById('stepLabels');
+  labels.innerHTML = STEP_NAMES.map((n, i) =>
+    '<span class="sl' + (stepDone[i] ? ' done' : '') + (i === curStep ? ' active' : '') + '"' +
+    ' style="cursor:pointer;" onclick="goStep(' + i + ')"' +
+    '>' + n + '</span>'
+  ).join('');
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+  if (curStep === TOTAL_STEPS - 1) {
+    prevBtn.style.visibility = 'hidden';
+    nextBtn.style.visibility = 'visible';
+    nextBtn.textContent = '完成学习 🎉';
+    nextBtn.onclick = function() { window.location.href = 'index.html'; };
+    nextBtn.disabled = false;
   } else {
-    drawCleaning(W, H);
-  }
-
-  ctx.fillStyle = 'rgba(255,255,255,0.65)';
-  ctx.font = '12px sans-serif';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'bottom';
-  ctx.fillText(APPS[exploreApp].desc, W/2, H - 8);
-}
-
-function drawSonarMini(W, H) {
-  ctx.fillStyle = 'rgba(0,122,255,0.05)';
-  ctx.fillRect(0, 50, W, H-50);
-  ctx.fillStyle = '#c8a060';
-  ctx.fillRect(0, H-20, W, 20);
-
-  ctx.fillStyle = '#ffffff';
-  ctx.font = '48px sans-serif';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText('🚢', W/2, 80);
-
-  if (isPlaying) {
-    const t = animTime;
-    const wave = (t * 1.5) % 200;
-    ctx.strokeStyle = `rgba(0,200,100,${Math.max(0,1-wave/200)})`;
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.arc(W/2, 80, wave, 0, Math.PI*2);
-    ctx.stroke();
-
-    if (t > 40) {
-      const echo = ((t-40)*1.5) % 200;
-      ctx.strokeStyle = `rgba(255,100,50,${Math.max(0,1-echo/200)})`;
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.arc(W/2, 80, echo, 0, Math.PI*2);
-      ctx.stroke();
-    }
+    prevBtn.style.visibility = 'hidden';
+    nextBtn.style.visibility = 'hidden';
   }
 }
 
-function drawBScan(W, H) {
-  // Body outline
-  ctx.fillStyle = '#f0e8e0';
-  roundRect(ctx, W/2-60, 50, 120, 200, 10);
-  ctx.fill();
-  ctx.strokeStyle = 'rgba(255,255,255,0.1)';
-  ctx.lineWidth = 1;
-  roundRect(ctx, W/2-60, 50, 120, 200, 10);
-  ctx.stroke();
-
-  // Ultrasound probe
-  ctx.fillStyle = 'rgba(255,255,255,0.45)';
-  ctx.fillRect(W/2-15, 40, 30, 15);
-
-  // Scan lines
-  if (isPlaying) {
-    const t = animTime;
-    for (let i = 0; i < 10; i++) {
-      const x = W/2 - 50 + i * 10 + Math.sin(t*0.05 + i*3) * 2;
-      const y = 55 + i * 18;
-      ctx.fillStyle = `rgba(0, 200, 100, ${0.1 + Math.sin(t*0.1 + i)*0.1})`;
-      ctx.beginPath();
-      ctx.arc(x, y, 2, 0, Math.PI*2);
-      ctx.fill();
-    }
-  }
-
-  // Screen
-  ctx.fillStyle = '#000';
-  ctx.fillRect(W/2+80, 55, 100, 80);
-  ctx.fillStyle = '#0a0';
-  ctx.font = '8px sans-serif';
-  for (let i = 0; i < 20; i++) {
-    const y = 58 + i * 3;
-    ctx.fillRect(W/2+82, y, 40 + Math.sin(i*2+animTime*0.05)*20, 2);
-  }
-  ctx.strokeStyle = '#0a0';
-  ctx.strokeRect(W/2+80, 55, 100, 80);
-  ctx.fillStyle = '#fff';
-  ctx.font = '10px sans-serif';
-  ctx.textAlign = 'center';
-  ctx.fillText('B超影像', W/2+130, 145);
-}
-
-function drawCleaning(W, H) {
-  // Beaker
-  ctx.strokeStyle = 'rgba(255,255,255,0.12)';
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.moveTo(W/2-70, 60);
-  ctx.lineTo(W/2-70, 220);
-  ctx.lineTo(W/2+70, 220);
-  ctx.lineTo(W/2+70, 60);
-  ctx.stroke();
-
-  // Water
-  ctx.fillStyle = 'rgba(0,122,255,0.15)';
-  roundRect(ctx, W/2-68, 70, 136, 148, 0);
-  ctx.fill();
-
-  // Object to clean
-  ctx.fillStyle = '#c8a060';
-  roundRect(ctx, W/2-20, 140, 40, 30, 5);
-  ctx.fill();
-  ctx.fillStyle = 'rgba(255,255,255,0.65)';
-  ctx.font = '9px sans-serif';
-  ctx.textAlign = 'center';
-  ctx.fillText('脏物', W/2, 158);
-
-  // Bubbles (cavitation)
-  if (isPlaying) {
-    for (let i = 0; i < 12; i++) {
-      const bx = W/2 - 55 + Math.random() * 110;
-      const by = 210 - ((animTime * 2 + i * 30) % 140) - 10;
-      const r = 2 + Math.random() * 4;
-      ctx.fillStyle = `rgba(255,255,255,${0.3 + Math.random()*0.5})`;
-      ctx.beginPath();
-      ctx.arc(bx, by, r, 0, Math.PI*2);
-      ctx.fill();
-    }
-  }
-
-  // Transducer
-  ctx.fillStyle = 'rgba(255,255,255,0.45)';
-  ctx.fillRect(W/2-25, 55, 50, 10);
-  ctx.fillStyle = 'rgba(255,255,255,0.65)';
-  ctx.font = '10px sans-serif';
-  ctx.textAlign = 'center';
-  ctx.fillText('超声波换能器', W/2, 52);
-}
-
-function drawChallengeScene(W, H) {
-  ctx.fillStyle = '#141626';
-  ctx.fillRect(0, 0, W, H);
-  const ch = CHALLENGES[state.challengeIdx] || CHALLENGES[0];
-
-  ctx.fillStyle = '#ffffff';
-  ctx.font = '15px sans-serif';
-  ctx.textAlign = 'center';
-  const maxW = W - 40;
-  let lines = [], line = '';
-  for (let c of ch.goal) {
-    line += c;
-    if (ctx.measureText(line).width > maxW && line.length > 10) { lines.push(line); line = ''; }
-  }
-  if (line) lines.push(line);
-  let y = 40;
-  lines.forEach(l => { ctx.fillText(l.trim(), W/2, y); y += 28; });
-
-  if (state.challengeIdx === 3) {
-    const opts = ['A.声呐', 'B.B超', 'C.次声波预报', 'D.超声波清洗'];
-    const bw = 180, bh = 44, cols = 2;
-    const totalW = cols * bw + (cols-1) * 12;
-    const sx = (W - totalW) / 2;
-    opts.forEach((o, i) => {
-      const bx = sx + (i%2) * (bw + 12);
-      const by = 140 + Math.floor(i/2) * (bh + 10);
-      ctx.fillStyle = 'rgba(255,255,255,0.04)';
-      roundRect(ctx, bx, by, bw, bh, 10);
-      ctx.fill();
-      ctx.fillStyle = 'rgba(255,255,255,0.65)';
-      ctx.font = '14px sans-serif';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(o, bx + bw/2, by + bh/2);
-    });
-  }
-
-  ctx.fillStyle = 'rgba(255,255,255,0.35)';
-  ctx.font = '13px sans-serif';
-  ctx.textBaseline = 'bottom';
-  const hint = ['提示: s = v×t÷2', '提示: 注意单位换算 cm', '提示: cm为单位', '点击选择答案', '提示: t = 2s/v'][state.challengeIdx] || '';
-  ctx.fillText(hint, W/2, H-10);
-}
-
-function roundRect(ctx, x, y, w, h, r) {
-  ctx.beginPath();
-  ctx.moveTo(x+r,y); ctx.lineTo(x+w-r,y); ctx.arcTo(x+w,y,x+w,y+r,r);
-  ctx.lineTo(x+w,y+h-r); ctx.arcTo(x+w,y+h,x+w-r,y+h,r);
-  ctx.lineTo(x+r,y+h); ctx.arcTo(x,y+h,x,y+h-r,r);
-  ctx.lineTo(x,y+r); ctx.arcTo(x,y,x+r,y,r); ctx.closePath();
-}
-
-function animate() {
-  if (isPlaying) animTime += 1;
-  drawScene();
-  animId = requestAnimationFrame(animate);
-}
-
-function switchMission(idx) {
-  state.currentMission = idx; saveState(); updateUI(); setKnowledge(idx);
-}
-
-function updateUI() {
-  const m = MISSIONS[state.currentMission];
-  document.getElementById('missionLabel').textContent = m.label;
-  document.getElementById('missionTitle').textContent = m.title;
-  const desc = document.getElementById('missionDesc');
-  const done = state.done.includes(state.currentMission);
-
-  if (state.currentMission === 0) {
-    desc.innerHTML = done ? '✅ 已观看。' : `${m.desc} <button onclick="isPlaying=true;animTime=0;setTimeout(()=>{if(!state.done.includes(0)){state.done.push(0);saveState();updateUI()}},5000);updateUI()" style="padding:6px 16px;background:#34C759;color:#fff;border:none;border-radius:8px;cursor:pointer;">▶ 播放演示</button>`;
-  } else if (state.currentMission === 1) {
-    desc.innerHTML = done ? '✅ 已探索。' : `点击上方按钮切换不同应用场景：声呐、B超、超声波清洗。`;
-  } else if (state.currentMission === 2) {
-    if (done) desc.innerHTML = '🎉 全部通关！ <button onclick="resetChallenges()" style="padding:6px 16px;background:#34C759;color:#fff;border:none;border-radius:8px;cursor:pointer;">🔄 重新挑战</button>';
-    else desc.innerHTML = `🎯 第 ${state.challengeIdx+1}/${CHALLENGES.length} 关`;
-    document.getElementById('challengeHud').className = 'challenge-hud show';
-    document.getElementById('chLevel').textContent = `🎯 第 ${state.challengeIdx+1}/${CHALLENGES.length} 关`;
-    document.getElementById('chGoal').textContent = CHALLENGES[state.challengeIdx]?.goal.slice(0,35) + '...' || '';
+/* ═══════════════════════════════════════
+   KNOWLEDGE PANEL
+   ═══════════════════════════════════════ */
+function updateKnowledge(step, subTab) {
+  let k;
+  if (step === 3 && subTab !== undefined) {
+    k = PRACTICE_KNOWLEDGE[subTab] || PRACTICE_KNOWLEDGE[0];
   } else {
-    if (done) desc.innerHTML = '✅ 已完成。 <button onclick="startQuiz()" style="padding:6px 16px;background:#34C759;color:#fff;border:none;border-radius:8px;cursor:pointer;">🔄 再来一轮</button>';
-    else desc.innerHTML = m.desc;
-    document.getElementById('quizOverlay').className = state.quizIdx < QUIZ_POOL.length ? 'quiz-overlay show' : 'quiz-overlay';
-  document.querySelector('.canvas-wrap').className = state.currentMission === 3 && state.quizIdx < QUIZ_POOL.length ? 'canvas-wrap quiz-active' : 'canvas-wrap';
-    if (state.quizIdx < QUIZ_POOL.length) showQuiz();
+    k = KNOWLEDGE[step] || KNOWLEDGE[0];
   }
-
-  const tabs = document.getElementById('missionTabs');
-  tabs.innerHTML = MISSIONS.map((m, i) => {
-    const cls = i === state.currentMission ? 'tab active' : state.done.includes(i) ? 'tab done' : 'tab';
-    return `<div class="${cls}" onclick="switchMission(${i})">${m.label}${state.done.includes(i)?'<span class="tab-check">✅</span>':''}</div>`;
-  }).join('');
-
-  MISSIONS.forEach((_, i) => {
-    const dot = document.getElementById('pdot' + i);
-    if (state.done.includes(i)) dot.className = 'dot done';
-    else if (i === state.currentMission) dot.className = 'dot active';
-    else dot.className = 'dot';
-  });
+  document.getElementById('kpLabel').textContent = k.label;
+  document.getElementById('kpTitle').textContent = k.title;
+  document.getElementById('kpBody').innerHTML = k.body;
+  if (document.getElementById('kpTip')) document.getElementById('kpTip').style.display = 'none';
+  const fSec = document.getElementById('kpFormulaSec');
+  if (k.formula) { fSec.style.display = ''; document.getElementById('kpFormula').innerHTML = k.formula; }
+  else { fSec.style.display = 'none'; }
+  const dSec = document.getElementById('kpDataSec');
+  if (k.data) { dSec.style.display = ''; document.getElementById('kpData').innerHTML = k.data; }
+  else { dSec.style.display = 'none'; }
 }
 
-canvas.addEventListener('click', (e) => {
-  if (state.currentMission === 1) {
-    const rect = canvas.getBoundingClientRect();
-    const scaleX = canvas.width / rect.width;
-    const x = (e.clientX - rect.left) * scaleX;
-    const y = (e.clientY - rect.top) * scaleX;
-    const btnW = 120, btnH = 36;
-    const startX = (canvas.width - (btnW*3 + 20)) / 2;
-    if (y >= 8 && y <= 8+btnH) {
-      for (let i=0; i<3; i++) {
-        const bx = startX + i*(btnW+10);
-        if (x >= bx && x <= bx+btnW) {
-          exploreApp = i; isPlaying = true; animTime = 0; updateUI();
-          setTimeout(() => { if (state.currentMission === 1 && !state.done.includes(1)) { state.done.push(1); saveState(); updateUI(); } }, 5000);
-          return;
-        }
-      }
+/* ═══════════════════════════════════════
+   RENDER STEP
+   ═══════════════════════════════════════ */
+function renderStep() {
+  const view = document.getElementById('stepView');
+  updateKnowledge(curStep, curStep === 3 ? practiceTab : undefined);
+  switch (curStep) {
+    case 0: renderWatch(view); break;
+    case 1: renderTry(view); break;
+    case 2: renderThink(view); break;
+    case 3: renderPractice(view); break;
+    case 4: renderQuiz(view); break;
+  }
+}
+
+/* ═══════════════════════════════════════
+   STEP 0: WATCH (Sonar Animation)
+   ═══════════════════════════════════════ */
+function renderWatch(v) {
+  const done = stepDone[0];
+  sonarDone = done;
+  v.innerHTML =
+`<div class="watch-scene">
+  <svg viewBox="0 0 420 280" style="max-width:100%;">
+    <!-- Water background -->
+    <rect x="0" y="55" width="420" height="225" fill="rgba(0,40,80,0.25)" rx="0"/>
+    <!-- Water surface -->
+    <path d="M0,55 Q35,50 70,55 Q105,60 140,55 Q175,50 210,55 Q245,60 280,55 Q315,50 350,55 Q385,60 420,55 L420,65 L0,65 Z" fill="rgba(0,122,255,0.08)"/>
+    <!-- Sea floor -->
+    <path d="M0,240 Q30,232 60,240 Q90,248 120,240 Q150,232 180,240 Q210,248 240,240 Q270,232 300,240 Q330,248 360,240 Q390,232 420,240 L420,280 L0,280 Z" fill="#5a4a3a" opacity="0.5"/>
+    <path d="M0,245 Q30,237 60,245 Q90,253 120,245 Q150,237 180,245 Q210,253 240,245 Q270,237 300,245 Q330,253 360,245 Q390,237 420,245 L420,280 L0,280 Z" fill="#7a6a4a" opacity="0.3"/>
+    <!-- Ship -->
+    <g transform="translate(210, 30)">
+      <rect x="-35" y="5" width="70" height="18" rx="4" fill="rgba(200,180,160,0.6)"/>
+      <polygon points="-40,23 40,23 35,28 -35,28" fill="rgba(180,160,140,0.5)"/>
+      <rect x="-4" y="-10" width="8" height="18" fill="rgba(255,255,255,0.25)"/>
+      <text x="0" y="-14" text-anchor="middle" font-size="9" fill="rgba(255,255,255,0.4)">🚢 声呐</text>
+      <!-- Sonar transducer -->
+      <rect x="-10" y="23" width="20" height="4" rx="2" fill="rgba(0,200,100,0.4)"/>
+    </g>
+    <!-- Sonar pulse rings -->
+    <g transform="translate(210, 62)">
+      ${sonarPlaying ? '<rect x="-60" y="-60" width="120" height="120" rx="60" fill="none" stroke="rgba(0,200,100,0.25)" stroke-width="2" class="sonar-pulse-ring"/>' +
+        '<rect x="-60" y="-60" width="120" height="120" rx="60" fill="none" stroke="rgba(0,200,100,0.18)" stroke-width="1.5" class="sonar-pulse-ring"/>' +
+        '<rect x="-60" y="-60" width="120" height="120" rx="60" fill="none" stroke="rgba(0,200,100,0.1)" stroke-width="1" class="sonar-pulse-ring"/>' : ''}
+    </g>
+    <!-- Echo return rings -->
+    ${sonarPlaying ? '<g transform="translate(210, 62)">' +
+      '<rect x="-60" y="-60" width="120" height="120" rx="60" fill="none" stroke="rgba(255,100,50,0.15)" stroke-width="1.5" style="animation:sonarPulseRect 1.8s ease-out 0.7s infinite;transform-origin:center;"/>' +
+      '</g>' : ''}
+    <!-- Fish school -->
+    <g class="${sonarPlaying ? 'fish-swim' : ''}" style="animation-delay:1s;">
+      <text x="140" y="140" font-size="16" opacity="${sonarPlaying ? '1' : '0.15'}">🐟</text>
+      <text x="170" y="135" font-size="14" opacity="${sonarPlaying ? '1' : '0.15'}">🐟</text>
+      <text x="200" y="145" font-size="12" opacity="${sonarPlaying ? '1' : '0.15'}">🐟</text>
+      <text x="225" y="138" font-size="14" opacity="${sonarPlaying ? '1' : '0.15'}">🐟</text>
+    </g>
+    <!-- Distance measurement -->
+    ${sonarPlaying ? '<text x="210" y="190" text-anchor="middle" font-size="11" fill="rgba(255,255,255,0.3)">📏 测距中...</text>' : ''}
+    ${sonarDone ? '<text x="210" y="210" text-anchor="middle" font-size="12" fill="#34C759" font-weight="600">✅ 检出鱼群！距离约 450 m</text>' : ''}
+    <!-- Water waves decoration -->
+    <path d="M0,72 Q35,68 70,72 Q105,76 140,72 Q175,68 210,72 Q245,76 280,72 Q315,68 350,72 Q385,76 420,72" fill="none" stroke="rgba(0,122,255,0.08)" stroke-width="1"/>
+    <path d="M0,80 Q35,76 70,80 Q105,84 140,80 Q175,76 210,80 Q245,84 280,80 Q315,76 350,80 Q385,84 420,80" fill="none" stroke="rgba(0,122,255,0.06)" stroke-width="1"/>
+  </svg>
+  <div class="watch-cta">
+    ${done ? '<span class="watch-done">✅ 观察完成</span>' :
+      (sonarPlaying ? '<span class="watch-hint">🔊 声呐正在工作…发射超声波并接收回波</span><span class="watch-done" style="font-size:13px;">⏳ 探测中</span>' :
+        '<button class="watch-btn" onclick="startSonar()">▶ 播放演示</button>')}
+    ${done && !sonarPlaying ? '<button class="watch-btn" onclick="resetSonar()" style="font-size:12px;padding:8px 20px;background:rgba(255,255,255,0.06);color:var(--text-secondary)">🔄 再看一次</button>' : ''}
+  </div>
+</div>`;
+}
+
+function startSonar() {
+  sonarPlaying = true;
+  sfxSonarPing();
+  // Play periodic pings
+  let count = 0;
+  sonarPulseTimer = setInterval(() => {
+    count++;
+    if (count > 4) {
+      clearInterval(sonarPulseTimer);
+      sonarPulseTimer = null;
+      return;
+    }
+    sfxSonarPing();
+    setTimeout(() => sfxSonarEcho(), 500);
+  }, 700);
+  sfxSonarEcho();
+  renderWatch(document.getElementById('stepView'));
+  // Show detect result after animation
+  setTimeout(() => {
+    sonarPlaying = false;
+    stepDone[0] = true;
+    sonarDone = true;
+    saveState();
+    renderWatch(document.getElementById('stepView'));
+    updateNav();
+  }, 3800);
+}
+
+function stopSonarPulses() {
+  if (sonarPulseTimer) { clearInterval(sonarPulseTimer); sonarPulseTimer = null; }
+}
+
+function resetSonar() {
+  stopSonarPulses();
+  stepDone[0] = false;
+  sonarDone = false;
+  sonarPlaying = false;
+  saveState();
+  renderWatch(document.getElementById('stepView'));
+  updateNav();
+}
+
+/* ═══════════════════════════════════════
+   STEP 1: TRY (Three App Cards)
+   ═══════════════════════════════════════ */
+const APP_DATA = [
+  { name: '声呐', icon: '🚢', desc: '声呐发射超声波，遇到障碍物反射回波。通过测量往返时间计算距离。<br><strong>公式：s = v × t ÷ 2</strong>',
+    visual: 'sonar' },
+  { name: 'B超', icon: '🏥', desc: '超声波探头向人体发射超声波，不同组织反射强度不同，计算机处理后生成图像。<br>用于检查内脏、胎儿等。',
+    visual: 'bscan' },
+  { name: '超声波清洗', icon: '🧼', desc: '超声波在液体中产生空化效应——无数微小气泡瞬间爆破，产生强大冲击力清除污垢。<br>用于清洗精密零件、首饰等。',
+    visual: 'cleaning' }
+];
+
+function renderTry(v) {
+  const done = stepDone[1];
+  v.innerHTML =
+`<div class="try-scene">
+  <div class="app-cards">
+    ${APP_DATA.map((a, i) =>
+      '<div class="app-card' + (i === appIdx ? ' active' : '') + '" onclick="switchApp(' + i + ')">' +
+        '<span class="app-icon">' + a.icon + '</span>' +
+        '<div class="app-name">' + a.name + '</div>' +
+        '<div class="app-label">' + (appDone[i] ? '✅ 已看' : '点击查看') + '</div>' +
+      '</div>'
+    ).join('')}
+  </div>
+  <div class="app-visual">${getAppVisualHTML(appIdx)}</div>
+  <div class="app-desc">${APP_DATA[appIdx].desc}</div>
+  ${done ? '<span class="watch-done" style="font-size:13px;">✅ 已探索所有应用</span>' :
+    '<button class="action-btn" onclick="finishTry()" style="margin-top:4px;">完成探索 ✓</button>'}
+</div>`;
+}
+
+function getAppVisualHTML(idx) {
+  if (idx === 0) {
+    // Sonar mini
+    return `<svg viewBox="0 0 200 120">
+      <rect x="0" y="0" width="200" height="120" fill="rgba(0,40,80,0.3)" rx="8"/>
+      <text x="100" y="30" text-anchor="middle" font-size="28">🚢</text>
+      <text x="100" y="48" text-anchor="middle" font-size="9" fill="rgba(255,255,255,0.3)">超声波</text>
+      <g transform="translate(100, 52)">
+        <rect x="-35" y="-35" width="70" height="70" rx="35" fill="none" stroke="rgba(0,200,100,0.2)" stroke-width="1.5" class="app-pulse"/>
+        <rect x="-35" y="-35" width="70" height="70" rx="35" fill="none" stroke="rgba(0,200,100,0.15)" stroke-width="1" class="app-pulse"/>
+        <rect x="-35" y="-35" width="70" height="70" rx="35" fill="none" stroke="rgba(0,200,100,0.1)" stroke-width="0.5" class="app-pulse"/>
+      </g>
+      <!-- Sea floor -->
+      <path d="M0,105 Q50,100 100,105 Q150,110 200,105 L200,120 L0,120 Z" fill="rgba(100,80,60,0.3)"/>
+      <text x="100" y="115" text-anchor="middle" font-size="8" fill="rgba(255,255,255,0.2)">海底</text>
+      <!-- Echo -->
+      <g transform="translate(100, 80)">
+        <rect x="-20" y="-20" width="40" height="40" rx="20" fill="none" stroke="rgba(255,100,50,0.12)" stroke-width="1" style="animation:sonarPulseRect 1.8s ease-out 0.7s infinite;transform-origin:center;"/>
+      </g>
+    </svg>`;
+  } else if (idx === 1) {
+    // B超 mini
+    return `<svg viewBox="0 0 200 120">
+      <rect x="0" y="0" width="200" height="120" fill="rgba(10,10,30,0.4)" rx="8"/>
+      <!-- Body outline -->
+      <ellipse cx="65" cy="65" rx="28" ry="38" fill="rgba(240,230,220,0.08)" stroke="rgba(255,255,255,0.12)" stroke-width="1.5"/>
+      <!-- Probe -->
+      <rect x="52" y="22" width="26" height="8" rx="3" fill="rgba(0,200,100,0.3)"/>
+      <text x="65" y="18" text-anchor="middle" font-size="7" fill="rgba(255,255,255,0.3)">探头</text>
+      <!-- Scan lines -->
+      <g class="scan-line" style="transform-origin:65px 30px;">
+        <line x1="38" y1="30" x2="92" y2="30" stroke="rgba(0,200,100,0.08)" stroke-width="1"/>
+      </g>
+      <!-- Screen -->
+      <rect x="120" y="25" width="70" height="55" rx="4" fill="#000" stroke="rgba(0,200,100,0.2)" stroke-width="1"/>
+      <text x="155" y="42" text-anchor="middle" font-size="8" fill="rgba(0,200,100,0.6)">B超影像</text>
+      <!-- Scan lines in screen -->
+      <g opacity="0.3">
+        <rect x="124" y="46" width="62" height="2" fill="#0a0"/>
+        <rect x="124" y="50" width="45" height="2" fill="#0a0"/>
+        <rect x="124" y="54" width="55" height="2" fill="#0a0"/>
+        <rect x="124" y="58" width="38" height="2" fill="#0a0"/>
+        <rect x="124" y="62" width="60" height="2" fill="#0a0"/>
+        <rect x="124" y="66" width="50" height="2" fill="#0a0"/>
+        <rect x="124" y="70" width="42" height="2" fill="#0a0"/>
+      </g>
+      <text x="155" y="90" text-anchor="middle" font-size="7" fill="rgba(255,255,255,0.2)">显示屏</text>
+    </svg>`;
+  } else {
+    // Cleaning mini
+    return `<svg viewBox="0 0 200 120">
+      <rect x="0" y="0" width="200" height="120" fill="rgba(10,10,30,0.4)" rx="8"/>
+      <!-- Beaker -->
+      <path d="M60,20 L65,105 L135,105 L140,20" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="2"/>
+      <!-- Water level -->
+      <rect x="62" y="30" width="76" height="73" rx="2" fill="rgba(0,122,255,0.15)"/>
+      <!-- Object being cleaned -->
+      <rect x="85" y="75" width="30" height="20" rx="3" fill="rgba(200,160,96,0.4)"/>
+      <text x="100" y="90" text-anchor="middle" font-size="6" fill="rgba(255,255,255,0.3)">零件</text>
+      <!-- Transducer -->
+      <rect x="80" y="14" width="40" height="8" rx="2" fill="rgba(0,200,100,0.2)"/>
+      <text x="100" y="12" text-anchor="middle" font-size="6" fill="rgba(255,255,255,0.2)">换能器</text>
+      <!-- Bubbles -->
+      <circle cx="80" cy="90" r="3" fill="rgba(255,255,255,0.3)" class="bubble" style="transform-origin:80px 90px;"/>
+      <circle cx="95" cy="85" r="2" fill="rgba(255,255,255,0.25)" class="bubble" style="animation-delay:0.4s;transform-origin:95px 85px;"/>
+      <circle cx="110" cy="92" r="2.5" fill="rgba(255,255,255,0.2)" class="bubble" style="animation-delay:0.8s;transform-origin:110px 92px;"/>
+      <circle cx="88" cy="80" r="1.5" fill="rgba(255,255,255,0.2)" class="bubble" style="animation-delay:1.2s;transform-origin:88px 80px;"/>
+      <circle cx="105" cy="88" r="2" fill="rgba(255,255,255,0.15)" class="bubble" style="animation-delay:1.6s;transform-origin:105px 88px;"/>
+    </svg>`;
+  }
+}
+
+function switchApp(idx) {
+  appIdx = idx;
+  appDone[idx] = true;
+  sfxAppSwitch(idx);
+  renderTry(document.getElementById('stepView'));
+  updateKnowledge(1, undefined);
+}
+
+function finishTry() {
+  stepDone[1] = true;
+  saveState();
+  updateNav();
+  renderTry(document.getElementById('stepView'));
+}
+
+/* ═══════════════════════════════════════
+   STEP 2: THINK — 3 Interactive Sections
+   ═══════════════════════════════════════ */
+function renderThink(v) {
+  const allDone = thinkSectionDone.every(Boolean);
+  if (allDone && !stepDone[2]) {
+    stepDone[2] = true; saveState(); updateNav();
+  }
+  if (allDone) {
+    v.innerHTML =
+`<div class="think-section">
+  <div class="game-complete" style="font-size:16px;">✅ 探索完成</div>
+  <div style="margin-top:8px;font-size:13px;color:var(--text-muted);">3 个版块全部探索完毕</div>
+  <button class="action-btn" onclick="resetThinkSections()" style="margin-top:12px;">🔄 重新探索</button>
+</div>`;
+    return;
+  }
+  const sections = [
+    { label: '🔍 预测验证', key: 0 },
+    { label: '📊 数据归纳', key: 1 },
+    { label: '🃏 翻卡学习', key: 2 }
+  ];
+  v.innerHTML =
+`<div class="think-section">
+  <div class="think-section-nav">
+    ${sections.map((s, i) =>
+      '<span class="sn' + (thinkSectionDone[i] ? ' done' : '') + (i === thinkSection ? ' active' : '') + '" onclick="thinkGoSection(' + i + ')">' +
+      s.label + (thinkSectionDone[i] ? ' ✓' : '') + '</span>'
+    ).join('')}
+  </div>
+  <div id="thinkSectionContent"></div>
+</div>`;
+  renderThinkSection();
+}
+
+function renderThinkSection() {
+  const area = document.getElementById('thinkSectionContent');
+  if (!area) return;
+  if (thinkSection === 0) renderBatSection(area);
+  else if (thinkSection === 1) renderFreqSection(area);
+  else renderFlipSection(area);
+}
+
+function thinkGoSection(i) {
+  sfxClick();
+  thinkSection = i;
+  renderThink(document.getElementById('stepView'));
+}
+
+function resetThinkSections() {
+  thinkSection = 0;
+  thinkSectionDone = [false, false, false];
+  thinkBatSelected = null;
+  thinkFreqCards = [false, false];
+  thinkFlipCards = [false, false, false];
+  renderThink(document.getElementById('stepView'));
+}
+
+/* ─── Section 1: Bat Cave Prediction ─── */
+function renderBatSection(area) {
+  const revealed = thinkBatSelected !== null;
+  const revealText = '蝙蝠会发出超声波(>20000Hz)，超声波遇到障碍物反射回来，蝙蝠根据回波判断位置和距离。这就是<em>回声定位</em>——大自然的声呐系统。';
+  area.innerHTML =
+`<div style="width:100%;display:flex;flex-direction:column;align-items:center;gap:10px;">
+  <div class="think-bat-scene">
+    <svg viewBox="0 0 380 180">
+      <defs>
+        <radialGradient id="caveBg" cx="50%" cy="40%" r="60%">
+          <stop offset="0%" stop-color="#0a0a1a"/>
+          <stop offset="100%" stop-color="#020208"/>
+        </radialGradient>
+      </defs>
+      <rect x="0" y="0" width="380" height="180" fill="url(#caveBg)" rx="8"/>
+      <!-- Cave walls -->
+      <path d="M0,0 L20,20 L15,50 L0,70 Z" fill="rgba(40,30,20,0.5)"/>
+      <path d="M380,0 L360,20 L365,50 L380,70 Z" fill="rgba(40,30,20,0.5)"/>
+      <!-- Stalactites -->
+      <polygon points="50,0 56,35 44,35" fill="rgba(60,50,40,0.4)"/>
+      <polygon points="120,0 128,42 112,42" fill="rgba(60,50,40,0.3)"/>
+      <polygon points="200,0 205,28 195,28" fill="rgba(60,50,40,0.4)"/>
+      <polygon points="280,0 287,38 273,38" fill="rgba(60,50,40,0.3)"/>
+      <polygon points="340,0 345,25 335,25" fill="rgba(60,50,40,0.4)"/>
+      <!-- Stalagmites -->
+      <polygon points="40,180 48,140 32,140" fill="rgba(60,50,40,0.3)"/>
+      <polygon points="160,180 166,148 154,148" fill="rgba(60,50,40,0.35)"/>
+      <polygon points="290,180 296,145 284,145" fill="rgba(60,50,40,0.3)"/>
+      <!-- Bat body -->
+      <g transform="translate(190, 70)">
+        <text x="0" y="0" text-anchor="middle" font-size="42">🦇</text>
+        <!-- Sonar wave rings -->
+        <circle cx="0" cy="10" r="8" fill="none" stroke="rgba(255,149,0,0.2)" stroke-width="1">
+          <animate attributeName="r" values="8;40" dur="2s" repeatCount="indefinite"/>
+          <animate attributeName="opacity" values="0.4;0" dur="2s" repeatCount="indefinite"/>
+        </circle>
+        <circle cx="0" cy="10" r="8" fill="none" stroke="rgba(255,149,0,0.12)" stroke-width="0.8">
+          <animate attributeName="r" values="8;40" dur="2s" begin="0.5s" repeatCount="indefinite"/>
+          <animate attributeName="opacity" values="0.3;0" dur="2s" begin="0.5s" repeatCount="indefinite"/>
+        </circle>
+      </g>
+      <!-- Obstacles hint -->
+      <text x="100" y="46" text-anchor="middle" font-size="9" fill="rgba(255,255,255,0.12)">⛰️</text>
+      <text x="280" y="50" text-anchor="middle" font-size="9" fill="rgba(255,255,255,0.12)">⛰️</text>
+      <!-- Title -->
+      <text x="190" y="168" text-anchor="middle" font-size="10" fill="rgba(255,255,255,0.15)">🌙 漆黑的山洞</text>
+    </svg>
+  </div>
+  <div class="think-bat-question">蝙蝠在漆黑的山洞中为什么不会撞到障碍物？</div>
+  <div class="think-bat-options">
+    <div class="think-bat-opt' + (thinkBatSelected === 'eye' ? ' selected' : '') + '" onclick="batSelect(\'eye\')"' + (revealed ? ' disabled' : '') + '>👁️ 用眼睛看</div>
+    <div class="think-bat-opt' + (thinkBatSelected === 'touch' ? ' selected' : '') + '" onclick="batSelect(\'touch\')"' + (revealed ? ' disabled' : '') + '>🦇 用触觉感知</div>
+    <div class="think-bat-opt' + (thinkBatSelected === 'sonar' ? ' selected' : '') + '" onclick="batSelect(\'sonar\')"' + (revealed ? ' disabled' : '') + '>🔊 用超声波定位</div>
+  </div>
+  <div class="think-reveal' + (revealed ? ' show' : '') + '">${revealText}</div>
+</div>`;
+}
+
+function batSelect(opt) {
+  if (thinkBatSelected !== null) return;
+  sfxClick();
+  thinkBatSelected = opt;
+  if (!thinkSectionDone[0]) {
+    thinkSectionDone[0] = true;
+    renderThink(document.getElementById('stepView'));
+  } else {
+    renderThink(document.getElementById('stepView'));
+  }
+}
+
+/* ─── Section 2: Frequency Scale & Cards ─── */
+function renderFreqSection(area) {
+  area.innerHTML =
+`<div style="width:100%;display:flex;flex-direction:column;align-items:center;gap:10px;">
+  <div class="think-freq-scale">
+    <svg viewBox="0 0 380 60">
+      <!-- Background scale -->
+      <rect x="10" y="20" width="360" height="18" rx="9" fill="rgba(255,255,255,0.04)"/>
+      <!-- Zones -->
+      <rect x="10" y="20" width="72" height="18" rx="9" fill="rgba(0,122,255,0.25)"/>
+      <rect x="82" y="20" width="216" height="18" fill="rgba(52,199,89,0.2)"/>
+      <rect x="298" y="20" width="72" height="18" rx="9" fill="rgba(255,59,48,0.25)"/>
+      <!-- Labels above -->
+      <text x="46" y="14" text-anchor="middle" font-size="9" fill="rgba(0,122,255,0.6)">次声波</text>
+      <text x="190" y="14" text-anchor="middle" font-size="9" fill="rgba(52,199,89,0.6)">可听声 20~20000Hz</text>
+      <text x="334" y="14" text-anchor="middle" font-size="9" fill="rgba(255,59,48,0.6)">超声波</text>
+      <!-- Tick marks -->
+      <line x1="10" y1="40" x2="10" y2="45" stroke="rgba(255,255,255,0.2)" stroke-width="1"/>
+      <text x="10" y="54" text-anchor="middle" font-size="7" fill="rgba(255,255,255,0.2)">0</text>
+      <line x1="82" y1="40" x2="82" y2="45" stroke="rgba(255,255,255,0.2)" stroke-width="1"/>
+      <text x="82" y="54" text-anchor="middle" font-size="7" fill="rgba(255,255,255,0.2)">20Hz</text>
+      <line x1="298" y1="40" x2="298" y2="45" stroke="rgba(255,255,255,0.2)" stroke-width="1"/>
+      <text x="298" y="54" text-anchor="middle" font-size="7" fill="rgba(255,255,255,0.2)">20000Hz</text>
+    </svg>
+  </div>
+  <div class="think-freq-cards">
+    <div class="think-freq-card' + (thinkFreqCards[0] ? ' revealed' : '') + '" onclick="freqCardClick(0)"' + (thinkFreqCards[0] ? ' disabled' : '') + '>
+      <div class="tfc-q">🐬 海豚发出的是哪种声波？人耳能听到吗？</div>
+      <div class="tfc-a' + (thinkFreqCards[0] ? ' show' : '') + '">海豚发出<em>超声波(>20000Hz)</em>，人耳听不到。但海豚可以通过回声定位来导航和捕食。</div>
+    </div>
+    <div class="think-freq-card' + (thinkFreqCards[1] ? ' revealed' : '') + '" onclick="freqCardClick(1)"' + (thinkFreqCards[1] ? ' disabled' : '') + '>
+      <div class="tfc-q">🌍 地震前动物异常是因为听到了什么？</div>
+      <div class="tfc-a' + (thinkFreqCards[1] ? ' show' : '') + '">地震产生<em>次声波(<20Hz)</em>，人耳听不到。但有些动物（如蛇、老鼠）能感知次声波，所以会提前出现异常行为。</div>
+    </div>
+  </div>
+</div>`;
+}
+
+function freqCardClick(idx) {
+  if (thinkFreqCards[idx]) return;
+  sfxClick();
+  thinkFreqCards[idx] = true;
+  const allDone = thinkFreqCards.every(Boolean);
+  if (allDone && !thinkSectionDone[1]) {
+    thinkSectionDone[1] = true;
+  }
+  renderThink(document.getElementById('stepView'));
+}
+
+/* ─── Section 3: Flip Cards ─── */
+function renderFlipSection(area) {
+  const FLIP_DATA = [
+    { icon: '🚢', title: '声呐', back: '发射超声波→遇障碍反射→计算往返时间→<em>测距定位</em>' },
+    { icon: '🏥', title: 'B超', back: '超声波穿透人体→不同组织反射强度不同→计算机<em>生成图像</em>' },
+    { icon: '🧼', title: '超声清洗', back: '超声波使液体产生<em>空化效应</em>→微小气泡形成并破裂→剥离污垢' }
+  ];
+  area.innerHTML =
+`<div style="width:100%;display:flex;flex-direction:column;align-items:center;gap:10px;">
+  <div style="font-size:13px;color:var(--text-secondary);text-align:center;">点击卡片翻转，探索三种超声波应用的工作原理</div>
+  <div class="think-flip-row">
+    ${FLIP_DATA.map((d, i) =>
+      '<div class="think-flip-card' + (thinkFlipCards[i] ? ' flipped' : '') + '" onclick="flipCard(' + i + ')">' +
+        '<div class="tfc-inner">' +
+          '<div class="tfc-front">' +
+            '<span class="tfc-icon">' + d.icon + '</span>' +
+            '<span class="tfc-title">' + d.title + '</span>' +
+            '<span class="tfc-hint">点击翻转</span>' +
+          '</div>' +
+          '<div class="tfc-back">' + d.back + '</div>' +
+        '</div>' +
+      '</div>'
+    ).join('')}
+  </div>
+  ${thinkSectionDone[2] ? '<span style="font-size:12px;color:var(--success);">✅ 全部卡片已翻转</span>' : ''}
+</div>`;
+}
+
+function flipCard(idx) {
+  if (thinkFlipCards[idx]) return;
+  sfxClick();
+  thinkFlipCards[idx] = true;
+  const allDone = thinkFlipCards.every(Boolean);
+  if (allDone && !thinkSectionDone[2]) {
+    thinkSectionDone[2] = true;
+    // Trigger completion sound
+    if (thinkSectionDone.every(Boolean) && !stepDone[2]) {
+      sfxGameWin();
     }
   }
+  renderThink(document.getElementById('stepView'));
+}
 
-  if (state.currentMission === 2 && state.challengeIdx === 3) {
-    const rect = canvas.getBoundingClientRect();
-    const scaleX = canvas.width / rect.width;
-    const x = (e.clientX - rect.left) * scaleX;
-    const y = (e.clientY - rect.top) * scaleX;
-    const bw = 180, bh = 44, cols = 2;
-    const totalW = cols * bw + (cols-1) * 12;
-    const sx = (canvas.width - totalW) / 2;
-    for (let i=0; i<4; i++) {
-      const bx = sx + (i%2)*(bw+12);
-      const by = 140 + Math.floor(i/2)*(bh+10);
-      if (x >= bx && x <= bx+bw && y >= by && y <= by+bh) {
-        if (i === 2) { state.challengeIdx++; saveState(); updateUI(); }
-        else { alert('❌ 再想想！次声波预报是利用了次声波，不是超声波。'); }
-        return;
+/* ═══════════════════════════════════════
+   STEP 3: PRACTICE — 3 New Interactive Games
+   ═══════════════════════════════════════ */
+function renderPractice(v) {
+  const allDone = practiceDone.every(Boolean);
+  if (allDone && !stepDone[3]) {
+    stepDone[3] = true;
+    saveState();
+    updateNav();
+  }
+  v.innerHTML =
+`<div class="practice-scene">
+  <div class="practice-tabs">
+    ${['🚢 声呐模拟器', '🎵 频率听辨仪', '🧪 应用实验室'].map((n, i) =>
+      '<span class="pt' + (practiceDone[i] ? ' done' : '') + (i === practiceTab ? ' active' : '') + '" onclick="switchPractice(' + i + ')">' + n + '</span>'
+    ).join('')}
+  </div>
+  <div class="practice-area" id="practiceArea"></div>
+</div>`;
+  renderPracticeTab();
+}
+
+function switchPractice(i) {
+  practiceTab = i;
+  updateKnowledge(3, i);
+  renderPractice(document.getElementById('stepView'));
+}
+
+function checkPracticeComplete() {
+  if (practiceDone.every(Boolean) && !stepDone[3]) {
+    stepDone[3] = true;
+    saveState();
+    updateNav();
+  }
+}
+
+function renderPracticeTab() {
+  const area = document.getElementById('practiceArea');
+  if (!area) return;
+  if (practiceTab === 0) renderSonarSim(area);
+  else if (practiceTab === 1) renderFreqExplorer(area);
+  else renderAppLab(area);
+}
+
+/* ═══════════════════════════════════════
+   GAME 1: 声呐模拟器 (Sonar Simulator)
+   ═══════════════════════════════════════ */
+function renderSonarSim(area) {
+  const depth = sonarSimDepth;
+  const soundSpeed = 1500; // m/s in water
+  const roundTripTime = (2 * depth) / soundSpeed;
+  const calculatedDist = Math.round(soundSpeed * roundTripTime / 2);
+  const emitted = sonarSimCount > 0;
+
+  area.innerHTML =
+`<div class="sonar-sim">
+  <svg viewBox="0 0 260 250">
+    <!-- Sky -->
+    <rect x="0" y="0" width="260" height="35" fill="rgba(10,10,30,0.3)"/>
+    <!-- Water -->
+    <rect x="0" y="35" width="260" height="185" fill="rgba(0,30,80,0.25)"/>
+    <!-- Water surface -->
+    <path d="M0,35 Q15,31 30,35 Q45,39 60,35 Q75,31 90,35 Q105,39 120,35 Q135,31 150,35 Q165,39 180,35 Q195,31 210,35 Q225,39 240,35 Q255,31 260,35" fill="none" stroke="rgba(0,122,255,0.12)" stroke-width="1"/>
+    <!-- Depth markings -->
+    <line x1="15" y1="55" x2="25" y2="55" stroke="rgba(255,255,255,0.08)" stroke-width="0.5"/>
+    <text x="10" y="58" text-anchor="end" font-size="7" fill="rgba(255,255,255,0.15)">20m</text>
+    <line x1="15" y1="95" x2="25" y2="95" stroke="rgba(255,255,255,0.08)" stroke-width="0.5"/>
+    <text x="10" y="98" text-anchor="end" font-size="7" fill="rgba(255,255,255,0.15)">60m</text>
+    <line x1="15" y1="135" x2="25" y2="135" stroke="rgba(255,255,255,0.08)" stroke-width="0.5"/>
+    <text x="10" y="138" text-anchor="end" font-size="7" fill="rgba(255,255,255,0.15)">100m</text>
+    <line x1="15" y1="175" x2="25" y2="175" stroke="rgba(255,255,255,0.08)" stroke-width="0.5"/>
+    <text x="10" y="178" text-anchor="end" font-size="7" fill="rgba(255,255,255,0.15)">140m</text>
+    <!-- Boat -->
+    <g transform="translate(130, 18)">
+      <rect x="-30" y="2" width="60" height="14" rx="3" fill="rgba(200,180,160,0.5)"/>
+      <polygon points="-34,16 34,16 30,22 -30,22" fill="rgba(180,160,140,0.4)"/>
+      <rect x="-4" y="-8" width="8" height="12" fill="rgba(255,255,255,0.15)"/>
+      <!-- Transducer -->
+      <rect x="-16" y="16" width="32" height="4" rx="2" fill="rgba(0,200,100,0.3)"/>
+      <text x="0" y="-10" text-anchor="middle" font-size="7" fill="rgba(255,255,255,0.3)">🚢 声呐</text>
+    </g>
+    <!-- Target object -->
+    <g transform="translate(130, ${35 + depth * 110 / 200})">
+      <rect x="-12" y="-6" width="24" height="12" rx="4" fill="rgba(255,100,50,0.4)" stroke="rgba(255,100,50,0.6)" stroke-width="1"/>
+      <text x="0" y="22" text-anchor="middle" font-size="7" fill="rgba(255,100,50,0.4)">🎯 ${depth}m</text>
+    </g>
+    <!-- Sea floor -->
+    <path d="M0,220 Q30,215 60,220 Q90,225 120,220 Q150,215 180,220 Q210,225 240,220 L260,220 L260,250 L0,250 Z" fill="rgba(80,60,40,0.3)"/>
+    <path d="M0,225 Q30,220 60,225 Q90,230 120,225 Q150,220 180,225 Q210,230 240,225 L260,225 L260,250 L0,250 Z" fill="rgba(100,80,60,0.2)"/>
+    <text x="130" y="243" text-anchor="middle" font-size="8" fill="rgba(255,255,255,0.12)">海底</text>
+    <!-- Pulse echo animation -->
+    ${sonarSimAnimating ? `
+    <rect x="126" y="38" width="8" height="${depth * 110 / 200}" fill="rgba(0,200,100,0.2)" class="sonar-pulse-down"/>
+    <rect x="126" y="38" width="8" height="${depth * 110 / 200}" fill="rgba(255,100,50,0.15)" class="sonar-echo-up" style="animation-delay:0.5s;"/>
+    ` : ''}
+    <!-- Fish decorations -->
+    <text x="60" y="100" font-size="12" opacity="0.15">🐟</text>
+    <text x="200" y="130" font-size="10" opacity="0.12">🐟</text>
+    <text x="80" y="160" font-size="11" opacity="0.1">🐟</text>
+  </svg>
+  <div class="sonar-controls">
+    <div class="sonar-slider-row">
+      <label>🎯 目标深度</label>
+      <input type="range" min="20" max="200" value="${depth}" oninput="sonarSimDepth=parseInt(this.value);renderSonarSim(document.getElementById('practiceArea'))" id="sonarDepthSlider">
+      <span style="font-size:12px;font-weight:600;color:var(--text);min-width:36px;text-align:right;">${depth}m</span>
+    </div>
+    <button class="action-btn" onclick="sonarEmit()" ${sonarSimAnimating ? 'disabled' : ''}>🔊 发射声波</button>
+    <div class="sonar-result-box ${sonarSimAnimating ? 'emitting' : (emitted ? 'success' : '')}" id="sonarResult">
+      ${sonarSimAnimating ? '📡 声波发射中...等待回波...' :
+        (emitted ? '✅ 声呐已探测 ' + sonarSimCount + ' 次 | 距离 = 声速 × 时间 ÷ 2 = ' + calculatedDist + ' m' :
+          '点击"发射声波"开始模拟声呐测距')}
+    </div>
+    <div style="font-size:11px;color:var(--text-muted);text-align:center;">
+      已发射 ${sonarSimCount}/3 次 | 水中声速 1500 m/s
+      ${sonarSimCount >= 3 ? ' | ✅ 练习完成' : ''}
+    </div>
+  </div>
+</div>`;
+}
+
+function sonarEmit() {
+  if (sonarSimAnimating || sonarSimCount >= 3) return;
+  sonarSimAnimating = true;
+  sfxSonarPing();
+  renderSonarSim(document.getElementById('practiceArea'));
+  setTimeout(() => {
+    sfxSonarEcho();
+    sonarSimAnimating = false;
+    sonarSimCount++;
+    if (sonarSimCount >= 3) {
+      if (!practiceDone[0]) {
+        practiceDone[0] = true;
+        checkPracticeComplete();
+        sfxGameWin();
       }
     }
-  }
-
-  if (state.currentMission === 2 && state.challengeIdx !== 3) {
-    const input = prompt('输入答案（数字）:', '');
-    if (input === null) return;
-    const num = parseFloat(input);
-    if (isNaN(num)) return;
-    const ch = CHALLENGES[state.challengeIdx];
-    if (Math.abs(num - ch.answer) <= ch.tolerance) {
-      state.challengeIdx++;
-      if (state.challengeIdx >= CHALLENGES.length) {
-        if (!state.done.includes(2)) state.done.push(2);
-        saveState(); updateUI();
-        alert('🎉 恭喜通关！');
-      } else { saveState(); updateUI(); }
-    } else { alert('❌ 不对，再想想！'); }
-  }
-});
-
-function resetChallenges() {
-  state.challengeIdx = 0;
-  const idx = state.done.indexOf(2);
-  if (idx >= 0) state.done.splice(idx, 1);
-  saveState(); updateUI();
+    renderSonarSim(document.getElementById('practiceArea'));
+  }, 1100);
 }
 
-function startQuiz() { state.quizIdx = 0; state.quizDone = []; saveState(); showQuiz(); }
+/* ═══════════════════════════════════════
+   GAME 2: 频率听辨仪 (Frequency Explorer)
+   ═══════════════════════════════════════ */
+function renderFreqExplorer(area) {
+  const freq = freqExplorerValue;
+  const pct = freqToPercent(freq);
+  const zone = getFreqZone(freq);
+  const zoneLabels = ['次声区', '可听声区', '超声区'];
+  const zoneColors = ['rgba(0,122,255,0.8)', 'rgba(52,199,89,0.8)', 'rgba(255,59,48,0.8)'];
+  const zoneColor = zoneColors[zone];
+  const canHear = zone === 1;
 
-function showQuiz() {
-  if (state.quizIdx >= QUIZ_POOL.length) {
-    if (!state.done.includes(3)) { state.done.push(3); saveState(); }
-    updateUI(); return;
-  }
-  const q = QUIZ_POOL[state.quizIdx];
-  document.getElementById('quizQ').textContent = `${state.quizIdx+1}. ${q.q}`;
-  document.getElementById('quizOptions').innerHTML = q.opts.map((o,i) => `<div class="quiz-opt" onclick="selectQuiz(${i})">${o}</div>`).join('');
-  document.getElementById('quizResult').textContent = '';
-  document.getElementById('quizNext').style.display = 'none';
+  // Check if all zones visited
+  const allZonesDone = freqZonesVisited.every(Boolean);
+
+  area.innerHTML =
+`<div class="freq-explorer">
+  <div style="font-size:13px;color:var(--text-secondary);text-align:center;">
+    拖动滑块探索不同频率的声波 <span class="freq-value-display">${freq} Hz</span>
+  </div>
+  <div class="freq-scale-container">
+    <div class="freq-scale-bg">
+      <div class="infra-zone"></div>
+      <div class="audio-zone"></div>
+      <div class="ultra-zone"></div>
+    </div>
+    <div class="freq-marker" style="left:${pct}%;"></div>
+    <div class="freq-labels">
+      <span style="color:rgba(0,122,255,0.5);">🔵 次声区 &lt;20Hz</span>
+      <span style="color:rgba(52,199,89,0.5);">🟢 可听声 20~20000Hz</span>
+      <span style="color:rgba(255,59,48,0.5);">🔴 超声区 &gt;20000Hz</span>
+    </div>
+    <div class="freq-marks">
+      <span class="fm" style="left:5%;">10Hz</span>
+      <span class="fm" style="left:20%;">🦟 蚊子 300Hz</span>
+      <span class="fm" style="left:35%;">🎵 中央C 262Hz</span>
+      <span class="fm" style="left:55%;">10000Hz</span>
+      <span class="fm" style="left:72%;">20000Hz</span>
+      <span class="fm" style="left:92%;">🦇 蝙蝠 50000Hz</span>
+    </div>
+  </div>
+  <div class="freq-slider-row">
+    <span style="font-size:10px;color:var(--text-muted);">🔊 10Hz</span>
+    <input type="range" min="0" max="1000" value="${freqToSlider(freq)}" oninput="freqSliderChange(this.value)" id="freqSlider">
+    <span style="font-size:10px;color:var(--text-muted);">🔊 50000Hz</span>
+  </div>
+  <div class="freq-status">
+    当前：<strong style="color:${zoneColor};">${zoneLabels[zone]}</strong>
+    ${canHear ? ' | 🔊 人耳可听' : ' | 🔇 人耳听不到'}
+  </div>
+  <button class="freq-play-btn" onclick="playFreq()" ${freqPlaying ? 'disabled' : ''}>
+    ${freqPlaying ? '🔊 播放中...' : '🎵 播放当前频率'}
+  </button>
+  <div style="width:100%;padding:8px 12px;background:rgba(255,255,255,0.04);border-radius:8px;font-size:11px;color:var(--text-secondary);text-align:center;">
+    ${allZonesDone ? '✅ 已探索全部频率区域！拖动滑块重新体验' :
+      '💡 拖动滑块从左到右，探索三个频率区域'}
+    ${freqZonesVisited.map((v, i) => v ? ' | ✓ ' + zoneLabels[i] : '').join('')}
+  </div>
+</div>`;
 }
 
-function selectQuiz(idx) {
-  const q = QUIZ_POOL[state.quizIdx];
+function freqToSlider(hz) {
+  // Logarithmic mapping: 10Hz -> 0, 50000Hz -> 1000
+  if (hz <= 10) return 0;
+  if (hz >= 50000) return 1000;
+  return Math.round(1000 * Math.log(hz / 10) / Math.log(50000 / 10));
+}
+
+function sliderToFreq(val) {
+  if (val <= 0) return 10;
+  if (val >= 1000) return 50000;
+  return Math.round(10 * Math.exp(val / 1000 * Math.log(50000 / 10)));
+}
+
+function freqToPercent(hz) {
+  // Map frequency to percentage position for marker
+  const val = freqToSlider(hz);
+  return 5 + (val / 1000) * 90; // 5% to 95% range
+}
+
+function getFreqZone(hz) {
+  if (hz < 20) return 0; // infra
+  if (hz <= 20000) return 1; // audio
+  return 2; // ultra
+}
+
+function freqSliderChange(val) {
+  const hz = sliderToFreq(parseInt(val));
+  freqExplorerValue = hz;
+  const zone = getFreqZone(hz);
+  if (!freqZonesVisited[zone]) {
+    freqZonesVisited[zone] = true;
+    if (freqZonesVisited.every(Boolean) && !practiceDone[1]) {
+      practiceDone[1] = true;
+      checkPracticeComplete();
+      sfxGameWin();
+    }
+  }
+  // Stop any playing sound
+  stopFreqPlayback();
+  renderFreqExplorer(document.getElementById('practiceArea'));
+}
+
+function stopFreqPlayback() {
+  if (freqOsc) {
+    try { freqOsc.stop(); } catch(e) {}
+    freqOsc = null;
+  }
+  if (freqGainNode) {
+    try { freqGainNode.disconnect(); } catch(e) {}
+    freqGainNode = null;
+  }
+  freqPlaying = false;
+  // Update button if needed
+  const btn = document.querySelector('.freq-play-btn');
+  if (btn) btn.textContent = '🎵 播放当前频率';
+}
+
+function playFreq() {
+  if (freqPlaying) return;
+  const hz = freqExplorerValue;
+  try {
+    initAudio();
+    const zone = getFreqZone(hz);
+    if (zone !== 1) {
+      // Can't hear ultrasound or infrasound - give feedback
+      const status = document.querySelector('.freq-status');
+      if (status) {
+        status.innerHTML = '当前：<strong style="color:rgba(255,59,48,0.8);">' +
+          (zone === 0 ? '次声区' : '超声区') +
+          '</strong> | 🔇 人耳听不到（频率 ' + hz + ' Hz）';
+      }
+      return;
+    }
+    freqPlaying = true;
+    const t = audioCtx.currentTime;
+    freqOsc = audioCtx.createOscillator();
+    freqGainNode = audioCtx.createGain();
+    freqOsc.type = 'sine';
+    freqOsc.frequency.setValueAtTime(hz, t);
+    freqGainNode.gain.setValueAtTime(0.2, t);
+    freqGainNode.gain.exponentialRampToValueAtTime(0.001, t + 1.5);
+    freqOsc.connect(freqGainNode);
+    freqGainNode.connect(audioCtx.destination);
+    freqOsc.start(t);
+    freqOsc.stop(t + 1.5);
+    // Update button
+    const btn = document.querySelector('.freq-play-btn');
+    if (btn) btn.textContent = '🔊 播放中...';
+    setTimeout(() => {
+      freqPlaying = false;
+      const btn2 = document.querySelector('.freq-play-btn');
+      if (btn2) btn2.textContent = '🎵 播放当前频率';
+    }, 1500);
+  } catch(e) {
+    freqPlaying = false;
+  }
+}
+
+/* ═══════════════════════════════════════
+   GAME 3: 应用实验室 (App Lab)
+   ═══════════════════════════════════════ */
+function renderAppLab(area) {
+  const allDone = appLabClicked.every(Boolean);
+  const LAB_DATA = [
+    { icon: '🚢', title: '声呐', desc: '点击体验声呐测距' },
+    { icon: '🏥', title: 'B超', desc: '点击体验超声成像' },
+    { icon: '🧼', title: '超声清洗', desc: '点击体验空化去污' }
+  ];
+
+  area.innerHTML =
+`<div class="app-lab">
+  <div class="app-lab-grid">
+    ${LAB_DATA.map((d, i) =>
+      '<div class="app-lab-panel' + (appLabClicked[i] ? ' done' : '') + (i === appLabActive ? ' active' : '') + '" onclick="appLabClick(' + i + ')">' +
+        '<span class="alp-icon">' + d.icon + '</span>' +
+        '<div class="alp-title">' + d.title + '</div>' +
+        '<div class="alp-label">' + (appLabClicked[i] ? '✅ 已探索' : d.desc) + '</div>' +
+      '</div>'
+    ).join('')}
+  </div>
+  <div class="app-lab-visual" id="appLabVisual">
+    ${appLabActive >= 0 ? getAppLabVisual(appLabActive) :
+      '<span style="font-size:12px;color:var(--text-muted);">点击上方任一卡片开始体验</span>'}
+  </div>
+  ${allDone ? '<span class="game-complete">✅ 全部应用已探索</span>' : ''}
+</div>`;
+}
+
+function getAppLabVisual(idx) {
+  if (idx === 0) {
+    // Sonar animation
+    return `<svg viewBox="0 0 200 100">
+      <rect x="0" y="0" width="200" height="100" fill="rgba(0,30,70,0.3)" rx="8"/>
+      <g transform="translate(100, 25)">
+        <text x="0" y="0" text-anchor="middle" font-size="22">🚢</text>
+        <text x="0" y="14" text-anchor="middle" font-size="8" fill="rgba(255,255,255,0.25)">声呐</text>
+      </g>
+      <!-- Pulse -->
+      <circle cx="100" cy="45" r="6" fill="none" stroke="rgba(0,200,100,0.3)" stroke-width="1.5" class="lab-pulse"/>
+      <circle cx="100" cy="45" r="6" fill="none" stroke="rgba(0,200,100,0.2)" stroke-width="1" class="lab-pulse" style="animation-delay:0.2s;"/>
+      <circle cx="100" cy="45" r="6" fill="none" stroke="rgba(0,200,100,0.1)" stroke-width="0.5" class="lab-pulse" style="animation-delay:0.4s;"/>
+      <!-- Echo -->
+      <circle cx="100" cy="75" r="6" fill="none" stroke="rgba(255,100,50,0.2)" stroke-width="1" class="lab-pulse" style="animation-delay:0.6s;"/>
+      <!-- Fish -->
+      <text x="60" y="70" font-size="12" opacity="0.3">🐟</text>
+      <text x="130" y="80" font-size="10" opacity="0.2">🐟</text>
+      <path d="M0,85 Q50,80 100,85 Q150,90 200,85" fill="none" stroke="rgba(100,80,60,0.2)" stroke-width="1"/>
+    </svg>`;
+  } else if (idx === 1) {
+    // B超 animation
+    return `<svg viewBox="0 0 200 100">
+      <rect x="0" y="0" width="200" height="100" fill="rgba(10,10,30,0.4)" rx="8"/>
+      <!-- Body -->
+      <ellipse cx="55" cy="55" rx="22" ry="32" fill="rgba(240,230,220,0.05)" stroke="rgba(255,255,255,0.1)" stroke-width="1.2"/>
+      <!-- Probe -->
+      <rect x="44" y="18" width="22" height="7" rx="3" fill="rgba(0,200,100,0.25)"/>
+      <text x="55" y="14" text-anchor="middle" font-size="6" fill="rgba(255,255,255,0.2)">🏥 探头</text>
+      <!-- Scan lines animating -->
+      <g opacity="0.4">
+        <line x1="34" y1="30" x2="76" y2="30" stroke="rgba(0,200,100,0.15)" stroke-width="1" style="animation:scanLine 0.8s linear infinite;"/>
+      </g>
+      <!-- Screen -->
+      <rect x="110" y="20" width="80" height="60" rx="3" fill="#000" stroke="rgba(0,200,100,0.15)" stroke-width="0.8"/>
+      <text x="150" y="32" text-anchor="middle" font-size="7" fill="rgba(0,200,100,0.5)">B超影像</text>
+      <g opacity="0.25">
+        <rect x="114" y="36" width="72" height="1.5" fill="#0a0"/>
+        <rect x="114" y="40" width="52" height="1.5" fill="#0a0"/>
+        <rect x="114" y="44" width="64" height="1.5" fill="#0a0"/>
+        <rect x="114" y="48" width="44" height="1.5" fill="#0a0"/>
+        <rect x="114" y="52" width="70" height="1.5" fill="#0a0"/>
+        <rect x="114" y="56" width="58" height="1.5" fill="#0a0"/>
+        <rect x="114" y="60" width="48" height="1.5" fill="#0a0"/>
+        <rect x="114" y="64" width="66" height="1.5" fill="#0a0"/>
+        <rect x="114" y="68" width="54" height="1.5" fill="#0a0"/>
+      </g>
+      <text x="150" y="88" text-anchor="middle" font-size="6" fill="rgba(255,255,255,0.12)">显示器</text>
+    </svg>`;
+  } else {
+    // Cleaning animation
+    return `<svg viewBox="0 0 200 100">
+      <rect x="0" y="0" width="200" height="100" fill="rgba(10,10,30,0.4)" rx="8"/>
+      <!-- Container -->
+      <path d="M55,15 L60,90 L140,90 L145,15" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="1.5"/>
+      <!-- Liquid -->
+      <rect x="57" y="30" width="86" height="58" rx="2" fill="rgba(0,122,255,0.12)"/>
+      <!-- Object -->
+      <rect x="80" y="65" width="40" height="16" rx="3" fill="rgba(200,160,96,0.3)"/>
+      <text x="100" y="77" text-anchor="middle" font-size="6" fill="rgba(255,255,255,0.2)">🧼 零件</text>
+      <!-- Transducer -->
+      <rect x="78" y="10" width="44" height="7" rx="2" fill="rgba(0,200,100,0.15)"/>
+      <text x="100" y="9" text-anchor="middle" font-size="6" fill="rgba(255,255,255,0.15)">换能器</text>
+      <!-- Bubbles -->
+      <circle cx="72" cy="78" r="3" fill="rgba(255,255,255,0.25)" class="bubble" style="transform-origin:72px 78px;"/>
+      <circle cx="88" cy="72" r="2" fill="rgba(255,255,255,0.2)" class="bubble" style="animation-delay:0.3s;transform-origin:88px 72px;"/>
+      <circle cx="110" cy="80" r="2.5" fill="rgba(255,255,255,0.15)" class="bubble" style="animation-delay:0.6s;transform-origin:110px 80px;"/>
+      <circle cx="125" cy="75" r="2" fill="rgba(255,255,255,0.2)" class="bubble" style="animation-delay:0.9s;transform-origin:125px 75px;"/>
+      <circle cx="96" cy="68" r="1.5" fill="rgba(255,255,255,0.15)" class="bubble" style="animation-delay:1.2s;transform-origin:96px 68px;"/>
+      <circle cx="118" cy="70" r="1.8" fill="rgba(255,255,255,0.12)" class="bubble" style="animation-delay:1.5s;transform-origin:118px 70px;"/>
+    </svg>`;
+  }
+}
+
+function appLabClick(idx) {
+  if (appLabClicked[idx]) return;
+  sfxAppSwitch(idx);
+  appLabClicked[idx] = true;
+  appLabActive = idx;
+  if (appLabClicked.every(Boolean)) {
+    if (!practiceDone[2]) {
+      practiceDone[2] = true;
+      checkPracticeComplete();
+      sfxGameWin();
+    }
+  }
+  renderAppLab(document.getElementById('practiceArea'));
+}
+
+/* ═══════════════════════════════════════
+   STEP 4: QUIZ
+   ═══════════════════════════════════════ */
+let quizLocked = false;
+
+function renderQuiz(v) {
+  if (quizDone) {
+    const score = quizAnswers.filter(a => a === true).length;
+    v.innerHTML =
+`<div class="quiz-scene" style="align-items:center;">
+  <div style="text-align:center;">
+    <div class="quiz-result ${score >= 3 ? 'pass' : 'fail'}">${score >= 3 ? '🎉 通过！' : '📚 还需加油'}</div>
+    <div style="font-size:48px;font-weight:800;color:var(--text);margin:8px 0;">${score}<span style="font-size:20px;color:var(--text-muted);">/5</span></div>
+    <div class="quiz-detail">
+      ${QUIZ.map((q, i) =>
+        '<div class="quiz-detail-item"><span class="qdi-q">Q' + (i+1) + '. ' + q.q.slice(0, 28) + '</span>' +
+        '<span class="qdi-a ' + (quizAnswers[i] ? 'right' : 'wrong') + '">' + (quizAnswers[i] ? '✓' : '✗') + '</span></div>'
+      ).join('')}
+    </div>
+    <button class="action-btn" onclick="resetQuiz()">🔄 重新测验</button>
+  </div>
+</div>`;
+    return;
+  }
+
+  if (quizIdx >= QUIZ.length) {
+    quizDone = true;
+    saveState();
+    renderQuiz(v);
+    return;
+  }
+
+  const q = QUIZ[quizIdx];
+  v.innerHTML =
+`<div class="quiz-scene">
+  <div style="font-size:13px;color:var(--text-secondary);text-align:center;">📝 第 ${quizIdx + 1}/${QUIZ.length} 题</div>
+  <div class="quiz-progress">
+    ${QUIZ.map((_, i) => '<span class="qp' + (i < quizIdx ? ' correct' : i === quizIdx ? ' active' : '') + '"></span>').join('')}
+  </div>
+  <div class="quiz-question">${q.q}</div>
+  <div class="quiz-opts">
+    ${q.opts.map((o, i) =>
+      '<div class="quiz-opt" onclick="quizSelect(this, ' + i + ')">' + o + '</div>'
+    ).join('')}
+  </div>
+  <div class="quiz-explain" id="quizExplain"></div>
+</div>`;
+}
+
+function quizSelect(el, idx) {
+  if (quizLocked) return;
+  quizLocked = true;
+  const q = QUIZ[quizIdx];
   const opts = document.querySelectorAll('.quiz-opt');
-  opts.forEach((el, i) => {
-    el.style.pointerEvents = 'none';
-    if (i === q.ans) el.className = 'quiz-opt correct';
-    else if (i === idx && idx !== q.ans) el.className = 'quiz-opt wrong';
-  });
-  document.getElementById('quizResult').textContent = idx === q.ans ? `✅ 正确！${q.explain}` : `❌ 正确答案是 ${q.opts[q.ans]}。${q.explain}`;
-  document.getElementById('quizNext').style.display = 'block';
+  opts.forEach(o => o.disabled = true);
+  const correct = idx === q.ans;
+  if (correct) { el.classList.add('correct'); sfxCorrect(); }
+  else { el.classList.add('wrong'); opts[q.ans].classList.add('correct'); sfxWrong(); }
+  quizAnswers[quizIdx] = correct;
+  const exp = document.getElementById('quizExplain');
+  exp.textContent = (correct ? '✅ ' : '❌ ') + q.explain;
+  exp.classList.add('show');
+  saveState();
+  setTimeout(() => { quizNext(); }, 2000);
 }
 
-function nextQuiz() { state.quizIdx++; saveState(); showQuiz(); }
-
-// ══════════════════════════════════════════
-// 12. KNOWLEDGE
-// ══════════════════════════════════════════
-const KNOWLEDGE = {
-  0: {
-    title: '💡 认识超声与次声',
-    body: '按频率划分：\n\n' +
-         '• <em>次声波</em>：频率低于 <span class="kb-formula">20 Hz</span>（人耳听不到）\n' +
-         '• <em>可听声</em>：频率在 <span class="kb-formula">20 ~ 20000 Hz</span>\n' +
-         '• <em>超声波</em>：频率高于 <span class="kb-formula">20000 Hz</span>（人耳听不到）\n\n' +
-         '地震、火山爆发产生次声波。蝙蝠、海豚利用超声波进行回声定位。'
-  },
-  1: {
-    title: '💡 声呐与回声定位',
-    body: '<em>声呐</em>（Sonar）利用超声波在水中传播进行测距和定位。\n\n' +
-         '原理：发射超声波 → 遇障碍物反射 → 接收回波 → 计算距离\n\n' +
-         '计算公式：<span class="kb-formula">s = v × t / 2</span>\n' +
-         '其中 s 为距离，v 为声速，t 为从发出到接收的时间。'
-  },
-  2: {
-    title: '💡 声学的广泛应用',
-    body: '超声波的应用：\n\n' +
-         '• <em>B超</em>：超声波穿透人体，不同组织反射差异生成图像\n' +
-         '• <em>超声波清洗</em>：利用空化效应去污\n' +
-         '• <em>超声波测速</em>：利用多普勒效应测速\n\n' +
-         '次声波的应用：预报地震、海啸等自然灾害。'
-  },
-  3: {
-    title: '💡 检测你的掌握',
-    body: '通过几道选择题来检验你是否理解了声的利用。\n\n' +
-         '关键点：<em>超声波频率高</em>、<em>回声测距 s = vt/2</em>、<em>B超利用超声波</em>。'
+function quizNext() {
+  quizIdx++;
+  quizLocked = false;
+  if (quizIdx >= QUIZ.length) {
+    quizDone = true;
+    saveState();
+    updateNav();
   }
-};
-
-function toggleKnowledge() {
-  const box = document.getElementById('knowledgeBox');
-  const toggle = document.getElementById('kbToggle');
-  box.classList.toggle('collapsed');
-  toggle.classList.toggle('open');
+  renderQuiz(document.getElementById('stepView'));
 }
 
-function setKnowledge(idx) {
-  const k = KNOWLEDGE[idx];
-  if (k) {
-    document.getElementById('kbTitle').textContent = k.title;
-    document.getElementById('kbBody').innerHTML = k.body.replace(/\n/g, '<br>');
-    const box = document.getElementById('knowledgeBox');
-    if (box.classList.contains('collapsed')) {
-      box.classList.remove('collapsed');
-      document.getElementById('kbToggle').classList.add('open');
-    }
-  }
+function resetQuiz() {
+  quizIdx = 0;
+  quizAnswers = [];
+  quizDone = false;
+  quizLocked = false;
+  saveState();
+  renderQuiz(document.getElementById('stepView'));
+  updateNav();
 }
 
-switchMission(state.currentMission);
-animate();
-
-function closeQuiz() { switchMission(0); }
+/* ═══════════════════════════════════════
+   INIT
+   ═══════════════════════════════════════ */
+loadState();
+const firstIncomplete = stepDone.indexOf(false);
+curStep = firstIncomplete >= 0 ? firstIncomplete : 0;
+renderStep();
+updateNav();
 </script>
 </body>
 </html>

@@ -2,300 +2,979 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>物理实验室 · 声音的特性</title>
 <style>
-/* NB_LAB */
+/* ═══════════════════════════════════════
+   THEME & BASE
+   ═══════════════════════════════════════ */
+:root {
+  --bg: linear-gradient(135deg, #0c0e1a, #1a1e3a 30%, #0d1b2a 60%, #0a0e1a 100%);
+  --surface: rgba(255,255,255,0.04);
+  --surface-hover: rgba(255,255,255,0.07);
+  --border: rgba(255,255,255,0.06);
+  --border-active: rgba(255,149,0,0.3);
+  --text: #fff;
+  --text-secondary: rgba(255,255,255,0.45);
+  --text-muted: rgba(255,255,255,0.25);
+  --accent: #FF9500;
+  --accent-glow: rgba(255,149,0,0.2);
+  --success: #34C759;
+  --error: #FF3B30;
+  --radius: 14px;
+  --radius-sm: 8px;
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Helvetica Neue", sans-serif;
+}
 
-  body {
-    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Helvetica Neue", sans-serif;
-    min-height: 100dvh;
-    background: linear-gradient(135deg, #0c0e1a 0%, #1a1e3a 30%, #0d1b2a 60%, #0a0e1a 100%) !important;
-    display: flex; justify-content: center; align-items: center; margin: 0; position: relative;
-  }
-  body::before {
-    content: ''; position: fixed; top: -50%; left: -50%; width: 200%; height: 200%;
-    background: radial-gradient(ellipse at 20% 50%, rgba(255,149,0,0.08) 0%, transparent 50%),
-                radial-gradient(ellipse at 80% 20%, rgba(255,149,0,0.05) 0%, transparent 50%);
-    pointer-events: none; z-index: 0;
-  }
+* { margin: 0; padding: 0; box-sizing: border-box; }
 
-  /* COMPACT_V5 - balanced layout */
-  .app { height: 100dvh !important; max-height: 100dvh !important; }
-  .top-bar { padding: 6px 12px !important; min-height: 34px !important; }
-  .top-bar h1 { font-size: 12px !important; }
-  .top-bar .back { font-size: 14px !important; }
-  .top-bar .progress-dots .dot { width: 6px !important; height: 6px !important; }
-  .main-area { padding: 6px !important; gap: 6px !important; flex: 1 !important; min-height: 0 !important; overflow: hidden !important; }
-  .canvas-wrap { flex: 1 !important; min-height: 200px !important; max-height: none !important; overflow: hidden !important; position: relative !important; }
-  .canvas-wrap canvas { width: 100% !important; height: 100% !important; display: block !important; }
-.canvas-wrap.quiz-active { flex-shrink: 1 !important; min-height: 55dvh !important; max-height: 75dvh !important; }
-  .canvas-wrap.quiz-active canvas { display: none !important; }
-  .info-panel { padding: 4px 10px !important; flex-shrink: 0 !important; min-height: 50px !important; max-height: 30dvh !important; overflow-y: auto !important; }
-  .info-panel .mission-label { font-size: 9px !important; line-height: 14px !important; }
-  .info-panel .mission-title { font-size: 12px !important; line-height: 16px !important; margin: 0 !important; }
-  .info-panel .mission-desc { font-size: 11px !important; line-height: 15px !important; }
-  .info-panel .mission-desc button { padding: 3px 10px !important; font-size: 10px !important; border-radius: 6px !important; }
-  .info-panel .data-display, .info-panel .speed-display,
-  .info-panel .noise-display, .info-panel .sonar-display,
-  .info-panel .wave-controls, .info-panel .angle-display { margin-top: 2px !important; padding-top: 2px !important; gap: 6px !important; }
-  .info-panel .data-item, .info-panel .speed-item,
-  .info-panel .noise-item, .info-panel .sonar-item { font-size: 10px !important; }
-  .info-panel .data-item .value, .info-panel .speed-item .value { font-size: 12px !important; }
-  .info-panel .wave-controls input[type=range] { width: 60px !important; }
-  .mission-tabs { padding: 2px 8px 6px !important; flex-shrink: 0 !important; }
-  .mission-tabs .tab { padding: 5px 4px !important; font-size: 11px !important; border-radius: 6px !important; }
-  .mission-tabs .tab .tab-check { font-size: 9px !important; margin-top: 1px !important; }
-  .knowledge-box { padding: 3px 8px !important; }
-  .knowledge-box .kb-title { font-size: 9px !important; }
-  .knowledge-box .kb-body { font-size: 10px !important; line-height: 1.3 !important; }
-  .challenge-hud { padding: 4px 8px !important; font-size: 10px !important; top: 8px !important; right: 8px !important; }
-  .challenge-hud .ch-restart { padding: 2px 8px !important; font-size: 10px !important; }
-  .mode-toggle { padding: 3px 8px !important; font-size: 9px !important; top: 8px !important; left: 8px !important; }
-  .noise-btn, .timbre-btn, .app-btn, .lens-btn { padding: 4px 10px !important; font-size: 10px !important; }
+body {
+  font-family: var(--font);
+  min-height: 100dvh;
+  background: var(--bg);
+  display: flex; justify-content: center; align-items: center;
+  padding: 16px; position: relative;
+}
+body::before {
+  content: ''; position: fixed; top: -50%; left: -50%; width: 200%; height: 200%;
+  background: radial-gradient(ellipse at 20% 50%, rgba(255,149,0,0.06) 0%, transparent 50%),
+              radial-gradient(ellipse at 80% 20%, rgba(79,172,254,0.04) 0%, transparent 50%);
+  pointer-events: none; z-index: 0;
+}
 
-  .top-bar { padding: 6px 12px !important; min-height: 36px !important; }
-  .top-bar h1 { font-size: 12px !important; }
-  .top-bar .back { font-size: 14px !important; line-height: 20px !important; }
-  .top-bar .progress-dots .dot { width: 6px !important; height: 6px !important; }
-  .main-area { padding: 4px !important; gap: 4px !important; flex: 1 !important; min-height: 0 !important; }
-  .canvas-wrap { flex-shrink: 0 !important; }
-.info-panel { padding: 4px 8px !important; flex: 1 !important; min-height: 30px !important; overflow-y: auto !important; }
-  .info-panel .mission-label { font-size: 9px !important; line-height: 14px !important; }
-  .info-panel .mission-title { font-size: 12px !important; line-height: 16px !important; margin: 0 !important; }
-  .info-panel .mission-desc { font-size: 11px !important; line-height: 15px !important; }
-  .info-panel .mission-desc button { padding: 3px 10px !important; font-size: 10px !important; border-radius: 6px !important; }
-  .info-panel .data-display, .info-panel .speed-display,
-  .info-panel .noise-display, .info-panel .sonar-display,
-  .info-panel .wave-controls, .info-panel .angle-display { margin-top: 3px !important; padding-top: 3px !important; gap: 6px !important; }
-  .info-panel .data-item, .info-panel .speed-item,
-  .info-panel .noise-item, .info-panel .sonar-item { font-size: 10px !important; }
-  .info-panel .data-item .value, .info-panel .speed-item .value { font-size: 12px !important; }
-  .info-panel .wave-controls input[type=range] { width: 60px !important; }
-  .mission-tabs { padding: 1px 6px 4px !important; flex-shrink: 0 !important; }
-  .mission-tabs .tab { padding: 4px 3px !important; font-size: 10px !important; border-radius: 6px !important; }
-  .mission-tabs .tab .tab-check { font-size: 9px !important; margin-top: 1px !important; }
-  .knowledge-box { padding: 3px 8px !important; }
-  .knowledge-box .kb-title { font-size: 9px !important; }
-  .canvas-wrap.quiz-active { min-height: 60dvh !important; flex-shrink: 1 !important; }
-  .canvas-wrap.quiz-active canvas { display: none !important; }
-  .challenge-hud { padding: 4px 8px !important; font-size: 10px !important; top: 8px !important; right: 8px !important; }
-  .challenge-hud .ch-restart { padding: 2px 8px !important; font-size: 10px !important; }
-  .mode-toggle { padding: 3px 8px !important; font-size: 9px !important; top: 8px !important; left: 8px !important; }
-  .noise-btn, .timbre-btn, .app-btn, .lens-btn { padding: 4px 10px !important; font-size: 10px !important; }
+/* ═══════════════════════════════════════
+   APP CONTAINER
+   ═══════════════════════════════════════ */
+.app {
+  width: 880px; max-width: 100vw; height: 94dvh; max-height: 740px;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 20px; backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
+  display: flex; flex-direction: column; overflow: hidden;
+  position: relative; z-index: 1;
+}
 
-  .app { background: rgba(255,255,255,0.04) !important; border: 1px solid rgba(255,255,255,0.06) !important; backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); position: relative; z-index: 1; }
-  .top-bar { background: rgba(255,255,255,0.03) !important; border-bottom: 1px solid rgba(255,255,255,0.06) !important; }
-  .top-bar h1, .top-bar h2 { color: #fff !important; }
-  .top-bar .back { color: rgba(255,255,255,0.5) !important; }
-  .top-bar .back:hover { color: #fff !important; }
-  .top-bar .progress-dots .dot { background: rgba(255,255,255,0.1) !important; }
-  .top-bar .progress-dots .dot.active { background: #FF9500 !important; }
-  .top-bar .progress-dots .dot.done { background: #34C759 !important; }
-  .canvas-wrap { background: rgba(10,12,26,0.6) !important; border-color: rgba(255,255,255,0.06) !important; }
-  .canvas-wrap canvas { filter: brightness(1.05) contrast(1.05); }
-  .info-panel { background: rgba(255,255,255,0.03) !important; border-color: rgba(255,255,255,0.06) !important; }
-  .info-panel .mission-label, .card .num { color: #FF9500 !important; }
-  .info-panel .mission-title, .card h3, .hero h1, .top-bar h1 { color: #fff !important; }
-  .info-panel .mission-desc, p, .card p, .hero p { color: rgba(255,255,255,0.4) !important; }
-  .info-panel .mission-desc button, .card .status.new, .tab.active { background: #FF9500 !important; color: #fff !important; border: none !important; }
-  .mission-tabs .tab { background: rgba(255,255,255,0.03) !important; border-color: rgba(255,255,255,0.08) !important; color: rgba(255,255,255,0.3) !important; }
-  .mission-tabs .tab:hover { border-color: #FF9500 !important; color: #FF9500 !important; }
-  .mission-tabs .tab.active { background: #FF9500 !important; color: #fff !important; border-color: #FF9500 !important; }
-  .mission-tabs .tab.done { border-color: #34C759 !important; color: #34C759 !important; }
-  .challenge-hud, .mode-toggle { background: rgba(0,0,0,0.5) !important; backdrop-filter: blur(10px) !important; }
+/* ═══ TOP BAR ═══ */
+.top-bar {
+  display: flex; align-items: center; padding: 10px 16px;
+  background: rgba(255,255,255,0.03); border-bottom: 1px solid var(--border);
+  flex-shrink: 0; gap: 10px;
+}
+.top-bar .back {
+  font-size: 18px; cursor: pointer; opacity: 0.5; text-decoration: none; color: var(--text-secondary);
+  transition: opacity .2s; line-height: 1;
+}
+.top-bar .back:hover { opacity: 1; color: var(--text); }
+.top-bar h1 { font-size: 14px; font-weight: 600; color: var(--text); flex: 1; }
+.top-bar .step-dots { display: flex; gap: 6px; }
+.top-bar .step-dots .dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: rgba(255,255,255,0.1); transition: all .3s; cursor: default;
+}
+.top-bar .step-dots .dot.active { background: var(--accent); box-shadow: 0 0 8px var(--accent-glow); }
+.top-bar .step-dots .dot.done { background: var(--success); }
+.top-bar .step-dots .dot.current-done { background: var(--accent); box-shadow: 0 0 8px var(--accent-glow); }
 
-  .knowledge-box { background: rgba(255,149,0,0.08) !important; border-left-color: #FF9500 !important; }
-  .knowledge-box .kb-title, .knowledge-box .kb-toggle { color: #FF9500 !important; }
-  .knowledge-box .kb-body, .card p, .hero p { color: rgba(255,255,255,0.7) !important; }
-  .knowledge-box .kb-body em { color: #FF9500 !important; }
-  .knowledge-box .kb-formula { background: rgba(255,255,255,0.06) !important; border-color: rgba(255,255,255,0.1) !important; color: #fff !important; }
-  .card { background: rgba(255,255,255,0.04) !important; border: 1px solid rgba(255,255,255,0.06) !important; backdrop-filter: blur(20px) !important; color: #fff !important; }
-  .card:hover { border-color: #FF9500 !important; transform: translateY(-2px); }
-  .card .status.done { background: rgba(52,199,89,0.12) !important; color: #34C759 !important; border: 1px solid rgba(52,199,89,0.15) !important; }
-  .card .status.new { background: rgba(255,149,0,0.1) !important; color: #FF9500 !important; border: 1px solid rgba(255,149,0,0.15) !important; }
-  .card .status.partial { background: rgba(255,255,255,0.05) !important; color: rgba(255,255,255,0.4) !important; border: 1px solid rgba(255,255,255,0.08) !important; }
-  .hero .progress-module, .module-progress { color: #FF9500 !important; background: rgba(255,149,0,0.1) !important; border: 1px solid rgba(255,149,0,0.15) !important; }
+/* ═══ BODY AREA ═══ */
+.body-area {
+  flex: 1; display: flex; overflow: hidden; min-height: 0;
+}
 
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-  body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", sans-serif; background: #f5f5f7; color: #1d1d1f; height: 100dvh; display: flex; justify-content: center; align-items: center; margin: 0; }
-  .app { width: 820px; max-width: 96vw; height: 100dvh; max-height: 100dvh; background: #fff; border-radius: 20px; box-shadow: 0 20px 60px rgba(0,0,0,0.08); display: flex; flex-direction: column; overflow: hidden; }
-  .top-bar { display: flex; align-items: center; padding: 14px 20px; flex-shrink: 0; background: #fafafa; border-bottom: 1px solid #e8e8ed; }
-  .top-bar .back { font-size: 20px; cursor: pointer; opacity: 0.6; }
-  .top-bar .back:hover { opacity: 1; }
-  .top-bar h1 { font-size: 15px; font-weight: 600; margin-left: 10px; flex:1; }
-  .top-bar .progress-dots { font-size: 13px; color: #86868b; display: flex; gap: 6px; align-items: center; }
-  .top-bar .progress-dots .dot { width: 8px; height: 8px; border-radius: 50%; background: #e8e8ed; }
-  .top-bar .progress-dots .dot.active { background: #AF52DE; }
-  .top-bar .progress-dots .dot.done { background: #34C759; }
-  .main-area { padding: 10px; flex: 1; display: flex; flex-direction: column; overflow: hidden; gap: 8px; }
-  .canvas-wrap { position: relative; background: #fff; border-radius: 14px; border: 1px solid #e8e8ed; overflow: hidden; flex-shrink: 0; }
-  .canvas-wrap canvas { display: block; width: 100%; height: auto; }
-  .info-panel { background: #fafafa; border-radius: 14px; border: 1px solid #e8e8ed; padding: 10px 16px; overflow-y: auto; min-height: 0; }
-  .info-panel .mission-label { font-size: 11px; font-weight: 600; color: #AF52DE; letter-spacing: 0.5px; text-transform: uppercase; }
-  .info-panel .mission-title { font-size: 15px; font-weight: 600; margin: 0 0 2px; }
-  .info-panel .mission-desc { font-size: 13px; color: #86868b; line-height: 1.4; }
-  .info-panel .wave-controls { display: flex; gap: 20px; margin-top: 6px; padding-top: 6px; border-top: 1px solid #e8e8ed; flex-wrap: wrap; align-items: center; }
-  .info-panel .wave-controls .ctrl { font-size: 12px; }
-  .info-panel .wave-controls .ctrl .label { color: #86868b; }
-  .info-panel .wave-controls .ctrl .value { font-weight: 600; font-size: 15px; color: #AF52DE; }
-  .info-panel .wave-controls input[type=range] { width: 100px; accent-color: #AF52DE; }
-  .mission-tabs { display: flex; gap: 4px; padding: 2px 10px 8px; flex-shrink: 0; }
-  .mission-tabs .tab { flex: 1; padding: 8px 4px; border-radius: 8px; border: 1px solid #e8e8ed; background: #fff; text-align: center; cursor: pointer; font-size: 12px; font-weight: 500; color: #86868b; transition: all 0.2s; }
-  .mission-tabs .tab:hover { border-color: #AF52DE; color: #AF52DE; }
-  .mission-tabs .tab.active { background: #AF52DE; color: #fff; border-color: #AF52DE; }
-  .mission-tabs .tab.done { border-color: #34C759; color: #34C759; }
-  .mission-tabs .tab .tab-check { font-size: 11px; display: block; margin-top: 2px; }
-  .challenge-hud { position: absolute; top: 12px; right: 12px; background: rgba(0,0,0,0.7); backdrop-filter: blur(10px); border-radius: 10px; padding: 8px 14px; color: #fff; font-size: 13px; display: none; }
-  .challenge-hud.show { display: block; }
-  .challenge-hud .ch-level { font-weight: 600; margin-bottom: 2px; }
-  .challenge-hud .ch-goal { color: #aaa; font-size: 12px; }
-  .challenge-hud .ch-restart { margin-top: 6px; padding: 4px 10px; background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.25); border-radius: 6px; color: #fff; font-size: 11px; cursor: pointer; }
-  .quiz-overlay { position: absolute; inset: 0; background: rgba(255,255,255,0.85); backdrop-filter: blur(20px); display: none; flex-direction: column; align-items: center; justify-content: center; padding: 30px; z-index: 10; }
-  .quiz-overlay.show { display: flex; background: rgba(10,12,26,0.92) !important; backdrop-filter: blur(20px) !important; -webkit-backdrop-filter: blur(20px) !important; }
-  .quiz-overlay .quiz-q { font-size: 18px; font-weight: 600; text-align: center; max-width: 480px; margin-bottom: 20px; line-height: 1.5; }
-  .quiz-overlay .quiz-options { display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: 400px; }
-  .quiz-overlay .quiz-opt { padding: 14px 20px; background: #fff; border: 1.5px solid #e8e8ed; border-radius: 12px; font-size: 15px; cursor: pointer; transition: all 0.2s; text-align: left; }
-  .quiz-overlay .quiz-opt:hover { border-color: #AF52DE; background: #f5f0ff; }
-  .quiz-overlay .quiz-opt.correct { border-color: #34C759; background: #e8f8ee; }
-  .quiz-overlay .quiz-opt.wrong { border-color: #FF3B30; background: #ffe8e6; }
-  .quiz-overlay .quiz-result { margin-top: 16px; font-size: 15px; font-weight: 500; }
-  .quiz-overlay .quiz-next { margin-top: 14px; padding: 10px 30px; background: #AF52DE; color: #fff; border: none; border-radius: 10px; font-size: 15px; font-weight: 500; cursor: pointer; }
-  .timbre-btn { padding: 6px 14px; border-radius: 8px; border: 1px solid #AF52DE; background: #fff; color: #AF52DE; font-size: 12px; font-weight: 500; cursor: pointer; transition: all 0.2s; margin: 0 4px; }
-  .timbre-btn:hover, .timbre-btn.active { background: #AF52DE; color: #fff; }
+/* ═══ KNOWLEDGE PANEL (left) ═══ */
+.knowledge-panel {
+  width: 200px; flex-shrink: 0; padding: 16px;
+  background: rgba(255,255,255,0.015);
+  border-right: 1px solid var(--border);
+  display: flex; flex-direction: column; gap: 12px;
+  overflow-y: auto;
+  transition: opacity .3s;
+}
+.knowledge-panel::-webkit-scrollbar { width: 3px; }
+.knowledge-panel::-webkit-scrollbar-thumb { background: rgba(255,255,255,.08); border-radius: 2px; }
+.kp-section { }
+.kp-label { font-size: 10px; font-weight: 600; color: var(--accent); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 4px; }
+.kp-title { font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+.kp-body { font-size: 12.5px; color: var(--text-secondary); line-height: 1.6; }
+.kp-body em { color: var(--accent); font-style: normal; }
+.kp-formula {
+  margin-top: 6px; padding: 8px 10px; border-radius: var(--radius-sm);
+  background: rgba(255,149,0,0.06); border: 1px solid rgba(255,149,0,0.12);
+  font-size: 13px; color: var(--accent); font-family: "SF Mono", Menlo, monospace; text-align: center;
+}
+.kp-data { margin-top: 6px; }
+.kp-data table { width: 100%; border-collapse: collapse; font-size: 11px; }
+.kp-data td { padding: 3px 4px; color: var(--text-secondary); border-bottom: 1px solid rgba(255,255,255,0.04); }
+.kp-data td:last-child { text-align: right; color: var(--text); font-weight: 500; }
+.kp-tip {
+  margin-top: auto; padding: 10px 12px; border-radius: var(--radius-sm);
+  background: rgba(79,172,254,0.06); border: 1px solid rgba(79,172,254,0.1);
+  display: flex; gap: 8px; align-items: flex-start;
+}
+.kp-tip .tip-icon { font-size: 14px; flex-shrink: 0; margin-top: 1px; }
+.kp-tip .tip-text { font-size: 11px; color: rgba(255,255,255,0.5); line-height: 1.5; }
 
-  .knowledge-box { padding: 6px 12px; background: #fff8e8; border-radius: 10px; border-left: 3px solid #FF9500; flex-shrink: 0; cursor: pointer; user-select: none; }
-  .knowledge-box .kb-title { font-weight: 600; font-size: 11px; color: #FF9500; letter-spacing: 0.3px; display: flex; align-items: center; gap: 4px; }
-  .knowledge-box .kb-toggle { font-size: 9px; color: #FF9500; opacity: 0.5; transition: transform 0.2s; }
-  .knowledge-box .kb-toggle.open { transform: rotate(90deg); }
-  .knowledge-box .kb-body { font-size: 11.5px; color: #1d1d1f; line-height: 1.5; margin-top: 3px; }
-  .knowledge-box .kb-body em { color: #FF9500; font-style: normal; font-weight: 500; }
-  .knowledge-box .kb-formula { display: inline-block; background: #fff; border: 1px solid #f5e0c0; border-radius: 5px; padding: 1px 8px; font-family: "SF Mono", monospace; font-size: 12px; font-weight: 600; color: #1d1d1f; margin: 0 2px; }
-  .knowledge-box.collapsed .kb-body { display: none; }
+/* ═══ MAIN CONTENT (right) ═══ */
+.main-content {
+  flex: 1; display: flex; align-items: center; justify-content: center;
+  padding: 20px; overflow: auto; min-height: 0;
+  position: relative;
+}
+.main-content > .step-view {
+  width: 100%; height: 100%; display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  animation: fadeUp .35s ease;
+}
+@keyframes fadeUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
 
-  @media (max-width: 600px) { .mission-tabs .tab { font-size: 11px; padding: 8px 4px; } .mission-tabs { padding: 2px 6px 6px; } }
+/* ═══ NAV BAR (bottom) ═══ */
+.nav-bar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 16px; border-top: 1px solid var(--border);
+  flex-shrink: 0; gap: 12px;
+}
+.nav-bar .step-labels { display: flex; gap: 2px; }
+.nav-bar .step-labels .sl {
+  font-size: 10px; font-weight: 500; color: var(--text-muted);
+  padding: 4px 8px; border-radius: 20px; transition: all .3s;
+  white-space: nowrap;
+}
+.nav-bar .step-labels .sl.active { color: var(--text); background: rgba(255,149,0,0.12); }
+.nav-bar .step-labels .sl.done { color: var(--success); }
+.nav-btn {
+  padding: 7px 18px; border: 1px solid var(--border); border-radius: var(--radius-sm);
+  background: transparent; color: var(--text-secondary); font-size: 12px; font-weight: 500;
+  cursor: pointer; transition: all .2s; white-space: nowrap;
+}
+.nav-btn:hover { background: var(--surface-hover); color: var(--text); }
+.nav-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+.nav-btn.primary {
+  background: linear-gradient(135deg, var(--accent), #e08500);
+  color: #fff; border: none; font-weight: 600;
+}
+.nav-btn.primary:hover { box-shadow: 0 4px 16px var(--accent-glow); transform: translateY(-1px); }
+.nav-btn.primary:disabled { opacity: 0.4; box-shadow: none; transform: none; }
+
+/* ═══════════════════════════════════════
+   STEP 0: WATCH (Waveform Animation)
+   ═══════════════════════════════════════ */
+.watch-scene {
+  position: relative; width: 100%; height: 100%;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 10px;
+}
+.wave-canvas-wrap {
+  width: 100%; max-width: 500px; height: 200px;
+  border-radius: var(--radius-sm);
+  background: rgba(0,0,0,0.3);
+  border: 1px solid rgba(255,255,255,0.04);
+  overflow: hidden;
+  position: relative;
+}
+.wave-canvas-wrap canvas { width: 100%; height: 100%; display: block; }
+.wave-info {
+  display: flex; gap: 20px; align-items: center; justify-content: center;
+  width: 100%; max-width: 500px;
+}
+.wave-info .wi-item {
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+}
+.wave-info .wi-item .wi-label { font-size: 10px; color: var(--text-muted); }
+.wave-info .wi-item .wi-value { font-size: 18px; font-weight: 700; color: var(--accent); }
+.wave-info .wi-item .wi-value span { font-size: 12px; font-weight: 400; color: var(--text-muted); }
+.wave-visual-hint {
+  font-size: 11px; color: var(--text-muted); text-align: center;
+  padding: 4px 12px; border-radius: var(--radius-sm);
+  background: rgba(255,255,255,0.03);
+  max-width: 500px;
+}
+@keyframes wavePulse {
+  0%, 100% { box-shadow: 0 0 0 rgba(255,149,0,0); }
+  50% { box-shadow: 0 0 20px rgba(255,149,0,0.08); }
+}
+.wave-canvas-wrap.playing { animation: wavePulse 1.5s ease-in-out infinite; }
+
+.watch-cta {
+  display: flex; flex-direction: column; align-items: center; gap: 10px;
+}
+.watch-btn {
+  padding: 12px 36px; border: none; border-radius: 12px;
+  background: linear-gradient(135deg, var(--accent), #e08500);
+  color: #fff; font-size: 15px; font-weight: 600; cursor: pointer;
+  transition: all .25s; font-family: var(--font);
+}
+.watch-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 24px var(--accent-glow); }
+.watch-btn:disabled { opacity: 0.4; transform: none; box-shadow: none; cursor: default; }
+.watch-done { font-size: 14px; color: var(--success); font-weight: 600; animation: fadeUp .3s ease; }
+.watch-hint { font-size: 12px; color: var(--text-muted); }
+
+/* ═══ STEP 1: TRY (Wave Sliders) ═══ */
+.try-scene {
+  width: 100%; display: flex; flex-direction: column; align-items: center; gap: 12px;
+}
+.try-wave-wrap {
+  width: 100%; max-width: 500px; height: 180px;
+  border-radius: var(--radius-sm);
+  background: rgba(0,0,0,0.3);
+  border: 1px solid rgba(255,255,255,0.04);
+  overflow: hidden;
+}
+.try-wave-wrap canvas { width: 100%; height: 100%; display: block; }
+.try-controls {
+  width: 100%; max-width: 500px; display: flex; flex-direction: column; gap: 10px;
+}
+.try-slider-row {
+  display: flex; align-items: center; gap: 12px;
+}
+.try-slider-row label { font-size: 12px; color: var(--text-secondary); white-space: nowrap; width: 80px; }
+.try-slider-row input[type=range] {
+  flex: 1; height: 4px; -webkit-appearance: none; appearance: none;
+  background: rgba(255,255,255,0.1); border-radius: 2px; outline: none;
+}
+.try-slider-row input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%;
+  background: var(--accent); cursor: pointer; border: none;
+  box-shadow: 0 0 8px var(--accent-glow);
+}
+.try-slider-row .val { font-size: 14px; font-weight: 600; color: var(--text); width: 60px; text-align: right; }
+.try-timbre {
+  display: flex; gap: 6px; align-items: center;
+}
+.try-timbre label { font-size: 12px; color: var(--text-secondary); width: 80px; }
+.try-timbre-btn {
+  padding: 6px 14px; border-radius: var(--radius-sm);
+  border: 1px solid var(--border); background: transparent;
+  color: var(--text-secondary); font-size: 11px; font-weight: 500;
+  cursor: pointer; transition: all .2s; font-family: var(--font);
+}
+.try-timbre-btn:hover { border-color: var(--border-active); color: var(--text); }
+.try-timbre-btn.active { background: rgba(255,149,0,0.1); border-color: var(--accent); color: var(--accent); }
+.try-hint {
+  font-size: 11px; color: var(--text-muted); text-align: center;
+  padding: 6px 12px; border-radius: var(--radius-sm);
+  background: rgba(255,255,255,0.03);
+  max-width: 500px; width: 100%;
+}
+
+/* ═══ STEP 2: THINK (Interactive Discovery) ═══ */
+.think-scene {
+  width: 100%; max-width: 480px; display: flex; flex-direction: column; gap: 16px;
+}
+.think-dots {
+  display: flex; gap: 8px; justify-content: center;
+}
+.think-dots .td {
+  width: 10px; height: 10px; border-radius: 50%;
+  background: rgba(255,255,255,0.1);
+  cursor: pointer; transition: all .3s;
+}
+.think-dots .td.active { background: var(--accent); box-shadow: 0 0 8px var(--accent-glow); }
+.think-dots .td.visited { background: var(--success); }
+
+/* ≡≡≡ Section 1: Flip Cards ≡≡≡ */
+.flip-section {
+  display: flex; flex-direction: column; align-items: center; gap: 16px;
+}
+.flip-row {
+  display: flex; gap: 16px; width: 100%; justify-content: center;
+}
+.flip-card {
+  width: 170px; height: 200px; perspective: 800px; cursor: pointer;
+}
+.flip-card-inner {
+  position: relative; width: 100%; height: 100%;
+  transition: transform 0.6s ease; transform-style: preserve-3d;
+}
+.flip-card.flipped .flip-card-inner {
+  transform: rotateY(180deg);
+}
+.flip-card-front, .flip-card-back {
+  position: absolute; width: 100%; height: 100%;
+  backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  border-radius: var(--radius); padding: 16px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center; gap: 8px;
+}
+.flip-card-front {
+  background: var(--surface); border: 1px solid var(--border);
+  color: var(--text);
+}
+.flip-card-front .icon { font-size: 36px; }
+.flip-card-front .title { font-size: 15px; font-weight: 600; }
+.flip-card-front .hint { font-size: 12px; color: var(--text-muted); }
+.flip-card-back {
+  background: rgba(79,172,254,0.06); border: 1px solid rgba(79,172,254,0.12);
+  transform: rotateY(180deg);
+  color: var(--text-secondary); font-size: 13px; line-height: 1.6;
+}
+.flip-summary {
+  padding: 12px 16px; border-radius: var(--radius-sm);
+  background: rgba(255,149,0,0.06); border: 1px solid rgba(255,149,0,0.12);
+  color: var(--accent); font-size: 13px; font-weight: 600; text-align: center;
+  display: none; animation: fadeUp .3s ease;
+}
+.flip-summary.show { display: block; }
+
+/* ≡≡≡ Section 2: Prediction ≡≡≡ */
+.pred-section {
+  display: flex; flex-direction: column; align-items: center; gap: 14px; width: 100%;
+}
+.pred-svg-wrap {
+  width: 100%; max-width: 340px; height: 110px;
+}
+.pred-question {
+  font-size: 14px; font-weight: 600; color: var(--text); text-align: center;
+}
+.pred-toggles {
+  display: flex; gap: 8px;
+}
+.pred-toggle {
+  padding: 8px 16px; border-radius: var(--radius-sm);
+  border: 1px solid var(--border); background: var(--surface);
+  color: var(--text-secondary); font-size: 13px; font-weight: 500;
+  cursor: pointer; transition: all .2s; font-family: var(--font);
+}
+.pred-toggle:hover { border-color: var(--border-active); color: var(--text); }
+.pred-toggle.active { border-color: var(--accent); background: rgba(255,149,0,0.1); color: var(--accent); }
+.pred-result-btn {
+  padding: 8px 24px; border: none; border-radius: var(--radius-sm);
+  background: linear-gradient(135deg, var(--accent), #e08500);
+  color: #fff; font-size: 13px; font-weight: 600;
+  cursor: pointer; font-family: var(--font);
+}
+.pred-result-btn:hover { box-shadow: 0 4px 16px var(--accent-glow); transform: translateY(-1px); }
+.pred-reveal {
+  padding: 12px 16px; border-radius: var(--radius-sm);
+  background: rgba(79,172,254,0.06); border: 1px solid rgba(79,172,254,0.1);
+  color: var(--text-secondary); font-size: 12px; line-height: 1.6;
+  display: none; animation: fadeUp .3s ease;
+}
+.pred-reveal.show { display: block; }
+
+/* ≡≡≡ Section 3: Waveform Comparison ≡≡≡ */
+.compare-section {
+  display: flex; flex-direction: column; align-items: center; gap: 14px; width: 100%;
+}
+.compare-waveforms {
+  display: flex; gap: 10px; width: 100%; justify-content: center;
+}
+.compare-wave-item {
+  flex: 1; max-width: 120px; text-align: center;
+}
+.compare-wave-item canvas {
+  width: 100%; height: 55px; border-radius: 6px;
+  background: rgba(0,0,0,0.3); display: block;
+}
+.compare-wave-item .cl {
+  font-size: 11px; color: var(--text-muted); margin-top: 4px;
+}
+.compare-question {
+  font-size: 14px; font-weight: 600; color: var(--text); text-align: center;
+}
+.compare-cards {
+  display: flex; gap: 10px; width: 100%; justify-content: center;
+}
+.compare-card {
+  flex: 1; max-width: 130px; padding: 12px 8px; border-radius: var(--radius-sm);
+  border: 1px solid var(--border); background: var(--surface);
+  text-align: center; font-size: 13px; color: var(--text-secondary);
+  cursor: pointer; transition: all .3s; font-family: var(--font);
+}
+.compare-card:hover { border-color: var(--border-active); }
+.compare-card .cc-icon { font-size: 22px; display: block; margin-bottom: 4px; }
+.compare-card .cc-exp {
+  font-size: 11px; line-height: 1.5; color: var(--text-muted);
+  margin-top: 8px; display: none;
+}
+.compare-card .cc-exp.show { display: block; }
+.compare-card.revealed { border-color: var(--accent); }
+
+/* ≡≡≡ Completion ≡≡≡ */
+.think-complete {
+  text-align: center; padding: 10px;
+}
+.think-complete .tc-icon { font-size: 40px; }
+.think-complete .tc-title { font-size: 16px; font-weight: 700; color: var(--text); margin: 8px 0; }
+.think-complete .tc-sub { font-size: 12px; color: var(--text-muted); line-height: 1.6; }
+
+/* ═══ STEP 3: PRACTICE (New Hands-on Games) ═══ */
+.practice-scene {
+  width: 100%; display: flex; flex-direction: column; gap: 12px;
+  align-items: center;
+}
+.practice-tabs {
+  display: flex; gap: 6px;
+}
+.practice-tabs .pt {
+  padding: 6px 14px; border-radius: 20px; font-size: 11px; font-weight: 500;
+  cursor: pointer; transition: all .2s;
+  background: var(--surface); border: 1px solid var(--border); color: var(--text-muted);
+}
+.practice-tabs .pt.active { background: rgba(255,149,0,0.1); border-color: rgba(255,149,0,0.2); color: var(--accent); }
+.practice-tabs .pt.done { color: var(--success); border-color: rgba(52,199,89,0.2); }
+.practice-area {
+  flex: 1; width: 100%; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 14px;
+  position: relative;
+}
+
+/* Game 1: 响度可视化 */
+.vol-game { width: 100%; max-width: 460px; display: flex; flex-direction: column; gap: 14px; align-items: center; }
+.vol-svg-wrap {
+  width: 100%; height: 120px;
+  border-radius: var(--radius-sm);
+  background: rgba(0,0,0,0.3);
+  border: 1px solid rgba(255,255,255,0.04);
+  overflow: hidden;
+  position: relative;
+}
+.vol-svg-wrap svg { width: 100%; height: 100%; display: block; }
+.vol-indicator {
+  display: flex; align-items: center; gap: 12px;
+  padding: 6px 20px; border-radius: 20px;
+  background: rgba(0,0,0,0.2);
+  border: 1px solid rgba(255,255,255,0.06);
+}
+.vol-indicator .vi-icon { font-size: 24px; }
+.vol-indicator .vi-db { font-size: 22px; font-weight: 800; color: var(--accent); }
+.vol-indicator .vi-label { font-size: 13px; color: var(--text-secondary); }
+.vol-slider-wrap {
+  display: flex; flex-direction: column; gap: 6px; width: 100%;
+}
+.vol-slider-wrap input[type=range] {
+  width: 100%; height: 6px; -webkit-appearance: none; appearance: none;
+  background: linear-gradient(90deg, #4facfe, var(--accent), var(--error));
+  border-radius: 3px; outline: none;
+}
+.vol-slider-wrap input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 22px; height: 22px; border-radius: 50%;
+  background: var(--accent); cursor: pointer; border: 2px solid rgba(255,255,255,0.2);
+  box-shadow: 0 0 12px var(--accent-glow);
+}
+.vol-refs {
+  display: flex; justify-content: space-between; width: 100%;
+}
+.vol-refs .vr {
+  font-size: 9px; color: var(--text-muted); text-align: center;
+  padding: 2px 0;
+}
+.vol-refs .vr.done { color: var(--success); }
+.vol-status {
+  font-size: 12px; color: var(--text-muted); text-align: center;
+}
+.vol-complete {
+  font-size: 15px; font-weight: 700; color: var(--success);
+  animation: celebrate 0.5s ease;
+}
+
+/* Game 2: 音调滑梯 */
+.pitch-game { width: 100%; max-width: 460px; display: flex; flex-direction: column; gap: 14px; align-items: center; }
+.pitch-scale-wrap {
+  width: 100%; position: relative;
+}
+.pitch-scale-bg {
+  width: 100%; height: 8px;
+  background: linear-gradient(90deg, #1a3a8a, #2d6fc4, #4facfe, #34c759, #e08500, #ff3b30);
+  border-radius: 4px; margin-top: 12px;
+}
+.pitch-scale-labels {
+  display: flex; justify-content: space-between; width: 100%;
+  margin-top: 4px;
+}
+.pitch-scale-labels .pl {
+  font-size: 8px; color: var(--text-muted); text-align: center;
+  line-height: 1.3;
+}
+.pitch-scale-labels .pl.highlight {
+  font-size: 9px; color: var(--accent); font-weight: 600;
+}
+.pitch-slider-wrap {
+  width: 100%; position: relative;
+}
+.pitch-slider-wrap input[type=range] {
+  width: 100%; height: 6px; -webkit-appearance: none; appearance: none;
+  background: transparent; outline: none;
+}
+.pitch-slider-wrap input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 24px; height: 24px; border-radius: 50%;
+  background: var(--accent); cursor: pointer; border: 2px solid rgba(255,255,255,0.3);
+  box-shadow: 0 0 16px rgba(0,0,0,0.3);
+  transition: background .2s;
+}
+.pitch-info {
+  display: flex; gap: 28px; align-items: center; justify-content: center;
+}
+.pitch-info .pi-item { text-align: center; }
+.pitch-info .pi-label { font-size: 10px; color: var(--text-muted); }
+.pitch-info .pi-value { font-size: 22px; font-weight: 700; color: var(--text); }
+.pitch-info .pi-value .pi-unit { font-size: 12px; color: var(--text-muted); font-weight: 400; }
+.pitch-bands {
+  display: flex; gap: 4px; width: 100%;
+}
+.pitch-bands .pb {
+  flex: 1; padding: 4px 2px; border-radius: 4px;
+  font-size: 9px; text-align: center; color: var(--text-muted);
+  background: rgba(255,255,255,0.03);
+  transition: all .3s;
+}
+.pitch-bands .pb.active { background: rgba(255,149,0,0.1); color: var(--accent); font-weight: 600; }
+.pitch-status {
+  font-size: 12px; color: var(--text-muted); text-align: center;
+}
+.pitch-complete {
+  font-size: 15px; font-weight: 700; color: var(--success);
+  animation: celebrate 0.5s ease;
+}
+
+/* Game 3: 音色辨别 */
+.timbre-id-game { width: 100%; max-width: 460px; display: flex; flex-direction: column; gap: 14px; align-items: center; }
+.timbre-id-round {
+  font-size: 12px; color: var(--text-muted); text-align: center;
+}
+.timbre-id-desc {
+  font-size: 14px; color: var(--text-secondary); text-align: center;
+  padding: 10px 14px; border-radius: var(--radius-sm);
+  background: rgba(255,149,0,0.04); border: 1px solid rgba(255,149,0,0.08);
+  line-height: 1.6;
+}
+.timbre-id-desc em { color: var(--accent); font-style: normal; }
+.timbre-id-wave-btns {
+  display: flex; gap: 8px; width: 100%; justify-content: center;
+}
+.timbre-id-wave-btn {
+  padding: 10px 16px; border-radius: var(--radius-sm);
+  border: 1px solid var(--border); background: var(--surface);
+  color: var(--text-secondary); font-size: 12px; font-weight: 500;
+  cursor: pointer; transition: all .2s; font-family: var(--font);
+  text-align: center;
+}
+.timbre-id-wave-btn:hover { border-color: var(--border-active); color: var(--text); }
+.timbre-id-wave-btn:active { border-color: var(--accent); background: rgba(255,149,0,0.08); color: var(--accent); }
+.timbre-id-question {
+  font-size: 15px; font-weight: 600; color: var(--text); text-align: center;
+}
+.timbre-id-options {
+  display: flex; gap: 10px; width: 100%; justify-content: center;
+}
+.timbre-id-opt {
+  padding: 12px 20px; border-radius: var(--radius-sm);
+  border: 1px solid var(--border); background: var(--surface);
+  color: var(--text-secondary); font-size: 15px; font-weight: 500;
+  cursor: pointer; transition: all .2s; font-family: var(--font); text-align: center;
+}
+.timbre-id-opt:hover { border-color: var(--border-active); color: var(--text); transform: scale(1.05); }
+.timbre-id-opt.correct { border-color: var(--success) !important; background: rgba(52,199,89,0.08) !important; color: var(--success) !important; }
+.timbre-id-opt.wrong { border-color: var(--error) !important; background: rgba(255,59,48,0.06) !important; color: var(--error) !important; }
+.timbre-id-opt:disabled { cursor: default; transform: none; }
+.timbre-id-fb {
+  font-size: 13px; color: var(--text-muted); text-align: center;
+  min-height: 20px;
+}
+.timbre-id-complete {
+  font-size: 17px; font-weight: 700; color: var(--success);
+  animation: celebrate 0.6s ease;
+}
+
+/* Common */
+.game-complete {
+  text-align: center; font-size: 16px; font-weight: 700; color: var(--success);
+  animation: celebrate 0.5s ease;
+}
+@keyframes celebrate {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.15); }
+  100% { transform: scale(1); }
+}
+.confetti-container { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 9999; }
+@keyframes confettiFall {
+  0% { transform: translateY(-10px) rotate(0); opacity: 1; }
+  100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+}
+.confetti-piece {
+  position: absolute; top: -20px; width: 8px; height: 8px; border-radius: 1px;
+  animation: confettiFall 1.5s ease-out forwards;
+}
+
+.close-btn {
+  padding: 6px 12px; border: none; border-radius: var(--radius-sm);
+  background: rgba(255,255,255,0.06); color: var(--text-secondary); cursor: pointer; font-size: 12px;
+  transition: all .2s; font-family: var(--font);
+}
+.close-btn:hover { background: var(--surface-hover); color: var(--text); }
+.action-btn {
+  padding: 8px 20px; border: none; border-radius: var(--radius-sm);
+  background: var(--accent); color: #fff; font-size: 13px; font-weight: 600;
+  cursor: pointer; transition: all .2s; font-family: var(--font);
+}
+.action-btn:hover { transform: translateY(-1px); box-shadow: 0 4px 16px var(--accent-glow); }
+
+/* ═══ STEP 4: QUIZ ═══ */
+.quiz-scene { width: 100%; max-width: 440px; display: flex; flex-direction: column; gap: 16px; }
+.quiz-header { font-size: 14px; font-weight: 600; color: var(--text); text-align: center; }
+.quiz-progress { display: flex; gap: 6px; justify-content: center; }
+.quiz-progress .qp {
+  width: 36px; height: 3px; border-radius: 2px; background: rgba(255,255,255,0.08); transition: all .3s;
+}
+.quiz-progress .qp.active { background: var(--accent); }
+.quiz-progress .qp.correct { background: var(--success); }
+.quiz-progress .qp.wrong { background: var(--error); }
+.quiz-question { font-size: 16px; font-weight: 600; color: var(--text); text-align: center; margin-bottom: 4px; }
+.quiz-opts { display: flex; flex-direction: column; gap: 8px; }
+.quiz-opt {
+  padding: 12px 16px; border-radius: var(--radius-sm); cursor: pointer;
+  background: var(--surface); border: 1px solid var(--border);
+  color: var(--text-secondary); font-size: 14px; transition: all .2s; text-align: left;
+}
+.quiz-opt:hover { border-color: var(--border-active); background: rgba(255,149,0,0.04); color: var(--text); }
+.quiz-opt.correct { border-color: var(--success) !important; background: rgba(52,199,89,0.08) !important; color: var(--success) !important; }
+.quiz-opt.wrong { border-color: var(--error) !important; background: rgba(255,59,48,0.06) !important; color: var(--error) !important; }
+.quiz-opt:disabled { cursor: default; }
+.quiz-explain {
+  padding: 10px 14px; border-radius: var(--radius-sm);
+  font-size: 12px; line-height: 1.5; display: none;
+  background: rgba(79,172,254,0.06); border: 1px solid rgba(79,172,254,0.1); color: var(--text-secondary);
+  animation: fadeUp .2s ease;
+}
+.quiz-explain.show { display: block; }
+.quiz-result {
+  text-align: center; font-size: 24px; font-weight: 800; margin-bottom: 8px;
+}
+.quiz-result.pass { color: var(--success); }
+.quiz-result.fail { color: var(--error); }
+.quiz-detail { font-size: 12px; color: var(--text-muted); text-align: center; margin-bottom: 12px; }
+.quiz-detail-item { display: flex; justify-content: space-between; padding: 4px 0; border-bottom: 1px solid rgba(255,255,255,0.04); }
+.quiz-detail-item .qdi-q { color: var(--text-secondary); }
+.quiz-detail-item .qdi-a { font-weight: 500; }
+.quiz-detail-item .qdi-a.right { color: var(--success); }
+.quiz-detail-item .qdi-a.wrong { color: var(--error); }
+
+/* ═══ SCROLLBAR ═══ */
+.main-content::-webkit-scrollbar,
+.knowledge-panel::-webkit-scrollbar { width: 3px; }
+.main-content::-webkit-scrollbar-thumb { background: rgba(255,255,255,.06); border-radius: 2px; }
+
+/* ═══ RESPONSIVE ═══ */
+@media (max-width: 720px) {
+  .knowledge-panel { display: none; }
+  .app { border-radius: 14px; max-height: 96dvh; }
+  .body-area { flex-direction: column; }
+  .nav-bar .step-labels { display: none; }
+  .top-bar h1 { font-size: 12px; }
+}
+@media (max-width: 480px) {
+  body { padding: 8px; }
+  .top-bar { padding: 8px 12px; }
+  .main-content { padding: 12px; }
+  .nav-bar { padding: 8px 12px; }
+}
 </style>
 </head>
 <body>
+
 <div class="app">
+  <!-- TOP BAR -->
   <div class="top-bar">
-    <span class="back" onclick="location.href='index.html'">←</span>
-    <h1>声音的特性</h1>
-    <div class="progress-dots" id="progressDots">
-      <span class="dot" id="pdot0"></span><span class="dot" id="pdot1"></span>
-      <span class="dot" id="pdot2"></span><span class="dot" id="pdot3"></span>
-    </div>
+    <a class="back" href="index.html">←</a>
+    <h1>🔊 声音的特性</h1>
+    <div class="step-dots" id="stepDots"></div>
   </div>
 
-  <div class="main-area">
-    <div class="canvas-wrap">
-      <canvas id="labCanvas" width="780" height="300"></canvas>
-      <div class="challenge-hud" id="challengeHud">
-        <div class="ch-level" id="chLevel">🎯 第 1/5 关</div>
-        <div class="ch-goal" id="chGoal">目标加载中...</div>
-        <div class="ch-restart" onclick="resetChallenges()">🔄 重来</div>
+  <!-- BODY -->
+  <div class="body-area">
+    <!-- Knowledge Panel (left) -->
+    <aside class="knowledge-panel" id="knowledgePanel">
+      <div class="kp-section">
+        <div class="kp-label" id="kpLabel">📖 学习目标</div>
+        <div class="kp-title" id="kpTitle">加载中...</div>
+        <div class="kp-body" id="kpBody"></div>
       </div>
-      <div class="quiz-overlay" id="quizOverlay">
-        <div class="quiz-q" id="quizQ">题目加载中...</div>
-        <div class="quiz-options" id="quizOptions"></div>
-        <div class="quiz-result" id="quizResult"></div>
-        <button class="quiz-next" id="quizNext" onclick="nextQuiz()">下一题</button>
-        <button class="quiz-close" id="quizClose" onclick="closeQuiz()" style="margin-top:10px;padding:6px 16px;background:rgba(255,255,255,0.1);color:rgba(255,255,255,0.6);border:1px solid rgba(255,255,255,0.15);border-radius:8px;cursor:pointer;font-size:12px;">✕ 关闭</button>
+      <div class="kp-section" id="kpFormulaSec" style="display:none">
+        <div class="kp-label">📐 公式</div>
+        <div class="kp-formula" id="kpFormula"></div>
       </div>
-    </div>
-    <div class="info-panel">
-      <div class="mission-label" id="missionLabel">🔬 观察</div>
-      <div class="mission-title" id="missionTitle">声音的三要素</div>
-      <div class="mission-desc" id="missionDesc">观看波形图展示响度、音调、音色的区别。</div>
-      <div class="wave-controls" id="waveControls">
-        <div class="ctrl"><span class="label">响度: </span><span class="value" id="dispAmp">50</span></div>
-        <div class="ctrl"><span class="label">音调: </span><span class="value" id="dispFreq">440 Hz</span></div>
-        <div class="ctrl" id="timbreCtrl"><span class="label">音色: </span><span id="dispTimbre">正弦波</span></div>
+      <div class="kp-section" id="kpDataSec" style="display:none">
+        <div class="kp-label">📊 数据</div>
+        <div class="kp-data" id="kpData"></div>
       </div>
-      <div class="knowledge-box collapsed" id="knowledgeBox" onclick="toggleKnowledge()">
-        <div class="kb-title"><span class="kb-toggle" id="kbToggle">▶</span> 💡 <span id="kbTitle">知识要点</span></div>
-        <div class="kb-body" id="kbBody"></div>
+    </aside>
+
+    <!-- Main Content (right) -->
+    <main class="main-content" id="mainContent">
+      <div class="step-view" id="stepView">
+        <div style="text-align:center;color:var(--text-muted);font-size:14px;">加载中...</div>
       </div>
-    </div>
+    </main>
   </div>
-  <div class="mission-tabs" id="missionTabs"></div>
+
+  <!-- NAV BAR -->
+  <div class="nav-bar">
+    <button class="nav-btn" id="prevBtn" onclick="goStep(curStep - 1)">◀ 上一页</button>
+    <div class="step-labels" id="stepLabels"></div>
+    <button class="nav-btn primary" id="nextBtn" onclick="goStep(curStep + 1)">下一页 ▶</button>
+  </div>
 </div>
 
 <script>
+/* ═══════════════════════════════════════
+   SOUND SYSTEM (Web Audio API)
+   ═══════════════════════════════════════ */
+let audioCtx = null;
+
+function initAudio() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+}
+
+function playTone(freq, dur, type = 'sine', vol = 0.25, startDelay = 0) {
+  try {
+    initAudio();
+    const t = audioCtx.currentTime + startDelay;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type; osc.frequency.setValueAtTime(freq, t);
+    gain.gain.setValueAtTime(vol, t);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    osc.start(t); osc.stop(t + dur);
+  } catch(e) { /* audio unavailable */ }
+}
+
+// Step 0: Waveform demo sound — sweeping tone to demonstrate pitch and loudness
+function sfxWavePlay() {
+  try {
+    initAudio();
+    const t = audioCtx.currentTime;
+    // Low pitch soft
+    const osc1 = audioCtx.createOscillator();
+    const g1 = audioCtx.createGain();
+    osc1.type = 'sine'; osc1.frequency.setValueAtTime(220, t);
+    g1.gain.setValueAtTime(0.15, t);
+    g1.gain.exponentialRampToValueAtTime(0.001, t + 1.0);
+    osc1.connect(g1); g1.connect(audioCtx.destination);
+    osc1.start(t); osc1.stop(t + 1.0);
+
+    // Loud low pitch
+    const osc2 = audioCtx.createOscillator();
+    const g2 = audioCtx.createGain();
+    osc2.type = 'sine'; osc2.frequency.setValueAtTime(220, t + 1.0);
+    g2.gain.setValueAtTime(0.35, t + 1.0);
+    g2.gain.exponentialRampToValueAtTime(0.001, t + 2.0);
+    osc2.connect(g2); g2.connect(audioCtx.destination);
+    osc2.start(t + 1.0); osc2.stop(t + 2.0);
+
+    // High pitch rising
+    const osc3 = audioCtx.createOscillator();
+    const g3 = audioCtx.createGain();
+    osc3.type = 'sine'; osc3.frequency.setValueAtTime(440, t + 2.0);
+    osc3.frequency.linearRampToValueAtTime(880, t + 3.5);
+    g3.gain.setValueAtTime(0.2, t + 2.0);
+    g3.gain.exponentialRampToValueAtTime(0.001, t + 3.8);
+    osc3.connect(g3); g3.connect(audioCtx.destination);
+    osc3.start(t + 2.0); osc3.stop(t + 3.8);
+  } catch(e) {}
+}
+
+// Step 1: Play tone based on current amp/freq/timbre
+let tryOsc = null;
+function sfxTryPlay(amp, freq, timbre) {
+  sfxTryStop();
+  try {
+    initAudio();
+    const typeNames = ['sine', 'triangle', 'square'];
+    tryOsc = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    tryOsc.type = typeNames[timbre] || 'sine';
+    tryOsc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+    const vol = (amp / 100) * 0.2;
+    g.gain.setValueAtTime(vol, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.8);
+    tryOsc.connect(g); g.connect(audioCtx.destination);
+    tryOsc.start();
+    tryOsc.stop(audioCtx.currentTime + 0.8);
+  } catch(e) {}
+}
+function sfxTryStop() {
+  if (tryOsc) { try { tryOsc.stop(); } catch(e) {} tryOsc = null; }
+}
+
+// Step 2/4: 正确/错误音效
+function sfxCorrect() {
+  playTone(523, 0.12, 'sine', 0.18);
+  setTimeout(() => playTone(659, 0.12, 'sine', 0.18), 120);
+  setTimeout(() => playTone(784, 0.25, 'sine', 0.18), 240);
+}
+function sfxWrong() {
+  playTone(220, 0.3, 'sawtooth', 0.12);
+  setTimeout(() => playTone(185, 0.4, 'sawtooth', 0.1), 150);
+}
+
+// Step 3: Game sounds
+function sfxGameMatch() {
+  playTone(440, 0.1, 'sine', 0.15);
+  setTimeout(() => playTone(880, 0.3, 'sine', 0.15), 100);
+}
+function sfxTimbreClick(timbreIdx) {
+  const types = ['sine', 'triangle', 'square'];
+  playTone(440, 0.4, types[timbreIdx] || 'sine', 0.15);
+}
+
+// Continuous tone for practice games
+let contOsc = null;
+let contGain = null;
+
+function startContinuousTone(freq = 440, vol = 0.15, type = 'triangle') {
+  stopContinuousTone();
+  try {
+    initAudio();
+    // Warm pad: triangle wave with chorus (2 detuned oscillators)
+    contOsc = [];
+    contGain = audioCtx.createGain();
+    contGain.gain.setValueAtTime(vol, audioCtx.currentTime);
+    for (let i = 0; i < 2; i++) {
+      let o = audioCtx.createOscillator();
+      o.type = 'triangle';
+      o.frequency.setValueAtTime(freq + (i === 0 ? 0 : 0.7), audioCtx.currentTime);
+      let g = audioCtx.createGain();
+      g.gain.setValueAtTime(0.5, audioCtx.currentTime);
+      o.connect(g); g.connect(contGain);
+      o.start();
+      contOsc.push(o);
+    }
+    contGain.connect(audioCtx.destination);
+  } catch(e) {}
+}
+
+function updateContinuousTone(freq, vol) {
+  try {
+    if (contOsc && contOsc.length) {
+      contOsc.forEach(function(o,i) {
+        o.frequency.setValueAtTime(freq + (i === 0 ? 0 : 0.7), audioCtx.currentTime);
+      });
+    }
+    if (contGain && contGain.gain) {
+      contGain.gain.setValueAtTime(vol, audioCtx.currentTime);
+    }
+  } catch(e) {}
+}
+
+function stopContinuousTone() {
+  try {
+    if (contOsc && contOsc.length) {
+      contOsc.forEach(function(o) { try { o.stop(); } catch(e) {} try { o.disconnect(); } catch(e) {} });
+    }
+    if (contGain) { contGain.disconnect(); }
+  } catch(e) {}
+  contOsc = null;
+  contGain = null;
+}
+
+/* ═══════════════════════════════════════
+   CONSTANTS
+   ═══════════════════════════════════════ */
 const STORAGE_KEY = 'physics_sound_ch2';
-const saved = (() => { try { return JSON.parse(localStorage.getItem(STORAGE_KEY)); } catch(e) {} return null; })() || {};
-let state = {
-  done: saved.done || [], currentMission: saved.currentMission || 0,
-  challengeIdx: saved.challengeIdx || 0, quizIdx: saved.quizIdx || 0, quizDone: saved.quizDone || []
-};
-function saveState() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch(e) {} }
+const TOTAL_STEPS = 5;
+const STEP_NAMES = ['看演示', '试一试', '想一想', '练一练', '测一测'];
 
-const MISSIONS = [
-  { id: 'observe', label: '🔬 观察', title: '波形图演示', desc: '观看正弦波展示响度（振幅）和音调（频率）的区别。', doneLabel: '已观看' },
-  { id: 'explore', label: '✋ 探索', title: '调整波形参数', desc: '拖动滑块改变振幅和频率，观察波形变化。切换不同波形了解音色。', doneLabel: '已探索' },
-  { id: 'challenge', label: '🎯 挑战', title: '辨音闯关', desc: '根据描述调整波形参数，匹配目标！', doneLabel: '已闯关' },
-  { id: 'quiz', label: '⭐ 测验', title: '知识检测', desc: '完成几道选择题，巩固声音特性的知识。', doneLabel: '已完成' }
+const KNOWLEDGE = [
+  { label: '🔬 观察', title: '声音的三要素',
+    body: '声音的三个主要特征：<em>响度（振幅）</em>、<em>音调（频率）</em>、<em>音色（波形）</em>。<br>点击播放观看波形动画，观察振幅和频率对声音的影响。',
+    formula: '', data: '',
+    tip: '点击「播放演示」，观察波形如何随振幅和频率变化。' },
+  { label: '✋ 探索', title: '调整波形参数',
+    body: '拖动滑块改变<em>振幅</em>（响度）和<em>频率</em>（音调），观察波形变化。<br>切换<em>波形类型</em>（正弦波/三角波/方波）感受<em>音色</em>的差异。',
+    formula: '', data: '<table><tr><td>响度</td><td>振幅决定</td></tr><tr><td>音调</td><td>频率决定</td></tr><tr><td>音色</td><td>波形决定</td></tr></table>',
+    tip: '拖拽滑块的同时注意波形形状和高度的变化。' },
+  { label: '💡 思考', title: '知识巩固',
+    body: '响度与<em>振幅</em>有关，振幅越大响度越大。<br>音调与<em>频率</em>有关，频率越高音调越高。<br>音色由发声体<em>材料和结构</em>决定。',
+    formula: '', data: '',
+    tip: '通过翻卡思辨、预测验证和数据归纳三个探究活动，加深对声音三要素的理解。' },
+  { label: '🎯 练习', title: '辨音训练',
+    body: '通过三个小游戏巩固声音三要素的知识：<br>• <em>振幅调节</em> — 匹配目标振幅<br>• <em>频率辨识</em> — 匹配目标频率<br>• <em>音色辨别</em> — 识别波形类型',
+    formula: '', data: '<table><tr><td>正弦波</td><td>圆润柔和</td></tr><tr><td>三角波</td><td>明亮清脆</td></tr><tr><td>方波</td><td>尖锐刺耳</td></tr></table>',
+    tip: '每个小游戏完成后自动保存进度。' },
+  { label: '📝 测验', title: '检测你的掌握',
+    body: '共 5 题，每题都有详细解析。答完查看得分和错题回顾。',
+    formula: '', data: '',
+    tip: '仔细审题，每题限选一项。答题后自动显示解析。' }
 ];
 
-const CHALLENGES = [
-  { goal: '调整振幅到 80 以上（增大响度）', check: a => a >= 80, field: 'amp' },
-  { goal: '调整频率到 200 Hz 以下（降低音调）', check: (a,f) => f <= 180, field: 'freq' },
-  { goal: '把振幅降到 20 以下（减小响度）', check: a => a <= 22, field: 'amp' },
-  { goal: '调整频率到 600 Hz 以上（提高音调）', check: (a,f) => f >= 580, field: 'freq' },
-  { goal: '切换到三角波（改变音色）', check: (a,f,t) => t === 1, field: 'timbre' }
+/* 练一练 三个小游戏的知识面板 */
+const PRACTICE_KNOWLEDGE = [
+  { label: '🔊 体验', title: '响度可视化',
+    body: '拖动滑块控制<em>振幅</em>（音量），观察波形高度的变化。<br>振幅越大，波峰越高，<em>响度</em>越大。',
+    formula: '', data: '<table><tr><td>🔇 安静</td><td>~30dB</td></tr><tr><td>🔉 中等</td><td>~50dB</td></tr><tr><td>🔊 响亮</td><td>~70dB</td></tr></table>',
+    tip: '拖动滑块经过不同的参考点，体验响度随振幅变化的感觉。' },
+  { label: '🎵 体验', title: '音调滑梯',
+    body: '拖动滑块改变<em>频率</em>，实时听到不同音调的声音。<br>频率越高，<em>音调</em>越高（声音更尖细）。',
+    formula: '', data: '<table><tr><td>🔵 低频</td><td>低沉（如大鼓）</td></tr><tr><td>🟢 中频</td><td>适中（如说话）</td></tr><tr><td>🔴 高频</td><td>尖细（如鸟鸣）</td></tr></table>',
+    tip: '完整的从最低到最高滑动一次，感受音调的变化。' },
+  { label: '🎹 挑战', title: '音色辨别',
+    body: '先听不同波形的声音，再猜猜哪种波形对应哪种乐器。<br><em>音色</em>由发声体材料和结构决定。',
+    formula: '', data: '<table><tr><td>🎹 钢琴</td><td>正弦波（圆润）</td></tr><tr><td>🎻 小提琴</td><td>三角波（明亮）</td></tr><tr><td>🎺 小号</td><td>方波（有力）</td></tr></table>',
+    tip: '仔细听每个波形的音色差别。' }
 ];
 
-const QUIZ_POOL = [
-  { q: '声音的响度与什么有关？', opts: ['A. 频率', 'B. 振幅', 'C. 波形', 'D. 介质'], ans: 1, explain: '响度与振幅有关，振幅越大响度越大。' },
-  { q: '声音的音调与什么有关？', opts: ['A. 振幅', 'B. 频率', 'C. 介质', 'D. 温度'], ans: 1, explain: '音调与频率有关，频率越高音调越高。' },
-  { q: '人能听到的声音频率范围是？', opts: ['A. 20-2000 Hz', 'B. 20-20000 Hz', 'C. 200-20000 Hz', 'D. 0-20000 Hz'], ans: 1, explain: '人的听觉频率范围是 20-20000 Hz，低于20Hz为次声波，高于20000Hz为超声波。' },
-  { q: '"闻其声知其人"是利用了声音的什么特性？', opts: ['A. 响度', 'B. 音调', 'C. 音色', 'D. 声速'], ans: 2, explain: '不同人发声的音色不同，"闻其声知其人"就是利用音色来辨别。' },
-  { q: '男低音和女高音中的"低"和"高"指的是？', opts: ['A. 响度', 'B. 音调', 'C. 音色', 'D. 声速'], ans: 1, explain: '男低音音调低（频率低），女高音音调高（频率高），这里指的是音调。' }
+
+// Quiz questions
+const QUIZ = [
+  { q: '声音的响度与什么有关？', opts: ['A. 频率', 'B. 振幅', 'C. 波形', 'D. 介质'], ans: 1,
+    explain: '响度与振幅有关，振幅越大响度越大。' },
+  { q: '声音的音调与什么有关？', opts: ['A. 振幅', 'B. 频率', 'C. 介质', 'D. 温度'], ans: 1,
+    explain: '音调与频率有关，频率越高音调越高。' },
+  { q: '人能听到的声音频率范围是？', opts: ['A. 20-2000 Hz', 'B. 20-20000 Hz', 'C. 200-20000 Hz', 'D. 0-20000 Hz'], ans: 1,
+    explain: '人的听觉频率范围是 20-20000 Hz，低于20Hz为次声波，高于20000Hz为超声波。' },
+  { q: '"闻其声知其人"是利用了声音的什么特性？', opts: ['A. 响度', 'B. 音调', 'C. 音色', 'D. 声速'], ans: 2,
+    explain: '不同人发声的音色不同，"闻其声知其人"就是利用音色来辨别是谁在说话。' },
+  { q: '男低音和女高音中的"低"和"高"指的是？', opts: ['A. 响度', 'B. 音调', 'C. 音色', 'D. 声速'], ans: 1,
+    explain: '男低音音调低（频率低），女高音音调高（频率高），这里指的是音调的高低。' }
 ];
 
-const canvas = document.getElementById('labCanvas');
-const ctx = canvas.getContext('2d');
-let amp = 50, freq = 440, timbre = 0, animTime = 0, animId;
-
-function getTimbreName() { return ['正弦波', '三角波', '方波'][timbre] || '正弦波'; }
-
-function drawWave() {
+/* ═══════════════════════════════════════
+   WAVE DRAWING UTILITIES
+   ═══════════════════════════════════════ */
+function drawWaveOnCanvas(canvas, amp, freq, timbre, phase) {
+  if (!canvas || !canvas.getContext) return;
+  const ctx = canvas.getContext('2d');
   const W = canvas.width, H = canvas.height;
-  ctx.fillStyle = '#141626';
+  if (W === 0 || H === 0) return;
+
+  // Clear
+  ctx.fillStyle = '#0a0e1a';
   ctx.fillRect(0, 0, W, H);
 
-  // Grid lines
-  ctx.strokeStyle = '#eee';
+  // Grid
+  ctx.strokeStyle = 'rgba(255,255,255,0.04)';
   ctx.lineWidth = 1;
-  for (let y = H/2; y < H; y += 25) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
-  for (let y = H/2; y > 0; y -= 25) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+  for (let y = 0; y < H; y += 25) {
+    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+  }
 
   // Center line
-  ctx.strokeStyle = 'rgba(255,255,255,0.1)';
+  ctx.strokeStyle = 'rgba(255,255,255,0.08)';
   ctx.lineWidth = 1;
   ctx.beginPath(); ctx.moveTo(0, H/2); ctx.lineTo(W, H/2); ctx.stroke();
 
-  // Draw wave
+  // Wave
   const centerY = H / 2;
-  const maxAmp = Math.min(amp, 100) * (centerY - 15) / 100;
-  const freqRad = freq / 200 * Math.PI * 2;
-  const phase = animTime * 0.05;
+  const maxAmp = Math.min(Math.max(amp, 0), 100) * (centerY - 8) / 100;
+  const freqRad = (freq / 300) * Math.PI * 2;
 
-  ctx.strokeStyle = '#AF52DE';
-  ctx.lineWidth = 2.5;
+  ctx.strokeStyle = '#FF9500';
+  ctx.lineWidth = 2;
   ctx.beginPath();
-  for (let x = 0; x < W; x += 1) {
+
+  for (let x = 0; x < W; x++) {
     let y;
-    const rad = x / W * 3 * Math.PI * freqRad + phase;
+    const rad = (x / W) * 4 * Math.PI * freqRad + phase;
     if (timbre === 0) {
+      // Sine wave
       y = centerY - maxAmp * Math.sin(rad);
     } else if (timbre === 1) {
       // Triangle wave
-      const t = (rad % (Math.PI * 2)) / (Math.PI * 2);
+      const t = ((rad % (2 * Math.PI)) / (2 * Math.PI));
       y = centerY - maxAmp * (t < 0.5 ? 4 * t - 1 : 3 - 4 * t);
     } else {
       // Square wave
-      const t = rad % (Math.PI * 2);
+      const t = rad % (2 * Math.PI);
       y = centerY - maxAmp * (t < Math.PI ? 1 : -1);
     }
     if (x === 0) ctx.moveTo(x, y);
@@ -303,253 +982,1237 @@ function drawWave() {
   }
   ctx.stroke();
 
-  // Labels
-  ctx.fillStyle = 'rgba(255,255,255,0.35)';
-  ctx.font = '12px sans-serif';
-  ctx.textAlign = 'left';
-  ctx.fillText('振幅（响度）', 10, 20);
-  ctx.fillStyle = '#AF52DE';
-  ctx.font = '14px sans-serif';
-  ctx.fillText(`A = ${amp.toFixed(0)}`, 10, 18);
-
-  ctx.fillStyle = 'rgba(255,255,255,0.35)';
-  ctx.textAlign = 'right';
-  ctx.fillText('频率（音调）', W - 10, 20);
-  ctx.fillStyle = '#AF52DE';
-  ctx.fillText(`f = ${freq.toFixed(0)} Hz`, W - 10, 18);
-
-  // Timbre label
+  // Amplitude arrow (left side)
+  const arrowY1 = centerY - maxAmp;
+  const arrowY2 = centerY + maxAmp;
+  ctx.strokeStyle = 'rgba(79,172,254,0.3)';
+  ctx.lineWidth = 1;
+  ctx.setLineDash([3, 3]);
+  ctx.beginPath(); ctx.moveTo(8, arrowY1); ctx.lineTo(8, arrowY2); ctx.stroke();
+  ctx.setLineDash([]);
+  // Arrow tips
+  ctx.beginPath(); ctx.moveTo(5, arrowY1 + 5); ctx.lineTo(8, arrowY1); ctx.lineTo(11, arrowY1 + 5); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(5, arrowY2 - 5); ctx.lineTo(8, arrowY2); ctx.lineTo(11, arrowY2 - 5); ctx.stroke();
+  ctx.fillStyle = 'rgba(79,172,254,0.4)';
+  ctx.font = '9px sans-serif';
   ctx.textAlign = 'center';
-  ctx.fillStyle = 'rgba(255,255,255,0.35)';
-  ctx.fillText(`音色: ${getTimbreName()}`, W / 2, H - 12);
-
-  if (state.currentMission === 2) {
-    const ch = CHALLENGES[state.challengeIdx];
-    if (ch) {
-      ctx.fillStyle = 'rgba(0,0,0,0.7)';
-      roundRect(ctx, W/2-150, H-50, 300, 30, 8);
-      ctx.fill();
-      ctx.fillStyle = '#fff';
-      ctx.font = '12px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText(`🎯 ${ch.goal.slice(0, 30)}`, W/2, H-30);
-    }
-  }
+  ctx.fillText('振幅', 8, arrowY1 - 3);
 }
 
-function roundRect(ctx, x, y, w, h, r) {
+function drawWaveOnCanvasSmall(canvas, amp, freq, timbre, phase) {
+  if (!canvas || !canvas.getContext) return;
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  if (W === 0 || H === 0) return;
+
+  ctx.fillStyle = '#0a0e1a';
+  ctx.fillRect(0, 0, W, H);
+
+  const centerY = H / 2;
+  const maxAmp = Math.min(Math.max(amp, 0), 100) * (centerY - 6) / 100;
+  const freqRad = (freq / 300) * Math.PI * 2;
+
+  ctx.strokeStyle = '#FF9500';
+  ctx.lineWidth = 1.5;
   ctx.beginPath();
-  ctx.moveTo(x+r, y); ctx.lineTo(x+w-r, y); ctx.arcTo(x+w, y, x+w, y+r, r);
-  ctx.lineTo(x+w, y+h-r); ctx.arcTo(x+w, y+h, x+w-r, y+h, r);
-  ctx.lineTo(x+r, y+h); ctx.arcTo(x, y+h, x, y+h-r, r);
-  ctx.lineTo(x, y+r); ctx.arcTo(x, y, x+r, y, r);
-  ctx.closePath();
-}
 
-function animate() {
-  animTime += 1;
-  drawWave();
-  animId = requestAnimationFrame(animate);
-}
-
-function switchMission(idx) {
-  state.currentMission = idx;
-  saveState();
-  updateUI();
-  setKnowledge(idx);
-}
-
-function updateUI() {
-  const m = MISSIONS[state.currentMission];
-  document.getElementById('missionLabel').textContent = m.label;
-  document.getElementById('missionTitle').textContent = m.title;
-  const desc = document.getElementById('missionDesc');
-  const done = state.done.includes(state.currentMission);
-
-  document.getElementById('waveControls').style.display = (state.currentMission <= 1) ? 'flex' : 'none';
-
-  if (state.currentMission === 0) {
-    if (done) desc.innerHTML = '✅ 已观看。 <button onclick="if(!state.done.includes(0)){state.done.push(0);saveState();updateUI()}" style="padding:6px 16px;background:#AF52DE;color:#fff;border:none;border-radius:8px;cursor:pointer;">✅ 标记完成</button>';
-    else desc.innerHTML = `${m.desc} 观察波形：<br>• 响度 = 振幅（波峰高度）<br>• 音调 = 频率（波峰密度）<br>• 音色 = 波形形状`;
-  } else if (state.currentMission === 1) {
-    if (done) desc.innerHTML = '✅ 已探索。';
-    else desc.innerHTML = `${m.desc}<br>点击下方音色按钮切换波形。`;
-    // Show sliders for explore
-    let ctrl = document.getElementById('waveControls');
-    let ampVal = document.getElementById('dispAmp');
-    let freqVal = document.getElementById('dispFreq');
-    let timbreVal = document.getElementById('dispTimbre');
-    ctrl.innerHTML = `
-      <div class="ctrl"><span class="label">响度: </span><input type="range" min="5" max="100" value="${amp}" oninput="amp=parseFloat(this.value);updateUI();"> <span class="value" id="dispAmp">${amp.toFixed(0)}</span></div>
-      <div class="ctrl"><span class="label">音调: </span><input type="range" min="50" max="1000" value="${freq}" oninput="freq=parseFloat(this.value);updateUI();"> <span class="value" id="dispFreq">${freq.toFixed(0)} Hz</span></div>
-      <div class="ctrl"><span class="label">音色: </span>
-        <button class="timbre-btn ${timbre===0?'active':''}" onclick="timbre=0;updateUI()">正弦</button>
-        <button class="timbre-btn ${timbre===1?'active':''}" onclick="timbre=1;updateUI()">三角</button>
-        <button class="timbre-btn ${timbre===2?'active':''}" onclick="timbre=2;updateUI()">方波</button>
-      </div>`;
-    if (!state.done.includes(1)) {
-      setTimeout(() => { if (state.currentMission === 1) { state.done.push(1); saveState(); updateUI(); } }, 8000);
+  for (let x = 0; x < W; x++) {
+    let y;
+    const rad = (x / W) * 4 * Math.PI * freqRad + (phase || 0);
+    if (timbre === 0) {
+      y = centerY - maxAmp * Math.sin(rad);
+    } else if (timbre === 1) {
+      const t = ((rad % (2 * Math.PI)) / (2 * Math.PI));
+      y = centerY - maxAmp * (t < 0.5 ? 4 * t - 1 : 3 - 4 * t);
+    } else {
+      const t = rad % (2 * Math.PI);
+      y = centerY - maxAmp * (t < Math.PI ? 1 : -1);
     }
-  } else if (state.currentMission === 2) {
-    if (state.done.includes(2)) desc.innerHTML = '🎉 全部通关！ <button onclick="resetChallenges()" style="padding:6px 16px;background:#AF52DE;color:#fff;border:none;border-radius:8px;cursor:pointer;">🔄 重新挑战</button>';
-    else desc.innerHTML = `🎯 第 ${state.challengeIdx+1}/${CHALLENGES.length} 关：${CHALLENGES[state.challengeIdx].goal}`;
-    drawChallengeHUD();
-  } else if (state.currentMission === 3) {
-    if (state.done.includes(3)) desc.innerHTML = '✅ 测验已完成。 <button onclick="startQuiz()" style="padding:6px 16px;background:#AF52DE;color:#fff;border:none;border-radius:8px;cursor:pointer;">🔄 再来一轮</button>';
-    else desc.innerHTML = m.desc;
-    document.getElementById('quizOverlay').className = state.quizIdx < QUIZ_POOL.length ? 'quiz-overlay show' : 'quiz-overlay';
-  document.querySelector('.canvas-wrap').className = state.currentMission === 3 && state.quizIdx < QUIZ_POOL.length ? 'canvas-wrap quiz-active' : 'canvas-wrap';
-    if (state.quizIdx < QUIZ_POOL.length) showQuiz();
+    if (x === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
   }
+  ctx.stroke();
+}
 
-  // Update display values
-  document.getElementById('dispAmp').textContent = amp.toFixed(0);
-  document.getElementById('dispFreq').textContent = freq.toFixed(0) + ' Hz';
-  document.getElementById('dispTimbre').textContent = getTimbreName();
+/* ═══════════════════════════════════════
+   STATE
+   ═══════════════════════════════════════ */
+let curStep = 0;
+let stepDone = [false, false, false, false, false];
+let thinkSection = 0;
+let thinkSectionsVisited = [false, false, false];
+let thinkFlips = [false, false];
+let thinkPredictToggles = [false, false, false];
+let thinkPredictRevealed = false;
+let thinkCompareRevealed = [false, false, false];
+let practiceTab = 0;
+let practiceDone = [false, false, false];
+let quizIdx = 0;
+let quizAnswers = [];
+let quizDone = false;
 
-  // Auto-check challenges in explore mode
-  if (state.currentMission === 2) {
-    const ch = CHALLENGES[state.challengeIdx];
-    if (ch) {
-      let passed = false;
-      if (ch.field === 'amp') passed = ch.check(amp);
-      else if (ch.field === 'freq') passed = ch.check(amp, freq);
-      else if (ch.field === 'timbre') passed = ch.check(amp, freq, timbre);
-      if (passed) {
-        state.challengeIdx++;
-        if (state.challengeIdx >= CHALLENGES.length) {
-          if (!state.done.includes(2)) state.done.push(2);
-          saveState(); updateUI();
-          alert('🎉 恭喜通关！');
-        } else { saveState(); updateUI(); }
+function loadState() {
+  try {
+    const d = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+    stepDone = d.stepDone || [false, false, false, false, false];
+    quizAnswers = d.quizAnswers || [];
+    quizDone = d.quizDone || false;
+    thinkSectionsVisited = d.thinkSectionsVisited || [false, false, false];
+  } catch(e) { /* defaults */ }
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      stepDone, quizAnswers, quizDone, thinkSectionsVisited
+    }));
+  } catch(e) {}
+}
+
+/* ═══════════════════════════════════════
+   NAVIGATION
+   ═══════════════════════════════════════ */
+function goStep(n) {
+  if (n < 0 || n >= TOTAL_STEPS) return;
+  curStep = n;
+  renderStep();
+  updateNav();
+}
+
+function allStepsDone() {
+  return stepDone.every(Boolean);
+}
+
+function updateNav() {
+  const allDone = allStepsDone();
+  // Dots (always clickable)
+  const dots = document.getElementById('stepDots');
+  dots.innerHTML = '';
+  for (let i = 0; i < TOTAL_STEPS; i++) {
+    const d = document.createElement('span');
+    d.className = 'dot' + (stepDone[i] ? ' done' : '') + (i === curStep ? ' active' : '');
+    d.style.cursor = 'pointer';
+    d.onclick = function() { goStep(i); };
+    dots.appendChild(d);
+  }
+  // Labels (always clickable)
+  const labels = document.getElementById('stepLabels');
+  labels.innerHTML = STEP_NAMES.map((n, i) =>
+    '<span class="sl' + (stepDone[i] ? ' done' : '') + (i === curStep ? ' active' : '') + '"' +
+    ' style="cursor:pointer;" onclick="goStep(' + i + ')"' +
+    '>' + n + '</span>'
+  ).join('');
+  // Keep nav button positions; only show 完成学习 on last step
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+  if (curStep === TOTAL_STEPS - 1) {
+    prevBtn.style.visibility = 'hidden';
+    nextBtn.style.visibility = 'visible';
+    nextBtn.textContent = '完成学习 🎉';
+    nextBtn.onclick = function() { window.location.href = 'index.html'; };
+    nextBtn.disabled = false;
+  } else {
+    prevBtn.style.visibility = 'hidden';
+    nextBtn.style.visibility = 'hidden';
+  }
+}
+
+/* ═══════════════════════════════════════
+   KNOWLEDGE PANEL
+   ═══════════════════════════════════════ */
+function updateKnowledge(step, subTab) {
+  let k;
+  if (step === 3 && subTab !== undefined) {
+    k = PRACTICE_KNOWLEDGE[subTab] || PRACTICE_KNOWLEDGE[0];
+  } else {
+    k = KNOWLEDGE[step] || KNOWLEDGE[0];
+  }
+  document.getElementById('kpLabel').textContent = k.label;
+  document.getElementById('kpTitle').textContent = k.title;
+  document.getElementById('kpBody').innerHTML = k.body;
+  const fSec = document.getElementById('kpFormulaSec');
+  if (k.formula) { fSec.style.display = ''; document.getElementById('kpFormula').innerHTML = k.formula; }
+  else { fSec.style.display = 'none'; }
+  const dSec = document.getElementById('kpDataSec');
+  if (k.data) { dSec.style.display = ''; document.getElementById('kpData').innerHTML = k.data; }
+  else { dSec.style.display = 'none'; }
+}
+
+/* ═══════════════════════════════════════
+   RENDER STEP
+   ═══════════════════════════════════════ */
+function renderStep() {
+  const view = document.getElementById('stepView');
+  updateKnowledge(curStep, curStep === 3 ? practiceTab : undefined);
+  switch (curStep) {
+    case 0: renderWatch(view); break;
+    case 1: renderTry(view); break;
+    case 2: renderThink(view); break;
+    case 3: renderPractice(view); break;
+    case 4: renderQuiz(view); break;
+  }
+}
+
+/* ═══════════════════════════════════════
+   STEP 0: WATCH (Waveform demo)
+   ═══════════════════════════════════════ */
+let watchPlaying = false;
+let watchDone = false;
+let watchAnimId = null;
+let watchPhase = 0;
+let watchAmp = 40;
+let watchFreq = 220;
+let watchAnimStart = 0;
+
+function renderWatch(v) {
+  const done = stepDone[0];
+  watchDone = done;
+  v.innerHTML =
+`<div class="watch-scene">
+  <div class="wave-canvas-wrap${watchPlaying ? ' playing' : ''}">
+    <canvas id="watchCanvas"></canvas>
+  </div>
+  <div class="wave-info">
+    <div class="wi-item">
+      <span class="wi-label">📊 振幅（响度）</span>
+      <span class="wi-value">${watchAmp.toFixed(0)} <span>%</span></span>
+    </div>
+    <div class="wi-item">
+      <span class="wi-label">🎵 频率（音调）</span>
+      <span class="wi-value">${watchFreq.toFixed(0)} <span>Hz</span></span>
+    </div>
+  </div>
+  <div class="wave-visual-hint">
+    ${watchPlaying ? '🔊 播放中 — 观察波形变化：振幅影响波峰高度，频率影响波的疏密'
+      : done ? '✅ 演示完成！振幅 = 响度，频率 = 音调'
+      : '💡 点击播放观看波形动画，了解振幅和频率如何改变声音'}
+  </div>
+  <div class="watch-cta">
+    ${done ? '<span class="watch-done">✅ 观察完成</span>' :
+      (watchPlaying ? '<span class="watch-hint">⏳ 自动演示中...</span>' :
+        '<button class="watch-btn" onclick="startWatch()">▶ 播放演示</button>')}
+    ${done && !watchPlaying ? '<button class="watch-btn" onclick="resetWatch()" style="font-size:12px;padding:8px 20px;background:rgba(255,255,255,0.06);color:var(--text-secondary)">🔄 再看一次</button>' : ''}
+  </div>
+</div>`;
+  // Initialize canvas
+  requestAnimationFrame(() => {
+    const c = document.getElementById('watchCanvas');
+    if (c) {
+      const wrap = c.parentElement;
+      c.width = wrap.clientWidth;
+      c.height = wrap.clientHeight;
+      drawWaveOnCanvas(c, watchAmp, watchFreq, 0, watchPhase);
+    }
+  });
+  if (watchPlaying) {
+    startWatchAnimation();
+  }
+}
+
+function startWatch() {
+  watchPlaying = true;
+  watchAnimStart = performance.now();
+  watchAmp = 40; watchFreq = 220;
+  sfxWavePlay();
+  renderWatch(document.getElementById('stepView'));
+  startWatchAnimation();
+  // Auto-finish after 4 seconds
+  setTimeout(() => {
+    watchPlaying = false;
+    if (watchAnimId) { cancelAnimationFrame(watchAnimId); watchAnimId = null; }
+    stepDone[0] = true;
+    watchDone = true;
+    saveState();
+    renderWatch(document.getElementById('stepView'));
+    updateNav();
+  }, 4000);
+}
+
+function startWatchAnimation() {
+  if (watchAnimId) { cancelAnimationFrame(watchAnimId); watchAnimId = null; }
+  function anim(now) {
+    if (!watchPlaying) return;
+    const elapsed = (now - watchAnimStart) / 1000;
+    watchPhase += 0.08;
+    // Vary amp and freq over time
+    if (elapsed < 1.0) {
+      // Phase 1: Low amp, low freq
+      watchAmp = 30 + elapsed * 10;
+      watchFreq = 220;
+    } else if (elapsed < 2.0) {
+      // Phase 2: High amp, same freq
+      watchAmp = 70 + (elapsed - 1.0) * 15;
+      watchFreq = 220;
+    } else if (elapsed < 3.0) {
+      // Phase 3: High amp, rising freq
+      watchAmp = 80;
+      watchFreq = 220 + (elapsed - 2.0) * 300;
+    } else {
+      // Phase 4: Medium reset
+      watchAmp = Math.max(40, 80 - (elapsed - 3.0) * 40);
+      watchFreq = Math.max(220, 520 - (elapsed - 3.0) * 300);
+    }
+    // Update canvas
+    const c = document.getElementById('watchCanvas');
+    const wrap = c && c.parentElement;
+    if (c && wrap) {
+      if (c.width !== wrap.clientWidth || c.height !== wrap.clientHeight) {
+        c.width = wrap.clientWidth;
+        c.height = wrap.clientHeight;
       }
+      drawWaveOnCanvas(c, watchAmp, watchFreq, 0, watchPhase);
+    }
+    // Update labels
+    const ampVal = document.querySelector('.wave-info .wi-item:first-child .wi-value');
+    const freqVal = document.querySelector('.wave-info .wi-item:last-child .wi-value');
+    if (ampVal) ampVal.innerHTML = watchAmp.toFixed(0) + ' <span>%</span>';
+    if (freqVal) freqVal.innerHTML = watchFreq.toFixed(0) + ' <span>Hz</span>';
+    watchAnimId = requestAnimationFrame(anim);
+  }
+  watchAnimId = requestAnimationFrame(anim);
+}
+
+function resetWatch() {
+  if (watchAnimId) { cancelAnimationFrame(watchAnimId); watchAnimId = null; }
+  stepDone[0] = false;
+  watchDone = false;
+  watchPlaying = false;
+  watchAmp = 40; watchFreq = 220; watchPhase = 0;
+  saveState();
+  renderWatch(document.getElementById('stepView'));
+  updateNav();
+}
+
+/* ═══════════════════════════════════════
+   STEP 1: TRY (Interactive sliders)
+   ═══════════════════════════════════════ */
+let tryAmp = 50;
+let tryFreq = 440;
+let tryTimbre = 0;
+let tryPhase = 0;
+let tryAnimId = null;
+
+function renderTry(v) {
+  const done = stepDone[1];
+  const timbreNames = ['正弦波', '三角波', '方波'];
+  v.innerHTML =
+`<div class="try-scene">
+  <div class="try-wave-wrap">
+    <canvas id="tryCanvas"></canvas>
+  </div>
+  <div class="try-controls">
+    <div class="try-slider-row">
+      <label>📊 振幅（响度）</label>
+      <input type="range" min="5" max="100" value="${tryAmp}" oninput="adjustTryAmp(this.value)">
+      <span class="val">${tryAmp.toFixed(0)}</span>
+    </div>
+    <div class="try-slider-row">
+      <label>🎵 频率（音调）</label>
+      <input type="range" min="50" max="1000" value="${tryFreq}" oninput="adjustTryFreq(this.value)">
+      <span class="val">${tryFreq.toFixed(0)} Hz</span>
+    </div>
+    <div class="try-timbre">
+      <label>🎨 音色</label>
+      ${timbreNames.map((n, i) =>
+        '<button class="try-timbre-btn' + (i === tryTimbre ? ' active' : '') + '" onclick="setTryTimbre(' + i + ')">' + n + '</button>'
+      ).join('')}
+      <button class="try-timbre-btn" onclick="sfxTryPlay(tryAmp, tryFreq, tryTimbre)" style="margin-left:auto;border-color:rgba(255,149,0,0.15);color:var(--accent);">🔊 试听</button>
+    </div>
+  </div>
+  <div class="try-hint">
+    💡 调节滑块改变波形，点击音色按钮切换波形类型，点击「试听」听效果
+  </div>
+</div>`;
+  // Init canvas
+  requestAnimationFrame(() => {
+    const c = document.getElementById('tryCanvas');
+    if (c) {
+      const wrap = c.parentElement;
+      c.width = wrap.clientWidth;
+      c.height = wrap.clientHeight;
+      drawWaveOnCanvas(c, tryAmp, tryFreq, tryTimbre, tryPhase);
+    }
+  });
+  // Start animation loop for try canvas
+  startTryAnim();
+}
+
+function startTryAnim() {
+  if (tryAnimId) { cancelAnimationFrame(tryAnimId); tryAnimId = null; }
+  function anim() {
+    tryPhase += 0.04;
+    const c = document.getElementById('tryCanvas');
+    const wrap = c && c.parentElement;
+    if (c && wrap && document.getElementById('stepView').querySelector('.try-scene')) {
+      if (c.width !== wrap.clientWidth || c.height !== wrap.clientHeight) {
+        c.width = wrap.clientWidth;
+        c.height = wrap.clientHeight;
+      }
+      drawWaveOnCanvas(c, tryAmp, tryFreq, tryTimbre, tryPhase);
+      tryAnimId = requestAnimationFrame(anim);
+    } else {
+      tryAnimId = null;
     }
   }
+  tryAnimId = requestAnimationFrame(anim);
+}
 
-  // Tabs
-  const tabs = document.getElementById('missionTabs');
-  tabs.innerHTML = MISSIONS.map((m, i) => {
-    const isActive = i === state.currentMission;
-    const isDone = state.done.includes(i);
-    const cls = isActive ? 'tab active' : isDone ? 'tab done' : 'tab';
-    const check = isDone ? '<span class="tab-check">✅</span>' : '';
-    return `<div class="${cls}" onclick="switchMission(${i})">${m.label}${check}</div>`;
+function adjustTryAmp(v) {
+  tryAmp = parseFloat(v);
+  if (!stepDone[1]) {
+    // Mark step 1 as done once user interacts with all controls
+    stepDone[1] = true;
+    saveState();
+    updateNav();
+  }
+  // Update labels
+  const val = document.querySelector('.try-slider-row:first-child .val');
+  if (val) val.textContent = tryAmp.toFixed(0);
+  // Re-draw
+  const c = document.getElementById('tryCanvas');
+  const wrap = c && c.parentElement;
+  if (c && wrap) {
+    if (c.width !== wrap.clientWidth || c.height !== wrap.clientHeight) {
+      c.width = wrap.clientWidth;
+      c.height = wrap.clientHeight;
+    }
+    drawWaveOnCanvas(c, tryAmp, tryFreq, tryTimbre, tryPhase);
+  }
+}
+
+function adjustTryFreq(v) {
+  tryFreq = parseFloat(v);
+  if (!stepDone[1]) {
+    stepDone[1] = true;
+    saveState();
+    updateNav();
+  }
+  const val = document.querySelector('.try-slider-row:nth-child(2) .val');
+  if (val) val.textContent = tryFreq.toFixed(0) + ' Hz';
+  const c = document.getElementById('tryCanvas');
+  const wrap = c && c.parentElement;
+  if (c && wrap) {
+    if (c.width !== wrap.clientWidth || c.height !== wrap.clientHeight) {
+      c.width = wrap.clientWidth;
+      c.height = wrap.clientHeight;
+    }
+    drawWaveOnCanvas(c, tryAmp, tryFreq, tryTimbre, tryPhase);
+  }
+}
+
+function setTryTimbre(i) {
+  tryTimbre = i;
+  if (!stepDone[1]) {
+    stepDone[1] = true;
+    saveState();
+    updateNav();
+  }
+  sfxTryPlay(tryAmp, tryFreq, tryTimbre);
+  // Re-render to update button states
+  renderTry(document.getElementById('stepView'));
+}
+
+/* ═══════════════════════════════════════
+   STEP 2: THINK (Interactive Discovery)
+   ═══════════════════════════════════════ */
+function renderThink(v) {
+  // Check if step is done (all sections visited)
+  if (thinkSectionsVisited.every(Boolean) && stepDone[2]) {
+    v.innerHTML =
+`<div class="think-scene">
+  <div class="think-complete">
+    <div class="tc-icon">🎉</div>
+    <div class="tc-title">探究完成！</div>
+    <div class="tc-sub">声音有三要素：<br>响度由<em style="color:var(--accent);font-style:normal;">振幅</em>决定，音调由<em style="color:var(--accent);font-style:normal;">频率</em>决定，音色由<em style="color:var(--accent);font-style:normal;">波形</em>决定。</div>
+    <button class="action-btn" onclick="resetThink()" style="margin-top:16px;">🔄 重新探究</button>
+  </div>
+</div>`;
+    return;
+  }
+
+  // Auto-mark current section as visited
+  thinkSectionsVisited[thinkSection] = true;
+  saveState();
+  // Check if now all visited
+  if (thinkSectionsVisited.every(Boolean)) {
+    stepDone[2] = true;
+    saveState();
+    updateNav();
+    renderThink(v);
+    return;
+  }
+
+  const sectionLabels = ['🃏 翻卡思辨', '🔍 预测验证', '📊 数据归纳'];
+
+  v.innerHTML =
+`<div class="think-scene">
+  <div style="display:flex;gap:8px;justify-content:center;">
+    ${sectionLabels.map((label, i) =>
+      `<span class="td" style="width:10px;height:10px;border-radius:50%;background:${i === thinkSection ? 'var(--accent)' : thinkSectionsVisited[i] ? 'var(--success)' : 'rgba(255,255,255,0.1)'};cursor:pointer;transition:all .3s;" onclick="switchThinkSection(${i})" title="${label}"></span>`
+    ).join('')}
+  </div>
+  <div id="thinkSectionContent"></div>
+</div>`;
+
+  const content = document.getElementById('thinkSectionContent');
+  if (thinkSection === 0) renderFlipSection(content);
+  else if (thinkSection === 1) renderPredictSection(content);
+  else renderCompareSection(content);
+}
+
+function switchThinkSection(i) {
+  thinkSection = i;
+  thinkSectionsVisited[i] = true;
+  saveState();
+  renderThink(document.getElementById('stepView'));
+}
+
+function resetThink() {
+  thinkSection = 0;
+  thinkSectionsVisited = [false, false, false];
+  thinkFlips = [false, false];
+  thinkPredictToggles = [false, false, false];
+  thinkPredictRevealed = false;
+  thinkCompareRevealed = [false, false, false];
+  stepDone[2] = false;
+  saveState();
+  updateNav();
+  renderThink(document.getElementById('stepView'));
+}
+
+/* ─── Section 1: Flip Cards ─── */
+function renderFlipSection(container) {
+  const bothFlipped = thinkFlips.every(Boolean);
+  container.innerHTML =
+`<div class="flip-section">
+  <div style="font-size:13px;color:var(--text-secondary);text-align:center;">点击卡片翻转，探究为什么蝴蝶飞过听不到声音，蚊子飞过却能听到嗡嗡声？</div>
+  <div class="flip-row">
+    <div class="flip-card${thinkFlips[0] ? ' flipped' : ''}" onclick="flipCard(0)">
+      <div class="flip-card-inner">
+        <div class="flip-card-front">
+          <div class="icon">🦋</div>
+          <div class="title">蝴蝶飞过</div>
+          <div style="font-size:13px;color:var(--text-secondary);">听不到声音</div>
+          <div class="hint">点击翻看原因...</div>
+        </div>
+        <div class="flip-card-back">
+          <div style="font-size:13px;line-height:1.7;">蝴蝶翅膀振动慢，<br>约<strong style="color:var(--accent);">5-8Hz</strong>，<br>低于人耳可听范围(<strong style="color:var(--accent);">20Hz</strong>)</div>
+        </div>
+      </div>
+    </div>
+    <div class="flip-card${thinkFlips[1] ? ' flipped' : ''}" onclick="flipCard(1)">
+      <div class="flip-card-inner">
+        <div class="flip-card-front">
+          <div class="icon">🦟</div>
+          <div class="title">蚊子飞过</div>
+          <div style="font-size:13px;color:var(--text-secondary);">听到嗡嗡声</div>
+          <div class="hint">点击翻看原因...</div>
+        </div>
+        <div class="flip-card-back">
+          <div style="font-size:13px;line-height:1.7;">蚊子翅膀振动快，<br>约<strong style="color:var(--accent);">300-500Hz</strong>，<br>在人耳可听范围内</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="flip-summary${bothFlipped ? ' show' : ''}">
+    🧠 频率决定音调。人耳可听声频率范围：<strong>20-20000Hz</strong>
+  </div>
+</div>`;
+}
+
+function flipCard(idx) {
+  thinkFlips[idx] = true;
+  renderFlipSection(document.getElementById('thinkSectionContent'));
+}
+
+/* ─── Section 2: Prediction ─── */
+function renderPredictSection(container) {
+  const toggleLabels = ['🔊 响度', '🎵 音调', '🎹 音色'];
+  container.innerHTML =
+`<div class="pred-section">
+  <div class="pred-svg-wrap">
+    <svg viewBox="0 0 340 110" width="100%" height="100%">
+      <ellipse cx="55" cy="55" rx="35" ry="28" fill="rgba(255,255,255,0.02)" stroke="rgba(255,255,255,0.08)" stroke-width="1.5"/>
+      <circle cx="55" cy="55" r="10" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="1"/>
+      <rect x="85" y="52" width="245" height="6" rx="2" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+      <line x1="55" y1="55" x2="330" y2="55" stroke="var(--accent)" stroke-width="1.5"/>
+      <line x1="192" y1="20" x2="192" y2="90" stroke="rgba(79,172,254,0.25)" stroke-width="1.5" stroke-dasharray="4,3"/>
+      <polyline points="188,25 192,20 196,25" fill="none" stroke="rgba(79,172,254,0.3)" stroke-width="1.5"/>
+      <polyline points="188,85 192,90 196,85" fill="none" stroke="rgba(79,172,254,0.3)" stroke-width="1.5"/>
+      <text x="192" y="16" fill="rgba(79,172,254,0.4)" font-size="11" text-anchor="middle">振幅</text>
+      <text x="55" y="98" fill="var(--text-muted)" font-size="9" text-anchor="middle">琴体</text>
+      <text x="325" y="98" fill="var(--text-muted)" font-size="9" text-anchor="middle">琴头</text>
+    </svg>
+  </div>
+  <div class="pred-question">同一根吉他弦，用力弹和轻轻弹，什么变了？什么没变？</div>
+  <div class="pred-toggles">
+    ${toggleLabels.map((l, i) =>
+      `<span class="pred-toggle${thinkPredictToggles[i] ? ' active' : ''}" onclick="togglePredict(${i})">${l}</span>`
+    ).join('')}
+  </div>
+  ${thinkPredictRevealed ? '' :
+    `<button class="pred-result-btn" onclick="revealPredict()">查看结果</button>`
+  }
+  <div class="pred-reveal${thinkPredictRevealed ? ' show' : ''}">
+    ${thinkPredictRevealed ?
+      `<div>用力弹 → 振幅变大 → <strong style="color:var(--success);">响度变大</strong> ✓</div>
+<div style="margin-top:4px;">同一根弦频率不变 → <strong style="color:var(--text-secondary);">音调不变</strong> ✓</div>
+<div style="margin-top:4px;">同一乐器波形不变 → <strong style="color:var(--text-secondary);">音色不变</strong> ✓</div>` : ''
+    }
+  </div>
+</div>`;
+}
+
+function togglePredict(idx) {
+  thinkPredictToggles[idx] = !thinkPredictToggles[idx];
+  renderPredictSection(document.getElementById('thinkSectionContent'));
+}
+
+function revealPredict() {
+  thinkPredictRevealed = true;
+  renderPredictSection(document.getElementById('thinkSectionContent'));
+}
+
+/* ─── Section 3: Waveform Comparison ─── */
+function renderCompareSection(container) {
+  const instrumentLabels = ['钢琴', '小提琴', '长笛'];
+  const cardLabels = [
+    { icon: '🎵', label: '音调不同' },
+    { icon: '🎹', label: '音色不同' },
+    { icon: '🔊', label: '响度不同' }
+  ];
+  const cardExplanations = [
+    '同一音符频率相同，音调相同',
+    '不同乐器波形不同，音色不同。音色由发声体材料和结构决定。',
+    '响度由振幅决定，与波形形状无关'
+  ];
+
+  container.innerHTML =
+`<div class="compare-section">
+  <div class="compare-waveforms">
+    ${instrumentLabels.map((label, i) =>
+      `<div class="compare-wave-item">
+        <canvas id="cmpCanvas${i}"></canvas>
+        <div class="cl">${label}</div>
+      </div>`
+    ).join('')}
+  </div>
+  <div class="compare-question">三种乐器演奏同一音符，<br>波形不同说明什么？</div>
+  <div class="compare-cards">
+    ${cardLabels.map((c, i) =>
+      `<div class="compare-card${thinkCompareRevealed[i] ? ' revealed' : ''}" onclick="revealCompare(${i})">
+        <span class="cc-icon">${c.icon}</span>
+        ${c.label}
+        <div class="cc-exp${thinkCompareRevealed[i] ? ' show' : ''}">${cardExplanations[i]}</div>
+      </div>`
+    ).join('')}
+  </div>
+</div>`;
+
+  // Draw waveforms on canvas
+  requestAnimationFrame(() => {
+    instrumentLabels.forEach((_, i) => {
+      const c = document.getElementById('cmpCanvas' + i);
+      if (c) {
+        const wrap = c.parentElement;
+        c.width = wrap.clientWidth;
+        c.height = 55;
+        drawWaveOnCanvasSmall(c, 60, 440, i, 0);
+      }
+    });
+  });
+}
+
+function revealCompare(idx) {
+  thinkCompareRevealed[idx] = true;
+  renderCompareSection(document.getElementById('thinkSectionContent'));
+}
+
+/* ═══════════════════════════════════════
+   STEP 3: PRACTICE (3 hands-on games)
+   ═══════════════════════════════════════ */
+function renderPractice(v) {
+  const allDone = practiceDone.every(Boolean);
+  if (allDone && !stepDone[3]) {
+    stepDone[3] = true;
+    saveState();
+    updateNav();
+  }
+  v.innerHTML =
+`<div class="practice-scene">
+  <div class="practice-tabs">
+    ${['🔊 响度可视化', '🎵 音调滑梯', '🎹 音色辨别'].map((n, i) =>
+      '<span class="pt' + (practiceDone[i] ? ' done' : '') + (i === practiceTab ? ' active' : '') + '" onclick="switchPractice(' + i + ')">' + n + '</span>'
+    ).join('')}
+  </div>
+  <div class="practice-area" id="practiceArea"></div>
+</div>`;
+  renderPracticeTab();
+}
+
+function switchPractice(i) {
+  practiceTab = i;
+  stopContinuousTone();
+  updateKnowledge(3, i);
+  renderPractice(document.getElementById('stepView'));
+}
+
+function checkPracticeComplete() {
+  if (practiceDone.every(Boolean) && !stepDone[3]) {
+    stepDone[3] = true;
+    saveState();
+    updateNav();
+  }
+}
+
+function renderPracticeTab() {
+  const area = document.getElementById('practiceArea');
+  if (!area) return;
+  if (practiceTab === 0) renderVolumeVis(area);
+  else if (practiceTab === 1) renderPitchSlide(area);
+  else renderTimbreID(area);
+}
+
+/* ─── Game 1: 响度可视化 (renderVolumeVis) ─── */
+let volSlider = 50;
+let volDone = false;
+let volReachedRefs = [false, false, false, false];
+let volAnimId = null;
+let volPhase = 0;
+
+function renderVolumeVis(area) {
+  if (volDone) {
+    area.innerHTML =
+`<div class="vol-game">
+  <div class="vol-complete">✅ 已完成！拖动经过至少3个参考点</div>
+  <button class="action-btn" onclick="resetVolVis()" style="font-size:12px;padding:6px 16px;margin-top:8px;">🔄 再来一次</button>
+</div>`;
+    return;
+  }
+
+  // Determine volume icon, dB value and label
+  let volIcon, dbVal, volLabel;
+  if (volSlider < 15) { volIcon = '🔇'; dbVal = 30; volLabel = '安静'; }
+  else if (volSlider < 35) { volIcon = '🔈'; dbVal = 50; volLabel = '交谈'; }
+  else if (volSlider < 55) { volIcon = '🔉'; dbVal = 70; volLabel = '马路'; }
+  else if (volSlider < 75) { volIcon = '🔊'; dbVal = 80; volLabel = '响亮'; }
+  else { volIcon = '📢'; dbVal = 90; volLabel = '危险'; }
+
+  const refLabels = ['30dB 细语', '50dB 交谈', '70dB 马路', '90dB 危险'];
+  const refCount = volReachedRefs.filter(Boolean).length;
+
+  area.innerHTML =
+`<div class="vol-game">
+  <div style="font-size:13px;color:var(--text-secondary);text-align:center;">拖动滑块调节音量，观察波形和响度变化</div>
+
+  <div class="vol-svg-wrap">
+    <svg id="volSVG" width="100%" height="100%" viewBox="0 0 460 120" preserveAspectRatio="none">
+      <path class="vol-wave-path" d="" fill="none" stroke="#FF9500" stroke-width="2"/>
+    </svg>
+  </div>
+
+  <div class="vol-indicator">
+    <span class="vi-icon">${volIcon}</span>
+    <span class="vi-db">${dbVal}dB</span>
+    <span class="vi-label">${volLabel}</span>
+  </div>
+
+  <div class="vol-slider-wrap">
+    <input type="range" min="0" max="100" value="${volSlider}" oninput="adjustVolSlider(this.value)">
+    <div class="vol-refs">
+      ${refLabels.map((l, i) =>
+        '<span class="vr' + (volReachedRefs[i] ? ' done' : '') + '">' + (volReachedRefs[i] ? '✅ ' : '') + l + '</span>'
+      ).join('')}
+    </div>
+  </div>
+
+  <div class="vol-status">
+    ${refCount >= 3 ? '🎉 已滑过3个参考点，可以完成体验！' : '💡 已滑过 ' + refCount + '/3 个参考点，继续拖动'}
+  </div>
+
+  ${refCount >= 3
+    ? '<button class="action-btn" onclick="completeVolVis()" style="font-size:13px;padding:8px 24px;">✅ 完成体验</button>'
+    : ''}
+</div>`;
+
+  // Draw SVG wave
+  requestAnimationFrame(() => {
+    drawVolVisWave();
+    startVolVisAnim();
+  });
+}
+
+function drawVolVisWave() {
+  const svg = document.getElementById('volSVG');
+  if (!svg) return;
+  const W = 460, H = 120;
+  const centerY = H / 2;
+  const maxAmp = (volSlider / 100) * (centerY - 15);
+  const freqCycles = 3;
+  let d = '';
+  for (let x = 0; x <= W; x++) {
+    const rad = (x / W) * 2 * Math.PI * freqCycles + volPhase;
+    const y = centerY - maxAmp * Math.sin(rad);
+    d += (x === 0 ? 'M' : 'L') + x.toFixed(1) + ',' + y.toFixed(1);
+  }
+  const path = svg.querySelector('.vol-wave-path');
+  if (path) path.setAttribute('d', d);
+}
+
+function startVolVisAnim() {
+  if (volAnimId) { cancelAnimationFrame(volAnimId); volAnimId = null; }
+  function anim() {
+    volPhase += 0.04;
+    if (document.getElementById('practiceArea') && document.querySelector('.vol-game') && document.getElementById('volSVG')) {
+      drawVolVisWave();
+      volAnimId = requestAnimationFrame(anim);
+    } else {
+      volAnimId = null;
+    }
+  }
+  volAnimId = requestAnimationFrame(anim);
+}
+
+function adjustVolSlider(v) {
+  volSlider = parseFloat(v);
+
+  // Check which reference points have been reached
+  if (volSlider >= 8 && volSlider < 25) volReachedRefs[0] = true; // 30dB zone
+  if (volSlider >= 25 && volSlider < 48) volReachedRefs[1] = true; // 50dB zone
+  if (volSlider >= 48 && volSlider < 72) volReachedRefs[2] = true; // 70dB zone
+  if (volSlider >= 72) volReachedRefs[3] = true; // 90dB zone
+
+  // Start / update continuous tone
+  const freq = 440;
+  const vol = Math.max((volSlider / 100) * 0.2, 0.02);
+  if (!contOsc) {
+    startContinuousTone(freq, vol);
+  } else {
+    updateContinuousTone(freq, vol);
+  }
+
+  renderVolumeVis(document.getElementById('practiceArea'));
+}
+
+function completeVolVis() {
+  if (!volDone) {
+    volDone = true;
+    if (!practiceDone[0]) { practiceDone[0] = true; checkPracticeComplete(); }
+    stopContinuousTone();
+    sfxGameMatch();
+    renderVolumeVis(document.getElementById('practiceArea'));
+  }
+}
+
+function resetVolVis() {
+  volSlider = 50;
+  volDone = false;
+  volReachedRefs = [false, false, false, false];
+  stopContinuousTone();
+  renderVolumeVis(document.getElementById('practiceArea'));
+}
+
+/* ─── Game 2: 音调滑梯 (renderPitchSlide) ─── */
+let pitchSlider = 0;
+let pitchDone = false;
+let pitchAnimId = null;
+let pitchPhase = 0;
+let pitchMinReached = false;
+let pitchMaxReached = false;
+
+function pitchSliderToFreq(v) {
+  return 20 * Math.pow(1000, v / 100);
+}
+
+function pitchThumbColor(v) {
+  const hue = 240 - (v / 100) * 240;
+  return 'hsl(' + hue + ', 80%, ' + (35 + (v / 100) * 20) + '%)';
+}
+
+function renderPitchSlide(area) {
+  if (pitchDone) {
+    area.innerHTML =
+`<div class="pitch-game">
+  <div class="pitch-complete">✅ 已完成！完整感受了音调从低到高的变化</div>
+  <button class="action-btn" onclick="resetPitchSlide()" style="font-size:12px;padding:6px 16px;margin-top:8px;">🔄 再来一次</button>
+</div>`;
+    return;
+  }
+
+  const freq = pitchSliderToFreq(pitchSlider);
+  const freqDisplay = freq < 100 ? freq.toFixed(1) : freq.toFixed(0);
+  const thumbColor = pitchThumbColor(pitchSlider);
+
+  // Determine band
+  let band = '';
+  if (freq < 20) band = '次声波';
+  else if (freq < 200) band = '低频';
+  else if (freq < 2000) band = '中频';
+  else if (freq <= 20000) band = '高频';
+  else band = '超声波';
+
+  // Frequency label
+  let freqLabel;
+  if (freq < 20) freqLabel = '🔊 次声波';
+  else if (freq < 60) freqLabel = '🐸 极低音';
+  else if (freq < 200) freqLabel = '🐸 低音';
+  else if (freq < 500) freqLabel = '🎵 中音';
+  else if (freq < 1000) freqLabel = '🐦 高音';
+  else if (freq <= 20000) freqLabel = '🦇 超声';
+  else freqLabel = '🔊 超声波';
+
+  // Status message
+  let statusMsg;
+  if (freq < 20) statusMsg = '🔊 次声波（低于人耳可听范围 20Hz）';
+  else if (freq > 20000) statusMsg = '🔊 超声波（高于人耳可听范围 20000Hz）';
+  else if (pitchSlider === 0) statusMsg = '💡 从最低音滑到最高音，感受音调变化';
+  else if (!pitchMinReached) statusMsg = '👉 继续向左滑到最低音...';
+  else if (!pitchMaxReached) statusMsg = '👉 继续向右滑到最高音...';
+  else statusMsg = '🎉 已滑完整个范围！';
+
+  area.innerHTML =
+`<div class="pitch-game">
+  <div style="font-size:13px;color:var(--text-secondary);text-align:center;">拖动滑块改变音调，听听不同频率的声音</div>
+
+  <div class="pitch-scale-wrap">
+    <div class="pitch-scale-bg"></div>
+    <div class="pitch-scale-labels">
+      <span class="pl">20Hz<br>🐸</span>
+      <span class="pl highlight">60Hz<br>低音</span>
+      <span class="pl highlight">262Hz<br>C₄</span>
+      <span class="pl highlight">440Hz<br>🎵</span>
+      <span class="pl highlight">1000Hz<br>🐦</span>
+      <span class="pl">20000Hz<br>🦇</span>
+    </div>
+  </div>
+
+  <div class="pitch-slider-wrap">
+    <input type="range" min="0" max="100" value="${pitchSlider}"
+      oninput="adjustPitchSlider(this.value)"
+      style="--thumb-color:${thumbColor};">
+  </div>
+
+  <div class="pitch-info">
+    <div class="pi-item">
+      <div class="pi-label">频率</div>
+      <div class="pi-value">${freqDisplay}<span class="pi-unit"> Hz</span></div>
+    </div>
+    <div class="pi-item">
+      <div class="pi-label">音域</div>
+      <div class="pi-value" style="font-size:16px;color:var(--accent);">${freqLabel}</div>
+    </div>
+  </div>
+
+  <div class="pitch-bands">
+    ${['次声波', '低频', '中频', '高频', '超声波'].map(b =>
+      '<span class="pb' + (band === b ? ' active' : '') + '">' + b + '</span>'
+    ).join('')}
+  </div>
+
+  <div class="pitch-status">${statusMsg}</div>
+
+  ${pitchMinReached && pitchMaxReached
+    ? '<button class="action-btn" onclick="completePitchSlide()" style="font-size:13px;padding:8px 24px;">✅ 完成体验</button>'
+    : ''}
+</div>`;
+
+  // Update thumb color
+  requestAnimationFrame(() => {
+    const slider = document.querySelector('.pitch-slider-wrap input[type=range]');
+    if (slider) {
+      slider.style.setProperty('--thumb-color', thumbColor);
+    }
+  });
+}
+
+function adjustPitchSlider(v) {
+  pitchSlider = parseFloat(v);
+  const freq = pitchSliderToFreq(pitchSlider);
+
+  // Track min / max
+  if (pitchSlider <= 1) pitchMinReached = true;
+  if (pitchSlider >= 99) pitchMaxReached = true;
+
+  // Play continuous tone
+  const vol = 0.12;
+  if (!contOsc) {
+    startContinuousTone(freq, vol);
+  } else {
+    updateContinuousTone(freq, vol);
+  }
+
+  renderPitchSlide(document.getElementById('practiceArea'));
+}
+
+function completePitchSlide() {
+  if (!pitchDone) {
+    pitchDone = true;
+    if (!practiceDone[1]) { practiceDone[1] = true; checkPracticeComplete(); }
+    stopContinuousTone();
+    sfxGameMatch();
+    renderPitchSlide(document.getElementById('practiceArea'));
+  }
+}
+
+function resetPitchSlide() {
+  pitchSlider = 0;
+  pitchDone = false;
+  pitchMinReached = false;
+  pitchMaxReached = false;
+  stopContinuousTone();
+  renderPitchSlide(document.getElementById('practiceArea'));
+}
+
+/* ─── Game 3: 音色辨别 (renderTimbreID) ─── */
+let timbreRound = 0;
+let timbreScore = 0;
+let timbreLocked = false;
+let timbreAnswered = false;
+let timbreCorrect = false;
+let timbreSelected = -1;
+
+const TIMBRE_ID_ROUNDS = [
+  {
+    question: '猜一猜，哪种波形最像🎹钢琴声？',
+    options: ['🎹钢琴', '🎻小提琴', '🎺小号'],
+    correctIdx: 0,
+    correctWave: 'sine',
+    correctWaveName: '正弦波'
+  },
+  {
+    question: '猜一猜，哪种波形最像🎻小提琴声？',
+    options: ['🎻小提琴', '🎺小号', '🎹钢琴'],
+    correctIdx: 0,
+    correctWave: 'triangle',
+    correctWaveName: '三角波'
+  },
+  {
+    question: '猜一猜，哪种波形最像🎺小号声？',
+    options: ['🎺小号', '🎹钢琴', '🎻小提琴'],
+    correctIdx: 0,
+    correctWave: 'square',
+    correctWaveName: '方波'
+  }
+];
+
+function renderTimbreID(area) {
+  if (timbreRound >= TIMBRE_ID_ROUNDS.length) {
+    if (!practiceDone[2]) {
+      practiceDone[2] = true;
+      checkPracticeComplete();
+    }
+    area.innerHTML =
+`<div class="timbre-id-game">
+  <div class="timbre-id-complete">🎉 全部完成！得分：${timbreScore}/${TIMBRE_ID_ROUNDS.length}</div>
+  <div style="font-size:12px;color:var(--text-muted);text-align:center;margin-top:4px;">不同波形代表不同音色，这就是我们辨别不同乐器的基础</div>
+  <button class="action-btn" onclick="resetTimbreID()" style="font-size:12px;padding:6px 16px;margin-top:12px;">🔄 重新挑战</button>
+</div>`;
+    return;
+  }
+
+  const r = TIMBRE_ID_ROUNDS[timbreRound];
+
+  // Build option buttons
+  const optHtml = r.options.map((o, i) => {
+    let cls = 'timbre-id-opt';
+    if (timbreAnswered) {
+      if (i === r.correctIdx) cls += ' correct';
+      else if (i === timbreSelected) cls += ' wrong';
+    }
+    return '<button class="' + cls + '" onclick="selectTimbreID(' + i + ')"' +
+      (timbreAnswered ? ' disabled' : '') + '>' + o + '</button>';
   }).join('');
 
-  MISSIONS.forEach((_, i) => {
-    const dot = document.getElementById('pdot' + i);
-    if (state.done.includes(i)) dot.className = 'dot done';
-    else if (i === state.currentMission) dot.className = 'dot active';
-    else dot.className = 'dot';
-  });
-}
-
-function drawChallengeHUD() {
-  document.getElementById('challengeHud').className = 'challenge-hud show';
-  document.getElementById('chLevel').textContent = `🎯 第 ${state.challengeIdx+1}/${CHALLENGES.length} 关`;
-  document.getElementById('chGoal').textContent = CHALLENGES[state.challengeIdx]?.goal.slice(0, 35) + '...' || '';
-}
-
-function resetChallenges() {
-  state.challengeIdx = 0;
-  const idx = state.done.indexOf(2);
-  if (idx >= 0) state.done.splice(idx, 1);
-  saveState(); updateUI();
-}
-
-// ── Quiz ──
-function startQuiz() {
-  state.quizIdx = 0; state.quizDone = []; saveState();
-  document.getElementById('quizOverlay').className = 'quiz-overlay show';
-  document.querySelector('.canvas-wrap').className = state.currentMission === 3 && state.quizIdx < QUIZ_POOL.length ? 'canvas-wrap quiz-active' : 'canvas-wrap';
-  showQuiz();
-}
-
-function showQuiz() {
-  if (state.quizIdx >= QUIZ_POOL.length) {
-    if (!state.done.includes(3)) { state.done.push(3); saveState(); }
-    updateUI(); return;
-  }
-  const q = QUIZ_POOL[state.quizIdx];
-  document.getElementById('quizQ').textContent = `${state.quizIdx+1}. ${q.q}`;
-  const opts = document.getElementById('quizOptions');
-  opts.innerHTML = q.opts.map((o,i) => `<div class="quiz-opt" onclick="selectQuiz(${i})">${o}</div>`).join('');
-  document.getElementById('quizResult').textContent = '';
-  document.getElementById('quizNext').style.display = 'none';
-}
-
-function selectQuiz(idx) {
-  const q = QUIZ_POOL[state.quizIdx];
-  const opts = document.querySelectorAll('.quiz-opt');
-  opts.forEach((el, i) => {
-    el.style.pointerEvents = 'none';
-    if (i === q.ans) el.className = 'quiz-opt correct';
-    else if (i === idx && idx !== q.ans) el.className = 'quiz-opt wrong';
-  });
-  document.getElementById('quizResult').textContent = idx === q.ans ? `✅ 正确！${q.explain}` : `❌ 正确答案是 ${q.opts[q.ans]}。${q.explain}`;
-  document.getElementById('quizNext').style.display = 'block';
-}
-
-function nextQuiz() { state.quizIdx++; saveState(); showQuiz(); }
-
-// ══════════════════════════════════════════
-// 12. KNOWLEDGE
-// ══════════════════════════════════════════
-const KNOWLEDGE = {
-  0: {
-    title: '💡 认识声音的三要素',
-    body: '声音有三个主要特征，称为声音的三要素：\n\n' +
-         '• <em>响度</em>——声音的大小，与振幅有关\n' +
-         '• <em>音调</em>——声音的高低，与频率有关\n' +
-         '• <em>音色</em>——声音的品质，与发声体材料和结构有关'
-  },
-  1: {
-    title: '💡 响度与音调',
-    body: '<em>响度</em>由振幅决定：振幅越大，响度越大。\n\n' +
-         '<em>音调</em>由频率决定：频率越高，音调越高。\n\n' +
-         '人的听觉频率范围：<span class="kb-formula">20 Hz ~ 20000 Hz</span>\n' +
-         '• 低于20 Hz → <em>次声波</em>\n' +
-         '• 高于20000 Hz → <em>超声波</em>'
-  },
-  2: {
-    title: '💡 音色的应用',
-    body: '<em>音色</em>是发声体的独特品质，由发声体的材料、结构决定。\n\n' +
-         '"闻其声知其人"——不同人声带结构不同，音色不同。\n\n' +
-         '不同乐器（钢琴、小提琴、笛子）演奏同一音符时，<em>音调相同但音色不同</em>。\n\n' +
-         '波形图中：正弦波、三角波、方波代表不同的音色。'
-  },
-  3: {
-    title: '💡 检测你的掌握',
-    body: '通过几道选择题来检验你是否理解了声音的特性。\n\n' +
-         '关键点：<em>响度看振幅</em>、<em>音调看频率</em>、<em>音色看波形</em>。'
-  }
-};
-
-function toggleKnowledge() {
-  const box = document.getElementById('knowledgeBox');
-  const toggle = document.getElementById('kbToggle');
-  box.classList.toggle('collapsed');
-  toggle.classList.toggle('open');
-}
-
-function setKnowledge(idx) {
-  const k = KNOWLEDGE[idx];
-  if (k) {
-    document.getElementById('kbTitle').textContent = k.title;
-    document.getElementById('kbBody').innerHTML = k.body.replace(/\n/g, '<br>');
-    const box = document.getElementById('knowledgeBox');
-    if (box.classList.contains('collapsed')) {
-      box.classList.remove('collapsed');
-      document.getElementById('kbToggle').classList.add('open');
+  // Feedback
+  let fbHtml = '&nbsp;', fbColor = 'var(--text-muted)';
+  if (timbreAnswered) {
+    if (timbreCorrect) {
+      fbHtml = '✅ 正确！' + r.options[r.correctIdx] + '的音色最接近' + r.correctWaveName;
+      fbColor = 'var(--success)';
+    } else {
+      fbHtml = '❌ 不对。' + r.options[r.correctIdx] + '的音色更接近' + r.correctWaveName;
+      fbColor = 'var(--error)';
     }
   }
+
+  area.innerHTML =
+`<div class="timbre-id-game">
+  <div class="timbre-id-round">第 ${timbreRound + 1}/${TIMBRE_ID_ROUNDS.length} 题</div>
+
+  <div class="timbre-id-desc">
+    先听听下面三种波形的声音，再回答：<br>
+    <em>${r.question}</em>
+  </div>
+
+  <div class="timbre-id-wave-btns">
+    <button class="timbre-id-wave-btn" onclick="playTimbreWaveSound('sine')">▶ 播放 正弦波</button>
+    <button class="timbre-id-wave-btn" onclick="playTimbreWaveSound('triangle')">▶ 播放 三角波</button>
+    <button class="timbre-id-wave-btn" onclick="playTimbreWaveSound('square')">▶ 播放 方波</button>
+  </div>
+
+  <div class="timbre-id-question">${r.question}</div>
+
+  <div class="timbre-id-options">${optHtml}</div>
+
+  <div class="timbre-id-fb" style="color:${fbColor}">${fbHtml}</div>
+
+  ${timbreAnswered
+    ? '<button class="action-btn" onclick="nextTimbreID()" style="font-size:12px;padding:6px 16px;margin-top:4px;">' +
+      (timbreRound >= TIMBRE_ID_ROUNDS.length - 1 ? '🎉 查看结果' : '下一题 →') + '</button>'
+    : ''}
+</div>`;
+
+  // Play the correct instrument sound when answer is revealed
+  if (timbreAnswered && timbreCorrect && timbreSelected === r.correctIdx) {
+    const instrTypes = ['sine', 'triangle', 'square'];
+    playTone(440, 1.0, instrTypes[r.correctIdx], 0.2);
+  }
 }
 
-// ── Init ──
-switchMission(state.currentMission);
-animate();
+function playTimbreWaveSound(type) {
+  playTone(440, 0.6, type, 0.18);
+}
 
-function closeQuiz() { switchMission(0); }
+function selectTimbreID(idx) {
+  if (timbreLocked) return;
+  timbreLocked = true;
+  timbreAnswered = true;
+  timbreSelected = idx;
+  const r = TIMBRE_ID_ROUNDS[timbreRound];
+  timbreCorrect = idx === r.correctIdx;
+  if (timbreCorrect) timbreScore++;
+
+  if (timbreCorrect) sfxCorrect();
+  else sfxWrong();
+
+  renderTimbreID(document.getElementById('practiceArea'));
+}
+
+function nextTimbreID() {
+  timbreRound++;
+  timbreLocked = false;
+  timbreAnswered = false;
+  timbreSelected = -1;
+  renderTimbreID(document.getElementById('practiceArea'));
+}
+
+function resetTimbreID() {
+  timbreRound = 0;
+  timbreScore = 0;
+  timbreLocked = false;
+  timbreAnswered = false;
+  timbreSelected = -1;
+  renderTimbreID(document.getElementById('practiceArea'));
+}
+
+/* ═══════════════════════════════════════
+   STEP 4: QUIZ
+   ═══════════════════════════════════════ */
+let quizLocked = false;
+
+function renderQuiz(v) {
+  if (quizDone) {
+    const score = quizAnswers.filter(a => a === true).length;
+    v.innerHTML =
+`<div class="quiz-scene" style="align-items:center;">
+  <div style="text-align:center;">
+    <div class="quiz-result ${score >= 3 ? 'pass' : 'fail'}">${score >= 3 ? '🎉 通过！' : '📚 还需加油'}</div>
+    <div style="font-size:48px;font-weight:800;color:var(--text);margin:8px 0;">${score}<span style="font-size:20px;color:var(--text-muted);">/5</span></div>
+    <div class="quiz-detail">
+      ${QUIZ.map((q, i) =>
+        '<div class="quiz-detail-item"><span class="qdi-q">Q' + (i+1) + '. ' + q.q.slice(0, 24) + '</span>' +
+        '<span class="qdi-a ' + (quizAnswers[i] ? 'right' : 'wrong') + '">' + (quizAnswers[i] ? '✓' : '✗') + '</span></div>'
+      ).join('')}
+    </div>
+    <button class="action-btn" onclick="resetQuiz()">🔄 重新测验</button>
+  </div>
+</div>`;
+    return;
+  }
+
+  if (quizIdx >= QUIZ.length) {
+    quizDone = true;
+    saveState();
+    renderQuiz(v);
+    return;
+  }
+
+  const q = QUIZ[quizIdx];
+  v.innerHTML =
+`<div class="quiz-scene">
+  <div style="font-size:13px;color:var(--text-secondary);text-align:center;">📝 第 ${quizIdx + 1}/${QUIZ.length} 题</div>
+  <div class="quiz-progress">
+    ${QUIZ.map((_, i) => '<span class="qp' + (i < quizIdx ? ' correct' : i === quizIdx ? ' active' : '') + '"></span>').join('')}
+  </div>
+  <div class="quiz-question">${q.q}</div>
+  <div class="quiz-opts">
+    ${q.opts.map((o, i) =>
+      '<div class="quiz-opt" onclick="quizSelect(this, ' + i + ')">' + o + '</div>'
+    ).join('')}
+  </div>
+  <div class="quiz-explain" id="quizExplain"></div>
+</div>`;
+}
+
+function quizSelect(el, idx) {
+  if (quizLocked) return;
+  quizLocked = true;
+  const q = QUIZ[quizIdx];
+  const opts = document.querySelectorAll('.quiz-opt');
+  opts.forEach(o => o.disabled = true);
+  const correct = idx === q.ans;
+  if (correct) { el.classList.add('correct'); sfxCorrect(); }
+  else { el.classList.add('wrong'); opts[q.ans].classList.add('correct'); sfxWrong(); }
+  quizAnswers[quizIdx] = correct;
+  const exp = document.getElementById('quizExplain');
+  exp.textContent = (correct ? '✅ ' : '❌ ') + q.explain;
+  exp.classList.add('show');
+  saveState();
+  setTimeout(() => { quizNext(); }, 2000);
+}
+
+function quizNext() {
+  quizIdx++;
+  quizLocked = false;
+  if (quizIdx >= QUIZ.length) {
+    quizDone = true;
+    saveState();
+    updateNav();
+  }
+  renderQuiz(document.getElementById('stepView'));
+}
+
+function resetQuiz() {
+  quizIdx = 0;
+  quizAnswers = [];
+  quizDone = false;
+  quizLocked = false;
+  saveState();
+  renderQuiz(document.getElementById('stepView'));
+  updateNav();
+}
+
+/* ═══════════════════════════════════════
+   INIT
+   ═══════════════════════════════════════ */
+loadState();
+// If all steps done and quiz done too, start at summary
+const firstIncomplete = stepDone.indexOf(false);
+curStep = firstIncomplete >= 0 ? firstIncomplete : 0;
+renderStep();
+updateNav();
+
+// Cleanup animation frames on step change (override goStep to clean up)
+const origGoStep = goStep;
+goStep = function(n) {
+  if (watchAnimId) { cancelAnimationFrame(watchAnimId); watchAnimId = null; }
+  if (tryAnimId) { cancelAnimationFrame(tryAnimId); tryAnimId = null; }
+  if (volAnimId) { cancelAnimationFrame(volAnimId); volAnimId = null; }
+  if (pitchAnimId) { cancelAnimationFrame(pitchAnimId); pitchAnimId = null; }
+  stopContinuousTone();
+  sfxTryStop();
+  origGoStep(n);
+};
 </script>
 </body>
 </html>

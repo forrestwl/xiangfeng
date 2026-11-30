@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<script src="../auth.js"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>相风 · 物理</title>
@@ -269,10 +268,27 @@ const MODULES = [
 ];
 
 function getProgress(dir) {
+  // v2 storage keys for v2-refurbished modules (5 steps each)
+  const v2Map = {
+    '01_声现象': ['physics_sound_ch1','physics_sound_ch2','physics_sound_ch3','physics_sound_ch4'],
+    '02_物态变化': ['physics_temp_ch1','physics_melt_ch2','physics_boil_ch3','physics_subl_ch4'],
+    '03_光现象': ['physics_light_ch1','physics_reflect_ch2','physics_refract_ch3','physics_lens_ch4','physics_imaging_ch5','physics_dispersion_ch6']
+  };
+  // Try v2 keys first
+  const v2keys = v2Map[dir];
+  if (v2keys) {
+    let done = 0;
+    v2keys.forEach(function(k) {
+      try {
+        var d = JSON.parse(localStorage.getItem(k));
+        if (d && d.stepDone) done += d.stepDone.filter(Boolean).length;
+        else if (d && d.done) done += Math.min(d.done.length, 5);
+      } catch(e) {}
+    });
+    return { done: done, total: v2keys.length * 5 };
+  }
+  // Old v1 prefix map (fallback for not-yet-refurbished modules)
   const prefixMap = {
-    '01_声现象': { key: 'physics_sound', count: 4 },
-    '02_物态变化': { key: 'physics_wen_tai_bian_hua', count: 4 },
-    '03_光现象': { key: 'physics_optics', count: 6 },
     '04_质量与密度': { key: 'physics_zhi_liang_yu_mi_du', count: 4 },
     '05_运动和力': { key: 'physics_yun_dong_he_li', count: 4 },
     '06_压强': { key: 'physics_ya_qiang', count: 4 },
@@ -290,7 +306,8 @@ function getProgress(dir) {
   for (let i = 1; i <= info.count; i++) {
     try {
       const d = JSON.parse(localStorage.getItem(info.key + '_ch' + i));
-      if (d && d.done) done += Math.min(d.done.length, 4);
+      if (d && d.stepDone) done += d.stepDone.filter(Boolean).length;
+      else if (d && d.done) done += Math.min(d.done.length, 4);
     } catch(e) {}
   }
   return { done, total: info.count * 4 };

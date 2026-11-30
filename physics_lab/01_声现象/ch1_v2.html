@@ -290,7 +290,7 @@ body::before {
 .jar-indicator.on { background: rgba(52,199,89,0.12); color: var(--success); border: 1px solid rgba(52,199,89,0.15); }
 .jar-indicator.off { background: rgba(255,59,48,0.1); color: var(--error); border: 1px solid rgba(255,59,48,0.15); }
 
-/* ═══ STEP 2: THINK (Question Cards) ═══ */
+/* ═══ STEP 2: THINK (3 interactive sections) ═══ */
 .think-scene {
   width: 100%; max-width: 440px; display: flex; flex-direction: column; gap: 16px;
 }
@@ -298,37 +298,111 @@ body::before {
   display: flex; gap: 6px; justify-content: center;
 }
 .think-progress .tp {
-  width: 40px; height: 3px; border-radius: 2px; background: rgba(255,255,255,0.08); transition: all .3s;
+  width: 24px; height: 3px; border-radius: 2px; background: rgba(255,255,255,0.08); transition: all .3s;
 }
-.think-progress .tp.active { background: var(--accent); }
-.think-progress .tp.done { background: var(--success); }
-.think-progress .tp.wrong { background: var(--error); }
-.think-q { font-size: 16px; font-weight: 600; color: var(--text); text-align: center; margin-bottom: 4px; }
-.think-opts { display: flex; flex-direction: column; gap: 8px; }
-.think-opt {
-  padding: 12px 16px; border-radius: var(--radius-sm); cursor: pointer;
+.think-progress .tp.done { background: var(--accent); box-shadow: 0 0 6px var(--accent-glow); }
+
+/* Section 1: Moon Scene */
+.moon-scene {
+  display: flex; flex-direction: column; align-items: center; gap: 10px;
+}
+.moon-scene svg { max-width: 100%; }
+.moon-options {
+  display: flex; gap: 12px; width: 100%; max-width: 260px;
+}
+.moon-opt {
+  flex: 1; padding: 14px 0; border-radius: var(--radius-sm); cursor: pointer;
   background: var(--surface); border: 1px solid var(--border);
-  color: var(--text-secondary); font-size: 14px;
-  transition: all .2s; text-align: left;
+  color: var(--text); font-size: 15px; font-weight: 600;
+  transition: all .2s; text-align: center;
 }
-.think-opt:hover { border-color: var(--border-active); background: rgba(255,149,0,0.04); color: var(--text); }
-.think-opt.correct { border-color: var(--success) !important; background: rgba(52,199,89,0.08) !important; color: var(--success) !important; }
-.think-opt.wrong { border-color: var(--error) !important; background: rgba(255,59,48,0.06) !important; color: var(--error) !important; }
-.think-opt:disabled { cursor: default; }
-.think-feedback {
-  padding: 10px 14px; border-radius: var(--radius-sm);
-  font-size: 12px; line-height: 1.5; display: none;
-  animation: fadeUp .2s ease;
+.moon-opt:hover { border-color: var(--border-active); background: rgba(255,149,0,0.04); }
+.moon-opt:disabled { cursor: default; opacity: 0.4; }
+.moon-opt.revealed { border-color: var(--accent); background: rgba(255,149,0,0.08); color: var(--accent); }
+.moon-reveal {
+  padding: 12px 16px; border-radius: var(--radius-sm);
+  background: rgba(79,172,254,0.06); border: 1px solid rgba(79,172,254,0.1);
+  color: var(--text-secondary); font-size: 13px; line-height: 1.6;
+  display: none; animation: fadeUp .3s ease;
 }
-.think-feedback.show { display: block; }
-.think-feedback.correct { background: rgba(52,199,89,0.06); border: 1px solid rgba(52,199,89,0.12); color: var(--success); }
-.think-feedback.wrong { background: rgba(255,59,48,0.06); border: 1px solid rgba(255,59,48,0.12); color: var(--error); }
-.think-next {
+.moon-reveal.show { display: block; }
+
+/* Section 2: Flip Cards */
+.card-row {
+  display: flex; gap: 8px; width: 100%; justify-content: center;
+}
+.flip-card {
+  perspective: 600px; width: 118px; height: 155px; cursor: pointer; flex-shrink: 0;
+}
+.flip-card-inner {
+  position: relative; width: 100%; height: 100%;
+  transition: transform 0.6s ease; transform-style: preserve-3d;
+}
+.flip-card.flipped .flip-card-inner { transform: rotateY(180deg); }
+.flip-card-front, .flip-card-back {
+  position: absolute; width: 100%; height: 100%;
+  backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  border-radius: var(--radius-sm); display: flex; flex-direction: column;
+  align-items: center; justify-content: center; padding: 10px;
+  box-sizing: border-box; text-align: center; line-height: 1.4;
+}
+.flip-card-front {
+  background: var(--surface); border: 1px solid var(--border);
+  color: var(--text);
+}
+.flip-card-front .card-icon { font-size: 28px; margin-bottom: 6px; }
+.flip-card-front .card-label { font-size: 11px; font-weight: 500; }
+.flip-card-back {
+  background: rgba(79,172,254,0.08); border: 1px solid rgba(79,172,254,0.15);
+  color: var(--text-secondary); font-size: 11px; transform: rotateY(180deg);
+}
+.flip-card-back .back-text { font-size: 11px; line-height: 1.6; padding: 4px 0; }
+
+/* Section 3: Data Table */
+.data-section {
+  display: flex; flex-direction: column; align-items: center; gap: 10px;
+}
+.data-table {
+  width: 100%; max-width: 260px; border-collapse: collapse;
+  font-size: 14px;
+}
+.data-table th, .data-table td {
+  padding: 8px 12px; text-align: center;
+  border-bottom: 1px solid var(--border); color: var(--text-secondary);
+}
+.data-table th { color: var(--text-muted); font-weight: 500; font-size: 11px; text-transform: uppercase; letter-spacing: 1px; }
+.data-table td:last-child { color: var(--accent); font-weight: 600; }
+.data-question { font-size: 14px; color: var(--text); text-align: center; font-weight: 500; }
+.data-options {
+  display: flex; gap: 8px; flex-wrap: wrap; justify-content: center;
+}
+.data-opt {
+  padding: 10px 16px; border-radius: var(--radius-sm); cursor: pointer;
+  background: var(--surface); border: 1px solid var(--border);
+  color: var(--text-secondary); font-size: 13px; transition: all .2s;
+}
+.data-opt:hover { border-color: var(--border-active); background: rgba(255,149,0,0.04); color: var(--text); }
+.data-opt:disabled { cursor: default; opacity: 0.4; }
+.data-opt.revealed { border-color: var(--accent); background: rgba(255,149,0,0.08); color: var(--accent); }
+.data-reveal {
+  padding: 12px 16px; border-radius: var(--radius-sm);
+  background: rgba(79,172,254,0.06); border: 1px solid rgba(79,172,254,0.1);
+  color: var(--text-secondary); font-size: 13px; line-height: 1.6;
+  display: none; animation: fadeUp .3s ease;
+}
+.data-reveal.show { display: block; }
+
+/* Completion */
+.think-done {
+  text-align: center; font-size: 16px; font-weight: 700; color: var(--success);
+  animation: celebrate 0.5s ease;
+}
+.think-reset-btn {
   align-self: center; padding: 8px 24px; border: none; border-radius: var(--radius-sm);
-  background: var(--accent); color: #fff; font-size: 13px; font-weight: 600;
-  cursor: pointer; display: none; font-family: var(--font);
+  background: rgba(255,255,255,0.08); color: var(--text-secondary); font-size: 13px; font-weight: 500;
+  cursor: pointer; font-family: var(--font); transition: all .2s;
 }
-.think-next.show { display: block; }
+.think-reset-btn:hover { background: var(--surface-hover); color: var(--text); }
 
 /* ═══ STEP 3: PRACTICE (Mini-games) ═══ */
 .practice-scene {
@@ -612,6 +686,9 @@ function sfxWrong() {
   playTone(220, 0.3, 'sawtooth', 0.12);
   setTimeout(() => playTone(185, 0.4, 'sawtooth', 0.1), 150);
 }
+function sfxClick() {
+  playTone(800, 0.05, 'sine', 0.06);
+}
 
 // Step 3: 介质赛跑 — 不同音高代表不同介质
 function sfxRaceClick(mediaIdx) {
@@ -674,8 +751,8 @@ const KNOWLEDGE = [
     tip: '拖动滑块减少空气含量，观察声音逐渐消失的过程。' },
   { label: '💡 思考', title: '知识巩固',
     body: '声音的产生需要<em>振动</em>；声音的传播需要<em>介质</em>。<br>固体传声 > 液体传声 > 气体传声（速度对比）。',
-    formula: '', data: '',
-    tip: '每题都有解析，仔细看解释能帮你理解得更扎实。' },
+    formula: '', data: '<table><tr><td>空气</td><td>340 m/s</td></tr><tr><td>水</td><td>1500 m/s</td></tr><tr><td>钢铁</td><td>5200 m/s</td></tr></table>',
+    tip: '点击探索三个互动板块，加深对声音传播的理解。' },
   { label: '🎯 练习', title: '声速与回声',
     body: '声音在介质中的传播速度：<em>v = s / t</em><br>回声：声音遇到障碍物<em>反射</em>回来。听到回声的条件：往返时间 ≥ <em>0.1秒</em>，即距离 ≥ 17m。',
     formula: 'v = s / t &nbsp;&nbsp;|&nbsp;&nbsp; s = v × t ÷ 2（回声）',
@@ -724,8 +801,8 @@ const QUIZ = [
    ═══════════════════════════════════════ */
 let curStep = 0;
 let stepDone = [false, false, false, false, false];
-let thinkIdx = 0;
-let thinkLocked = false;
+let thinkSections = [false, false, false];
+let thinkStep = 0;
 let practiceTab = 0;
 let practiceDone = [false, false, false];
 let raceDone = [false, false, false];
@@ -996,74 +1073,163 @@ bellStyle.textContent = `
 document.head.appendChild(bellStyle);
 
 /* ═══════════════════════════════════════
-   STEP 2: THINK (3 questions)
+   STEP 2: THINK (3 interactive sections)
    ═══════════════════════════════════════ */
-const THINK_QS = [
-  { q: '声音是由什么产生的？', opts: ['物体的运动', '物体的振动', '物体的热传递', '物体的分子扩散'], ans: 1, explain: '声音是由物体振动产生的。振动停止，发声也停止。' },
-  { q: '月球上宇航员为什么不能直接对话？', opts: ['月球太冷了', '没有空气传声', '引力太小声音传不远', '月球上没有声源'], ans: 1, explain: '声音传播需要介质，月球上没有空气（真空），所以无法直接对话，只能靠无线电。' },
-  { q: '下列哪个现象说明了固体传声？', opts: ['水中听声', '隔壁敲墙能听到', '真空罩实验', '回声测距'], ans: 1, explain: '隔墙有耳——墙壁（固体）能传播声音，说明固体可以传声。' }
-];
-
 function renderThink(v) {
-  if (thinkIdx >= THINK_QS.length && stepDone[2]) {
-    // All done — show score + restart option
-    const score = THINK_QS.filter((_, i) => /* answered correctly - just show summary */ false).length;
-    v.innerHTML =
-`<div class="think-scene">
-  <div class="game-complete" style="font-size:16px;">✅ 概念巩固已答完</div>
-  <div style="margin-top:8px;font-size:13px;color:var(--text-muted);">共 ${THINK_QS.length} 题</div>
-  <button class="action-btn" onclick="resetThink()" style="margin-top:12px;">🔄 重新回答</button>
-</div>`;
+  const allDone = thinkSections.every(Boolean);
+  if (allDone || stepDone[2]) {
+    if (!stepDone[2]) {
+      stepDone[2] = true;
+      saveState();
+      updateNav();
+    }
+    v.innerHTML = `<div class="think-scene" style="align-items:center;text-align:center;">
+      <div class="think-done">\u2705 \u601d\u8003\u5b8c\u6210</div>
+      <div style="margin-top:8px;font-size:13px;color:var(--text-muted);">\u4e09\u4e2a\u601d\u8003\u7ec3\u4e60\u90fd\u5df2\u63a2\u7d22\u5b8c\u6bd5</div>
+      <button class="action-btn" onclick="resetThink()" style="margin-top:16px;font-size:12px;padding:8px 16px;background:rgba(255,255,255,0.06);color:var(--text-secondary);border:none;">\ud83d\udd04 \u91cd\u65b0\u601d\u8003</button>
+    </div>`;
     return;
   }
-  const q = THINK_QS[thinkIdx];
-  if (!q) { stepDone[2] = true; saveState(); updateNav(); renderThink(v); return; }
-  v.innerHTML =
-`<div class="think-scene">
-  <div class="think-progress">
-    ${THINK_QS.map((_, i) => '<span class="tp' + (i < thinkIdx ? ' done' : i === thinkIdx ? ' active' : '') + '"></span>').join('')}
-  </div>
-  <div class="think-q">${thinkIdx + 1}/${THINK_QS.length}. ${q.q}</div>
-  <div class="think-opts">
-    ${q.opts.map((o, i) =>
-      '<div class="think-opt" data-idx="' + i + '" onclick="thinkSelect(this, ' + i + ')">' + o + '</div>'
-    ).join('')}
-  </div>
-  <div class="think-feedback" id="thinkFb"></div>
-  <button class="think-next" id="thinkNext" onclick="thinkNext()">下一题 →</button>
-</div>`;
+  const idx = thinkStep;
+  const headers = ['\ud83c\udfc3 \u7ffb\u5361\u601d\u8fa8', '\ud83d\udd0d \u9884\u6d4b\u9a8c\u8bc1', '\ud83d\udcca \u6570\u636e\u5f52\u7eb3'];
+  const instructions = [
+    '\u70b9\u51fb\u4e09\u5f20\u5361\u7247\uff0c\u770b\u770b\u58f0\u97f3\u80fd\u901a\u8fc7\u54ea\u4e9b\u4ecb\u8d28\u4f20\u64ad',
+    '\u4e0a\u9762\u7684\u5361\u7247\u8bf4\u660e\u56fa\u3001\u6db2\u3001\u6c14\u90fd\u80fd\u4f20\u58f0\u2014\u2014\u5982\u679c\u6ca1\u6709\u4ecb\u8d28\u5462\uff1f',
+    '\u6bd4\u8f83\u4e09\u79cd\u4ecb\u8d28\u7684\u58f0\u901f\uff0c\u5f52\u7eb3\u89c4\u5f8b'
+  ];
+  v.innerHTML = `<div class="think-scene" style="gap:8px;">
+    <div class="think-progress" style="margin-bottom:4px;">
+      ${[0,1,2].map(function(i){return '<span class="tp'+(thinkSections[i]?' done':i===idx?' active':'')+'" style="cursor:pointer;" onclick="goThink('+i+')"></span>';}).join('')}
+    </div>
+    <div style="font-size:12px;color:var(--text-muted);text-align:center;">${idx+1}/${headers.length}</div>
+    <h3 style="font-size:15px;font-weight:600;color:var(--text);text-align:center;margin:0;">${headers[idx]}</h3>
+    <div style="font-size:12px;color:var(--text-secondary);text-align:center;margin-bottom:6px;">${instructions[idx]}</div>
+    ${idx === 0 ? renderFlipSection(thinkSections[0]) : ''}
+    ${idx === 1 ? renderMoonSection(thinkSections[1]) : ''}
+    ${idx === 2 ? renderDataSection(thinkSections[2]) : ''}
+    <div style="display:flex;gap:8px;margin-top:8px;">
+      ${idx > 0 ? '<button class="action-btn" onclick="prevThink()" style="font-size:12px;padding:8px 16px;background:rgba(255,255,255,0.06);color:var(--text-secondary);border:none;">\u2190 \u4e0a\u4e00\u9898</button>' : ''}
+      ${thinkSections[idx] && idx < 2 ? '<button class="action-btn" onclick="nextThink()" style="font-size:12px;padding:8px 16px;">\u4e0b\u4e00\u9898 \u2192</button>' : ''}
+      ${thinkSections[idx] && idx === 2 ? '<button class="action-btn" onclick="completeThink()" style="font-size:12px;padding:8px 16px;">\u5b8c\u6210 \u2714</button>' : ''}
+    </div>
+  </div>`;
 }
-
+function renderMoonSection(done) {
+  return '<div style="display:flex;flex-direction:column;align-items:center;gap:8px;width:100%;max-width:340px;">' +
+    '<svg viewBox="0 0 320 130" style="width:100%;max-width:300px;height:auto;">' +
+      '<circle cx="30" cy="15" r="1.5" fill="rgba(255,255,255,0.5)"/>' +
+      '<circle cx="80" cy="8" r="1" fill="rgba(255,255,255,0.4)"/>' +
+      '<circle cx="150" cy="20" r="1.5" fill="rgba(255,255,255,0.5)"/>' +
+      '<circle cx="240" cy="12" r="1" fill="rgba(255,255,255,0.3)"/>' +
+      '<circle cx="280" cy="25" r="1.5" fill="rgba(255,255,255,0.5)"/>' +
+      '<g transform="translate(80, 75)">' +
+        '<circle cx="0" cy="-18" r="12" fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.2)" stroke-width="1.5"/>' +
+        '<rect x="-10" y="-6" width="20" height="24" rx="5" fill="rgba(255,255,255,0.1)"/>' +
+        '<rect x="-14" y="-10" width="28" height="5" rx="2" fill="rgba(255,255,255,0.06)"/>' +
+      '</g>' +
+      '<g transform="translate(230, 75)">' +
+        '<circle cx="0" cy="-18" r="12" fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.2)" stroke-width="1.5"/>' +
+        '<rect x="-10" y="-6" width="20" height="24" rx="5" fill="rgba(255,255,255,0.1)"/>' +
+        '<rect x="-14" y="-10" width="28" height="5" rx="2" fill="rgba(255,255,255,0.06)"/>' +
+      '</g>' +
+      '<ellipse cx="160" cy="110" rx="160" ry="20" fill="rgba(255,255,255,0.02)" stroke="rgba(255,255,255,0.05)"/>' +
+      '<text x="160" y="48" text-anchor="middle" font-size="11" fill="rgba(255,255,255,0.45)">\u6708\u7403\u4e0a\u5b87\u822a\u5458\u80fd\u5426\u76f4\u63a5\u5bf9\u8bdd\uff1f</text>' +
+    '</svg>' +
+    (!done ? '<div style="display:flex;gap:10px;"><div class="moon-opt" onclick="moonChoose()">\u80fd 🔊</div><div class="moon-opt" onclick="moonChoose()">\u4e0d\u80fd 🔇</div></div>' : '') +
+    '<div style="width:100%;' + (done ? '' : 'display:none;') + '">' +
+      '<div style="padding:10px 14px;border-radius:var(--radius-sm) var(--radius-sm) 0 0;background:rgba(52,199,89,0.08);border:1px solid rgba(52,199,89,0.15);color:var(--success);font-size:14px;font-weight:600;">\u2705 \u7ed3\u8bba\uff1a\u4e0d\u80fd\u76f4\u63a5\u5bf9\u8bdd</div>' +
+      '<div style="padding:10px 14px;border-radius:0 0 var(--radius-sm) var(--radius-sm);background:rgba(79,172,254,0.06);border:1px solid rgba(79,172,254,0.1);border-top:none;color:var(--text-secondary);font-size:13px;line-height:1.6;">' +
+        '\u6708\u7403\u8868\u9762\u662f<em>\u771f\u7a7a</em>\uff0c\u6ca1\u6709\u7a7a\u6c14\u4f5c\u4e3a\u4ecb\u8d28\u4f20\u64ad\u58f0\u97f3\u3002<em>\u771f\u7a7a\u4e0d\u80fd\u4f20\u58f0</em>\u3002<br><br>' +
+        '\u4e09\u5f20\u5361\u7247\u5c55\u793a\u4e86\u56fa\u3001\u6db2\u3001\u6c14\u90fd\u80fd\u4f20\u58f0\uff0c\u4f46\u5982\u679c\u6ca1\u6709\u4ecb\u8d28\uff08\u771f\u7a7a\uff09\uff0c\u58f0\u97f3\u5c31\u65e0\u6cd5\u4f20\u64ad\u3002<br><br>' +
+        '\u5b87\u822a\u5458\u9700\u8981\u901a\u8fc7<em>\u65e0\u7ebf\u7535\u8bbe\u5907</em>\u4ea4\u6d41\uff0c' +
+        '\u56e0\u4e3a<em>\u7535\u78c1\u6ce2</em>\u53ef\u4ee5\u5728\u771f\u7a7a\u4e2d\u4f20\u64ad\u3002' +
+      '</div>' +
+    '</div>';
+}
+function renderFlipSection(done) {
+  var cards = [
+    {icon:'🤫', label:'\u9694\u5899\u6709\u8033', back:'\u5899\u58c1\u662f\u56fa\u4f53\uff0c\u56fa\u4f53\u53ef\u4ee5\u4f20\u58f0<br>\u56fa\u4f53\u4e2d\u58f0\u901f\u7ea6 5200 m/s', bg:'rgba(255,149,0,0.08)'},
+    {icon:'🌊', label:'\u6c34\u4e2d\u542c\u58f0', back:'\u6c34\u662f\u6db2\u4f53\uff0c\u6db2\u4f53\u53ef\u4ee5\u4f20\u58f0<br>\u6c34\u4e2d\u58f0\u901f\u7ea6 1500 m/s', bg:'rgba(79,172,254,0.08)'},
+    {icon:'🗣️', label:'\u7a7a\u6c14\u4f20\u58f0', back:'\u7a7a\u6c14\u662f\u6c14\u4f53\uff0c\u6c14\u4f53\u53ef\u4ee5\u4f20\u58f0<br>\u7a7a\u6c14\u4e2d\u58f0\u901f\u7ea6 340 m/s', bg:'rgba(79,172,254,0.08)'}
+  ];
+  var allFlipped = flipDone.every(Boolean) || done;
+  return '<div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">' +
+    cards.map(function(c,i){
+      var flipped = flipDone[i] || done;
+      var rot = flipped ? 'transform:rotateY(180deg);' : '';
+      var cursor = flipped ? 'cursor:default;' : 'cursor:pointer;';
+      var click = flipped ? '' : 'flipCard(' + i + ')';
+      return '<div class="flip-card" onclick="' + click + '" style="' + cursor + 'width:110px;height:130px;perspective:600px;">' +
+        '<div class="flip-card-inner" style="position:relative;width:100%;height:100%;transition:transform .6s;transform-style:preserve-3d;' + rot + '">' +
+          '<div class="flip-card-front" style="position:absolute;inset:0;backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:var(--radius-sm);background:var(--surface);border:1px solid var(--border);">' +
+            '<div style="font-size:32px;">' + c.icon + '</div>' +
+            '<div style="font-size:12px;font-weight:600;color:var(--text);margin-top:4px;text-align:center;">' + c.label + '</div>' +
+            '<div style="font-size:10px;color:var(--text-muted);margin-top:4px;">' + (flipped ? '\u5df2\u7ffb\u770b \u2714' : '\u70b9\u51fb\u7ffb\u770b') + '</div>' +
+          '</div>' +
+          '<div class="flip-card-back" style="position:absolute;inset:0;backface-visibility:hidden;transform:rotateY(180deg);display:flex;align-items:center;justify-content:center;padding:10px;border-radius:var(--radius-sm);background:' + c.bg + ';border:1px solid rgba(255,149,0,0.15);font-size:12px;color:var(--text-secondary);line-height:1.5;text-align:center;">' + c.back + '</div>' +
+        '</div>' +
+      '</div>';
+    }).join('') +
+    (!allFlipped ? '<div style="width:100%;text-align:center;font-size:12px;color:var(--text-muted);margin-top:4px;">\u5df2\u7ffb ' + flipDone.filter(Boolean).length + '/3 \u5f20</div>' : '<div style="width:100%;text-align:center;font-size:12px;color:var(--success);margin-top:4px;">\u2705 \u5df2\u5168\u90e8\u7ffb\u770b</div>') +
+    '</div>';
+}
+function renderDataSection(done) {
+  return '<div style="width:100%;max-width:340px;display:flex;flex-direction:column;align-items:center;gap:8px;">' +
+    '<table style="width:100%;border-collapse:collapse;font-size:13px;">' +
+      '<tr style="border-bottom:1px solid rgba(255,255,255,0.1);"><th style="padding:6px 10px;text-align:left;color:var(--text-secondary);">\u4ecb\u8d28</th><th style="padding:6px 10px;text-align:right;color:var(--text-secondary);">\u58f0\u901f (m/s)</th></tr>' +
+      '<tr style="border-bottom:1px solid rgba(255,255,255,0.04);"><td style="padding:6px 10px;color:var(--text);">\u7a7a\u6c14</td><td style="padding:6px 10px;text-align:right;color:var(--accent);font-weight:600;">340</td></tr>' +
+      '<tr style="border-bottom:1px solid rgba(255,255,255,0.04);"><td style="padding:6px 10px;color:var(--text);">\u6c34</td><td style="padding:6px 10px;text-align:right;color:var(--accent);font-weight:600;">1500</td></tr>' +
+      '<tr><td style="padding:6px 10px;color:var(--text);">\u94a2\u94c1</td><td style="padding:6px 10px;text-align:right;color:var(--accent);font-weight:600;">5200</td></tr>' +
+    '</table>' +
+    '<div style="font-size:13px;color:var(--text);padding:2px 0;">\u4ece\u6570\u636e\u4e2d\u4f60\u80fd\u5f52\u7eb3\u4ec0\u4e48\u89c4\u5f8b\uff1f</div>' +
+    (!done ? '<div style="display:flex;flex-direction:column;gap:6px;width:100%;">' +
+      '<div class="data-opt" onclick="dataChoose()" style="padding:10px;border-radius:var(--radius-sm);border:1px solid var(--border);cursor:pointer;text-align:center;font-size:13px;color:var(--text-secondary);">\u56fa\u4f53 &gt; \u6db2\u4f53 &gt; \u6c14\u4f53</div>' +
+      '<div class="data-opt" onclick="dataChoose()" style="padding:10px;border-radius:var(--radius-sm);border:1px solid var(--border);cursor:pointer;text-align:center;font-size:13px;color:var(--text-secondary);">\u6c14\u4f53 &gt; \u6db2\u4f53 &gt; \u56fa\u4f53</div>' +
+      '<div class="data-opt" onclick="dataChoose()" style="padding:10px;border-radius:var(--radius-sm);border:1px solid var(--border);cursor:pointer;text-align:center;font-size:13px;color:var(--text-secondary);">\u4e09\u8005\u5dee\u4e0d\u591a</div></div>' : '') +
+    '<div style="width:100%;padding:10px 14px;border-radius:var(--radius-sm);background:rgba(79,172,254,0.06);border:1px solid rgba(79,172,254,0.1);color:var(--text-secondary);font-size:13px;line-height:1.6;' + (done ? '' : 'display:none;') + '">' +
+      '\u4ecb\u8d28\u5bc6\u5ea6\u8d8a\u5927\uff0c\u5206\u5b50\u95f4\u8ddd\u8d8a\u5c0f\uff0c\u58f0\u6ce2\u4f20\u9012\u8d8a\u5feb\u3002<br>' +
+      '\u6240\u4ee5 <strong>\u94a2\u94c1 &gt; \u6c34 &gt; \u7a7a\u6c14</strong>\u3002<br>' +
+      '\u5f71\u54cd\u58f0\u901f\u7684\u56e0\u7d20\u8fd8\u6709<em>\u6e29\u5ea6</em>\uff1a\u6e29\u5ea6\u8d8a\u9ad8\u58f0\u901f\u8d8a\u5feb\u3002' +
+    '</div></div>';
+}
 function resetThink() {
-  thinkIdx = 0;
-  thinkLocked = false;
+  thinkSections = [false, false, false];
+  thinkStep = 0;
+  stepDone[2] = false;
+  flipDone = [false, false, false];
   renderThink(document.getElementById('stepView'));
 }
-
-function thinkSelect(el, idx) {
-  if (thinkLocked) return;
-  thinkLocked = true;
-  const q = THINK_QS[thinkIdx];
-  const opts = document.querySelectorAll('.think-opt');
-  opts.forEach(o => o.disabled = true);
-  const correct = idx === q.ans;
-  if (correct) { el.classList.add('correct'); sfxCorrect(); }
-  else { el.classList.add('wrong'); opts[q.ans].classList.add('correct'); sfxWrong(); }
-  const fb = document.getElementById('thinkFb');
-  fb.textContent = (correct ? '✅ 正确！' : '❌ 不对哦。') + ' ' + q.explain;
-  fb.className = 'think-feedback show ' + (correct ? 'correct' : 'wrong');
-  document.getElementById('thinkNext').classList.add('show');
+function goThink(idx) {
+  thinkStep = idx; renderThink(document.getElementById('stepView'));
 }
-
-function thinkNext() {
-  thinkIdx++;
-  thinkLocked = false;
-  if (thinkIdx >= THINK_QS.length) {
-    stepDone[2] = true;
-    saveState();
-    updateNav();
+function nextThink() {
+  thinkStep = Math.min(thinkStep + 1, 2);
+  renderThink(document.getElementById('stepView'));
+}
+function prevThink() {
+  thinkStep = Math.max(thinkStep - 1, 0);
+  renderThink(document.getElementById('stepView'));
+}
+function completeThink() {
+  stepDone[2] = true; saveState(); updateNav();
+  renderThink(document.getElementById('stepView'));
+}
+function moonChoose() {
+  if (thinkSections[1]) return;
+  thinkSections[1] = true; renderThink(document.getElementById('stepView'));
+}
+let flipDone = [false, false, false];
+function flipCard(n) {
+  if (thinkSections[0]) return;
+  flipDone[n] = true;
+  if (flipDone.every(Boolean)) {
+    thinkSections[0] = true;
   }
   renderThink(document.getElementById('stepView'));
+}
+function dataChoose() {
+  if (thinkSections[2]) return;
+  thinkSections[2] = true; renderThink(document.getElementById('stepView'));
 }
 
 /* ═══════════════════════════════════════
@@ -1377,7 +1543,16 @@ function quizSelect(el, idx) {
   exp.textContent = (correct ? '✅ ' : '❌ ') + q.explain;
   exp.classList.add('show');
   saveState();
-  setTimeout(() => { quizNext(); }, 2000);
+  // Show next button instead of auto-advance
+  const quizView = document.getElementById('stepView');
+  if (quizView) {
+    var isLast = quizIdx >= QUIZ.length - 1;
+    var btnText = isLast ? '完成测验 ✔' : '下一题 →';
+    var nextBtn = document.createElement('div');
+    nextBtn.style.cssText = 'text-align:center;margin-top:12px;';
+    nextBtn.innerHTML = '<button class="action-btn" onclick="quizNext()" style="font-size:13px;padding:8px 24px;">' + btnText + '</button>';
+    quizView.appendChild(nextBtn);
+  }
 }
 
 function quizNext() {

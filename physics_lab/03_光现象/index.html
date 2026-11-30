@@ -60,9 +60,10 @@ var CHAPTERS = [
   { num: "5", title: "凸透镜成像规律", desc: "照相机、投影仪、放大镜", file: "ch5_lens_imaging.html" },
   { num: "6", title: "光的色散", desc: "三棱镜、彩虹、三原色", file: "ch6_light_dispersion.html" }
 ];
+var STORAGE_KEYS = ['physics_light_ch1','physics_reflect_ch2','physics_refract_ch3','physics_lens_ch4','physics_imaging_ch5','physics_dispersion_ch6'];
 function p() { var g=document.getElementById('chapterGrid'); var c=0; g.innerHTML=CHAPTERS.map(function(ch,i) {
-  var k='physics_optics_'+(i===1?'ch2':'ch'+(i+1)); var a=false,m=0;
-  try { var d=JSON.parse(localStorage.getItem(k)); if(d&&d.done){m=d.done.length;a=d.done.length>=4;} } catch(e){}
+  var k=STORAGE_KEYS[i]; var a=false,m=0;
+  try { var d=JSON.parse(localStorage.getItem(k)); if(d&&d.stepDone){m=d.stepDone.filter(Boolean).length;a=m>=5;} } catch(e){}
   if(a)c++; var sc=a?'done':(m>0?'partial':'new');
   var st=a?'✅ 已完成':(m>0?'🔄 进行中':'🆕 可学习');
   return '<a class="card" href="'+ch.file+'"><div class="num">'+ch.num+'</div><h3>'+ch.title+'</h3><p>'+ch.desc+'</p><span class="status '+sc+'">'+st+'</span></a>';

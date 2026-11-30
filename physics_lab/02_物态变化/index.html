@@ -75,12 +75,13 @@ var CHAPTERS = [
     { num: "3", title: "汽化和液化", desc: "蒸发与沸腾", file: "ch3_汽化和液化.html" },
     { num: "4", title: "升华和凝华", desc: "六种物态变化", file: "ch4_升华和凝华.html" }
 ];
+var STORAGE_KEYS = ['physics_temp_ch1', 'physics_melt_ch2', 'physics_boil_ch3', 'physics_subl_ch4'];
 function p() {
   var g = document.getElementById('chapterGrid'); var c = 0;
   g.innerHTML = CHAPTERS.map(function(ch, i) {
-    var k = 'physics_wen_tai_bian_hua_ch' + (i+1);
+    var k = STORAGE_KEYS[i];
     var a = false, m = 0;
-    try { var d = JSON.parse(localStorage.getItem(k)); if (d && d.done) { m = d.done.length; a = d.done.length >= 4; } } catch(e) {}
+    try { var d = JSON.parse(localStorage.getItem(k)); if (d && d.stepDone) { m = d.stepDone.filter(Boolean).length; a = m >= 5; } } catch(e) {}
     if (a) c++;
     var sc = a ? 'done' : (m > 0 ? 'partial' : 'new');
     var st = a ? '✅ 已完成' : (m > 0 ? '🔄 进行中' : '🆕 可学习');

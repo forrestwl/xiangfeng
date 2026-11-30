@@ -2,828 +2,1835 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>物理实验室 · 密度应用</title>
 <style>
-/* NB_LAB */
+/* ═══════════════════════════════════════
+   THEME & BASE
+   ═══════════════════════════════════════ */
+:root {
+  --bg: linear-gradient(135deg, #0c0e1a, #1a1e3a 30%, #0d1b2a 60%, #0a0e1a 100%);
+  --surface: rgba(255,255,255,0.04);
+  --surface-hover: rgba(255,255,255,0.07);
+  --border: rgba(255,255,255,0.06);
+  --border-active: rgba(0,122,255,0.35);
+  --text: #fff;
+  --text-secondary: rgba(255,255,255,0.45);
+  --text-muted: rgba(255,255,255,0.25);
+  --accent: #007AFF;
+  --accent-2: #00f2fe;
+  --accent-glow: rgba(0,122,255,0.25);
+  --success: #34C759;
+  --error: #FF3B30;
+  --warn: #FF9500;
+  --radius: 14px;
+  --radius-sm: 8px;
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Helvetica Neue", sans-serif;
+}
 
-  body {
-    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Helvetica Neue", sans-serif;
-    min-height: 100dvh;
-    background: linear-gradient(135deg, #0c0e1a 0%, #1a1e3a 30%, #0d1b2a 60%, #0a0e1a 100%) !important;
-    display: flex; justify-content: center; align-items: center; margin: 0; position: relative;
-    color: rgba(255,255,255,0.8) !important;
-  }
-  body::before {
-    content: ''; position: fixed; top: -50%; left: -50%; width: 200%; height: 200%;
-    background: radial-gradient(ellipse at 20% 50%, rgba(0,122,255,0.08) 0%, transparent 50%),
-                radial-gradient(ellipse at 80% 20%, rgba(0,122,255,0.05) 0%, transparent 50%);
-    pointer-events: none; z-index: 0;
-  }
+* { margin: 0; padding: 0; box-sizing: border-box; }
 
-  /* COMPACT_V5 - balanced layout */
-  .app { height: 100dvh !important; max-height: 100dvh !important; }
-  .top-bar { padding: 6px 12px !important; min-height: 34px !important; }
-  .top-bar h1 { font-size: 12px !important; }
-  .top-bar .back { font-size: 14px !important; }
-  .top-bar .progress-dots .dot { width: 6px !important; height: 6px !important; }
-  .main-area { padding: 6px !important; gap: 6px !important; flex: 1 !important; min-height: 0 !important; overflow: hidden !important; }
-  .canvas-wrap { flex: 1 !important; min-height: 200px !important; max-height: none !important; overflow: hidden !important; position: relative !important; }
-  .canvas-wrap canvas { width: 100% !important; height: 100% !important; display: block !important; }
-.canvas-wrap.quiz-active { flex-shrink: 1 !important; min-height: 55dvh !important; max-height: 75dvh !important; }
-  .canvas-wrap.quiz-active canvas { display: none !important; }
-  .info-panel { padding: 4px 10px !important; flex-shrink: 0 !important; min-height: 50px !important; max-height: 30dvh !important; overflow-y: auto !important; }
-  .info-panel .mission-label { font-size: 9px !important; line-height: 14px !important; }
-  .info-panel .mission-title { font-size: 12px !important; line-height: 16px !important; margin: 0 !important; }
-  .info-panel .mission-desc { font-size: 11px !important; line-height: 15px !important; }
-  .info-panel .mission-desc button { padding: 3px 10px !important; font-size: 10px !important; border-radius: 6px !important; }
-  .info-panel .data-display, .info-panel .speed-display,
-  .info-panel .noise-display, .info-panel .sonar-display,
-  .info-panel .wave-controls, .info-panel .angle-display { margin-top: 2px !important; padding-top: 2px !important; gap: 6px !important; }
-  .info-panel .data-item, .info-panel .speed-item,
-  .info-panel .noise-item, .info-panel .sonar-item { font-size: 10px !important; }
-  .info-panel .data-item .value, .info-panel .speed-item .value { font-size: 12px !important; }
-  .info-panel .wave-controls input[type=range] { width: 60px !important; }
-  .mission-tabs { padding: 2px 8px 6px !important; flex-shrink: 0 !important; }
-  .mission-tabs .tab { padding: 5px 4px !important; font-size: 11px !important; border-radius: 6px !important; }
-  .mission-tabs .tab .tab-check { font-size: 9px !important; margin-top: 1px !important; }
-  .knowledge-box { padding: 3px 8px !important; }
-  .knowledge-box .kb-title { font-size: 9px !important; }
-  .knowledge-box .kb-body { font-size: 10px !important; line-height: 1.3 !important; }
-  .challenge-hud { padding: 4px 8px !important; font-size: 10px !important; top: 8px !important; right: 8px !important; }
-  .challenge-hud .ch-restart { padding: 2px 8px !important; font-size: 10px !important; }
-  .mode-toggle { padding: 3px 8px !important; font-size: 9px !important; top: 8px !important; left: 8px !important; }
-  .noise-btn, .timbre-btn, .app-btn, .lens-btn { padding: 4px 10px !important; font-size: 10px !important; }
+body {
+  font-family: var(--font);
+  min-height: 100dvh;
+  background: var(--bg);
+  display: flex; justify-content: center; align-items: center;
+  padding: 12px; position: relative;
+}
+body::before {
+  content: ''; position: fixed; top: -50%; left: -50%; width: 200%; height: 200%;
+  background: radial-gradient(ellipse at 20% 50%, rgba(0,122,255,0.08) 0%, transparent 50%),
+              radial-gradient(ellipse at 80% 20%, rgba(0,242,254,0.04) 0%, transparent 50%);
+  pointer-events: none; z-index: 0;
+}
 
-  .top-bar { padding: 6px 12px !important; min-height: 36px !important; }
-  .top-bar h1 { font-size: 12px !important; }
-  .top-bar .back { font-size: 14px !important; line-height: 20px !important; }
-  .top-bar .progress-dots .dot { width: 6px !important; height: 6px !important; }
-  .main-area { padding: 4px !important; gap: 4px !important; flex: 1 !important; min-height: 0 !important; }
-  .canvas-wrap { flex-shrink: 0 !important; }
-.info-panel { padding: 4px 8px !important; flex: 1 !important; min-height: 30px !important; overflow-y: auto !important; }
-  .info-panel .mission-label { font-size: 9px !important; line-height: 14px !important; }
-  .info-panel .mission-title { font-size: 12px !important; line-height: 16px !important; margin: 0 !important; }
-  .info-panel .mission-desc { font-size: 11px !important; line-height: 15px !important; }
-  .info-panel .mission-desc button { padding: 3px 10px !important; font-size: 10px !important; border-radius: 6px !important; }
-  .info-panel .data-display, .info-panel .speed-display,
-  .info-panel .noise-display, .info-panel .sonar-display,
-  .info-panel .wave-controls, .info-panel .angle-display { margin-top: 3px !important; padding-top: 3px !important; gap: 6px !important; }
-  .info-panel .data-item, .info-panel .speed-item,
-  .info-panel .noise-item, .info-panel .sonar-item { font-size: 10px !important; }
-  .info-panel .data-item .value, .info-panel .speed-item .value { font-size: 12px !important; }
-  .info-panel .wave-controls input[type=range] { width: 60px !important; }
-  .mission-tabs { padding: 1px 6px 4px !important; flex-shrink: 0 !important; }
-  .mission-tabs .tab { padding: 4px 3px !important; font-size: 10px !important; border-radius: 6px !important; }
-  .mission-tabs .tab .tab-check { font-size: 9px !important; margin-top: 1px !important; }
-  .knowledge-box { padding: 3px 8px !important; }
-  .knowledge-box .kb-title { font-size: 9px !important; }
-  .knowledge-box .kb-body { font-size: 10px !important; line-height: 1.3 !important; }
-  .challenge-hud { padding: 4px 8px !important; font-size: 10px !important; top: 8px !important; right: 8px !important; }
-  .challenge-hud .ch-restart { padding: 2px 8px !important; font-size: 10px !important; }
-  .mode-toggle { padding: 3px 8px !important; font-size: 9px !important; top: 8px !important; left: 8px !important; }
-  .noise-btn, .timbre-btn, .app-btn, .lens-btn { padding: 4px 10px !important; font-size: 10px !important; }
+/* ═══ APP ═══ */
+.app {
+  width: 880px; max-width: 100vw; height: 94dvh; max-height: 760px;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 20px; backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
+  display: flex; flex-direction: column; overflow: hidden;
+  position: relative; z-index: 1;
+}
 
-  .app { background: rgba(255,255,255,0.04) !important; border: 1px solid rgba(255,255,255,0.06) !important; backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); position: relative; z-index: 1; }
-  .top-bar { background: rgba(255,255,255,0.03) !important; border-bottom: 1px solid rgba(255,255,255,0.06) !important; }
-  .top-bar h1 { color: #fff !important; }
-  .top-bar .back { color: rgba(255,255,255,0.5) !important; }
-  .top-bar .back:hover { color: #fff !important; }
-  .top-bar .progress-dots .dot { background: rgba(255,255,255,0.1) !important; }
-  .top-bar .progress-dots .dot.active { background: #007AFF !important; }
-  .top-bar .progress-dots .dot.done { background: #34C759 !important; }
-  .canvas-wrap { background: rgba(10,12,26,0.6) !important; border-color: rgba(255,255,255,0.06) !important; }
-  .canvas-wrap canvas { filter: brightness(1.05) contrast(1.05); }
-  .info-panel { background: rgba(255,255,255,0.03) !important; border-color: rgba(255,255,255,0.06) !important; }
-  .info-panel .mission-label { color: #007AFF !important; }
-  .info-panel .mission-title { color: #fff !important; }
-  .info-panel .mission-desc { color: rgba(255,255,255,0.4) !important; }
-  .info-panel .mission-desc button { background: linear-gradient(135deg, #007AFF, #007AFF2) !important; color: #fff !important; border: none !important; font-weight: 500 !important; }
-  .info-panel .mission-desc button:hover { opacity: 0.85 !important; }
-  .mission-tabs .tab { background: rgba(255,255,255,0.03) !important; border-color: rgba(255,255,255,0.08) !important; color: rgba(255,255,255,0.3) !important; }
-  .mission-tabs .tab:hover { border-color: #007AFF !important; color: #007AFF !important; }
-  .mission-tabs .tab.active { background: #007AFF !important; color: #fff !important; border-color: #007AFF !important; }
-  .mission-tabs .tab.done { border-color: #34C759 !important; color: #34C759 !important; }
-  .challenge-hud { background: rgba(0,0,0,0.5) !important; backdrop-filter: blur(10px) !important; }
-  .mode-toggle { background: rgba(0,0,0,0.5) !important; backdrop-filter: blur(10px) !important; }
-  .canvas-wrap.quiz-active { min-height: 60dvh !important; flex-shrink: 1 !important; }
-  .canvas-wrap.quiz-active canvas { display: none !important; }
-  .knowledge-box { background: rgba(0,122,255,0.08) !important; border-left-color: #007AFF !important; }
-  .knowledge-box .kb-title { color: #007AFF !important; }
-  .knowledge-box .kb-toggle { color: #007AFF !important; }
-  .knowledge-box .kb-body { color: rgba(255,255,255,0.7) !important; }
-  .knowledge-box .kb-body em { color: #007AFF !important; }
-  .knowledge-box .kb-formula { background: rgba(255,255,255,0.06) !important; border-color: rgba(255,255,255,0.1) !important; color: #fff !important; }
-  .info-panel .speed-display, .info-panel .noise-display, .info-panel .sonar-display,
-  .info-panel .wave-controls, .info-panel .lens-controls, .info-panel .lens-display,
-  .info-panel .angle-display { border-top-color: rgba(255,255,255,0.08) !important; }
-  .info-panel .speed-item .label, .info-panel .noise-item .label, .info-panel .sonar-item .label,
-  .info-panel .angle-item .label, .info-panel .lens-item .l-label, .info-panel .ctrl .label,
-  .info-panel .focal-display { color: rgba(255,255,255,0.4) !important; }
-  .noise-btn, .timbre-btn, .app-btn, .lens-btn { background: rgba(255,255,255,0.06) !important; border-color: rgba(255,255,255,0.12) !important; color: rgba(255,255,255,0.7) !important; }
-  .noise-btn:hover, .timbre-btn:hover, .app-btn:hover, .lens-btn:hover,
-  .noise-btn.active, .timbre-btn.active { background: #007AFF !important; color: #fff !important; border-color: #007AFF !important; }
+/* ═══ TOP BAR ═══ */
+.top-bar {
+  display: flex; align-items: center; padding: 10px 16px;
+  background: rgba(255,255,255,0.03); border-bottom: 1px solid var(--border);
+  flex-shrink: 0; gap: 10px;
+}
+.top-bar .back {
+  font-size: 18px; cursor: pointer; opacity: 0.5; text-decoration: none; color: var(--text-secondary);
+  transition: opacity .2s; line-height: 1;
+}
+.top-bar .back:hover { opacity: 1; color: var(--text); }
+.top-bar h1 { font-size: 14px; font-weight: 600; color: var(--text); flex: 1; }
+.top-bar .step-dots { display: flex; gap: 7px; }
+.top-bar .step-dots .dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: rgba(255,255,255,0.1); transition: all .3s; cursor: pointer;
+}
+.top-bar .step-dots .dot.active { background: var(--accent); box-shadow: 0 0 8px var(--accent-glow); }
+.top-bar .step-dots .dot.done { background: var(--success); }
 
-  body {
-    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Helvetica Neue", sans-serif;
-    min-height: 100dvh;
-    background: linear-gradient(135deg, #0c0e1a 0%, #1a1e3a 30%, #0d1b2a 60%, #0a0e1a 100%) !important;
-    display: flex; justify-content: center; align-items: center; margin: 0;
-    position: relative;
-    color: rgba(255,255,255,0.8) !important;
-  }
-  body::before {
-    content: '';
-    position: fixed; top: -50%; left: -50%; width: 200%; height: 200%;
-    background: radial-gradient(ellipse at 20% 50%, rgba(0,122,255,0.08) 0%, transparent 50%),
-                radial-gradient(ellipse at 80% 20%, rgba(0,122,255,0.05) 0%, transparent 50%);
-    pointer-events: none; z-index: 0;
-  }
-  .app {
-    background: rgba(255,255,255,0.04) !important;
-    border: 1px solid rgba(255,255,255,0.06) !important;
-    backdrop-filter: blur(24px);
-    -webkit-backdrop-filter: blur(24px);
-    position: relative; z-index: 1;
-  }
-  .top-bar { background: rgba(255,255,255,0.03) !important; border-bottom: 1px solid rgba(255,255,255,0.06) !important; }
-  .top-bar h1 { color: #fff !important; }
-  .top-bar .back { color: rgba(255,255,255,0.5) !important; }
-  .top-bar .back:hover { color: #fff !important; }
-  .top-bar .progress-dots .dot { background: rgba(255,255,255,0.1) !important; }
-  .top-bar .progress-dots .dot.active { background: #007AFF !important; }
-  .top-bar .progress-dots .dot.done { background: #34C759 !important; }
+/* ═══ BODY AREA ═══ */
+.body-area { flex: 1; display: flex; overflow: hidden; min-height: 0; }
 
-  .canvas-wrap { background: rgba(255,255,255,0.03) !important; border-color: rgba(255,255,255,0.06) !important; }
+/* ═══ KNOWLEDGE PANEL ═══ */
+.knowledge-panel {
+  width: 210px; flex-shrink: 0; padding: 16px;
+  background: rgba(255,255,255,0.015);
+  border-right: 1px solid var(--border);
+  display: flex; flex-direction: column; gap: 14px;
+  overflow-y: auto;
+}
+.knowledge-panel::-webkit-scrollbar { width: 3px; }
+.knowledge-panel::-webkit-scrollbar-thumb { background: rgba(255,255,255,.08); border-radius: 2px; }
+.kp-label { font-size: 10px; font-weight: 600; color: var(--accent); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 4px; }
+.kp-title { font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 6px; line-height: 1.4; }
+.kp-body { font-size: 12.5px; color: var(--text-secondary); line-height: 1.65; }
+.kp-body em { color: var(--accent); font-style: normal; font-weight: 500; }
+.kp-formula {
+  margin-top: 8px; padding: 8px 10px; border-radius: var(--radius-sm);
+  background: rgba(0,122,255,0.07); border: 1px solid rgba(0,122,255,0.14);
+  font-size: 12.5px; color: var(--accent); font-family: "SF Mono", Menlo, monospace; text-align: center;
+  line-height: 1.5;
+}
+.kp-data { margin-top: 6px; }
+.kp-data table { width: 100%; border-collapse: collapse; font-size: 11px; }
+.kp-data td { padding: 4px 3px; color: var(--text-secondary); border-bottom: 1px solid rgba(255,255,255,0.04); }
+.kp-data td:last-child { text-align: right; color: var(--text); font-weight: 500; }
 
-  .info-panel { background: rgba(255,255,255,0.03) !important; border-color: rgba(255,255,255,0.06) !important; }
-  .info-panel .mission-label { color: #007AFF !important; }
-  .info-panel .mission-title { color: #fff !important; }
-  .info-panel .mission-desc { color: rgba(255,255,255,0.4) !important; }
-  .info-panel .mission-desc button {
-    background: linear-gradient(135deg, #007AFF, #007AFF2) !important;
-    color: #fff !important; border: none !important; font-weight: 500 !important;
-  }
-  .info-panel .mission-desc button:hover { opacity: 0.85 !important; }
+/* ═══ MAIN CONTENT ═══ */
+.main-content {
+  flex: 1; display: flex; align-items: flex-start; justify-content: center;
+  padding: 18px; overflow: auto; min-height: 0; position: relative;
+}
+.main-content::-webkit-scrollbar { width: 3px; }
+.main-content::-webkit-scrollbar-thumb { background: rgba(255,255,255,.06); border-radius: 2px; }
+.main-content > .step-view {
+  width: 100%; min-height: 100%; display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  animation: fadeUp .35s ease; padding: 2px 0;
+}
+@keyframes fadeUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
 
-  .mission-tabs .tab {
-    background: rgba(255,255,255,0.03) !important;
-    border-color: rgba(255,255,255,0.08) !important;
-    color: rgba(255,255,255,0.3) !important;
-  }
-  .mission-tabs .tab:hover { border-color: #007AFF !important; color: #007AFF !important; }
-  .mission-tabs .tab.active { background: #007AFF !important; color: #fff !important; border-color: #007AFF !important; }
-  .mission-tabs .tab.done { border-color: #34C759 !important; color: #34C759 !important; }
+/* ═══ NAV BAR (bottom labels, always clickable) ═══ */
+.nav-bar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 9px 16px; border-top: 1px solid var(--border);
+  flex-shrink: 0; gap: 12px;
+}
+.nav-bar .step-labels { display: flex; gap: 2px; }
+.nav-bar .step-labels .sl {
+  font-size: 10px; font-weight: 500; color: var(--text-muted);
+  padding: 4px 9px; border-radius: 20px; transition: all .3s;
+  white-space: nowrap; cursor: pointer; user-select: none;
+}
+.nav-bar .step-labels .sl:hover { color: var(--text-secondary); }
+.nav-bar .step-labels .sl.active { color: var(--text); background: rgba(0,122,255,0.14); }
+.nav-bar .step-labels .sl.done { color: var(--success); }
+.nav-btn {
+  padding: 7px 18px; border: 1px solid var(--border); border-radius: var(--radius-sm);
+  background: transparent; color: var(--text-secondary); font-size: 12px; font-weight: 500;
+  cursor: pointer; transition: all .2s; white-space: nowrap; font-family: var(--font);
+}
+.nav-btn.primary {
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  color: #fff; border: none; font-weight: 600;
+}
+.nav-btn.primary:hover { box-shadow: 0 4px 16px var(--accent-glow); transform: translateY(-1px); }
 
-  .challenge-hud { background: rgba(0,0,0,0.5) !important; backdrop-filter: blur(10px) !important; }
-  .mode-toggle { background: rgba(0,0,0,0.5) !important; backdrop-filter: blur(10px) !important; }.quiz-overlay .quiz-opt {
-    background: rgba(255,255,255,0.04) !important;
-    border-color: rgba(255,255,255,0.08) !important;
-    color: rgba(255,255,255,0.8) !important;
-  }
+/* ═══ SHARED BUTTONS / SLIDERS ═══ */
+.action-btn {
+  padding: 9px 22px; border: none; border-radius: var(--radius-sm);
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  color: #fff; font-size: 13px; font-weight: 600;
+  cursor: pointer; transition: all .2s; font-family: var(--font);
+}
+.action-btn:hover { transform: translateY(-1px); box-shadow: 0 4px 16px var(--accent-glow); }
+.action-btn[disabled] { opacity: 0.35; cursor: not-allowed; transform: none; box-shadow: none; }
+.ghost-btn {
+  padding: 9px 20px; border-radius: var(--radius-sm);
+  background: rgba(255,255,255,0.06); border: 1px solid var(--border);
+  color: var(--text-secondary); font-size: 12px; font-weight: 500;
+  cursor: pointer; transition: all .2s; font-family: var(--font);
+}
+.ghost-btn:hover { background: var(--surface-hover); color: var(--text); }
 
-  .knowledge-box { background: rgba(0,122,255,0.08) !important; border-left-color: #007AFF !important; }
-  .knowledge-box .kb-title { color: #007AFF !important; }
-  .knowledge-box .kb-toggle { color: #007AFF !important; }
-  .knowledge-box .kb-body { color: rgba(255,255,255,0.7) !important; }
-  .knowledge-box .kb-body em { color: #007AFF !important; }
-  .knowledge-box .kb-formula { background: rgba(255,255,255,0.06) !important; border-color: rgba(255,255,255,0.1) !important; color: #fff !important; }
+.slider-row { display: flex; align-items: center; gap: 10px; width: 100%; max-width: 440px; }
+.slider-row label { font-size: 12px; color: var(--text-secondary); white-space: nowrap; width: 74px; flex-shrink: 0; }
+.slider-row input[type=range] {
+  flex: 1; height: 5px; -webkit-appearance: none; appearance: none;
+  background: rgba(255,255,255,0.12); border-radius: 3px; outline: none; cursor: pointer;
+}
+.slider-row input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 19px; height: 19px; border-radius: 50%;
+  background: var(--accent); cursor: pointer; border: none;
+  box-shadow: 0 0 10px var(--accent-glow);
+}
+.slider-row .val { font-size: 13px; font-weight: 700; color: var(--text); width: 82px; text-align: right; flex-shrink: 0; }
 
-  /* Module-specific display panels */
-  .info-panel .speed-display, .info-panel .noise-display,
-  .info-panel .sonar-display, .info-panel .wave-controls,
-  .info-panel .lens-controls, .info-panel .lens-display,
-  .info-panel .angle-display { border-top-color: rgba(255,255,255,0.08) !important; }
-  .info-panel .speed-item .label, .info-panel .noise-item .label,
-  .info-panel .sonar-item .label, .info-panel .angle-item .label,
-  .info-panel .lens-item .l-label, .info-panel .ctrl .label,
-  .info-panel .focal-display { color: rgba(255,255,255,0.4) !important; }
-  .info-panel .noise-item .value, .info-panel .sonar-item .value,
-  .info-panel .focal-display .value { color: #007AFF !important; }
+/* ═══ STEP 0: WATCH ═══ */
+.watch-scene { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.scene-svg { width: 100%; max-width: 520px; height: auto; display: block; }
+.watch-cta { display: flex; flex-direction: column; align-items: center; gap: 8px; margin-top: 2px; }
+.watch-btn {
+  padding: 11px 34px; border: none; border-radius: 12px;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  color: #fff; font-size: 14px; font-weight: 600; cursor: pointer;
+  transition: all .25s; font-family: var(--font);
+}
+.watch-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 24px var(--accent-glow); }
+.watch-btn.sub { font-size: 12px; padding: 8px 20px; background: rgba(255,255,255,0.06); color: var(--text-secondary); }
+.watch-btn.sub:hover { background: var(--surface-hover); color: var(--text); box-shadow: none; }
+.watch-done { font-size: 13px; color: var(--success); font-weight: 600; animation: fadeUp .3s ease; }
+.watch-hint { font-size: 12px; color: var(--text-muted); }
 
-  .noise-btn, .timbre-btn, .app-btn, .lens-btn {
-    background: rgba(255,255,255,0.06) !important;
-    border-color: rgba(255,255,255,0.12) !important;
-    color: rgba(255,255,255,0.7) !important;
-  }
-  .noise-btn:hover, .timbre-btn:hover, .app-btn:hover, .lens-btn:hover,
-  .noise-btn.active, .timbre-btn.active { background: #007AFF !important; color: #fff !important; border-color: #007AFF !important; }
+/* ═══ STEP 1: TRY ═══ */
+.try-scene { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.tank-wrap { width: 100%; max-width: 520px; }
+.salt-readout {
+  display: flex; gap: 18px; align-items: center; justify-content: center;
+  width: 100%; max-width: 440px; flex-wrap: wrap;
+}
+.salt-readout .sr-item { font-size: 12px; color: var(--text-muted); }
+.salt-readout .sr-item b { color: var(--text); font-size: 15px; margin-left: 2px; }
+.salt-status {
+  width: 100%; max-width: 440px; text-align: center; font-size: 12.5px; line-height: 1.5;
+  padding: 8px 12px; border-radius: var(--radius-sm);
+  background: rgba(255,255,255,0.03); border: 1px solid var(--border); color: var(--text-secondary);
+  transition: all .25s;
+}
+.salt-status.ok { background: rgba(52,199,89,0.08); border-color: rgba(52,199,89,0.18); color: var(--success); }
+.salt-status.warn { background: rgba(255,149,0,0.07); border-color: rgba(255,149,0,0.16); color: var(--warn); }
+.try-hint {
+  width: 100%; max-width: 440px; text-align: center; font-size: 11px; color: var(--text-muted);
+  padding: 6px 10px; border-radius: var(--radius-sm); background: rgba(255,255,255,0.03);
+}
 
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-  body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", sans-serif; background: #f5f5f7; color: #1d1d1f; height: 100dvh; display: flex; justify-content: center; align-items: center; margin: 0; }
-  .app { width: 820px; max-width: 96vw; height: 100dvh; max-height: 100dvh; background: #fff; border-radius: 20px; box-shadow: 0 20px 60px rgba(0,0,0,0.08); display: flex; flex-direction: column; overflow: hidden; }
-  .top-bar { display: flex; align-items: center; padding: 14px 20px; flex-shrink: 0; background: #fafafa; border-bottom: 1px solid #e8e8ed; }
-  .top-bar .back { font-size: 20px; cursor: pointer; opacity: 0.6; }
-  .top-bar .back:hover { opacity: 1; }
-  .top-bar h1 { font-size: 15px; font-weight: 600; margin-left: 10px; flex:1; }
-  .top-bar .progress-dots { font-size: 13px; color: #86868b; display: flex; gap: 6px; align-items: center; }
-  .top-bar .progress-dots .dot { width: 8px; height: 8px; border-radius: 50%; background: #e8e8ed; }
-  .top-bar .progress-dots .dot.active { background: #007AFF; }
-  .top-bar .progress-dots .dot.done { background: #34C759; }
-  .main-area { padding: 10px; flex: 1; display: flex; flex-direction: column; overflow: hidden; gap: 8px; }
-  .canvas-wrap { position: relative; background: #fff; border-radius: 14px; border: 1px solid #e8e8ed; overflow: hidden; flex-shrink: 0; }
-  .canvas-wrap canvas { display: block; width: 100%; height: auto; cursor: grab; touch-action: none; }
-  .canvas-wrap canvas:active { cursor: grabbing; }
-  .info-panel { background: #fafafa; border-radius: 14px; border: 1px solid #e8e8ed; padding: 10px 16px; overflow-y: auto; min-height: 0; }
-  .info-panel .mission-label { font-size: 11px; font-weight: 600; color: #007AFF; letter-spacing: 0.5px; text-transform: uppercase; }
-  .info-panel .mission-title { font-size: 15px; font-weight: 600; margin: 0 0 2px; }
-  .info-panel .mission-desc { font-size: 13px; color: #86868b; line-height: 1.4; }
-  .info-panel .data-display { display: flex; gap: 16px; margin-top: 6px; padding-top: 6px; border-top: 1px solid #e8e8ed; flex-wrap: wrap; }
-  .info-panel .data-item { font-size: 12px; }
-  .info-panel .data-item .label { color: #86868b; }
-  .info-panel .data-item .value { font-weight: 600; font-size: 15px; }
-  .info-panel .data-item .value.blue { color: #007AFF; }
-  .info-panel .data-item .value.green { color: #34C759; }
-  .mission-tabs { display: flex; gap: 4px; padding: 2px 10px 8px; flex-shrink: 0; }
-  .mission-tabs .tab { flex: 1; padding: 8px 4px; border-radius: 8px; border: 1px solid #e8e8ed; background: #fff; text-align: center; cursor: pointer; font-size: 12px; font-weight: 500; color: #86868b; transition: all 0.2s; }
-  .mission-tabs .tab:hover { border-color: #007AFF; color: #007AFF; }
-  .mission-tabs .tab.active { background: #007AFF; color: #fff; border-color: #007AFF; }
-  .mission-tabs .tab.done { border-color: #34C759; color: #34C759; }
-  .mission-tabs .tab .tab-check { font-size: 11px; display: block; margin-top: 2px; }
-  .mode-toggle { position: absolute; top: 12px; left: 12px; background: rgba(0,0,0,0.7); backdrop-filter: blur(10px); border-radius: 8px; padding: 5px 12px; color: #fff; font-size: 11px; cursor: pointer; display: none; transition: all 0.2s; white-space: nowrap; }
-  .mode-toggle.show { display: block; }
-  .mode-toggle:hover { background: rgba(0,122,255,0.8); }
-  .challenge-hud { position: absolute; top: 12px; right: 12px; background: rgba(0,0,0,0.7); backdrop-filter: blur(10px); border-radius: 10px; padding: 8px 14px; color: #fff; font-size: 13px; display: none; }
-  .challenge-hud.show { display: block; }
-  .challenge-hud .ch-level { font-weight: 600; margin-bottom: 2px; }
-  .challenge-hud .ch-goal { color: #aaa; font-size: 12px; }
-  .challenge-hud .ch-restart { margin-top: 6px; padding: 4px 10px; background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.25); border-radius: 6px; color: #fff; font-size: 11px; cursor: pointer; }
-  .quiz-overlay { position: absolute; inset: 0; background: rgba(255,255,255,0.85); backdrop-filter: blur(20px); display: none; flex-direction: column; align-items: center; justify-content: center; padding: 30px; z-index: 10; }
-  .quiz-overlay.show { display: flex; background: rgba(10,12,26,0.92) !important; backdrop-filter: blur(20px) !important; -webkit-backdrop-filter: blur(20px) !important; }
-  .quiz-overlay .quiz-q { font-size: 18px; font-weight: 600; text-align: center; max-width: 480px; margin-bottom: 20px; line-height: 1.5; }
-  .quiz-overlay .quiz-options { display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: 400px; }
-  .quiz-overlay .quiz-opt { padding: 14px 20px; background: #fff; border: 1.5px solid #e8e8ed; border-radius: 12px; font-size: 15px; cursor: pointer; transition: all 0.2s; text-align: left; }
-  .quiz-overlay .quiz-opt:hover { border-color: #007AFF; background: #f0f7ff; }
-  .quiz-overlay .quiz-opt.correct { border-color: #34C759; background: #e8f8ee; }
-  .quiz-overlay .quiz-opt.wrong { border-color: #FF3B30; background: #ffe8e6; }
-  .quiz-overlay .quiz-result { margin-top: 16px; font-size: 15px; font-weight: 500; max-width: 480px; line-height: 1.5; }
-  .quiz-overlay .quiz-next { margin-top: 14px; padding: 10px 30px; background: #007AFF; color: #fff; border: none; border-radius: 10px; font-size: 15px; font-weight: 500; cursor: pointer; }
-  @media (max-width: 600px) { .mission-tabs .tab { font-size: 11px; padding: 8px 4px; } .mission-tabs { padding: 2px 6px 6px; } }
-  .knowledge-box { padding: 6px 12px; background: #f0f7ff; border-radius: 10px; border-left: 3px solid #007AFF; flex-shrink: 0; cursor: pointer; user-select: none; }
-  .knowledge-box .kb-title { font-weight: 600; font-size: 11px; color: #007AFF; letter-spacing: 0.3px; display: flex; align-items: center; gap: 4px; }
-  .knowledge-box .kb-toggle { font-size: 9px; color: #007AFF; opacity: 0.5; transition: transform 0.2s; }
-  .knowledge-box .kb-toggle.open { transform: rotate(90deg); }
-  .knowledge-box .kb-body { font-size: 11.5px; color: #1d1d1f; line-height: 1.5; margin-top: 3px; }
-  .knowledge-box .kb-body em { color: #007AFF; font-style: normal; font-weight: 500; }
-  .knowledge-box .kb-formula { display: inline-block; background: #fff; border: 1px solid #dce8f5; border-radius: 5px; padding: 1px 8px; font-family: "SF Mono", monospace; font-size: 12px; font-weight: 600; color: #1d1d1f; margin: 0 2px; }
-  .knowledge-box.collapsed .kb-body { display: none; }
+/* ═══ STEP 2: THINK ═══ */
+.think-scene { width: 100%; max-width: 470px; display: flex; flex-direction: column; gap: 12px; align-items: center; }
+.think-head { display: flex; align-items: center; gap: 10px; }
+.think-count {
+  font-size: 13px; font-weight: 800; color: var(--accent);
+  background: rgba(0,122,255,0.1); border: 1px solid rgba(0,122,255,0.16);
+  border-radius: 20px; padding: 2px 12px;
+}
+.think-mode { font-size: 12px; color: var(--text-secondary); }
+.think-dots { display: flex; gap: 8px; }
+.qdot {
+  width: 9px; height: 9px; border-radius: 50%; background: rgba(255,255,255,0.12);
+  cursor: pointer; transition: all .3s;
+}
+.qdot.active { background: var(--accent); box-shadow: 0 0 8px var(--accent-glow); }
+.qdot.done { background: var(--success); }
+.think-title { font-size: 14.5px; font-weight: 600; color: var(--text); text-align: center; line-height: 1.5; }
+.think-body { width: 100%; }
+.think-nav { display: flex; gap: 8px; justify-content: space-between; width: 100%; align-items: center; }
+.think-nav-btn {
+  padding: 8px 18px; border-radius: var(--radius-sm); font-size: 12px; font-weight: 600;
+  border: 1px solid var(--border); background: rgba(255,255,255,0.05);
+  color: var(--text-secondary); cursor: pointer; font-family: var(--font); transition: all .2s;
+}
+.think-nav-btn:hover { background: var(--surface-hover); color: var(--text); }
+.think-nav-btn.primary { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #fff; border: none; }
+.think-nav-btn.primary:hover { box-shadow: 0 4px 14px var(--accent-glow); }
+.think-nav-btn[disabled] { opacity: 0.35; cursor: not-allowed; box-shadow: none; }
+.think-hint-text { font-size: 11px; color: var(--text-muted); text-align: center; margin-top: -4px; }
+
+/* flip cards */
+.flip-wrap { display: flex; gap: 10px; justify-content: center; width: 100%; }
+.flip-card { width: 30%; max-width: 142px; height: 172px; perspective: 700px; cursor: pointer; }
+.flip-inner { position: relative; width: 100%; height: 100%; transition: transform .55s ease; transform-style: preserve-3d; }
+.flip-card.flipped .flip-inner { transform: rotateY(180deg); }
+.flip-face {
+  position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  border-radius: var(--radius-sm); padding: 10px; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; text-align: center;
+}
+.flip-face.front { background: var(--surface); border: 1px solid var(--border); color: var(--text); }
+.flip-face.back {
+  background: rgba(0,122,255,0.08); border: 1px solid rgba(0,122,255,0.18);
+  transform: rotateY(180deg); color: var(--text-secondary); font-size: 11px; line-height: 1.55;
+}
+.fc-icon { font-size: 30px; margin-bottom: 6px; }
+.fc-title { font-size: 12px; font-weight: 600; line-height: 1.3; }
+.fc-hint { font-size: 9.5px; color: var(--text-muted); margin-top: 6px; }
+.flip-count { text-align: center; font-size: 11px; color: var(--text-muted); }
+.flip-sum {
+  width: 100%; padding: 9px 12px; border-radius: var(--radius-sm); text-align: center;
+  font-size: 12px; line-height: 1.55; color: var(--accent);
+  background: rgba(0,122,255,0.07); border: 1px solid rgba(0,122,255,0.14);
+  display: none;
+}
+.flip-sum.show { display: block; animation: fadeUp .3s ease; }
+
+/* prediction */
+.pred-scene { display: flex; flex-direction: column; align-items: center; gap: 10px; width: 100%; }
+.pred-tank { width: 100%; max-width: 330px; }
+.pred-q { font-size: 13px; color: var(--text-secondary); text-align: center; line-height: 1.6; }
+.pred-toggles { display: flex; gap: 8px; }
+.pred-toggle {
+  padding: 8px 16px; border-radius: var(--radius-sm); cursor: pointer; font-family: var(--font);
+  border: 1px solid var(--border); background: var(--surface); color: var(--text-secondary);
+  font-size: 13px; font-weight: 500; transition: all .2s;
+}
+.pred-toggle:hover { border-color: var(--border-active); color: var(--text); }
+.pred-toggle.active { border-color: var(--accent); background: rgba(0,122,255,0.1); color: var(--accent); }
+.pred-reveal {
+  width: 100%; padding: 10px 14px; border-radius: var(--radius-sm);
+  background: rgba(0,122,255,0.07); border: 1px solid rgba(0,122,255,0.14);
+  color: var(--text-secondary); font-size: 12.5px; line-height: 1.65;
+  animation: fadeUp .3s ease;
+}
+.pred-reveal em { color: var(--accent); font-style: normal; font-weight: 600; }
+.pred-verify {
+  padding: 8px 22px; border: none; border-radius: var(--radius-sm);
+  background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #fff;
+  font-size: 12.5px; font-weight: 600; cursor: pointer; font-family: var(--font);
+}
+.pred-verify[disabled] { opacity: 0.35; cursor: not-allowed; }
+
+/* data induction */
+.data-wrap { display: flex; flex-direction: column; align-items: center; gap: 10px; width: 100%; }
+.data-table { width: 100%; max-width: 400px; border-collapse: collapse; font-size: 12px; }
+.data-table th {
+  padding: 6px 8px; color: var(--text-muted); font-weight: 500; font-size: 10px;
+  border-bottom: 1px solid rgba(255,255,255,0.1); text-align: center; letter-spacing: .5px;
+}
+.data-table td { padding: 6px 8px; text-align: center; color: var(--text-secondary); border-bottom: 1px solid rgba(255,255,255,0.04); }
+.data-table td.hl { color: var(--accent); font-weight: 700; }
+.data-q { font-size: 12.5px; color: var(--text-secondary); text-align: center; line-height: 1.5; }
+.reveal-wrap { display: flex; flex-direction: column; gap: 6px; width: 100%; max-width: 400px; }
+.reveal-card {
+  border: 1px solid var(--border); background: var(--surface); border-radius: var(--radius-sm);
+  padding: 8px 12px; cursor: pointer; transition: all .2s;
+}
+.reveal-card:hover { border-color: var(--border-active); }
+.reveal-card .rc-head { font-size: 12px; font-weight: 600; color: var(--text-secondary); display: flex; justify-content: space-between; align-items: center; }
+.reveal-card.open { border-color: rgba(0,122,255,0.25); background: rgba(0,122,255,0.04); }
+.reveal-card.open .rc-head { color: var(--accent); }
+.reveal-card .rc-body { display: none; font-size: 11.5px; color: var(--text-secondary); line-height: 1.6; margin-top: 5px; }
+.reveal-card.open .rc-body { display: block; animation: fadeUp .25s ease; }
+.reveal-count { text-align: center; font-size: 11px; color: var(--text-muted); }
+.think-complete { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.tc-icon { font-size: 40px; }
+.tc-title { font-size: 17px; font-weight: 700; color: var(--text); }
+.tc-sub { font-size: 12.5px; color: var(--text-secondary); line-height: 1.7; max-width: 380px; }
+
+/* ═══ STEP 3: PRACTICE ═══ */
+.practice-scene { width: 100%; display: flex; flex-direction: column; gap: 12px; align-items: center; }
+.practice-tabs { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
+.practice-tabs .pt {
+  padding: 6px 14px; border-radius: 20px; font-size: 11px; font-weight: 500;
+  cursor: pointer; transition: all .2s;
+  background: var(--surface); border: 1px solid var(--border); color: var(--text-muted);
+}
+.practice-tabs .pt:hover { color: var(--text-secondary); }
+.practice-tabs .pt.active { background: rgba(0,122,255,0.1); border-color: rgba(0,122,255,0.22); color: var(--accent); }
+.practice-tabs .pt.done { color: var(--success); border-color: rgba(52,199,89,0.22); }
+.practice-area { width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; }
+.game-panel { width: 100%; max-width: 460px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.game-task {
+  font-size: 12.5px; color: var(--text-secondary); text-align: center; line-height: 1.55;
+  padding: 7px 12px; border-radius: var(--radius-sm);
+  background: rgba(0,122,255,0.06); border: 1px solid rgba(0,122,255,0.12);
+  width: 100%;
+}
+.game-task b { color: var(--accent); }
+.game-status { font-size: 12px; color: var(--text-muted); text-align: center; line-height: 1.5; min-height: 18px; }
+.game-ok {
+  font-size: 13px; font-weight: 700; color: var(--success); text-align: center; line-height: 1.5;
+  padding: 8px 12px; border-radius: var(--radius-sm);
+  background: rgba(52,199,89,0.08); border: 1px solid rgba(52,199,89,0.16);
+}
+.game-foot { display: flex; gap: 8px; justify-content: center; }
+.game-complete { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.gc-title { font-size: 16px; font-weight: 700; color: var(--success); animation: celebrate .5s ease; }
+.gc-sub { font-size: 12px; color: var(--text-muted); line-height: 1.6; max-width: 360px; }
+@keyframes celebrate { 0% { transform: scale(1); } 50% { transform: scale(1.12); } 100% { transform: scale(1); } }
+
+/* Game 1 */
+.hollow-visual { display: flex; align-items: center; gap: 12px; width: 100%; justify-content: center; }
+.hollow-svg { width: 150px; height: 150px; flex-shrink: 0; }
+.hollow-readouts { display: flex; flex-direction: column; gap: 4px; font-size: 11.5px; color: var(--text-muted); }
+.hollow-readouts b { color: var(--text); font-size: 13px; }
+.hollow-readouts .verdict-hollow { color: var(--warn); font-weight: 700; }
+.hollow-readouts .verdict-solid { color: var(--success); font-weight: 700; }
+.hollow-readouts .verdict-bad { color: var(--error); font-weight: 700; }
+
+/* Game 2 */
+.salt-game-svg { width: 100%; max-width: 360px; }
+.salt-dial { display: flex; align-items: center; gap: 10px; width: 100%; max-width: 400px; }
+.salt-dial input[type=range] {
+  flex: 1; height: 6px; -webkit-appearance: none; appearance: none; border-radius: 3px; outline: none;
+  background: linear-gradient(90deg, #4facfe 0%, #4facfe 30%, #34C759 45%, #34C759 62%, #FF9500 78%, #FF3B30 100%);
+}
+.salt-dial input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 22px; height: 22px; border-radius: 50%;
+  background: #fff; border: 3px solid var(--accent); cursor: pointer;
+  box-shadow: 0 0 12px var(--accent-glow);
+}
+.salt-dial .val { font-size: 16px; font-weight: 800; color: var(--text); width: 82px; text-align: right; }
+.salt-stats { display: flex; gap: 14px; justify-content: center; font-size: 11.5px; color: var(--text-muted); flex-wrap: wrap; }
+.salt-stats b { color: var(--text); }
+.salt-good { color: var(--success); font-weight: 700; }
+
+/* Game 3 */
+.id-chips { display: flex; gap: 7px; justify-content: center; flex-wrap: wrap; }
+.id-chip {
+  padding: 6px 12px; border-radius: 20px; font-size: 11.5px; cursor: pointer;
+  border: 1px solid var(--border); background: var(--surface); color: var(--text-muted); transition: all .2s;
+}
+.id-chip.active { background: rgba(0,122,255,0.1); border-color: rgba(0,122,255,0.25); color: var(--accent); }
+.id-chip.done { color: var(--success); border-color: rgba(52,199,89,0.22); }
+.id-panel {
+  width: 100%; display: flex; flex-direction: column; gap: 8px;
+  padding: 12px; border-radius: var(--radius); background: rgba(255,255,255,0.02); border: 1px solid var(--border);
+}
+.id-obj-title { font-size: 14px; font-weight: 600; color: var(--text); text-align: center; }
+.id-obj-title .id-icon { font-size: 20px; margin-right: 4px; }
+.id-rows { display: flex; flex-direction: column; gap: 4px; }
+.id-row {
+  display: flex; justify-content: space-between; font-size: 12px; color: var(--text-muted);
+  padding: 5px 8px; border-radius: 6px; background: rgba(255,255,255,0.03);
+}
+.id-row b { color: var(--text); font-size: 13px; }
+.id-row.calc b { color: var(--accent); }
+.id-btns { display: flex; gap: 7px; justify-content: center; flex-wrap: wrap; }
+.id-btns .ghost-btn { padding: 7px 13px; font-size: 11.5px; }
+.id-btns .ghost-btn[disabled] { opacity: 0.3; cursor: not-allowed; }
+.id-match {
+  font-size: 12px; line-height: 1.6; text-align: center; color: var(--text-secondary);
+  padding: 8px 10px; border-radius: var(--radius-sm);
+  background: rgba(52,199,89,0.07); border: 1px solid rgba(52,199,89,0.14);
+  animation: fadeUp .3s ease;
+}
+.id-match b { color: var(--success); }
+
+/* ═══ STEP 4: QUIZ ═══ */
+.quiz-scene { width: 100%; max-width: 460px; display: flex; flex-direction: column; gap: 12px; align-items: center; }
+.quiz-head { font-size: 13px; color: var(--text-secondary); display: flex; align-items: center; gap: 8px; }
+.quiz-type { font-size: 10px; padding: 2px 9px; border-radius: 10px; background: rgba(0,122,255,0.1); color: var(--accent); border: 1px solid rgba(0,122,255,0.16); }
+.quiz-progress { display: flex; gap: 6px; justify-content: center; }
+.quiz-progress .qp { width: 34px; height: 3px; border-radius: 2px; background: rgba(255,255,255,0.08); transition: all .3s; }
+.quiz-progress .qp.active { background: var(--accent); }
+.quiz-progress .qp.correct { background: var(--success); }
+.quiz-progress .qp.wrong { background: var(--error); }
+.quiz-question { font-size: 15px; font-weight: 600; color: var(--text); text-align: center; line-height: 1.6; }
+.quiz-opts { display: flex; flex-direction: column; gap: 8px; width: 100%; }
+.quiz-opt {
+  padding: 11px 15px; border-radius: var(--radius-sm); cursor: pointer;
+  background: var(--surface); border: 1px solid var(--border);
+  color: var(--text-secondary); font-size: 13.5px; transition: all .2s; text-align: left; line-height: 1.45;
+}
+.quiz-opt:hover { border-color: var(--border-active); background: rgba(0,122,255,0.04); color: var(--text); }
+.quiz-opt.correct { border-color: var(--success) !important; background: rgba(52,199,89,0.08) !important; color: var(--success) !important; }
+.quiz-opt.wrong { border-color: var(--error) !important; background: rgba(255,59,48,0.06) !important; color: var(--error) !important; }
+.quiz-opt.picked { border-color: var(--accent); }
+.quiz-explain {
+  width: 100%; padding: 10px 13px; border-radius: var(--radius-sm);
+  font-size: 12px; line-height: 1.65; color: var(--text-secondary);
+  background: rgba(0,122,255,0.06); border: 1px solid rgba(0,122,255,0.12);
+  animation: fadeUp .25s ease;
+}
+.quiz-result-wrap { width: 100%; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.quiz-result { font-size: 23px; font-weight: 800; }
+.quiz-result.pass { color: var(--success); }
+.quiz-result.fail { color: var(--error); }
+.quiz-score { font-size: 46px; font-weight: 800; color: var(--text); line-height: 1; }
+.quiz-score span { font-size: 18px; color: var(--text-muted); }
+.quiz-detail { width: 100%; max-width: 420px; font-size: 11.5px; margin-top: 6px; }
+.quiz-detail-item {
+  display: flex; justify-content: space-between; gap: 8px; padding: 4px 0;
+  border-bottom: 1px solid rgba(255,255,255,0.04); color: var(--text-secondary);
+}
+.quiz-detail-item .qdi-a.right { color: var(--success); font-weight: 600; }
+.quiz-detail-item .qdi-a.wrong { color: var(--error); font-weight: 600; }
+.wrong-review {
+  width: 100%; max-width: 430px; text-align: left; display: flex; flex-direction: column; gap: 7px;
+  margin-top: 4px;
+}
+.wrong-title { font-size: 12px; font-weight: 700; color: var(--warn); }
+.wrong-item {
+  padding: 8px 11px; border-radius: var(--radius-sm); font-size: 11.5px; line-height: 1.55;
+  background: rgba(255,59,48,0.05); border: 1px solid rgba(255,59,48,0.12); color: var(--text-secondary);
+}
+.wrong-item .wi-q { color: var(--text); font-weight: 500; }
+.wrong-item .wi-a { color: var(--success); }
+.wrong-item .wi-exp { color: var(--text-muted); margin-top: 3px; }
+.quiz-done-note { font-size: 11px; color: var(--text-muted); }
+
+/* ═══ RESPONSIVE ═══ */
+@media (max-width: 680px) {
+  body { padding: 0; }
+  .knowledge-panel { display: none; }
+  .app { width: 100vw; max-width: 100vw; height: 100dvh; max-height: 100dvh; border-radius: 0; border: none; }
+  .main-content { padding: 12px; }
+  .top-bar h1 { font-size: 12px; }
+  .nav-bar { padding: 8px 10px; }
+  .nav-bar .step-labels .sl { font-size: 9px; padding: 4px 6px; }
+}
+@media (max-width: 420px) {
+  .flip-card { height: 158px; }
+  .fc-icon { font-size: 25px; }
+  .flip-face.back { font-size: 10px; }
+  .hollow-svg { width: 120px; height: 120px; }
+  .nav-bar .step-labels .sl { font-size: 8.5px; padding: 4px 4px; }
+}
 </style>
 </head>
 <body>
+
 <div class="app">
+  <!-- TOP BAR -->
   <div class="top-bar">
-    <span class="back" onclick="location.href='index.html'">←</span>
-    <h1>密度应用</h1>
-    <div class="progress-dots" id="progressDots">
-      <span class="dot" id="pdot0"></span>
-      <span class="dot" id="pdot1"></span>
-      <span class="dot" id="pdot2"></span>
-      <span class="dot" id="pdot3"></span>
-    </div>
+    <a class="back" href="index.html">←</a>
+    <h1>⚖️ 密度应用</h1>
+    <div class="step-dots" id="stepDots"></div>
   </div>
 
-  <div class="main-area">
-    <div class="canvas-wrap">
-      <canvas id="labCanvas" width="780" height="300"></canvas>
-      <div class="mode-toggle" id="modeToggle">切换为材料鉴别</div>
-      <div class="challenge-hud" id="challengeHud">
-        <div class="ch-level" id="chLevel">🎯 第 1/5 关</div>
-        <div class="ch-goal" id="chGoal">目标加载中...</div>
-        <div class="ch-restart" onclick="resetChallenges()">🔄 重来</div>
+  <!-- BODY -->
+  <div class="body-area">
+    <!-- Knowledge Panel -->
+    <aside class="knowledge-panel" id="knowledgePanel">
+      <div class="kp-section">
+        <div class="kp-label" id="kpLabel">📖 学习目标</div>
+        <div class="kp-title" id="kpTitle">加载中...</div>
+        <div class="kp-body" id="kpBody"></div>
       </div>
-      <div class="quiz-overlay" id="quizOverlay">
-        <div class="quiz-q" id="quizQ">题目加载中...</div>
-        <div class="quiz-options" id="quizOptions"></div>
-        <div class="quiz-result" id="quizResult"></div>
-        <button class="quiz-next" id="quizNext" onclick="nextQuiz()">下一题</button>
-        <button class="quiz-close" id="quizClose" onclick="closeQuiz()" style="margin-top:10px;padding:6px 16px;background:rgba(255,255,255,0.1);color:rgba(255,255,255,0.6);border:1px solid rgba(255,255,255,0.15);border-radius:8px;cursor:pointer;font-size:12px;">✕ 关闭</button>
+      <div class="kp-section" id="kpFormulaSec" style="display:none">
+        <div class="kp-label">📐 公式</div>
+        <div class="kp-formula" id="kpFormula"></div>
       </div>
-    </div>
-    <div class="info-panel">
-      <div class="mission-label" id="missionLabel">🔬 观察</div>
-      <div class="mission-title" id="missionTitle">空心与实心判断</div>
-      <div class="mission-desc" id="missionDesc">观察空心和实心物体的密度差异。</div>
-      <div class="data-display" id="dataDisplay" style="display:none">
-        <div class="data-item"><span class="label">密度: </span><span class="value blue" id="dispDensity4">0 g/cm³</span></div>
+      <div class="kp-section" id="kpDataSec" style="display:none">
+        <div class="kp-label">📊 数据</div>
+        <div class="kp-data" id="kpData"></div>
       </div>
-      <div class="knowledge-box collapsed" id="knowledgeBox" onclick="toggleKnowledge()">
-        <div class="kb-title"><span class="kb-toggle" id="kbToggle">▶</span> 💡 <span id="kbTitle">知识要点</span></div>
-        <div class="kb-body" id="kbBody"></div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content" id="mainContent">
+      <div class="step-view" id="stepView">
+        <div style="text-align:center;color:var(--text-muted);font-size:14px;">加载中...</div>
       </div>
-    </div>
+    </main>
   </div>
-  <div class="mission-tabs" id="missionTabs"></div>
+
+  <!-- BOTTOM NAV: labels always clickable -->
+  <div class="nav-bar">
+    <div class="step-labels" id="stepLabels"></div>
+    <button class="nav-btn primary" id="finishBtn" onclick="finishCourse()" style="display:none;">完成学习 🎉</button>
+  </div>
 </div>
 
 <script>
+/* ═══════════════════════════════════════
+   SOUND SYSTEM (Web Audio API)
+   ═══════════════════════════════════════ */
+let audioCtx = null;
+let audioTimers = [];
+
+function initAudio() {
+  if (!audioCtx) {
+    try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch(e) { return; }
+  }
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+}
+
+function playTone(freq, dur, type, vol, delay) {
+  try {
+    initAudio();
+    if (!audioCtx) return;
+    const t = audioCtx.currentTime + (delay || 0);
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type || 'sine';
+    osc.frequency.setValueAtTime(freq, t);
+    gain.gain.setValueAtTime(vol || 0.2, t);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    osc.start(t); osc.stop(t + dur);
+  } catch(e) { /* audio unavailable */ }
+}
+
+function later(fn, ms) {
+  audioTimers.push(setTimeout(fn, ms));
+}
+
+// Stop all scheduled sounds (used when switching steps)
+function stopAudio() {
+  audioTimers.forEach(function(t) { clearTimeout(t); });
+  audioTimers = [];
+}
+
+function sfxClick() {
+  playTone(720, 0.05, 'sine', 0.05);
+}
+
+function sfxBubbles() {
+  const notes = [320, 410, 500, 610, 720, 840];
+  notes.forEach(function(f, i) {
+    later(function() { playTone(f, 0.14, 'sine', 0.06); }, 250 + i * 430);
+  });
+  later(function() { playTone(290, 0.18, 'sine', 0.04); }, 3100);
+}
+
+function sfxDrop() {
+  playTone(440, 0.18, 'sine', 0.1);
+  later(function() { playTone(330, 0.22, 'sine', 0.08); }, 120);
+}
+
+function sfxSuccess() {
+  playTone(523, 0.12, 'sine', 0.16);
+  later(function() { playTone(659, 0.12, 'sine', 0.16); }, 110);
+  later(function() { playTone(784, 0.24, 'sine', 0.16); }, 220);
+}
+
+function sfxCorrect() {
+  playTone(523, 0.11, 'sine', 0.16);
+  later(function() { playTone(659, 0.11, 'sine', 0.16); }, 110);
+  later(function() { playTone(784, 0.22, 'sine', 0.16); }, 220);
+}
+
+function sfxWrong() {
+  playTone(220, 0.26, 'sawtooth', 0.1);
+  later(function() { playTone(185, 0.34, 'sawtooth', 0.08); }, 140);
+}
+
+/* ═══════════════════════════════════════
+   CONSTANTS
+   ═══════════════════════════════════════ */
 const STORAGE_KEY = 'physics_zhi_liang_yu_mi_du_ch4';
-const saved = (() => { try { return JSON.parse(localStorage.getItem(STORAGE_KEY)); } catch(e) {} return null; })() || {};
-let state = {
-  done: saved.done || [],
-  currentMission: saved.currentMission || 0,
-  challengeIdx: saved.challengeIdx || 0,
-  quizIdx: saved.quizIdx || 0,
-  quizDone: saved.quizDone || []
-};
-function saveState() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch(e) {} }
-
-const MISSIONS = [
-  { id: 'observe', label: '🔬 观察', title: '空心实心判断', desc: '比较实心球和空心球的密度差异。', doneLabel: '已观看' },
-  { id: 'explore', label: '✋ 探索', title: '材料鉴别', desc: '根据密度值鉴别不同材料。', doneLabel: '已探索' },
-  { id: 'challenge', label: '🎯 挑战', title: '盐水选种计算', desc: '运用密度知识解决盐水选种的实际问题！', doneLabel: '已闯关' },
-  { id: 'quiz', label: '⭐ 测验', title: '知识检测', desc: '完成选择题，巩固密度是物质特性的知识。', doneLabel: '已完成' }
-];
-
-const CHALLENGES = [
-  { goal: '盐水的密度需要达到 1.1g/cm³ 才适合选种。现有 500mL 盐水质量 550g，密度是多少？是否合格？(输入密度值)', answer: 1.1, unit: 'g/cm³', tolerance: 0.05 },
-  { goal: '需要配制 2kg 密度为 1.1g/cm³ 的盐水，体积是多少升？(1L=1000cm³)', answer: 1.82, unit: 'L', tolerance: 0.1 },
-  { goal: '铜球质量 178g，体积 40cm³，铜密度 8.9g/cm³。是空心还是实心？(0=实心 1=空心)', answer: 1, unit: '', tolerance: 0 },
-  { goal: '如果上题铜球是空心的，空心部分的体积是多少 cm³？', answer: 20, unit: 'cm³', tolerance: 3 },
-  { goal: 'ρ钛=4.5g/cm³，一个钛合金零件体积 200cm³，质量 800g。该零件是纯钛还是钛合金？(0=纯钛 1=钛合金)', answer: 1, unit: '', tolerance: 0 }
-];
-
-const QUIZ_POOL = [
-  { q: '密度是物质的什么？', opts: ['A. 形状', 'B. 特性', 'C. 颜色', 'D. 重量'], ans: 1, explain: '密度是物质的一种特性，不同物质的密度一般不同，可以用来鉴别物质。' },
-  { q: '判断物体是空心还是实心，可以比较？', opts: ['A. 颜色', 'B. 密度与材料密度的关系', 'C. 形状', 'D. 温度'], ans: 1, explain: '如果物体的密度小于该材料的密度，说明是空心的。' },
-  { q: '盐水选种利用了？', opts: ['A. 质量不同', 'B. 密度不同', 'C. 颜色不同', 'D. 温度不同'], ans: 1, explain: '盐水选种利用密度：饱满种子密度大沉底，干瘪种子密度小浮起。' },
-  { q: '同种材料制成的实心物体和空心物体，谁的质量大（体积相同）？', opts: ['A. 实心大', 'B. 空心大', 'C. 一样大', 'D. 无法比较'], ans: 0, explain: '相同体积下，实心物体质量更大（因为材料密度相同，实心的体积就是材料体积）。' },
-  { q: '用密度可以鉴别物质，这是因为？', opts: ['A. 密度与质量有关', 'B. 密度与体积有关', 'C. 不同物质密度一般不同', 'D. 密度与温度无关'], ans: 2, explain: '不同物质的密度一般不同，所以可以通过测量密度来粗略鉴别物质。' }
-];
-
-const canvas = document.getElementById('labCanvas');
-const ctx = canvas.getContext('2d');
-const W = canvas.width, H = canvas.height;
-let animId = null, animTime = 0;
-let isPlaying = false;
-let showIdentify = false;
-let exploreMatIdx = 0;
+const TOTAL_STEPS = 5;
+const STEP_NAMES = ['看演示', '试一试', '想一想', '练一练', '测一测'];
 
 const MATERIALS = [
-  { name: '金', density: 19.3, color: '#ffd700' },
-  { name: '银', density: 10.5, color: '#c0c0c0' },
-  { name: '铜', density: 8.9, color: '#b87333' },
-  { name: '铁', density: 7.9, color: '#8a8a8a' },
-  { name: '铝', density: 2.7, color: '#d0d0d5' }
+  { name: '金', rho: 19.3, color: '#ffd700' },
+  { name: '银', rho: 10.5, color: '#c8c8d0' },
+  { name: '铜', rho: 8.9, color: '#b87333' },
+  { name: '铁', rho: 7.9, color: '#9a9a9a' },
+  { name: '铝', rho: 2.7, color: '#d0d0d8' }
 ];
 
-function drawScene() {
-  ctx.clearRect(0, 0, W, H);
-  const mission = state.currentMission;
-  if (mission === 0) drawObserve(W, H);
-  else if (mission === 1) drawExplore(W, H);
-  else if (mission === 2) drawChallenge(W, H);
-  else { ctx.fillStyle = '#141626'; ctx.fillRect(0,0,W,H); }
+const KNOWLEDGE = [
+  { label: '🔬 观察', title: '盐水选种',
+    body: '饱满的种子密度大（约 <em>1.18 g/cm³</em>），干瘪的种子密度小（约 <em>1.03 g/cm³</em>）。<br>把种子倒入密度合适的盐水中：<br>• 饱满种子 <em>下沉</em><br>• 瘪种 <em>上浮</em><br>一次就能把好种和坏种分开。',
+    formula: 'ρ = m / V',
+    data: '<table><tr><td>饱满种子</td><td>≈1.18 g/cm³</td></tr><tr><td>一般种子</td><td>≈1.10 g/cm³</td></tr><tr><td>瘪种</td><td>≈1.03 g/cm³</td></tr><tr><td>合适盐水</td><td>1.10~1.18 g/cm³</td></tr></table>' },
+  { label: '✋ 探索', title: '调节盐水密度',
+    body: '拖动滑块改变盐水的密度，观察三种种子的沉浮变化。<br>当盐水密度介于种子密度之间时，就能把种子按<em>密度</em>分开。<br>盐水太淡或太浓，都会影响选种效果。',
+    formula: 'ρ种子 > ρ盐水 → 下沉<br>ρ种子 < ρ盐水 → 上浮',
+    data: '<table><tr><td>饱满</td><td>1.18</td></tr><tr><td>一般</td><td>1.10</td></tr><tr><td>瘪种</td><td>1.03</td></tr></table>' },
+  { label: '💡 思考', title: '空心与实心',
+    body: '判断物体是否空心，有三种方法：<br>• 比较<em>密度</em>：ρ物 &lt; ρ材料 → 空心<br>• 比较<em>质量</em>：m实 = ρ材料V &gt; m物 → 空心<br>• 比较<em>体积</em>：V实 = m物/ρ材料 &lt; V物 → 空心<br>空心部分体积 <em>V空 = V物 − V实</em>。',
+    formula: 'V实 = m / ρ材料<br>V空 = V物 − V实',
+    data: '<table><tr><td>铜</td><td>8.9 g/cm³</td></tr><tr><td>铁</td><td>7.9 g/cm³</td></tr><tr><td>铝</td><td>2.7 g/cm³</td></tr></table>' },
+  { label: '🎯 练习', title: '密度应用实训',
+    body: '三个动手小游戏：<br>• <em>空心球鉴定</em> — 调参数，算空心体积<br>• <em>盐水调配</em> — 调到最佳选种密度<br>• <em>材质鉴别</em> — 测质量、量体积、查密度表',
+    formula: 'ρ总 = m总 / V总',
+    data: '<table><tr><td>混合物密度</td><td>总质量/总体积</td></tr><tr><td>≠ 密度平均值</td><td>注意区分</td></tr></table>' },
+  { label: '📝 测验', title: '检测你的掌握',
+    body: '共 5 题，单选与判断混搭，每题都有详细解析。<br>答完查看得分（≥3/5 通过）和错题回顾。',
+    formula: '',
+    data: '' }
+];
+
+const PRACTICE_KNOWLEDGE = [
+  { label: '⚖️ 公式', title: '空心球鉴定',
+    body: '测出球的质量 m 和体积 V，用材料密度 ρ材料 反推实心部分体积。',
+    formula: 'V实 = m / ρ材料<br>V空 = V − V实',
+    data: '<table><tr><td>V空 &gt; 0</td><td>空心</td></tr><tr><td>V空 = 0</td><td>实心</td></tr></table>' },
+  { label: '🧂 经验', title: '盐水选种',
+    body: '把种子放入密度 <em>1.10~1.20 g/cm³</em> 的盐水中，饱满种子下沉，瘪种上浮。',
+    formula: 'ρ饱(1.18) > ρ盐水 > ρ一般(1.10)',
+    data: '<table><tr><td>盐水太淡</td><td>瘪种也沉</td></tr><tr><td>盐水太浓</td><td>好种也浮</td></tr></table>' },
+  { label: '🔍 鉴别', title: '材质鉴别',
+    body: '测出物体的质量和体积，算出密度，再与<em>密度表</em>对照。',
+    formula: 'ρ = m / V',
+    data: '<table><tr><td>金</td><td>19.3</td></tr><tr><td>银</td><td>10.5</td></tr><tr><td>铜</td><td>8.9</td></tr><tr><td>铁</td><td>7.9</td></tr><tr><td>铝</td><td>2.7</td></tr></table>' }
+];
+
+const QUIZ = [
+  { type: 'single',
+    q: '一个铜球质量 356 g，体积 50 cm³。已知 ρ铜 = 8.9 g/cm³，这个铜球是（　）',
+    opts: ['实心球', '空心球，空心部分 10 cm³', '空心球，空心部分 20 cm³', '无法判断'],
+    ans: 1,
+    explain: 'V实 = m/ρ = 356 ÷ 8.9 = 40 cm³，小于实际体积 50 cm³，所以是空心球。空心部分体积 = 50 − 40 = 10 cm³。' },
+  { type: 'judge',
+    q: '把一块 100 g 的实心铝块压成铝片，它的密度不变。',
+    opts: ['正确', '错误'],
+    ans: 0,
+    explain: '密度是物质的特性，与物体的形状、质量、体积大小无关。铝块压成铝片后质量和体积同比例变化，密度保持不变。' },
+  { type: 'single',
+    q: '盐水选种时，饱满的种子会下沉，这是因为饱满种子的密度（　）盐水密度。',
+    opts: ['大于', '小于', '等于', '与盐水密度无关'],
+    ans: 0,
+    explain: '饱满种子密度约 1.18 g/cm³，大于合适盐水的密度（1.10~1.18 之间），所以下沉；瘪种密度小，所受浮力大于重力而上浮。' },
+  { type: 'judge',
+    q: '两种金属混合制成合金，合金的密度等于两种金属密度的算术平均值。',
+    opts: ['正确', '错误'],
+    ans: 1,
+    explain: '混合物的平均密度 ρ总 = m总 / V总，必须用总质量除以总体积，不能把两种材料的密度简单相加再除以 2。' },
+  { type: 'single',
+    q: '某金属块质量 158 g，体积 20 cm³。查密度表（金19.3、银10.5、铜8.9、铁7.9，单位 g/cm³），它最可能是（　）',
+    opts: ['金', '银', '铜', '铁'],
+    ans: 3,
+    explain: 'ρ = m/V = 158 ÷ 20 = 7.9 g/cm³，与铁的密度相同，所以最可能是铁。' }
+];
+
+/* ═══════════════════════════════════════
+   STATE
+   ═══════════════════════════════════════ */
+let curStep = 0;
+let stepDone = [false, false, false, false, false];
+let quizAnswers = [];
+let quizDone = false;
+
+function loadState() {
+  try {
+    const d = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+    if (d && Array.isArray(d.stepDone) && d.stepDone.length === 5) stepDone = d.stepDone.map(Boolean);
+    if (d && Array.isArray(d.quizAnswers)) quizAnswers = d.quizAnswers;
+    if (d && typeof d.quizDone === 'boolean') quizDone = d.quizDone;
+    if (quizDone) stepDone[4] = true;
+  } catch(e) { /* defaults */ }
 }
 
-function roundRect(ctx, x, y, w, h, r) {
-  ctx.beginPath(); ctx.moveTo(x+r,y); ctx.lineTo(x+w-r,y); ctx.arcTo(x+w,y,x+w,y+r,r);
-  ctx.lineTo(x+w,y+h-r); ctx.arcTo(x+w,y+h,x+w-r,y+h,r); ctx.lineTo(x+r,y+h);
-  ctx.arcTo(x,y+h,x,y+h-r,r); ctx.lineTo(x,y+r); ctx.arcTo(x,y,x+r,y,r); ctx.closePath();
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      stepDone: stepDone,
+      quizAnswers: quizAnswers,
+      quizDone: quizDone
+    }));
+  } catch(e) {}
 }
 
-function drawObserve(W, H) {
-  ctx.fillStyle = '#141626';
-  ctx.fillRect(0, 0, W, H);
-  if (showIdentify) {
-    drawIdentifyScene(W, H);
+/* ═══════════════════════════════════════
+   NAVIGATION
+   ═══════════════════════════════════════ */
+function goStep(n) {
+  if (n < 0 || n >= TOTAL_STEPS) return;
+  stopWatchAnimation();
+  stopAudio();
+  curStep = n;
+  renderStep();
+  updateNav();
+}
+
+function updateNav() {
+  const dots = document.getElementById('stepDots');
+  dots.innerHTML = '';
+  for (let i = 0; i < TOTAL_STEPS; i++) {
+    const d = document.createElement('span');
+    d.className = 'dot' + (stepDone[i] ? ' done' : '') + (i === curStep ? ' active' : '');
+    d.title = STEP_NAMES[i];
+    d.onclick = (function(idx) { return function() { goStep(idx); }; })(i);
+    dots.appendChild(d);
+  }
+  const labels = document.getElementById('stepLabels');
+  labels.innerHTML = STEP_NAMES.map(function(n, i) {
+    return '<span class="sl' + (stepDone[i] ? ' done' : '') + (i === curStep ? ' active' : '') +
+      '" onclick="goStep(' + i + ')">' + n + '</span>';
+  }).join('');
+  const finish = document.getElementById('finishBtn');
+  finish.style.display = (curStep === TOTAL_STEPS - 1 && quizDone) ? 'inline-block' : 'none';
+}
+
+function finishCourse() {
+  stopAudio();
+  stopWatchAnimation();
+  window.location.href = 'index.html';
+}
+
+/* ═══════════════════════════════════════
+   KNOWLEDGE PANEL
+   ═══════════════════════════════════════ */
+function updateKnowledge(step, subTab) {
+  let k;
+  if (step === 3 && subTab !== undefined) k = PRACTICE_KNOWLEDGE[subTab] || PRACTICE_KNOWLEDGE[0];
+  else k = KNOWLEDGE[step] || KNOWLEDGE[0];
+  document.getElementById('kpLabel').textContent = k.label;
+  document.getElementById('kpTitle').textContent = k.title;
+  document.getElementById('kpBody').innerHTML = k.body;
+  const fSec = document.getElementById('kpFormulaSec');
+  if (k.formula) {
+    fSec.style.display = '';
+    document.getElementById('kpFormula').innerHTML = k.formula;
+  } else fSec.style.display = 'none';
+  const dSec = document.getElementById('kpDataSec');
+  if (k.data) {
+    dSec.style.display = '';
+    document.getElementById('kpData').innerHTML = k.data;
+  } else dSec.style.display = 'none';
+}
+
+/* ═══════════════════════════════════════
+   RENDER STEP
+   ═══════════════════════════════════════ */
+function renderStep() {
+  const view = document.getElementById('stepView');
+  updateKnowledge(curStep, curStep === 3 ? practiceTab : undefined);
+  if (curStep === 0) renderWatch(view);
+  else if (curStep === 1) renderTry(view);
+  else if (curStep === 2) renderThink(view);
+  else if (curStep === 3) renderPractice(view);
+  else renderQuiz(view);
+}
+
+/* ═══════════════════════════════════════
+   STEP 0: WATCH — 盐水选种演示
+   ═══════════════════════════════════════ */
+let watchPlaying = false;
+let watchAnimId = null;
+const WATCH_SEEDS = [
+  { name: '饱满种子', rho: 1.18, r: 18, x: 165, fill: '#e8b84a' },
+  { name: '一般种子', rho: 1.10, r: 15, x: 280, fill: '#d9a03a' },
+  { name: '瘪种子', rho: 1.03, r: 11, x: 395, fill: '#b9ae8a' }
+];
+
+function seedFloatFactor(rho, seedRho) {
+  return Math.max(0, Math.min(1, (rho - seedRho) / 0.035));
+}
+
+function renderWatch(v) {
+  const p = stepDone[0] ? 1 : 0;
+  v.innerHTML =
+`<div class="watch-scene">
+  <svg class="scene-svg" viewBox="0 0 560 390">
+    <text x="280" y="26" text-anchor="middle" font-size="14" fill="rgba(255,255,255,0.85)" id="wRho">盐水密度 1.00 g/cm³</text>
+    <rect x="60" y="42" width="440" height="270" rx="18" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.14)" stroke-width="2"/>
+    <rect id="wWater" x="62" y="86" width="436" height="224" fill="rgba(79,172,254,0.14)"/>
+    <line id="wSurface" x1="62" y1="86" x2="498" y2="86" stroke="rgba(79,172,254,0.5)" stroke-width="1.5"/>
+    <g id="wSalt">
+      <circle cx="140" cy="140" r="1.6" fill="rgba(255,255,255,0.3)" opacity="0.2"/>
+      <circle cx="210" cy="200" r="1.2" fill="rgba(255,255,255,0.3)" opacity="0.25"/>
+      <circle cx="330" cy="160" r="1.8" fill="rgba(255,255,255,0.3)" opacity="0.2"/>
+      <circle cx="420" cy="230" r="1.3" fill="rgba(255,255,255,0.3)" opacity="0.3"/>
+      <circle cx="390" cy="130" r="1.5" fill="rgba(255,255,255,0.3)" opacity="0.2"/>
+      <circle cx="180" cy="280" r="1.4" fill="rgba(255,255,255,0.3)" opacity="0.25"/>
+    </g>
+    <g id="wseed0" transform="translate(165,282)">
+      <circle r="18" fill="#e8b84a" stroke="rgba(255,255,255,0.25)" stroke-width="1"/>
+      <circle cx="-6" cy="-6" r="5" fill="rgba(255,255,255,0.35)"/>
+      <text y="4" text-anchor="middle" font-size="10" fill="#3a2a00" font-weight="700">饱</text>
+    </g>
+    <g id="wseed1" transform="translate(280,285)">
+      <circle r="15" fill="#d9a03a" stroke="rgba(255,255,255,0.25)" stroke-width="1"/>
+      <circle cx="-5" cy="-5" r="4" fill="rgba(255,255,255,0.3)"/>
+      <text y="4" text-anchor="middle" font-size="9" fill="#3a2a00" font-weight="700">中</text>
+    </g>
+    <g id="wseed2" transform="translate(395,289)">
+      <circle r="11" fill="#b9ae8a" stroke="rgba(255,255,255,0.25)" stroke-width="1"/>
+      <text y="3" text-anchor="middle" font-size="8" fill="#3a2a00" font-weight="700">瘪</text>
+    </g>
+    <text id="wLabel0" x="165" y="340" text-anchor="middle" font-size="10.5" fill="rgba(255,255,255,0.35)">饱满 · 下沉</text>
+    <text id="wLabel1" x="280" y="340" text-anchor="middle" font-size="10.5" fill="rgba(255,255,255,0.35)">一般 · 下沉</text>
+    <text id="wLabel2" x="395" y="340" text-anchor="middle" font-size="10.5" fill="rgba(255,255,255,0.35)">瘪种 · 下沉</text>
+    <text id="wConc" x="280" y="372" text-anchor="middle" font-size="11.5" fill="rgba(52,199,89,0.9)">${stepDone[0] ? '✅ 饱满种子沉底、瘪种上浮 —— 用好盐水一次选好种' : ''}</text>
+  </svg>
+  <div class="watch-cta">
+    ${stepDone[0]
+      ? '<span class="watch-done">✅ 观察完成：盐水让不同密度的种子分开了</span><button class="watch-btn sub" onclick="resetWatch()">🔄 再看一次</button>'
+      : (watchPlaying
+        ? '<span class="watch-hint">🧂 正在加盐、搅拌……观察种子的沉浮变化</span>'
+        : '<button class="watch-btn" onclick="startWatch()">▶ 播放演示</button>')}
+  </div>
+</div>`;
+  drawWatchFrame(p);
+}
+
+function drawWatchFrame(p) {
+  const rho = 1.00 + 0.17 * p;
+  const water = document.getElementById('wWater');
+  if (water) {
+    const blue = Math.round(120 + p * 60);
+    water.setAttribute('fill', 'rgba(79,' + blue + ',254,' + (0.14 + p * 0.14).toFixed(2) + ')');
+  }
+  const rhoEl = document.getElementById('wRho');
+  if (rhoEl) rhoEl.textContent = '盐水密度 ' + rho.toFixed(2) + ' g/cm³';
+
+  WATCH_SEEDS.forEach(function(s, i) {
+    const f = seedFloatFactor(rho, s.rho);
+    const topY = 86 + s.r + 8;
+    const bottomY = 308 - s.r - 4;
+    const y = bottomY - f * (bottomY - topY);
+    const g = document.getElementById('wseed' + i);
+    if (g) g.setAttribute('transform', 'translate(' + s.x + ',' + y.toFixed(1) + ')');
+    const lbl = document.getElementById('wLabel' + i);
+    if (lbl) lbl.textContent = s.name + ' · ' + (f > 0.5 ? '上浮' : '下沉');
+  });
+
+  const salt = document.getElementById('wSalt');
+  if (salt) salt.setAttribute('opacity', (0.3 + p * 0.7).toFixed(2));
+  const conc = document.getElementById('wConc');
+  if (conc && p >= 0.99) conc.textContent = '✅ 饱满种子沉底、瘪种上浮 —— 用好盐水一次选好种';
+}
+
+function startWatch() {
+  if (watchPlaying) return;
+  watchPlaying = true;
+  sfxBubbles();
+  renderWatch(document.getElementById('stepView'));
+  const start = performance.now();
+  if (watchAnimId) cancelAnimationFrame(watchAnimId);
+  function loop(now) {
+    if (!watchPlaying) return;
+    const elapsed = now - start;
+    const p = Math.min(1, elapsed / 3800);
+    drawWatchFrame(p);
+    if (elapsed >= 4200) {
+      watchPlaying = false;
+      watchAnimId = null;
+      stepDone[0] = true;
+      saveState();
+      renderWatch(document.getElementById('stepView'));
+      updateNav();
+      return;
+    }
+    watchAnimId = requestAnimationFrame(loop);
+  }
+  watchAnimId = requestAnimationFrame(loop);
+}
+
+function stopWatchAnimation() {
+  watchPlaying = false;
+  if (watchAnimId) { cancelAnimationFrame(watchAnimId); watchAnimId = null; }
+}
+
+function resetWatch() {
+  stopWatchAnimation();
+  stepDone[0] = false;
+  saveState();
+  renderWatch(document.getElementById('stepView'));
+  updateNav();
+}
+
+/* ═══════════════════════════════════════
+   STEP 1: TRY — 调盐水密度
+   ═══════════════════════════════════════ */
+let saltVal = 1.00;
+
+function saltTankSvg(rho) {
+  function yFor(seedRho, r) {
+    const f = seedFloatFactor(rho, seedRho);
+    const topY = 86 + r + 8;
+    const bottomY = 308 - r - 4;
+    return bottomY - f * (bottomY - topY);
+  }
+  const seeds = [
+    { x: 165, r: 18, rho: 1.18, fill: '#e8b84a', t: '饱' },
+    { x: 280, r: 15, rho: 1.10, fill: '#d9a03a', t: '中' },
+    { x: 395, r: 11, rho: 1.03, fill: '#b9ae8a', t: '瘪' }
+  ];
+  const tint = Math.round(120 + Math.min(1, Math.max(0, (rho - 1.0) / 0.25)) * 90);
+  return '<svg class="scene-svg" viewBox="0 0 560 350">' +
+    '<text x="280" y="26" text-anchor="middle" font-size="14" fill="rgba(255,255,255,0.85)">盐水密度 ' + rho.toFixed(2) + ' g/cm³</text>' +
+    '<rect x="60" y="42" width="440" height="270" rx="18" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.14)" stroke-width="2"/>' +
+    '<rect x="62" y="86" width="436" height="224" fill="rgba(79,' + tint + ',254,0.24)"/>' +
+    '<line x1="62" y1="86" x2="498" y2="86" stroke="rgba(79,172,254,0.5)" stroke-width="1.5"/>' +
+    '<g opacity="0.6"><circle cx="140" cy="140" r="1.6" fill="rgba(255,255,255,0.35)"/><circle cx="230" cy="210" r="1.3" fill="rgba(255,255,255,0.3)"/><circle cx="340" cy="150" r="1.8" fill="rgba(255,255,255,0.3)"/><circle cx="420" cy="240" r="1.4" fill="rgba(255,255,255,0.35)"/><circle cx="300" cy="280" r="1.2" fill="rgba(255,255,255,0.3)"/></g>' +
+    seeds.map(function(s) {
+      const y = yFor(s.rho, s.r);
+      const floating = rho > s.rho;
+      return '<g transform="translate(' + s.x + ',' + y.toFixed(1) + ')">' +
+        '<circle r="' + s.r + '" fill="' + s.fill + '" stroke="rgba(255,255,255,0.25)" stroke-width="1"/>' +
+        '<text y="4" text-anchor="middle" font-size="' + (s.r > 20 ? 11 : 9) + '" fill="#3a2a00" font-weight="700">' + s.t + '</text>' +
+        '<text y="' + (s.r + 18) + '" text-anchor="middle" font-size="10" fill="' + (floating ? 'rgba(52,199,89,0.9)' : 'rgba(255,255,255,0.4)') + '">' + (floating ? '↑上浮' : '↓下沉') + '</text>' +
+        '</g>';
+    }).join('') +
+    '<text x="280" y="336" text-anchor="middle" font-size="10.5" fill="rgba(255,255,255,0.3)">拖动下方滑块，观察三种种子的沉浮</text>' +
+    '</svg>';
+}
+
+function renderTry(v) {
+  v.innerHTML =
+`<div class="try-scene">
+  <div class="tank-wrap" id="saltTankWrap">${saltTankSvg(saltVal)}</div>
+  <div class="slider-row">
+    <label>🧂 盐水密度</label>
+    <input type="range" min="1.00" max="1.25" step="0.01" value="${saltVal}" oninput="adjustSalt(this.value)">
+    <span class="val" id="saltRhoOut">${saltVal.toFixed(2)}</span>
+  </div>
+  <div class="salt-readout">
+    <span class="sr-item">下沉种子 <b id="saltSink">2</b> 粒</span>
+    <span class="sr-item">上浮种子 <b id="saltFloat">1</b> 粒</span>
+  </div>
+  <div class="salt-status" id="saltStatus"></div>
+  <div class="try-hint">💡 调到 1.10~1.18 g/cm³ 之间，饱满种子沉底、一般和瘪种浮起，选种效果最好</div>
+</div>`;
+  saltStatsUpdate(saltVal);
+}
+
+function saltStatsUpdate(rho) {
+  const status = document.getElementById('saltStatus');
+  if (!status) return;
+  let sink = 0, flt = 0;
+  WATCH_SEEDS.forEach(function(s) { if (rho > s.rho) flt++; else sink++; });
+  const sinkEl = document.getElementById('saltSink');
+  const floatEl = document.getElementById('saltFloat');
+  if (sinkEl) sinkEl.textContent = sink;
+  if (floatEl) floatEl.textContent = flt;
+  status.className = 'salt-status';
+  if (rho < 1.10) {
+    status.classList.add('warn');
+    status.textContent = '⚠️ 盐水太淡：一般种子也沉底，会把次种当饱种选进来';
+  } else if (rho > 1.18) {
+    status.classList.add('warn');
+    status.textContent = '⚠️ 盐水太浓：饱满种子也浮起，选不出好种';
+  } else {
+    status.classList.add('ok');
+    status.textContent = '✅ 配比合适：饱满种子沉底，一般种子和瘪种上浮';
+  }
+}
+
+function adjustSalt(v) {
+  saltVal = parseFloat(v);
+  const wrap = document.getElementById('saltTankWrap');
+  if (wrap) wrap.innerHTML = saltTankSvg(saltVal);
+  const out = document.getElementById('saltRhoOut');
+  if (out) out.textContent = saltVal.toFixed(2);
+  saltStatsUpdate(saltVal);
+  sfxClick();
+  if (!stepDone[1]) {
+    stepDone[1] = true;
+    saveState();
+    updateNav();
+  }
+}
+
+/* ═══════════════════════════════════════
+   STEP 2: THINK — 3 道思辨题
+   ═══════════════════════════════════════ */
+let thinkIdx = 0;
+let thinkFlip = [false, false, false];
+let thinkPredict = null;
+let thinkVerified = false;
+let thinkReveal = [false, false, false];
+
+const THINK_MODES = ['🃏 翻卡揭示', '🔍 预测验证', '📊 数据归纳'];
+const THINK_TITLES = [
+  '同一个“铜球”，为什么有的密度比铜小很多？先想一想，再翻卡验证你的猜想。',
+  '盐水选种时，如果盐水调得太淡（ρ = 1.05 g/cm³），饱满种子会怎样？先预测，再验证。',
+  '观察下面三组测量数据，你能归纳出判断空心球的方法吗？'
+];
+
+function thinkQDone(i) {
+  if (i === 0) return thinkFlip.every(Boolean);
+  if (i === 1) return thinkVerified;
+  return thinkReveal.every(Boolean);
+}
+function thinkAllDone() {
+  return thinkQDone(0) && thinkQDone(1) && thinkQDone(2);
+}
+
+function renderThink(v) {
+  if (stepDone[2]) {
+    v.innerHTML =
+`<div class="think-scene">
+  <div class="think-complete">
+    <div class="tc-icon">🧠</div>
+    <div class="tc-title">思辨完成</div>
+    <div class="tc-sub">密度可以鉴别物质，也可以判断空心；<br>盐水选种靠的是种子密度与盐水密度的比较；<br>混合物要用总质量除以总体积求平均密度。</div>
+    <button class="ghost-btn" onclick="resetThink()">🔄 重新思考</button>
+  </div>
+</div>`;
     return;
   }
-  // Solid vs hollow balls
-  const cx = W / 2;
-  ctx.fillStyle = '#ffffff';
-  ctx.font = '15px sans-serif';
-  ctx.textAlign = 'center';
-  ctx.fillText('相同外观的两个铜球', cx, 25);
 
-  // Solid ball (left)
-  const lx = 160, ly = 150;
-  ctx.fillStyle = '#b87333';
-  ctx.beginPath();
-  ctx.arc(lx, ly, 50, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = '#a06020';
-  ctx.beginPath();
-  ctx.arc(lx, ly, 50, 0, Math.PI * 2);
-  ctx.fill();
-  // Highlight
-  ctx.fillStyle = 'rgba(255,255,255,0.2)';
-  ctx.beginPath();
-  ctx.arc(lx - 12, ly - 12, 22, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = '#ffffff';
-  ctx.font = '13px sans-serif';
-  ctx.fillText('实心铜球', lx, ly + 72);
-  ctx.fillStyle = 'rgba(255,255,255,0.65)';
-  ctx.font = '12px sans-serif';
-  ctx.fillText('质量: 890g', lx, ly + 90);
-  ctx.fillText('体积: 100cm³', lx, ly + 106);
-
-  // Hollow ball (right)
-  const rx = W - 160, ry = 150;
-  ctx.fillStyle = '#b87333';
-  ctx.beginPath();
-  ctx.arc(rx, ry, 50, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.strokeStyle = '#a06020';
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.arc(rx, ry, 35, 0, Math.PI * 2);
-  ctx.stroke();
-  // Hollow center
-  ctx.fillStyle = '#141626';
-  ctx.beginPath();
-  ctx.arc(rx, ry, 35, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = 'rgba(255,255,255,0.2)';
-  ctx.beginPath();
-  ctx.arc(rx - 12, ry - 12, 22, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = '#ffffff';
-  ctx.font = '13px sans-serif';
-  ctx.fillText('空心铜球', rx, ry + 72);
-  ctx.fillStyle = 'rgba(255,255,255,0.65)';
-  ctx.font = '12px sans-serif';
-  ctx.fillText('质量: 445g', rx, ry + 90);
-  ctx.fillText('体积: 100cm³', rx, ry + 106);
-
-  // Compare
-  ctx.fillStyle = '#007AFF';
-  ctx.font = '13px sans-serif';
-  ctx.textBaseline = 'top';
-  ctx.fillText('体积相同时，空心球质量小于实心球 → 空心球密度更小！', cx, 245);
-
-  if (!isPlaying) {
-    ctx.fillStyle = 'rgba(255,255,255,0.35)';
-    ctx.font = '12px sans-serif';
-    ctx.textBaseline = 'bottom';
-    ctx.fillText('▶ 点击"播放"查看密度对比', cx, H-10);
-  }
-}
-
-function drawIdentifyScene(W, H) {
-  const mx = 100, mw = 160;
-  const items = [
-    { name: '环 1', density: 19.2, suspect: '金' },
-    { name: '环 2', density: 10.3, suspect: '银' },
-    { name: '环 3', density: 7.8, suspect: '铁' }
-  ];
-
-  ctx.fillStyle = '#ffffff';
-  ctx.font = '15px sans-serif';
-  ctx.textAlign = 'center';
-  ctx.fillText('材料鉴别 — 测量密度查表对照', W/2, 25);
-
-  items.forEach((item, i) => {
-    const ix = 80 + i * 220, iy = 60;
-    // Ring
-    ctx.strokeStyle = '#b87333';
-    ctx.lineWidth = 5;
-    ctx.beginPath();
-    ctx.arc(ix + 50, iy + 40, 25, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.fillStyle = '#ffffff';
-    ctx.beginPath();
-    ctx.arc(ix + 50, iy + 40, 22, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.fillStyle = '#ffffff';
-    ctx.font = '12px sans-serif';
-    ctx.fillText(item.name, ix + 50, iy + 85);
-    ctx.fillStyle = '#007AFF';
-    ctx.font = '12px sans-serif';
-    ctx.fillText('ρ=' + item.density + ' g/cm³', ix + 50, iy + 103);
-    ctx.fillStyle = '#34C759';
-    ctx.font = '12px sans-serif';
-    ctx.fillText('→ 可能是' + item.suspect, ix + 50, iy + 121);
-  });
-
-  // Density table
-  ctx.fillStyle = '#141626';
-  roundRect(ctx, 10, 195, W - 20, 95, 8);
-  ctx.fill();
-  ctx.fillStyle = 'rgba(255,255,255,0.35)';
-  ctx.font = '10px sans-serif';
-  ctx.textAlign = 'left';
-  const tableLine = '密度表(g/cm³): 金19.3  银10.5  铜8.9  铁7.9  铝2.7  水1.0';
-  ctx.fillText(tableLine, 20, 215);
-  ctx.fillStyle = 'rgba(255,255,255,0.65)';
-  ctx.font = '11px sans-serif';
-  ctx.fillText('通过测量密度并与标准值对比，可以鉴别材料（纯度越高越接近标准值）', 20, 240);
-
-  if (!isPlaying) {
-    ctx.fillStyle = 'rgba(255,255,255,0.35)';
-    ctx.font = '11px sans-serif';
-    ctx.textBaseline = 'bottom';
-    ctx.fillText('▶ 点击"播放"查看鉴别过程', W/2, H-5);
-  }
-}
-
-function drawExplore(W, H) {
-  ctx.fillStyle = '#141626';
-  ctx.fillRect(0, 0, W, H);
-
-  const mat = MATERIALS[exploreMatIdx];
-  const cx = W / 2;
-
-  ctx.fillStyle = '#ffffff';
-  ctx.font = '15px sans-serif';
-  ctx.textAlign = 'center';
-  ctx.fillText('拖拽浏览不同材料的密度', cx, 25);
-
-  // Material buttons
-  const btnW = 90;
-  const startX = (W - MATERIALS.length * btnW) / 2;
-  for (let i = 0; i < MATERIALS.length; i++) {
-    const bx = startX + i * btnW;
-    ctx.fillStyle = i === exploreMatIdx ? MATERIALS[i].color : '#eee';
-    ctx.strokeStyle = i === exploreMatIdx ? '#333' : '#ddd';
-    ctx.lineWidth = i === exploreMatIdx ? 2 : 1;
-    roundRect(ctx, bx + 2, 45, btnW - 4, 30, 8);
-    ctx.fill();
-    ctx.stroke();
-    ctx.fillStyle = i === exploreMatIdx ? (i === 0 ? '#333' : '#333') : '#666';
-    ctx.font = '13px sans-serif';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(MATERIALS[i].name, bx + btnW / 2, 60);
-  }
-
-  // Display material cube
-  const cubeSize = 80;
-  ctx.fillStyle = mat.color;
-  ctx.fillRect(cx - cubeSize / 2, 100, cubeSize, cubeSize);
-  ctx.strokeStyle = 'rgba(255,255,255,0.12)';
-  ctx.lineWidth = 1;
-  ctx.strokeRect(cx - cubeSize / 2, 100, cubeSize, cubeSize);
-
-  // Info
-  ctx.fillStyle = '#ffffff';
-  ctx.font = '18px sans-serif';
-  ctx.textBaseline = 'top';
-  ctx.fillText(mat.name + '  ρ = ' + mat.density + ' g/cm³', cx, 195);
-
-  ctx.fillStyle = 'rgba(255,255,255,0.65)';
-  ctx.font = '13px sans-serif';
-  ctx.fillText('点击上方材料按钮切换', cx, 225);
-
-  ctx.fillStyle = '#34C759';
-  ctx.font = '12px sans-serif';
-  ctx.textBaseline = 'bottom';
-  ctx.fillText('不同物质的密度不同 — 密度是物质的重要特性', cx, H-5);
-}
-
-function drawChallenge(W, H) {
-  ctx.fillStyle = '#141626';
-  ctx.fillRect(0, 0, W, H);
-  const ch = CHALLENGES[state.challengeIdx] || CHALLENGES[0];
-  ctx.fillStyle = '#ffffff';
-  ctx.font = '15px sans-serif';
-  ctx.textAlign = 'center';
-  const maxW = W - 40;
-  let lines = []; let line = '';
-  for (let c of ch.goal) { line += c; if (ctx.measureText(line).width > maxW) { lines.push(line); line = ''; } }
-  if (line) lines.push(line);
-  let y = 40;
-  lines.forEach(l => { ctx.fillText(l.trim(), W/2, y); y += 28; });
-  ctx.fillStyle = 'rgba(255,255,255,0.35)';
-  ctx.font = '13px sans-serif';
-  ctx.textBaseline = 'bottom';
-  ctx.fillText('提示: ρ=m/V   V=m/ρ   空心: ρ物体<ρ材料', W/2, H-10);
-}
-
-function animate() {
-  if (isPlaying) animTime += 1;
-  drawScene();
-  animId = requestAnimationFrame(animate);
-}
-
-function switchMission(idx) {
-  state.currentMission = idx;
-  saveState();
-  updateUI();
-  drawScene();
-  setKnowledge(idx);
-}
-
-function updateUI() {
-  const m = MISSIONS[state.currentMission];
-  document.getElementById('missionLabel').textContent = m.label;
-  document.getElementById('missionTitle').textContent = m.title;
-  const desc = document.getElementById('missionDesc');
-  const done = state.done.includes(state.currentMission);
-
-  if (state.currentMission === 0) {
-    if (done) desc.innerHTML = '✅ 已观看过演示。 <button onclick="startObserve()" style="padding:6px 16px;background:#007AFF;color:#fff;border:none;border-radius:8px;cursor:pointer;font-size:13px;">▶ 再看一次</button>';
-    else desc.innerHTML = m.desc + ' <button onclick="startObserve()" style="padding:6px 16px;background:#007AFF;color:#fff;border:none;border-radius:8px;cursor:pointer;font-size:13px;">▶ 播放演示</button>';
-    document.getElementById('modeToggle').className = 'mode-toggle show';
-    document.getElementById('dataDisplay').style.display = 'none';
-  } else if (state.currentMission === 1) {
-    if (done) desc.innerHTML = '✅ 已探索过。 <button onclick="startExplore()" style="padding:6px 16px;background:#007AFF;color:#fff;border:none;border-radius:8px;cursor:pointer;font-size:13px;">▶ 重新探索</button>';
-    else desc.innerHTML = m.desc + ' <button onclick="startExplore()" style="padding:6px 16px;background:#007AFF;color:#fff;border:none;border-radius:8px;cursor:pointer;font-size:13px;">▶ 开始探索</button>';
-    document.getElementById('modeToggle').className = 'mode-toggle';
-    document.getElementById('dataDisplay').style.display = 'flex';
-  } else if (state.currentMission === 2) {
-    if (state.done.includes(2))
-      desc.innerHTML = '🎉 所有关卡挑战成功！ <button onclick="resetChallenges()" style="padding:6px 16px;background:#007AFF;color:#fff;border:none;border-radius:8px;cursor:pointer;font-size:13px;">🔄 重新挑战</button>';
-    else desc.innerHTML = m.desc + ' 当前第 ' + (state.challengeIdx + 1) + '/' + CHALLENGES.length + ' 关。';
-    document.getElementById('modeToggle').className = 'mode-toggle';
-    document.getElementById('dataDisplay').style.display = 'none';
-  } else if (state.currentMission === 3) {
-    if (state.done.includes(3))
-      desc.innerHTML = '✅ 测验已完成！ <button onclick="startQuiz()" style="padding:6px 16px;background:#007AFF;color:#fff;border:none;border-radius:8px;cursor:pointer;font-size:13px;">🔄 再来一轮</button>';
-    else desc.innerHTML = m.desc + ' 点击下方按钮开始。';
-    document.getElementById('modeToggle').className = 'mode-toggle';
-    document.getElementById('dataDisplay').style.display = 'none';
-  }
-
-  if (state.currentMission === 1) {
-    document.getElementById('dispDensity4').textContent = MATERIALS[exploreMatIdx].density + ' g/cm³';
-  }
-
-  const tabs = document.getElementById('missionTabs');
-  tabs.innerHTML = MISSIONS.map((mt, i) => {
-    const isActive = i === state.currentMission;
-    const isDone = state.done.includes(i);
-    const cls = isActive ? 'tab active' : isDone ? 'tab done' : 'tab';
-    const check = isDone ? '<span class="tab-check">✅</span>' : '';
-    return '<div class="' + cls + '" onclick="switchMission(' + i + ')">' + mt.label + check + '</div>';
+  const dots = [0, 1, 2].map(function(i) {
+    return '<span class="qdot' + (i === thinkIdx ? ' active' : '') + (thinkQDone(i) ? ' done' : '') +
+      '" onclick="thinkGo(' + i + ')"></span>';
   }).join('');
 
-  MISSIONS.forEach((_, i) => {
-    const dot = document.getElementById('pdot' + i);
-    if (state.done.includes(i)) dot.className = 'dot done';
-    else if (i === state.currentMission) dot.className = 'dot active';
-    else dot.className = 'dot';
-  });
+  let body = '';
+  if (thinkIdx === 0) body = thinkFlipBody();
+  else if (thinkIdx === 1) body = thinkPredictBody();
+  else body = thinkDataBody();
 
-  document.getElementById('challengeHud').className = state.currentMission === 2 ? 'challenge-hud show' : 'challenge-hud';
-  if (state.currentMission === 2) {
-    document.getElementById('chLevel').textContent = '🎯 第 ' + (state.challengeIdx + 1) + '/' + CHALLENGES.length + ' 关';
-    document.getElementById('chGoal').textContent = (CHALLENGES[state.challengeIdx]?.goal.slice(0, 40) || '') + '...';
-  }
-  document.getElementById('quizOverlay').className = state.currentMission === 3 && state.quizIdx < QUIZ_POOL.length ? 'quiz-overlay show' : 'quiz-overlay';
-  document.querySelector('.canvas-wrap').className = state.currentMission === 3 && state.quizIdx < QUIZ_POOL.length ? 'canvas-wrap quiz-active' : 'canvas-wrap';
+  const prevBtn = thinkIdx > 0
+    ? '<button class="think-nav-btn" onclick="thinkGo(' + (thinkIdx - 1) + ')">← 上一题</button>'
+    : '<span></span>';
+  const nextBtn = thinkIdx < 2
+    ? '<button class="think-nav-btn primary" onclick="thinkGo(' + (thinkIdx + 1) + ')">下一题 →</button>'
+    : '<button class="think-nav-btn primary" id="thinkFinishBtn" ' + (thinkAllDone() ? '' : 'disabled') + ' onclick="thinkComplete()">完成 ✔</button>';
 
-  if (state.currentMission === 3 && state.quizIdx < QUIZ_POOL.length) showQuiz();}
-
-// ── Observe ──
-function startObserve() {
-  showIdentify = false;
-  isPlaying = true;
-  animTime = 0;
-  document.getElementById('modeToggle').textContent = '切换为材料鉴别';
-  setTimeout(() => {
-    if (state.currentMission === 0 && isPlaying) {
-      isPlaying = false;
-      if (!state.done.includes(0)) { state.done.push(0); saveState(); updateUI(); }
-    }
-  }, 4000);
+  v.innerHTML =
+`<div class="think-scene">
+  <div class="think-head">
+    <span class="think-count">${thinkIdx + 1}/3</span>
+    <span class="think-mode">${THINK_MODES[thinkIdx]}</span>
+  </div>
+  <div class="think-dots" id="thinkDots">${dots}</div>
+  <div class="think-title">${THINK_TITLES[thinkIdx]}</div>
+  <div class="think-body">${body}</div>
+  <div class="think-nav">${prevBtn}${nextBtn}</div>
+  ${thinkIdx === 2 && !thinkAllDone() ? '<div class="think-hint-text">完成三题的探索后，才能「完成 ✔」</div>' : ''}
+</div>`;
 }
 
-document.getElementById('modeToggle').addEventListener('click', () => {
-  if (state.currentMission !== 0) return;
-  showIdentify = !showIdentify;
-  document.getElementById('modeToggle').textContent = showIdentify ? '切换为空心实心' : '切换为材料鉴别';
-  isPlaying = true;
-  animTime = 0;
-});
-
-// ── Explore ──
-function startExplore() {
-  exploreMatIdx = 0;
-  isPlaying = true;
-  animTime = 0;
+/* Q1: 翻卡揭示 */
+function thinkFlipBody() {
+  const cards = [
+    { icon: '🟤', title: '实心铜球', back: '100 cm³ 全是铜，质量 890 g。<br>ρ = 890÷100 = <b>8.9 g/cm³</b>，正好等于铜的密度。' },
+    { icon: '⭕', title: '空心铜球', back: '内部有空气腔，体积 100 cm³。<br>质量只有 712 g，ρ = <b>7.12 g/cm³</b>，小于铜的密度 → 空心。' },
+    { icon: '🧪', title: '掺假铜球', back: '掺入密度较小的金属后，平均密度也会低于 8.9 g/cm³。<br>所以密度偏小要结合其他信息判断。' }
+  ];
+  const cnt = thinkFlip.filter(Boolean).length;
+  return '<div class="flip-wrap">' +
+    cards.map(function(c, i) {
+      return '<div class="flip-card' + (thinkFlip[i] ? ' flipped' : '') + '" id="tflip' + i + '" onclick="thinkFlipCard(' + i + ')">' +
+        '<div class="flip-inner">' +
+          '<div class="flip-face front"><div class="fc-icon">' + c.icon + '</div><div class="fc-title">' + c.title + '</div><div class="fc-hint">点击翻看</div></div>' +
+          '<div class="flip-face back">' + c.back + '</div>' +
+        '</div></div>';
+    }).join('') +
+    '</div>' +
+    '<div class="flip-count" id="flipCount" style="margin-top:8px;">已翻 ' + cnt + '/3</div>' +
+    '<div class="flip-sum' + (cnt === 3 ? ' show' : '') + '" id="flipSum" style="margin-top:8px;">💡 同体积时，空心球质量更小，密度更小。密度偏小是判断空心的第一线索。</div>';
 }
 
-canvas.addEventListener('click', (e) => {
-  if (state.currentMission === 1) {
-    const rect = canvas.getBoundingClientRect();
-    const scaleX = canvas.width / rect.width;
-    const x = (e.clientX - rect.left) * scaleX;
-    const y = (e.clientY - rect.top) * scaleX;
-    const btnW = 90;
-    const startX2 = (W - MATERIALS.length * btnW) / 2;
-    if (y >= 45 && y <= 75) {
-      for (let i = 0; i < MATERIALS.length; i++) {
-        const bx = startX2 + i * btnW;
-        if (x >= bx + 2 && x <= bx + btnW - 2) {
-          exploreMatIdx = i;
-          document.getElementById('dispDensity4').textContent = MATERIALS[i].density + ' g/cm³';
-          if (!state.done.includes(1) && exploreMatIdx >= 2) { state.done.push(1); saveState(); updateUI(); }
-          drawScene();
-          return;
-        }
-      }
+function thinkFlipCard(i) {
+  if (thinkFlip[i]) return;
+  thinkFlip[i] = true;
+  sfxClick();
+  const el = document.getElementById('tflip' + i);
+  if (el) el.classList.add('flipped');
+  const cnt = thinkFlip.filter(Boolean).length;
+  const cntEl = document.getElementById('flipCount');
+  if (cntEl) cntEl.textContent = '已翻 ' + cnt + '/3';
+  if (cnt === 3) {
+    const sum = document.getElementById('flipSum');
+    if (sum) sum.classList.add('show');
+  }
+  refreshThinkDots();
+  refreshThinkFinish();
+}
+
+/* Q2: 预测验证 */
+function thinkPredictBody() {
+  if (thinkVerified) {
+    return '<div class="pred-scene">' +
+      '<svg class="pred-tank scene-svg" viewBox="0 0 330 150">' +
+        '<rect x="30" y="20" width="270" height="110" rx="12" fill="rgba(79,172,254,0.1)" stroke="rgba(255,255,255,0.12)" stroke-width="1.5"/>' +
+        '<line x1="30" y1="40" x2="300" y2="40" stroke="rgba(79,172,254,0.5)" stroke-width="1"/>' +
+        '<text x="165" y="16" text-anchor="middle" font-size="10" fill="rgba(255,255,255,0.45)">ρ盐水 = 1.05 g/cm³</text>' +
+        '<g transform="translate(110,60)"><circle r="14" fill="#e8b84a" stroke="rgba(255,255,255,0.2)"/><text y="4" text-anchor="middle" font-size="9" fill="#3a2a00">饱</text></g>' +
+        '<g transform="translate(165,60)"><circle r="12" fill="#d9a03a" stroke="rgba(255,255,255,0.2)"/><text y="4" text-anchor="middle" font-size="8" fill="#3a2a00">中</text></g>' +
+        '<g transform="translate(225,38)"><circle r="9" fill="#b9ae8a" stroke="rgba(255,255,255,0.2)"/><text y="3" text-anchor="middle" font-size="7" fill="#3a2a00">瘪</text></g>' +
+        '<text x="110" y="112" text-anchor="middle" font-size="9" fill="rgba(52,199,89,0.8)">沉底</text>' +
+        '<text x="165" y="112" text-anchor="middle" font-size="9" fill="rgba(52,199,89,0.8)">沉底</text>' +
+        '<text x="225" y="86" text-anchor="middle" font-size="9" fill="rgba(52,199,89,0.8)">上浮</text>' +
+      '</svg>' +
+      '<div class="pred-reveal">实验结果是：<em>饱满种子下沉</em>（1.18 &gt; 1.05），<em>一般种子也下沉</em>（1.10 &gt; 1.05），只有瘪种上浮。<br>这说明盐水太淡时，一般种子会被误当成好种——分选不彻底。所以要把盐水调到 <em>1.10~1.18 g/cm³</em>。</div>' +
+      '<div class="think-hint-text">无论如何预测，重要的是理解 ρ物 与 ρ液 的大小关系决定沉浮</div>' +
+    '</div>';
+  }
+  return '<div class="pred-scene">' +
+    '<svg class="pred-tank scene-svg" viewBox="0 0 330 150">' +
+      '<rect x="30" y="20" width="270" height="110" rx="12" fill="rgba(79,172,254,0.1)" stroke="rgba(255,255,255,0.12)" stroke-width="1.5"/>' +
+      '<line x1="30" y1="40" x2="300" y2="40" stroke="rgba(79,172,254,0.5)" stroke-width="1"/>' +
+      '<text x="165" y="16" text-anchor="middle" font-size="10" fill="rgba(255,255,255,0.45)">ρ盐水 = 1.05 g/cm³</text>' +
+      '<g transform="translate(120,70)"><circle r="14" fill="#e8b84a" stroke="rgba(255,255,255,0.2)"/><text y="4" text-anchor="middle" font-size="9" fill="#3a2a00">?</text></g>' +
+      '<g transform="translate(165,70)"><circle r="12" fill="#d9a03a" stroke="rgba(255,255,255,0.2)"/><text y="4" text-anchor="middle" font-size="8" fill="#3a2a00">?</text></g>' +
+      '<g transform="translate(215,70)"><circle r="9" fill="#b9ae8a" stroke="rgba(255,255,255,0.2)"/><text y="3" text-anchor="middle" font-size="7" fill="#3a2a00">?</text></g>' +
+    '</svg>' +
+    '<div class="pred-q">你的预测：饱满种子会——</div>' +
+    '<div class="pred-toggles">' +
+      ['浮起', '下沉', '悬浮'].map(function(t) {
+        return '<span class="pred-toggle' + (thinkPredict === t ? ' active' : '') + '" onclick="setPredict(\'' + t + '\')">' + t + '</span>';
+      }).join('') +
+    '</div>' +
+    '<button class="pred-verify" ' + (thinkPredict ? '' : 'disabled') + ' onclick="verifyPredict()">看着结果</button>' +
+  '</div>';
+}
+
+function setPredict(t) {
+  thinkPredict = t;
+  sfxClick();
+  renderThink(document.getElementById('stepView'));
+}
+
+function verifyPredict() {
+  if (!thinkPredict) return;
+  thinkVerified = true;
+  sfxClick();
+  renderThink(document.getElementById('stepView'));
+}
+
+/* Q3: 数据归纳 */
+function thinkDataBody() {
+  const cnt = thinkReveal.filter(Boolean).length;
+  const methods = [
+    { t: '① 比较密度', b: '甲球 ρ = 7.12 g/cm³，小于铜的 8.9 g/cm³ → 空心；乙、丙球的密度等于材料密度 → 实心。' },
+    { t: '② 比较质量', b: '如果甲是实心，质量应为 8.9×100 = 890 g，实际只有 712 g，质量偏小 → 空心。' },
+    { t: '③ 比较体积', b: '甲球中铜的实际体积 V实 = 712÷8.9 = 80 cm³，小于外形体积 100 cm³，空心体积 = 100−80 = 20 cm³。' }
+  ];
+  return '<div class="data-wrap">' +
+    '<table class="data-table">' +
+      '<tr><th>物体</th><th>质量 m/g</th><th>体积 V/cm³</th><th>ρ/(g·cm⁻³)</th><th>材料</th></tr>' +
+      '<tr><td>铜球甲</td><td>712</td><td>100</td><td class="hl">7.12</td><td>铜 8.9</td></tr>' +
+      '<tr><td>铜球乙</td><td>890</td><td>100</td><td>8.90</td><td>铜 8.9</td></tr>' +
+      '<tr><td>铝球丙</td><td>270</td><td>100</td><td>2.70</td><td>铝 2.7</td></tr>' +
+    '</table>' +
+    '<div class="data-q">哪些球是空心的？你依据什么判断？逐张点开方法卡。</div>' +
+    '<div class="reveal-wrap">' +
+      methods.map(function(m, i) {
+        return '<div class="reveal-card' + (thinkReveal[i] ? ' open' : '') + '" id="trev' + i + '" onclick="thinkRevealCard(' + i + ')">' +
+          '<div class="rc-head"><span>' + m.t + '</span><span>' + (thinkReveal[i] ? '−' : '+') + '</span></div>' +
+          '<div class="rc-body">' + m.b + '</div>' +
+        '</div>';
+      }).join('') +
+    '</div>' +
+    '<div class="reveal-count" id="revealCount">已揭示 ' + cnt + '/3</div>' +
+    (cnt === 3 ? '<div class="flip-sum show">✅ 三种方法结论一致：甲球是空心球，空心体积 20 cm³；乙、丙是实心球。</div>' : '') +
+  '</div>';
+}
+
+function thinkRevealCard(i) {
+  if (thinkReveal[i]) return;
+  thinkReveal[i] = true;
+  sfxClick();
+  const el = document.getElementById('trev' + i);
+  if (el) {
+    el.classList.add('open');
+    const icon = el.querySelector('.rc-head span:last-child');
+    if (icon) icon.textContent = '−';
+  }
+  const cnt = thinkReveal.filter(Boolean).length;
+  const cntEl = document.getElementById('revealCount');
+  if (cntEl) cntEl.textContent = '已揭示 ' + cnt + '/3';
+  if (cnt === 3) {
+    const wrap = document.querySelector('.data-wrap');
+    if (wrap && !document.getElementById('dataSummary')) {
+      const sum = document.createElement('div');
+      sum.id = 'dataSummary';
+      sum.className = 'flip-sum show';
+      sum.textContent = '✅ 三种方法结论一致：甲球是空心球，空心体积 20 cm³；乙、丙是实心球。';
+      wrap.appendChild(sum);
     }
   }
-  if (state.currentMission !== 2) return;
-  const userInput = prompt('输入答案（数字）:', '');
-  if (userInput === null) return;
-  const num = parseFloat(userInput);
-  if (isNaN(num)) return;
-  const ch = CHALLENGES[state.challengeIdx];
-  if (Math.abs(num - ch.answer) <= ch.tolerance) {
-    state.challengeIdx++;
-    if (state.challengeIdx >= CHALLENGES.length) {
-      if (!state.done.includes(2)) state.done.push(2);
-      saveState(); updateUI();
-      alert('🎉 恭喜通关！密度应用掌握得很好！');
-    } else { saveState(); updateUI(); }
+  refreshThinkDots();
+  refreshThinkFinish();
+}
+
+function refreshThinkDots() {
+  const dots = document.getElementById('thinkDots');
+  if (!dots) return;
+  dots.innerHTML = [0, 1, 2].map(function(i) {
+    return '<span class="qdot' + (i === thinkIdx ? ' active' : '') + (thinkQDone(i) ? ' done' : '') +
+      '" onclick="thinkGo(' + i + ')"></span>';
+  }).join('');
+}
+
+function refreshThinkFinish() {
+  const btn = document.getElementById('thinkFinishBtn');
+  if (btn) btn.disabled = !thinkAllDone();
+}
+
+function thinkGo(i) {
+  if (i < 0 || i > 2) return;
+  thinkIdx = i;
+  sfxClick();
+  renderThink(document.getElementById('stepView'));
+}
+
+function thinkComplete() {
+  if (!thinkAllDone()) return;
+  stepDone[2] = true;
+  saveState();
+  updateNav();
+  renderThink(document.getElementById('stepView'));
+}
+
+function resetThink() {
+  thinkIdx = 0;
+  thinkFlip = [false, false, false];
+  thinkPredict = null;
+  thinkVerified = false;
+  thinkReveal = [false, false, false];
+  stepDone[2] = false;
+  saveState();
+  updateNav();
+  renderThink(document.getElementById('stepView'));
+}
+
+/* ═══════════════════════════════════════
+   STEP 3: PRACTICE — 3 个动手游戏
+   ═══════════════════════════════════════ */
+let practiceTab = 0;
+let practiceDone = [false, false, false];
+
+function renderPractice(v) {
+  if (practiceDone.every(Boolean) && !stepDone[3]) {
+    stepDone[3] = true;
+    saveState();
+    updateNav();
+  }
+  const tabNames = ['⚖️ 空心球鉴定', '🧂 盐水调配', '🔍 材质鉴别'];
+  v.innerHTML =
+`<div class="practice-scene">
+  <div class="practice-tabs">
+    ${tabNames.map(function(n, i) {
+      return '<span class="pt' + (practiceDone[i] ? ' done' : '') + (i === practiceTab ? ' active' : '') +
+        '" onclick="switchPractice(' + i + ')">' + n + (practiceDone[i] ? ' ✓' : '') + '</span>';
+    }).join('')}
+  </div>
+  ${practiceDone.every(Boolean) ? '<div class="game-ok" style="max-width:460px;">🎉 三个实训全部完成，本步已通过！</div>' : ''}
+  <div class="practice-area" id="practiceArea"></div>
+</div>`;
+  renderPracticeTab();
+}
+
+function switchPractice(i) {
+  practiceTab = i;
+  stopAudio();
+  updateKnowledge(3, i);
+  renderPractice(document.getElementById('stepView'));
+}
+
+function checkPracticeComplete() {
+  if (practiceDone.every(Boolean) && !stepDone[3]) {
+    stepDone[3] = true;
+    saveState();
+    updateNav();
+  }
+}
+
+function renderPracticeTab() {
+  const area = document.getElementById('practiceArea');
+  if (!area) return;
+  if (practiceTab === 0) renderHollowGame(area);
+  else if (practiceTab === 1) renderSaltGame(area);
+  else renderIdGame(area);
+}
+
+/* ─── Game 1: 空心球鉴定 ─── */
+const HOLLOW_ROUNDS = [
+  { mat: '铜', rho: 8.9, m: 712, V: 100, color: '#b87333' },
+  { mat: '铁', rho: 7.9, m: 474, V: 80, color: '#9a9a9a' },
+  { mat: '铝', rho: 2.7, m: 270, V: 100, color: '#d0d0d8' }
+];
+let hRound = 0;
+let hMass = 120;
+let hVol = 60;
+let hSolved = false;
+let hollowDone = false;
+
+function renderHollowGame(area) {
+  if (hollowDone) {
+    area.innerHTML =
+`<div class="game-complete">
+  <div class="gc-title">✅ 三件全部鉴定完成！</div>
+  <div class="gc-sub">空心判断的关键：用 m/ρ材料 求出实心部分体积，再与外形体积比较。<br>V空 = V物 − m/ρ材料。</div>
+  <button class="ghost-btn" onclick="resetHollowGame()">🔄 再玩一次</button>
+</div>`;
+    return;
+  }
+  const t = HOLLOW_ROUNDS[hRound];
+  area.innerHTML =
+`<div class="game-panel">
+  <div class="game-task">
+    第 <b>${hRound + 1}/3</b> 件：一只 <b>${t.mat}球</b>（ρ${t.mat} = ${t.rho} g/cm³）。<br>
+    天平测得质量 <b>${t.m} g</b>，量筒测得体积 <b>${t.V} cm³</b>。请把滑块调到这两个读数，鉴定它是否空心。
+  </div>
+  <div class="hollow-visual">
+    <svg class="hollow-svg" viewBox="0 0 160 160">
+      <circle cx="80" cy="80" r="62" fill="${t.color}" stroke="rgba(255,255,255,0.25)" stroke-width="2"/>
+      <circle cx="80" cy="80" r="0" fill="#0c0e1a" stroke="rgba(255,255,255,0.2)" stroke-width="1.5" id="hInner" style="display:none;"/>
+      <circle cx="60" cy="58" r="10" fill="rgba(255,255,255,0.18)"/>
+      <text x="80" y="86" text-anchor="middle" font-size="12" fill="rgba(0,0,0,0.45)" font-weight="700">${t.mat}</text>
+    </svg>
+    <div class="hollow-readouts">
+      <div>ρ测 = m/V = <b id="hRho">—</b></div>
+      <div>V实 = m/ρ材 = <b id="hVsolid">—</b></div>
+      <div>V空 = V − V实 = <b id="hVoid">—</b></div>
+      <div id="hVerdict" style="margin-top:4px;">—</div>
+    </div>
+  </div>
+  <div class="slider-row">
+    <label>⚖️ 质量 m</label>
+    <input type="range" id="hMass" min="0" max="900" step="2" value="${hMass}" oninput="hollowUpdate()">
+    <span class="val" id="hMassOut">${hMass} g</span>
+  </div>
+  <div class="slider-row">
+    <label>🧪 体积 V</label>
+    <input type="range" id="hVol" min="20" max="180" step="2" value="${hVol}" oninput="hollowUpdate()">
+    <span class="val" id="hVolOut">${hVol} cm³</span>
+  </div>
+  <div id="hollowActions" style="width:100%;"></div>
+</div>`;
+  hollowUpdate();
+}
+
+function hollowUpdate() {
+  if (hollowDone) return;
+  const mEl = document.getElementById('hMass');
+  const vEl = document.getElementById('hVol');
+  if (!mEl || !vEl) return;
+  const m = parseFloat(mEl.value);
+  const V = parseFloat(vEl.value);
+  const t = HOLLOW_ROUNDS[hRound];
+  hMass = m; hVol = V;
+
+  const rho = m / V;
+  const vSolid = m / t.rho;
+  const vVoid = V - vSolid;
+
+  const set = function(id, html) { const e = document.getElementById(id); if (e) e.innerHTML = html; };
+  set('hMassOut', m.toFixed(0) + ' g');
+  set('hVolOut', V.toFixed(0) + ' cm³');
+  set('hRho', rho.toFixed(2) + ' g/cm³');
+  set('hVsolid', vSolid.toFixed(1) + ' cm³');
+  set('hVoid', vVoid.toFixed(1) + ' cm³');
+
+  const inner = document.getElementById('hInner');
+  if (inner) {
+    if (vVoid > 0.5) {
+      const frac = Math.min(1, vVoid / V);
+      const r = 62 * Math.sqrt(frac);
+      inner.setAttribute('r', r.toFixed(1));
+      inner.style.display = '';
+    } else {
+      inner.style.display = 'none';
+    }
+  }
+
+  let verdict = '—';
+  let vCls = '';
+  if (vVoid > 0.5) {
+    verdict = '空心（空心 ' + vVoid.toFixed(1) + ' cm³）';
+    vCls = 'verdict-hollow';
+  } else if (vVoid > -0.5) {
+    verdict = '实心';
+    vCls = 'verdict-solid';
   } else {
-    alert('❌ 答案不对，再想想！提示：ρ=m/V');
+    verdict = '数据矛盾：实心体积已超过外形体积';
+    vCls = 'verdict-bad';
   }
-});
-
-function resetChallenges() {
-  state.challengeIdx = 0;
-  const idx = state.done.indexOf(2);
-  if (idx >= 0) state.done.splice(idx, 1);
-  saveState(); updateUI();
-}
-
-// ── Quiz ──
-function startQuiz() { state.quizIdx = 0; state.quizDone = []; saveState(); showQuiz(); }
-
-function showQuiz() {
-  if (state.quizIdx >= QUIZ_POOL.length) {
-    if (!state.done.includes(3)) { state.done.push(3); saveState(); }
-    updateUI(); return;
+  const vd = document.getElementById('hVerdict');
+  if (vd) {
+    vd.className = vCls;
+    vd.textContent = verdict;
   }
-  const q = QUIZ_POOL[state.quizIdx];
-  document.getElementById('quizQ').textContent = (state.quizIdx + 1) + '. ' + q.q;
-  document.getElementById('quizOptions').innerHTML = q.opts.map((o,i) => '<div class="quiz-opt" onclick="selectQuiz('+i+')">'+o+'</div>').join('');
-  document.getElementById('quizResult').textContent = '';
-  document.getElementById('quizNext').style.display = 'none';
-  document.getElementById('quizOverlay').className = 'quiz-overlay show';
-  document.querySelector('.canvas-wrap').className = state.currentMission === 3 && state.quizIdx < QUIZ_POOL.length ? 'canvas-wrap quiz-active' : 'canvas-wrap';
-}
 
-function selectQuiz(idx) {
-  const q = QUIZ_POOL[state.quizIdx];
-  const opts = document.querySelectorAll('.quiz-opt');
-  opts.forEach((el, i) => {
-    el.style.pointerEvents = 'none';
-    if (i === q.ans) el.className = 'quiz-opt correct';
-    else if (i === idx && idx !== q.ans) el.className = 'quiz-opt wrong';
-  });
-  document.getElementById('quizResult').textContent = idx === q.ans ? '✅ 正确！'+q.explain : '❌ 正确答案是 '+q.opts[q.ans]+'。'+q.explain;
-  document.getElementById('quizNext').style.display = 'block';
-}
-function nextQuiz() { state.quizIdx++; saveState(); showQuiz(); }
-
-const KNOWLEDGE = {
-  0: {
-    title: '💡 利用密度鉴别物质',
-    body: '不同物质的密度一般不同，可以通过 <em>测量密度</em> 来鉴别物质。\n\n' +
-         '方法：先测出物体的质量和体积，计算密度 ρ = m/V，再与 <em>标准密度表</em> 对照。\n\n' +
-         '纯度越高，测量值越接近标准值。'
-  },
-  1: {
-    title: '💡 空心与实心判断',
-    body: '判断物体是空心还是实心，有三种方法：\n\n' +
-         '方法一：比较 <em>密度</em> — ρ物 < ρ材 则为空心\n' +
-         '方法二：比较 <em>质量</em> — 假设实心计算质量，小于实际则为空心\n' +
-         '方法三：比较 <em>体积</em> — 假设实心计算体积，小于实际则为空心\n\n' +
-         '空心部分的体积 = 实际体积 − 材料体积'
-  },
-  2: {
-    title: '💡 密度在生产生活中的应用',
-    body: '密度的应用非常广泛：\n\n' +
-         '• <em>盐水选种</em>：饱满种子密度大沉底，干瘪种子密度小浮起\n' +
-         '• <em>材料选择</em>：航空常用铝合金（密度小、强度高）\n' +
-         '• <em>检测纯度</em>：测密度可判断产品是否掺假\n' +
-         '• <em>合金配比</em>：按密度比例调配不同材料'
-  },
-  3: {
-    title: '💡 检测你的掌握',
-    body: '通过几道选择题来检验你对密度应用的理解。\n\n' +
-         '关键点：密度是 <em>物质的特性</em>，可鉴别物质；空心判断有三种方法；密度广泛应用于生产生活。'
+  const match = Math.abs(m - t.m) <= 8 && Math.abs(V - t.V) <= 4;
+  if (match && !hSolved) {
+    hSolved = true;
+    sfxSuccess();
   }
-};
 
-function toggleKnowledge() {
-  const box = document.getElementById('knowledgeBox');
-  const toggle = document.getElementById('kbToggle');
-  box.classList.toggle('collapsed');
-  toggle.classList.toggle('open');
+  const act = document.getElementById('hollowActions');
+  if (!act) return;
+  if (hSolved) {
+    const tvSolid = t.m / t.rho;
+    const tvVoid = t.V - tvSolid;
+    const msg = tvVoid > 0.5
+      ? '✅ 鉴定成功：这是空心' + t.mat + '球，空心部分 ' + tvVoid.toFixed(1) + ' cm³'
+      : '✅ 鉴定成功：这是实心' + t.mat + '球';
+    act.innerHTML =
+      '<div class="game-ok">' + msg + '</div>' +
+      '<div class="game-foot" style="margin-top:8px;"><button class="action-btn" style="font-size:12.5px;padding:8px 20px;" onclick="nextHollow()">' +
+      (hRound < 2 ? '下一件 →' : '完成鉴定 ✔') + '</button></div>';
+  } else {
+    act.innerHTML = '<div class="game-status">拖动两个滑块，让读数接近任务给出的质量与体积</div>';
+  }
 }
 
-function setKnowledge(idx) {
-  const k = KNOWLEDGE[idx];
-  if (k) {
-    document.getElementById('kbTitle').textContent = k.title;
-    document.getElementById('kbBody').innerHTML = k.body.replace(/\n/g, '<br>');
-    const box = document.getElementById('knowledgeBox');
-    if (box.classList.contains('collapsed')) {
-      box.classList.remove('collapsed');
-      document.getElementById('kbToggle').classList.add('open');
+function nextHollow() {
+  if (!hSolved) return;
+  if (hRound < 2) {
+    hRound++;
+    hSolved = false;
+    hMass = Math.round(HOLLOW_ROUNDS[hRound].m * 0.5 / 2) * 2;
+    hVol = 60;
+    renderHollowGame(document.getElementById('practiceArea'));
+  } else {
+    hollowDone = true;
+    practiceDone[0] = true;
+    checkPracticeComplete();
+    renderPractice(document.getElementById('stepView'));
+  }
+}
+
+function resetHollowGame() {
+  hRound = 0;
+  hMass = 120;
+  hVol = 60;
+  hSolved = false;
+  hollowDone = false;
+  renderHollowGame(document.getElementById('practiceArea'));
+}
+
+/* ─── Game 2: 盐水调配 ─── */
+const SALT_SEEDS = [
+  { name: '饱满', rho: 1.18, r: 17, fill: '#e8b84a', t: '饱' },
+  { name: '一般', rho: 1.10, r: 14, fill: '#d9a03a', t: '中' },
+  { name: '瘪种', rho: 1.03, r: 10, fill: '#b9ae8a', t: '瘪' }
+];
+let saltGameRho = 1.00;
+let saltGameDone = false;
+
+function saltGameSvg(rho) {
+  const tint = Math.round(120 + Math.min(1, Math.max(0, (rho - 1.0) / 0.25)) * 90);
+  return '<svg class="scene-svg" viewBox="0 0 420 260">' +
+    '<rect x="50" y="20" width="320" height="210" rx="14" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.14)" stroke-width="2"/>' +
+    '<rect x="52" y="52" width="316" height="176" fill="rgba(79,' + tint + ',254,0.24)"/>' +
+    '<line x1="52" y1="52" x2="368" y2="52" stroke="rgba(79,172,254,0.5)" stroke-width="1.5"/>' +
+    SALT_SEEDS.map(function(s, i) {
+      const f = seedFloatFactor(rho, s.rho);
+      const topY = 52 + s.r + 8;
+      const bottomY = 226 - s.r - 4;
+      const y = bottomY - f * (bottomY - topY);
+      const x = 130 + i * 80;
+      return '<g id="sg' + i + '" transform="translate(' + x + ',' + y.toFixed(1) + ')">' +
+        '<circle r="' + s.r + '" fill="' + s.fill + '" stroke="rgba(255,255,255,0.25)" stroke-width="1"/>' +
+        '<text y="4" text-anchor="middle" font-size="9" fill="#3a2a00" font-weight="700">' + s.t + '</text>' +
+        '<text y="' + (s.r + 16) + '" text-anchor="middle" font-size="9.5" fill="' + (rho > s.rho ? 'rgba(52,199,89,0.9)' : 'rgba(255,255,255,0.4)') + '" id="sgl' + i + '">' + (rho > s.rho ? '上浮' : '下沉') + '</text>' +
+        '</g>';
+    }).join('') +
+    '<text x="210" y="246" text-anchor="middle" font-size="10" fill="rgba(255,255,255,0.3)">盐水选种 · 目标：饱满下沉，一般和瘪种上浮</text>' +
+    '</svg>';
+}
+
+function renderSaltGame(area) {
+  if (saltGameDone) {
+    area.innerHTML =
+`<div class="game-complete">
+  <div class="gc-title">✅ 盐水调配成功！</div>
+  <div class="gc-sub">你调出的盐水密度为 <b style="color:var(--accent);">${saltGameRho.toFixed(2)} g/cm³</b>。<br>饱满种子下沉，一般种子和瘪种上浮，分选效果最好。</div>
+  <button class="ghost-btn" onclick="resetSaltGame()">🔄 再玩一次</button>
+</div>`;
+    return;
+  }
+  area.innerHTML =
+`<div class="game-panel">
+  <div class="game-task">
+    把盐水密度调到 <b>1.10~1.18 g/cm³</b> 之间：<br>让饱满种子沉底、一般种子和瘪种浮起，选出最饱满的种子。
+  </div>
+  <div class="salt-game-svg" id="saltGameTank">${saltGameSvg(saltGameRho)}</div>
+  <div class="salt-dial">
+    <span style="font-size:11px;color:var(--text-muted);">淡</span>
+    <input type="range" min="1.00" max="1.25" step="0.01" value="${saltGameRho}" oninput="saltGameUpdate(this.value)">
+    <span style="font-size:11px;color:var(--text-muted);">浓</span>
+    <span class="val" id="saltGameOut">${saltGameRho.toFixed(2)}</span>
+  </div>
+  <div class="salt-stats" id="saltGameStats"></div>
+  <div class="salt-status" id="saltGameStatus"></div>
+  <div class="game-foot" id="saltGameFoot">
+    <button class="action-btn" id="saltLockBtn" onclick="lockSaltGame()" style="font-size:12.5px;padding:8px 22px;">🔒 锁定这个盐水</button>
+  </div>
+</div>`;
+  saltGameStatsUpdate(saltGameRho);
+}
+
+function saltGameStatsUpdate(rho) {
+  const stats = document.getElementById('saltGameStats');
+  const status = document.getElementById('saltGameStatus');
+  const lock = document.getElementById('saltLockBtn');
+  if (!stats || !status) return;
+  let sink = 0, flt = 0;
+  SALT_SEEDS.forEach(function(s) { if (rho > s.rho) flt++; else sink++; });
+  stats.innerHTML = '<span>下沉 <b>' + sink + '</b> 粒</span><span>上浮 <b>' + flt + '</b> 粒</span><span>ρ = <b>' + rho.toFixed(2) + '</b> g/cm³</span>';
+  status.className = 'salt-status';
+  const good = rho > 1.10 && rho < 1.18;
+  if (good) {
+    status.classList.add('ok');
+    status.textContent = '✅ 配比刚刚好：饱满下沉，一般和瘪种上浮';
+  } else if (rho <= 1.10) {
+    status.classList.add('warn');
+    status.textContent = '⚠️ 盐水太淡：一般种子也沉底，分选不彻底';
+  } else {
+    status.classList.add('warn');
+    status.textContent = '⚠️ 盐水太浓：饱满种子也浮起，选不出好种';
+  }
+  if (lock) lock.disabled = !good;
+}
+
+function saltGameUpdate(v) {
+  saltGameRho = parseFloat(v);
+  const tank = document.getElementById('saltGameTank');
+  if (tank) tank.innerHTML = saltGameSvg(saltGameRho);
+  const out = document.getElementById('saltGameOut');
+  if (out) out.textContent = saltGameRho.toFixed(2);
+  saltGameStatsUpdate(saltGameRho);
+  sfxClick();
+}
+
+function lockSaltGame() {
+  if (!(saltGameRho > 1.10 && saltGameRho < 1.18)) return;
+  saltGameDone = true;
+  sfxSuccess();
+  practiceDone[1] = true;
+  checkPracticeComplete();
+  renderPractice(document.getElementById('stepView'));
+}
+
+function resetSaltGame() {
+  saltGameRho = 1.00;
+  saltGameDone = false;
+  renderSaltGame(document.getElementById('practiceArea'));
+}
+
+/* ─── Game 3: 材质鉴别 ─── */
+const ID_OBJECTS = [
+  { name: '金戒指', icon: '💍', m: 38.6, V: 2, mat: '金', rho: 19.3 },
+  { name: '金属块', icon: '🔩', m: 135, V: 50, mat: '铝', rho: 2.7 },
+  { name: '铁球', icon: '⚫', m: 158, V: 20, mat: '铁', rho: 7.9 }
+];
+let idSel = 0;
+let idMeas = [
+  { m: false, V: false, calc: false },
+  { m: false, V: false, calc: false },
+  { m: false, V: false, calc: false }
+];
+let idGameDone = false;
+
+function renderIdGame(area) {
+  if (idGameDone) {
+    area.innerHTML =
+`<div class="game-complete">
+  <div class="gc-title">✅ 三件物品全部鉴别完成！</div>
+  <div class="gc-sub">先用天平测质量、量筒测体积，算出 ρ = m/V，<br>再与密度表对照，就能鉴别材料。</div>
+  <button class="ghost-btn" onclick="resetIdGame()">🔄 再玩一次</button>
+</div>`;
+    return;
+  }
+  const o = ID_OBJECTS[idSel];
+  const me = idMeas[idSel];
+  const rho = me.calc ? (o.m / o.V) : null;
+
+  const chips = ID_OBJECTS.map(function(obj, i) {
+    return '<span class="id-chip' + (i === idSel ? ' active' : '') + (idMeas[i].calc ? ' done' : '') +
+      '" onclick="idSelect(' + i + ')">' + obj.icon + ' ' + obj.name + (idMeas[i].calc ? ' ✓' : '') + '</span>';
+  }).join('');
+
+  let matchHtml = '';
+  if (me.calc) {
+    let best = MATERIALS[0];
+    let bestDiff = Infinity;
+    MATERIALS.forEach(function(mt) {
+      const d = Math.abs(mt.rho - rho);
+      if (d < bestDiff) { bestDiff = d; best = mt; }
+    });
+    const allDone = idMeas.every(function(x) { return x.calc; });
+    matchHtml =
+      '<div class="id-match">测得 ρ = <b>' + rho.toFixed(1) + ' g/cm³</b>，查表最接近 <b>' + best.name + '（' + best.rho + '）</b>。<br>结论：这件物品是 <b>' + o.mat + '</b> 制品。</div>' +
+      '<div class="game-foot">' +
+      (allDone
+        ? '<button class="action-btn" style="font-size:12.5px;padding:8px 20px;" onclick="finishIdGame()">全部完成 ✔</button>'
+        : '<button class="action-btn" style="font-size:12.5px;padding:8px 20px;" onclick="nextIdObject()">下一件 →</button>') +
+      '</div>';
+  }
+
+  area.innerHTML =
+`<div class="game-panel">
+  <div class="game-task">点击物品 → 测质量 → 量体积 → 算密度，再从密度表找出材质。</div>
+  <div class="id-chips">${chips}</div>
+  <div class="id-panel">
+    <div class="id-obj-title"><span class="id-icon">${o.icon}</span>${o.name}</div>
+    <div class="id-rows">
+      <div class="id-row"><span>⚖️ 质量 m</span><b>${me.m ? o.m + ' g' : '未测量'}</b></div>
+      <div class="id-row"><span>🧪 体积 V</span><b>${me.V ? o.V + ' cm³' : '未测量'}</b></div>
+      <div class="id-row calc"><span>ρ = m / V</span><b>${me.calc ? rho.toFixed(1) + ' g/cm³' : '—'}</b></div>
+    </div>
+    <div class="id-btns">
+      <button class="ghost-btn" ${me.m ? 'disabled' : ''} onclick="idMeasure('m')">⚖️ 测质量</button>
+      <button class="ghost-btn" ${(!me.m || me.V) ? 'disabled' : ''} onclick="idMeasure('V')">🧪 量体积</button>
+      <button class="ghost-btn" ${(!me.m || !me.V || me.calc) ? 'disabled' : ''} onclick="idCalc()">🔍 计算密度</button>
+    </div>
+    ${matchHtml}
+  </div>
+</div>`;
+}
+
+function idSelect(i) {
+  idSel = i;
+  sfxClick();
+  renderIdGame(document.getElementById('practiceArea'));
+}
+
+function idMeasure(type) {
+  const me = idMeas[idSel];
+  if (type === 'm' && !me.m) {
+    me.m = true;
+    sfxDrop();
+  } else if (type === 'V' && me.m && !me.V) {
+    me.V = true;
+    sfxBubbles ? sfxDrop() : null;
+  }
+  renderIdGame(document.getElementById('practiceArea'));
+}
+
+function idCalc() {
+  const me = idMeas[idSel];
+  if (!me.m || !me.V || me.calc) return;
+  me.calc = true;
+  sfxSuccess();
+  renderIdGame(document.getElementById('practiceArea'));
+  if (idMeas.every(function(x) { return x.calc; })) {
+    // wait for explicit 全部完成 button
+  }
+}
+
+function nextIdObject() {
+  let next = -1;
+  for (let i = 1; i <= ID_OBJECTS.length; i++) {
+    const idx = (idSel + i) % ID_OBJECTS.length;
+    if (!idMeas[idx].calc) { next = idx; break; }
+  }
+  if (next >= 0) idSel = next;
+  renderIdGame(document.getElementById('practiceArea'));
+}
+
+function finishIdGame() {
+  if (!idMeas.every(function(x) { return x.calc; })) return;
+  idGameDone = true;
+  practiceDone[2] = true;
+  checkPracticeComplete();
+  renderPractice(document.getElementById('stepView'));
+}
+
+function resetIdGame() {
+  idSel = 0;
+  idMeas = [
+    { m: false, V: false, calc: false },
+    { m: false, V: false, calc: false },
+    { m: false, V: false, calc: false }
+  ];
+  idGameDone = false;
+  renderIdGame(document.getElementById('practiceArea'));
+}
+
+/* ═══════════════════════════════════════
+   STEP 4: QUIZ — 5 题，单选 + 判断
+   ═══════════════════════════════════════ */
+let quizIdx = 0;
+let quizChoice = [];
+let quizLocked = false;
+
+function renderQuiz(v) {
+  if (quizDone) {
+    const score = quizAnswers.filter(function(a) { return a === true; }).length;
+    const pass = score >= 3;
+    const wrongItems = QUIZ.map(function(q, i) {
+      return { q: q, i: i };
+    }).filter(function(x) { return quizAnswers[x.i] !== true; });
+
+    v.innerHTML =
+`<div class="quiz-scene">
+  <div class="quiz-result-wrap">
+    <div class="quiz-result ${pass ? 'pass' : 'fail'}">${pass ? '🎉 通过！' : '📚 还需加油'}</div>
+    <div class="quiz-score">${score}<span> / ${QUIZ.length}</span></div>
+    <div class="quiz-detail">
+      ${QUIZ.map(function(q, i) {
+        const ok = quizAnswers[i] === true;
+        return '<div class="quiz-detail-item"><span>Q' + (i + 1) + ' ' + q.q.replace(/（　）/g, '').slice(0, 18) + '…</span>' +
+          '<span class="qdi-a ' + (ok ? 'right' : 'wrong') + '">' + (ok ? '✓' : '✗') + '</span></div>';
+      }).join('')}
+    </div>
+    ${wrongItems.length ? (
+      '<div class="wrong-review"><div class="wrong-title">📋 错题回顾</div>' +
+      wrongItems.map(function(x) {
+        const q = x.q;
+        return '<div class="wrong-item"><div class="wi-q">Q' + (x.i + 1) + '. ' + q.q + '</div>' +
+          '<div class="wi-a">正确答案：' + q.opts[q.ans] + '</div>' +
+          '<div class="wi-exp">' + q.explain + '</div></div>';
+      }).join('') + '</div>'
+    ) : '<div class="quiz-done-note" style="color:var(--success);">全部答对，太棒了！</div>'}
+    <button class="ghost-btn" onclick="resetQuiz()">🔄 重新测验</button>
+    <div class="quiz-done-note">完成后点击底部「完成学习 🎉」返回目录</div>
+  </div>
+</div>`;
+    return;
+  }
+
+  const q = QUIZ[quizIdx];
+  const choice = quizChoice[quizIdx];
+  const answered = choice !== undefined;
+  const qp = QUIZ.map(function(_, i) {
+    let cls = 'qp';
+    if (i === quizIdx) cls += ' active';
+    else if (quizAnswers[i] === true) cls += ' correct';
+    else if (quizAnswers[i] === false) cls += ' wrong';
+    return '<span class="' + cls + '"></span>';
+  }).join('');
+
+  const opts = q.opts.map(function(o, i) {
+    let cls = 'quiz-opt';
+    if (answered) {
+      if (i === q.ans) cls += ' correct';
+      else if (i === choice) cls += ' wrong';
     }
-  }
+    return '<div class="' + cls + '" onclick="quizSelect(' + i + ')">' + o + '</div>';
+  }).join('');
+
+  v.innerHTML =
+`<div class="quiz-scene">
+  <div class="quiz-head">📝 第 ${quizIdx + 1}/${QUIZ.length} 题 <span class="quiz-type">${q.type === 'judge' ? '判断题' : '单选题'}</span></div>
+  <div class="quiz-progress">${qp}</div>
+  <div class="quiz-question">${q.q}</div>
+  <div class="quiz-opts">${opts}</div>
+  ${answered
+    ? '<div class="quiz-explain">' + (quizAnswers[quizIdx] ? '✅ 回答正确。' : '❌ 回答错误。') + q.explain + '</div>' +
+      '<div class="game-foot"><button class="action-btn" onclick="quizNext()">' +
+      (quizIdx === QUIZ.length - 1 ? '完成测验 ✔' : '下一题 →') + '</button></div>'
+    : ''}
+</div>`;
 }
 
-switchMission(state.currentMission);
-animate();
+function quizSelect(idx) {
+  if (quizLocked) return;
+  if (quizChoice[quizIdx] !== undefined) return;
+  quizLocked = true;
+  const q = QUIZ[quizIdx];
+  const correct = idx === q.ans;
+  quizChoice[quizIdx] = idx;
+  quizAnswers[quizIdx] = correct;
+  if (correct) sfxCorrect(); else sfxWrong();
+  saveState();
+  renderQuiz(document.getElementById('stepView'));
+  quizLocked = false;
+}
 
-function closeQuiz() { switchMission(0); }
+function quizNext() {
+  if (quizChoice[quizIdx] === undefined) return;
+  if (quizIdx >= QUIZ.length - 1) {
+    quizDone = true;
+    stepDone[4] = true;
+    saveState();
+    updateNav();
+    renderQuiz(document.getElementById('stepView'));
+    return;
+  }
+  quizIdx++;
+  saveState();
+  renderQuiz(document.getElementById('stepView'));
+}
+
+function resetQuiz() {
+  quizIdx = 0;
+  quizChoice = [];
+  quizAnswers = [];
+  quizDone = false;
+  quizLocked = false;
+  stepDone[4] = false;
+  saveState();
+  updateNav();
+  renderQuiz(document.getElementById('stepView'));
+}
+
+/* ═══════════════════════════════════════
+   INIT
+   ═══════════════════════════════════════ */
+loadState();
+const firstIncomplete = stepDone.indexOf(false);
+curStep = firstIncomplete >= 0 ? firstIncomplete : TOTAL_STEPS - 1;
+renderStep();
+updateNav();
 </script>
 </body>
 </html>

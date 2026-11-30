@@ -75,12 +75,12 @@ var CHAPTERS = [
     { num: "3", title: "测量密度", desc: "排水法", file: "ch3_测量密度.html" },
     { num: "4", title: "密度应用", desc: "空心实心", file: "ch4_密度应用.html" }
 ];
+var STORAGE_KEYS = ['physics_zhi_liang_yu_mi_du_ch1','physics_zhi_liang_yu_mi_du_ch2','physics_zhi_liang_yu_mi_du_ch3','physics_zhi_liang_yu_mi_du_ch4'];
 function p() {
   var g = document.getElementById('chapterGrid'); var c = 0;
   g.innerHTML = CHAPTERS.map(function(ch, i) {
-    var k = 'physics_zhi_liang_yu_mi_du_ch' + (i+1);
-    var a = false, m = 0;
-    try { var d = JSON.parse(localStorage.getItem(k)); if (d && d.done) { m = d.done.length; a = d.done.length >= 4; } } catch(e) {}
+    var k = STORAGE_KEYS[i]; var a = false, m = 0;
+    try { var d = JSON.parse(localStorage.getItem(k)); if (d && d.stepDone) { m = d.stepDone.filter(Boolean).length; a = m >= 5; } } catch(e) {}
     if (a) c++;
     var sc = a ? 'done' : (m > 0 ? 'partial' : 'new');
     var st = a ? '✅ 已完成' : (m > 0 ? '🔄 进行中' : '🆕 可学习');

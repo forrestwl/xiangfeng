@@ -654,7 +654,13 @@ body::before {
 
 /* ═══ RESPONSIVE ═══ */
 @media (max-width: 720px) {
-  .knowledge-panel { display: none; }
+  /* 手机端知识面板不许隐藏：堆到主内容下方（2026-12-01 修） */
+  .knowledge-panel {
+    display: flex !important; width: 100%; order: 2;
+    max-height: 38vh; overflow-y: auto; padding: 12px;
+    border-right: none; border-top: 1px solid var(--border);
+  }
+  .main-content { order: 1; min-height: 0; }
   .app { border-radius: 14px; max-height: 96dvh; }
   .body-area { flex-direction: column; }
   .nav-bar .step-labels { display: none; }
@@ -908,9 +914,9 @@ const PRACTICE_KNOWLEDGE = [
     formula: '', data: '<table><tr><td>🔵 低频</td><td>低沉（如大鼓）</td></tr><tr><td>🟢 中频</td><td>适中（如说话）</td></tr><tr><td>🔴 高频</td><td>尖细（如鸟鸣）</td></tr></table>',
     tip: '完整的从最低到最高滑动一次，感受音调的变化。' },
   { label: '🎹 挑战', title: '音色辨别',
-    body: '先听不同波形的声音，再猜猜哪种波形对应哪种乐器。<br><em>音色</em>由发声体材料和结构决定。',
-    formula: '', data: '<table><tr><td>🎹 钢琴</td><td>正弦波（圆润）</td></tr><tr><td>🎻 小提琴</td><td>三角波（明亮）</td></tr><tr><td>🎺 小号</td><td>方波（有力）</td></tr></table>',
-    tip: '仔细听每个波形的音色差别。' }
+    body: '先听三种波形的声音，分辨它们的差别。<br><em>音色</em>由发声体的材料和结构决定：波形形状不同，音色就不同。',
+    formula: '', data: '<table><tr><td>正弦波</td><td>纯净、平缓</td></tr><tr><td>三角波</td><td>略明亮</td></tr><tr><td>方波</td><td>尖锐、发嗡</td></tr></table>',
+    tip: '仔细听三种波形的音色差别，注意波形形状。' }
 ];
 
 
@@ -1975,25 +1981,28 @@ let timbreSelected = -1;
 
 const TIMBRE_ID_ROUNDS = [
   {
-    question: '猜一猜，哪种波形最像🎹钢琴声？',
-    options: ['🎹钢琴', '🎻小提琴', '🎺小号'],
-    correctIdx: 0,
-    correctWave: 'sine',
-    correctWaveName: '正弦波'
+    targetWave: 'sine',
+    targetName: '正弦波',
+    question: '听题目声音，它属于下面哪种波形？',
+    options: ['三角波', '正弦波', '方波'],
+    correctIdx: 1,
+    explain: '这段声音纯净、没有杂音，波形起伏平缓、没有折角，是正弦波。'
   },
   {
-    question: '猜一猜，哪种波形最像🎻小提琴声？',
-    options: ['🎻小提琴', '🎺小号', '🎹钢琴'],
+    targetWave: 'triangle',
+    targetName: '三角波',
+    question: '听题目声音，它属于下面哪种波形？',
+    options: ['三角波', '方波', '正弦波'],
     correctIdx: 0,
-    correctWave: 'triangle',
-    correctWaveName: '三角波'
+    explain: '这段声音比正弦波略明亮，波形是尖顶的三角，是三角波。'
   },
   {
-    question: '猜一猜，哪种波形最像🎺小号声？',
-    options: ['🎺小号', '🎹钢琴', '🎻小提琴'],
-    correctIdx: 0,
-    correctWave: 'square',
-    correctWaveName: '方波'
+    targetWave: 'square',
+    targetName: '方波',
+    question: '听题目声音，它属于下面哪种波形？',
+    options: ['正弦波', '方波', '三角波'],
+    correctIdx: 1,
+    explain: '这段声音最扎耳朵、发“嗡”，波形是方方正正的台阶，是方波。'
   }
 ];
 
@@ -2029,10 +2038,10 @@ function renderTimbreID(area) {
   let fbHtml = '&nbsp;', fbColor = 'var(--text-muted)';
   if (timbreAnswered) {
     if (timbreCorrect) {
-      fbHtml = '✅ 正确！' + r.options[r.correctIdx] + '的音色最接近' + r.correctWaveName;
+      fbHtml = '✅ 对了！' + r.explain;
       fbColor = 'var(--success)';
     } else {
-      fbHtml = '❌ 不对。' + r.options[r.correctIdx] + '的音色更接近' + r.correctWaveName;
+      fbHtml = '❌ 再听一次。答案是' + r.targetName + '。' + r.explain;
       fbColor = 'var(--error)';
     }
   }
@@ -2042,14 +2051,17 @@ function renderTimbreID(area) {
   <div class="timbre-id-round">第 ${timbreRound + 1}/${TIMBRE_ID_ROUNDS.length} 题</div>
 
   <div class="timbre-id-desc">
-    先听听下面三种波形的声音，再回答：<br>
-    <em>${r.question}</em>
+    <span style="font-size:11px;color:var(--text-muted);">先点「播放题目声音」听一遍，再用下面三个按钮对比</span>
   </div>
 
   <div class="timbre-id-wave-btns">
-    <button class="timbre-id-wave-btn" onclick="playTimbreWaveSound('sine')">▶ 播放 正弦波</button>
-    <button class="timbre-id-wave-btn" onclick="playTimbreWaveSound('triangle')">▶ 播放 三角波</button>
-    <button class="timbre-id-wave-btn" onclick="playTimbreWaveSound('square')">▶ 播放 方波</button>
+    <button class="timbre-id-wave-btn" onclick="playTimbreWaveSound('${r.targetWave}')" style="font-weight:600;">🔊 播放题目声音</button>
+  </div>
+
+  <div class="timbre-id-wave-btns">
+    <button class="timbre-id-wave-btn" onclick="playTimbreWaveSound('sine')">对比：正弦波</button>
+    <button class="timbre-id-wave-btn" onclick="playTimbreWaveSound('triangle')">对比：三角波</button>
+    <button class="timbre-id-wave-btn" onclick="playTimbreWaveSound('square')">对比：方波</button>
   </div>
 
   <div class="timbre-id-question">${r.question}</div>
@@ -2064,10 +2076,9 @@ function renderTimbreID(area) {
     : ''}
 </div>`;
 
-  // Play the correct instrument sound when answer is revealed
-  if (timbreAnswered && timbreCorrect && timbreSelected === r.correctIdx) {
-    const instrTypes = ['sine', 'triangle', 'square'];
-    playTone(440, 1.0, instrTypes[r.correctIdx], 0.2);
+  // 答对后重放题目声音，强化听感
+  if (timbreAnswered && timbreCorrect) {
+    playTone(440, 1.0, r.targetWave, 0.2);
   }
 }
 

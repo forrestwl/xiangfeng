@@ -345,7 +345,13 @@ body::before {
 
 /* Responsive */
 @media (max-width: 720px) {
-  .knowledge-panel { display: none; }
+  /* 手机端知识面板不许隐藏：堆到主内容下方（2026-12-01 修） */
+  .knowledge-panel {
+    display: flex !important; width: 100%; order: 2;
+    max-height: 38vh; overflow-y: auto; padding: 12px;
+    border-right: none; border-top: 1px solid var(--border);
+  }
+  .main-content { order: 1; min-height: 0; }
   .app { border-radius: 14px; max-height: 96dvh; }
   .body-area { flex-direction: column; }
   .nav-bar .step-labels { display: none; }

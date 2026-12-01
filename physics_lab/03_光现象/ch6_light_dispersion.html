@@ -135,7 +135,7 @@ body::before { content: ''; position: fixed; top: -50%; left: -50%; width: 200%;
 .quiz-detail-item .qdi-a { font-weight: 500; }
 .quiz-detail-item .qdi-a.right { color: var(--success); }
 .quiz-detail-item .qdi-a.wrong { color: var(--error); }
-@media (max-width: 720px) { .knowledge-panel { display: none; } .app { border-radius: 14px; max-height: 96dvh; } .body-area { flex-direction: column; } .nav-bar .step-labels { display: none; } .top-bar h1 { font-size: 12px; } }
+@media (max-width: 720px) { .knowledge-panel { display: flex !important; width: 100%; order: 2; max-height: 38vh; overflow-y: auto; padding: 12px; border-right: none; border-top: 1px solid var(--border); } .main-content { order: 1; min-height: 0; } .app { border-radius: 14px; max-height: 96dvh; } .body-area { flex-direction: column; } .nav-bar .step-labels { display: none; } .top-bar h1 { font-size: 12px; } }
 @media (max-width: 480px) { body { padding: 8px; } .top-bar { padding: 8px 12px; } .main-content { padding: 12px; } .nav-bar { padding: 8px 12px; } }
 </style>
 </head>

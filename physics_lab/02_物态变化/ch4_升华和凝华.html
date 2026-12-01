@@ -227,7 +227,7 @@ const PRACTICE_KNOWLEDGE=[
 ];
 const QUIZ=[
   {q:'下列现象中属于升华的是？',opts:['冰融化成水','湿衣服晾干','樟脑丸变小','水结成冰'],ans:2,explain:'樟脑丸（萘）从固态直接变成气态扩散到空气中，是升华现象。冰融化是熔化，晾干是汽化，结冰是凝固。'},
-  {q:'霜的形成属于什么物态变化？',opts:['凝固','液化','凝华','凝固'],ans:2,explain:'霜是空气中的水蒸气在温度低于0°C时直接凝华成固态的冰晶，属于凝华现象，放出热量。'},
+  {q:'霜的形成属于什么物态变化？',opts:['凝固','液化','凝华','熔化'],ans:2,explain:'霜是空气中的水蒸气在温度低于0°C时直接凝华成固态的冰晶，属于凝华现象，放出热量。'},
   {q:'干冰用于人工降雨，利用了什么原理？',opts:['干冰熔化吸热','干冰汽化吸热','干冰升华吸热','干冰凝华放热'],ans:2,explain:'干冰（固态CO₂）升华吸热，使周围温度急剧降低，空气中的水蒸气遇冷液化成小水滴，形成降雨。'},
   {q:'冬天玻璃窗上的冰花出现在哪一侧？',opts:['外侧','内侧','两侧都有','取决于天气'],ans:1,explain:'室内温暖的水蒸气遇到冰冷的玻璃窗凝华成冰花，所以冰花出现在玻璃的内侧。'},
   {q:'六种物态变化中，属于吸热的有几个？',opts:['2个','3个','4个','6个'],ans:1,explain:'吸热过程有3个：熔化（固→液）、汽化（液→气）、升华（固→气）。放热过程也有3个：凝固、液化、凝华。'}
@@ -241,7 +241,13 @@ let cycleItems=[],cycleDone=false;
 let quizIdx=0,quizAnswers=[],quizChoice={},quizDone=false,quizLocked=false;
 function f(){return false;}
 
-function loadState(){try{const d=JSON.parse(localStorage.getItem(STORAGE_KEY)||'{}');stepDone=d.stepDone||[false,false,false,false,false];quizAnswers=d.quizAnswers||[];quizChoice=d.quizChoice||{};quizDone=d.quizDone||false;}catch(e){}}
+function loadState(){try{const d=JSON.parse(localStorage.getItem(STORAGE_KEY)||'{}');stepDone=d.stepDone||[false,false,false,false,false];quizAnswers=d.quizAnswers||[];quizChoice=d.quizChoice||{};quizDone=d.quizDone||false;}catch(e){}  if (quizDone) {
+    stepDone[4] = true;
+    quizIdx = QUIZ.length;
+  } else {
+    quizIdx = Math.min(quizAnswers.length, Math.max(0, QUIZ.length - 1));
+  }
+}
 function saveState(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify({stepDone,quizAnswers,quizChoice,quizDone}));}catch(e){}}
 function goStep(n){if(n<0||n>=TOTAL_STEPS)return;curStep=n;renderStep();updateNav();}
 function allStepsDone(){return stepDone.every(Boolean);}

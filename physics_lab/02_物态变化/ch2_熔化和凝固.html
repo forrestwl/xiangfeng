@@ -529,6 +529,12 @@ function loadState() {
     quizChoice = d.quizChoice || {};
     quizDone = d.quizDone || false;
   } catch(e) {}
+  if (quizDone) {
+    stepDone[4] = true;
+    quizIdx = QUIZ.length;
+  } else {
+    quizIdx = Math.min(quizAnswers.length, Math.max(0, QUIZ.length - 1));
+  }
 }
 function saveState() {
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ stepDone, quizAnswers, quizChoice, quizDone })); } catch(e) {}

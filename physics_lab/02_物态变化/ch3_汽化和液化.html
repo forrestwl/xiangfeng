@@ -249,7 +249,13 @@ let classify2Idx=0,classify2Done=false,classify2QLocked=false;
 let quizIdx=0,quizAnswers=[],quizChoice={},quizDone=false,quizLocked=false;
 function f(){return false;}
 
-function loadState(){try{const d=JSON.parse(localStorage.getItem(STORAGE_KEY)||'{}');stepDone=d.stepDone||[false,false,false,false,false];quizAnswers=d.quizAnswers||[];quizChoice=d.quizChoice||{};quizDone=d.quizDone||false;}catch(e){}}
+function loadState(){try{const d=JSON.parse(localStorage.getItem(STORAGE_KEY)||'{}');stepDone=d.stepDone||[false,false,false,false,false];quizAnswers=d.quizAnswers||[];quizChoice=d.quizChoice||{};quizDone=d.quizDone||false;}catch(e){}  if (quizDone) {
+    stepDone[4] = true;
+    quizIdx = QUIZ.length;
+  } else {
+    quizIdx = Math.min(quizAnswers.length, Math.max(0, QUIZ.length - 1));
+  }
+}
 function saveState(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify({stepDone,quizAnswers,quizChoice,quizDone}));}catch(e){}}
 
 function goStep(n){if(n<0||n>=TOTAL_STEPS)return;curStep=n;renderStep();updateNav();}

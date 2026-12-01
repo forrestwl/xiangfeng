@@ -648,6 +648,12 @@ function loadState() {
     quizDone = d.quizDone || false;
     practiceDone = d.practiceDone || [false, false, false];
   } catch(e) {}
+  if (quizDone) {
+    stepDone[4] = true;
+    quizIdx = QUIZ.length;
+  } else {
+    quizIdx = Math.min(quizAnswers.length, Math.max(0, QUIZ.length - 1));
+  }
 }
 
 function saveState() {

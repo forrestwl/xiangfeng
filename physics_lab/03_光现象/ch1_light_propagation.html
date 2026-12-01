@@ -170,7 +170,13 @@ const QUIZ=[{q:'光在真空中传播的速度约为？',opts:['3×10⁷ m/s','3
 let curStep=0,stepDone=[f,f,f,f,f],thinkIdx=0,thinkLocked=false,practiceTab=0,practiceDone=[false,false,false],pinDist=50,shadowDist=30;
 let speedQIdx=0,speedDone=false,pinDone=false,quizIdx=0,quizAnswers=[],quizChoice={},quizDone=false,quizLocked=false;
 function f(){return false;}
-function loadState(){try{const d=JSON.parse(localStorage.getItem(STORAGE_KEY)||'{}');stepDone=d.stepDone||[false,false,false,false,false];quizAnswers=d.quizAnswers||[];quizChoice=d.quizChoice||{};quizDone=d.quizDone||false;}catch(e){}}
+function loadState(){try{const d=JSON.parse(localStorage.getItem(STORAGE_KEY)||'{}');stepDone=d.stepDone||[false,false,false,false,false];quizAnswers=d.quizAnswers||[];quizChoice=d.quizChoice||{};quizDone=d.quizDone||false;}catch(e){}  if (quizDone) {
+    stepDone[4] = true;
+    quizIdx = QUIZ.length;
+  } else {
+    quizIdx = Math.min(quizAnswers.length, Math.max(0, QUIZ.length - 1));
+  }
+}
 function saveState(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify({stepDone,quizAnswers,quizChoice,quizDone}));}catch(e){}}
 function goStep(n){if(n<0||n>=TOTAL_STEPS)return;curStep=n;renderStep();updateNav();}
 function allStepsDone(){return stepDone.every(Boolean);}

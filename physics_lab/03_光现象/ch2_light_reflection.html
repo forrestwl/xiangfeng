@@ -880,6 +880,7 @@ function reflectionSVG(angle,opts){
 function renderWatch(v){
   const done=stepDone[0];
   v.innerHTML=`<div class="watch-scene">
+    <div style="width:100%;max-width:440px;padding:8px 12px;border-radius:8px;background:rgba(255,255,255,0.04);font-size:12px;line-height:1.7;color:var(--text-secondary);text-align:left;word-break:break-word;box-sizing:border-box;">演示中一条入射光射到平面镜上的 O 点，过 O 点垂直于镜面的虚线叫法线，入射光线与法线的夹角叫入射角 α，反射光线与法线的夹角叫反射角 β，画面里两个角始终相等。转动镜面时，α 和 β 一起变大变小，但两者始终相等。注意角是从法线量起的，不是从镜面量起：光线越贴近镜面，入射角反而越大，接近 90°。光路还是可逆的，让光沿反射光线方向射回去，它会沿原来的入射光线射出。常见错误是把入射角当成入射光线与镜面的夹角，一算就多算了或少了 90°。</div>
     ${reflectionSVG(watchAngle,{glow:watchPlaying})}
     <div class="watch-cta">
       ${done?'<span class="watch-done">✅ 观察完成</span>':
@@ -919,6 +920,7 @@ function resetWatch(){
 function renderTry(v){
   const done=stepDone[1];
   v.innerHTML=`<div class="try-scene">
+    <div style="width:100%;max-width:440px;padding:8px 12px;border-radius:8px;background:rgba(255,255,255,0.04);font-size:12px;line-height:1.7;color:var(--text-secondary);text-align:left;word-break:break-word;box-sizing:border-box;">拖动滑块把入射角依次调到 10°、30°、60°、80°，可以看到反射角跟着变成相同的数值。入射光线、反射光线和法线三者在同一平面内，入射光线和反射光线分居法线两侧，这就是反射定律的三条内容。光垂直射到镜面时，入射角是 0°，反射光线沿原路返回；入射角越大，反射光线越贴近镜面。实验时用一块可绕 ON 折转的纸板，把纸板向后折，反射光线就从纸板上消失，说明三线确实共面。常见错误是只记“反射角等于入射角”却忘了角从法线量起，或者以为光垂直入射时没有反射。</div>
     ${reflectionSVG(tryAngle,{glow:false})}
     <div class="try-angle-display">
       <div class="try-angle-item"><span class="angle-label">入射角 α</span><span class="val">${Math.round(tryAngle)}°</span></div>
@@ -950,6 +952,7 @@ function renderThink(v){
   const q=THINK_QS[thinkIdx];
   if(!q){stepDone[2]=true;saveState();updateNav();renderThink(v);return;}
   v.innerHTML=`<div class="think-scene">
+    <div style="width:100%;max-width:440px;padding:8px 12px;border-radius:8px;background:rgba(255,255,255,0.04);font-size:12px;line-height:1.7;color:var(--text-secondary);text-align:left;word-break:break-word;box-sizing:border-box;">镜面反射和漫反射都遵守反射定律，区别只在反射面：平静水面、平面镜把平行光朝同一方向反射，是镜面反射，所以能从某个方向看到刺眼的亮光；纸张、墙壁表面凹凸不平，平行的入射光被反射到各个方向，是漫反射，所以我们能从各个角度看到物体。黑板“反光”看不清字，是发生了镜面反射。平面镜成像的特点是：像与物大小相等、到镜面的距离相等、连线与镜面垂直、成的是虚像，像不能用光屏承接，左右看起来颠倒。常见错误是认为漫反射不遵守反射定律，或者以为平面镜成的像离人越近越大。</div>
     <div class="think-progress">${THINK_QS.map((_,i)=>'<span class="tp'+(i<thinkIdx?' done':i===thinkIdx?' active':'')+'"></span>').join('')}</div>
     <div class="think-q">${thinkIdx+1}/${THINK_QS.length}. ${q.q}</div>
     <div class="think-opts">${q.opts.map((o,i)=>'<div class="think-opt" data-idx="'+i+'" onclick="thinkSelect(this,'+i+')">'+o+'</div>').join('')}</div>
@@ -982,6 +985,7 @@ function renderPractice(v){
   const allDone=practiceDone.every(Boolean);
   if(allDone&&!stepDone[3]){stepDone[3]=true;saveState();updateNav();}
   v.innerHTML=`<div class="practice-scene">
+    <div style="width:100%;max-width:440px;padding:8px 12px;border-radius:8px;background:rgba(255,255,255,0.04);font-size:12px;line-height:1.7;color:var(--text-secondary);text-align:left;word-break:break-word;box-sizing:border-box;">做角度匹配题时先找法线：法线与镜面垂直，入射角是入射光线和法线的夹角。如果题目给的是光线与镜面的夹角，要先用 90° 减去它才是入射角；反射角等于入射角，所以反射光线与镜面的夹角也等于入射光线与镜面的夹角。判断镜面反射还是漫反射，看反射面是否光滑平整，不看亮度：光滑面朝一个方向反光，粗糙面把光散向四面八方，但每一条光线仍满足反射角等于入射角。平面镜成像作图时，像点用虚线连接，物点到镜面的距离等于像点到镜面的距离。常见错误是把光线与镜面的夹角直接当入射角。</div>
     <div class="practice-tabs">${['🎯 角度匹配','🔍 反射分类','🪞 平面镜成像'].map((n,i)=>'<span class="pt'+(practiceDone[i]?' done':'')+(i===practiceTab?' active':'')+'" onclick="switchPractice('+i+')">'+n+'</span>').join('')}</div>
     <div class="practice-area" id="practiceArea"></div>
   </div>`;

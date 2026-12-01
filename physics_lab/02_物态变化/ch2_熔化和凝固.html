@@ -753,6 +753,7 @@ function renderWatch(v) {
     ${watchState === 'crystal' ? `<line x1="60" y1="100" x2="400" y2="100" stroke="rgba(255,149,0,0.15)" stroke-width="0.5" stroke-dasharray="4,4"/>
       <text x="370" y="96" font-size="10" fill="var(--accent)">熔点 48°C</text>` : ''}
   </svg>
+  <div style="width:100%;max-width:440px;padding:8px 12px;border-radius:8px;background:rgba(255,255,255,0.04);font-size:12px;line-height:1.7;color:var(--text-secondary);text-align:left;word-break:break-word;box-sizing:border-box;">把海波碎块装进试管，隔水加热，每隔一分钟记一次温度。开始温度逐渐升高；到 48℃ 左右，试管里出现液体，此后继续加热，温度却停在 48℃ 不再上升，直到固体全部化成液体，温度才重新升高。这条曲线中间有一段水平线，对应的温度就是海波的熔点。换成松香再做一次，曲线一路向上，没有水平段，因为松香是非晶体，没有固定熔点。冰的熔点是 0℃，萘的熔点是 80℃。晶体熔化时不断吸热，温度却保持不变，吸收的热量用来破坏分子的规则排列；非晶体熔化时温度持续上升。常见错误是认为“吸热温度就一定升高”。</div>
   <div class="watch-cta">
     ${done ? '<span class="watch-done">✅ 观察完成</span>' :
       (watchState !== 'idle' ? '<span class="watch-hint">⏳ 正在绘制' + (watchState === 'crystal' ? '海波' : '松香') + '熔化曲线…</span>' :
@@ -792,6 +793,7 @@ function renderTry(v) {
   v.innerHTML =
 `<div class="try-scene">
   <div style="font-size:14px;font-weight:600;color:var(--text);">晶体与非晶体对比</div>
+  <div style="width:100%;max-width:440px;padding:8px 12px;border-radius:8px;background:rgba(255,255,255,0.04);font-size:12px;line-height:1.7;color:var(--text-secondary);text-align:left;word-break:break-word;box-sizing:border-box;">晶体内部粒子排列规则，有固定的熔点：冰 0℃、海波 48℃、萘 80℃，各种金属和食盐也是晶体。非晶体内部排列杂乱，没有固定熔点，加热时先变软、再变稀，温度一路升高，玻璃、松香、沥青、蜡都是非晶体。判断一种固体是不是晶体，不能看它透明不透明、硬不硬，要看熔化时温度是否停在一个固定值。晶体熔化时吸热但温度不变，非晶体熔化时吸热且温度升高；反过来凝固时，晶体在凝固点放热而温度不变，非晶体放热温度持续下降。常见错误是把“有规则外形”当成晶体的标准，其实碎冰没有规则外形，仍然是晶体。</div>
   <div class="compare-chart">
     <div class="compare-col" onclick="${crystalRevealed ? '' : 'revealCrystal(true)'}" style="${crystalRevealed ? 'border-color:var(--success);background:rgba(52,199,89,0.05);' : ''}">
       <div class="cc-icon">🧊</div>
@@ -846,6 +848,7 @@ function renderThink(v) {
   if (!q) { stepDone[2] = true; saveState(); updateNav(); renderThink(v); return; }
   v.innerHTML =
 `<div class="think-scene">
+  <div style="width:100%;max-width:440px;padding:8px 12px;border-radius:8px;background:rgba(255,255,255,0.04);font-size:12px;line-height:1.7;color:var(--text-secondary);text-align:left;word-break:break-word;box-sizing:border-box;">熔化是固态变液态，需要吸热；凝固是液态变固态，需要放热，两者互为逆过程。同一种晶体，熔点和凝固点是同一个温度，比如冰和水的转换都在 0℃。晶体熔化必须同时满足两个条件：温度达到熔点，并且继续吸热；只到熔点不吸热，冰不会化。晶体凝固也要满足两个条件：温度降到凝固点，并且继续放热。夏天吃冰棒觉得凉，是冰熔化时从口腔吸热；北方冬天在菜窖里放几桶水，是利用水结冰时放热，使窖内温度不至于降得太低。常见错误是以为晶体熔化时温度不变就不吸热，其实它一直在吸热，只是热量用于改变状态。</div>
   <div class="think-progress">${THINK_QS.map((_, i) => '<span class="tp' + (i < thinkIdx ? ' done' : i === thinkIdx ? ' active' : '') + '"></span>').join('')}</div>
   <div class="think-q">${thinkIdx + 1}/${THINK_QS.length}. ${q.q}</div>
   <div class="think-opts">${q.opts.map((o, i) => '<div class="think-opt" data-idx="' + i + '" onclick="thinkSelect(this, ' + i + ')">' + o + '</div>').join('')}</div>
@@ -888,6 +891,7 @@ function renderPractice(v) {
   <div class="practice-tabs">${['🔍 辨别晶体', '🌡️ 熔点配对', '🔄 熔化凝固'].map((n, i) =>
     '<span class="pt' + (practiceDone[i] ? ' done' : '') + (i === practiceTab ? ' active' : '') + '" onclick="switchPractice(' + i + ')">' + n + '</span>'
   ).join('')}</div>
+  <div style="width:100%;max-width:440px;padding:8px 12px;border-radius:8px;background:rgba(255,255,255,0.04);font-size:12px;line-height:1.7;color:var(--text-secondary);text-align:left;word-break:break-word;box-sizing:border-box;">看熔化图像时，先找水平段：有水平段的是晶体，水平段对应的温度是熔点；没有水平段、温度一直上升的是非晶体。同一张图上，水平段之前是固态升温，水平段是固液共存、继续吸热但温度不变，水平段之后是液态升温。反过来看凝固图像，水平段对应凝固点，晶体在凝固过程中放热但温度不变。辨别物质时别只看颜色和软硬：冰、海波、萘、食盐、各种金属是晶体；玻璃、松香、沥青、蜡是非晶体。熔点配对要记牢：冰 0℃、海波 48℃、萘 80℃。常见错误是把“温度不变”理解成“不吸热”，或者把非晶体的渐热曲线当成晶体。</div>
   <div class="practice-area" id="practiceArea"></div>
 </div>`;
   renderPracticeTab();

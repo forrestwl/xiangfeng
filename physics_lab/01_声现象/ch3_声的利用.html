@@ -1284,6 +1284,7 @@ function renderWatch(v) {
     <path d="M0,72 Q35,68 70,72 Q105,76 140,72 Q175,68 210,72 Q245,76 280,72 Q315,68 350,72 Q385,76 420,72" fill="none" stroke="rgba(0,122,255,0.08)" stroke-width="1"/>
     <path d="M0,80 Q35,76 70,80 Q105,84 140,80 Q175,76 210,80 Q245,84 280,80 Q315,76 350,80 Q385,84 420,80" fill="none" stroke="rgba(0,122,255,0.06)" stroke-width="1"/>
   </svg>
+  <div class="watch-hint" style="max-width:440px;text-align:center;line-height:1.7;margin-top:4px;">声呐装在船底，向水里发出一束超声波，波碰到鱼群或海底后反射回来，被换能器接收。声呐记下从发出到收回的时间 t，用 s = v × t ÷ 2 算出距离：除以 2 是因为超声波走了“去”和“回”两趟。海水中声速约 1500 m/s，若回波在 0.6 s 后返回，目标就在约 450 m 处。画面里绿色圆环是发射出去的超声波，橙色圆环是返回的回波；鱼群被扫到后，屏幕上出现亮点。声呐既能探鱼，也能测海底深度、寻找沉船。注意它用的是超声波，人耳听不见；这套“发射—反射—接收—计时”的思路，也是蝙蝠回声定位和医院做 B 超的共同原理。</div>
   <div class="watch-cta">
     ${done ? '<span class="watch-done">✅ 观察完成</span>' :
       (sonarPlaying ? '<span class="watch-hint">🔊 声呐正在工作…发射超声波并接收回波</span><span class="watch-done" style="font-size:13px;">⏳ 探测中</span>' :
@@ -1339,11 +1340,11 @@ function resetSonar() {
    STEP 1: TRY (Three App Cards)
    ═══════════════════════════════════════ */
 const APP_DATA = [
-  { name: '声呐', icon: '🚢', desc: '声呐发射超声波，遇到障碍物反射回波。通过测量往返时间计算距离。<br><strong>公式：s = v × t ÷ 2</strong>',
+  { name: '声呐', icon: '🚢', desc: '声呐发射超声波，遇到鱼群、海底或暗礁反射回波。记下往返时间 t，用 s = v × t ÷ 2 求距离。海水中声速约 1500 m/s；回波 0.6 s 返回，目标约在 450 m 外。回波带回了目标的位置和距离，所以这是利用声波传递信息。<br><strong>公式：s = v × t ÷ 2</strong>',
     visual: 'sonar' },
-  { name: 'B超', icon: '🏥', desc: '超声波探头向人体发射超声波，不同组织反射强度不同，计算机处理后生成图像。<br>用于检查内脏、胎儿等。',
+  { name: 'B超', icon: '🏥', desc: 'B 超探头向人体发射超声波，肌肉、脂肪、骨骼、胎儿等不同组织反射强弱不同，计算机把回波整理成图像，用来检查内脏和胎儿。它利用的仍是声波传递信息，不是把能量送进人体。医用超声频率通常在 1–10 MHz，远高于人耳上限 20000 Hz，所以检查时听不到声音。',
     visual: 'bscan' },
-  { name: '超声波清洗', icon: '🧼', desc: '超声波在液体中产生空化效应——无数微小气泡瞬间爆破，产生强大冲击力清除污垢。<br>用于清洗精密零件、首饰等。',
+  { name: '超声波清洗', icon: '🧼', desc: '超声波清洗利用的是声波传递能量：换能器让液体高频振动，产生大量微小气泡，气泡瞬间生成又破裂，这就是空化效应，破裂时的冲击把零件缝隙里的油污和碎屑剥下来。用于清洗精密零件、眼镜和首饰。它和声呐、B 超不同，要的不是回波里的消息，而是声波做功。',
     visual: 'cleaning' }
 ];
 
@@ -1515,7 +1516,7 @@ function resetThinkSections() {
 /* ─── Section 1: Bat Cave Prediction ─── */
 function renderBatSection(area) {
   const revealed = thinkBatSelected !== null;
-  const revealText = '蝙蝠会发出超声波(>20000Hz)，超声波遇到障碍物反射回来，蝙蝠根据回波判断位置和距离。这就是<em>回声定位</em>——大自然的声呐系统。';
+  const revealText = '蝙蝠会发出超声波(>20000Hz)，人耳听不见。超声波遇到洞壁、树枝或飞虫就反射回来，蝙蝠根据回波的方向和时间判断障碍物的位置和距离，这就是<em>回声定位</em>——大自然的声呐系统。它一次发出很短的脉冲，回波越晚说明障碍物越远。科学家模仿这个原理发明了声呐，盲人用的超声导盲杖也是同一思路。注意：蝙蝠靠的是声波传递信息，不是靠眼睛看，也不是靠触觉。';
   area.innerHTML =
 `<div style="width:100%;display:flex;flex-direction:column;align-items:center;gap:10px;">
   <div class="think-bat-scene">
@@ -1610,11 +1611,11 @@ function renderFreqSection(area) {
   <div class="think-freq-cards">
     <div class="think-freq-card' + (thinkFreqCards[0] ? ' revealed' : '') + '" onclick="freqCardClick(0)"' + (thinkFreqCards[0] ? ' disabled' : '') + '>
       <div class="tfc-q">🐬 海豚发出的是哪种声波？人耳能听到吗？</div>
-      <div class="tfc-a' + (thinkFreqCards[0] ? ' show' : '') + '">海豚发出<em>超声波(>20000Hz)</em>，人耳听不到。但海豚可以通过回声定位来导航和捕食。</div>
+      <div class="tfc-a' + (thinkFreqCards[0] ? ' show' : '') + '">海豚发出的是<em>超声波(>20000Hz)</em>，人耳听不到。海豚靠发出的超声波遇到物体反射的回波来导航、捕食和互相交流，这和蝙蝠的回声定位一样，属于利用声传递信息。</div>
     </div>
     <div class="think-freq-card' + (thinkFreqCards[1] ? ' revealed' : '') + '" onclick="freqCardClick(1)"' + (thinkFreqCards[1] ? ' disabled' : '') + '>
       <div class="tfc-q">🌍 地震前动物异常是因为听到了什么？</div>
-      <div class="tfc-a' + (thinkFreqCards[1] ? ' show' : '') + '">地震产生<em>次声波(<20Hz)</em>，人耳听不到。但有些动物（如蛇、老鼠）能感知次声波，所以会提前出现异常行为。</div>
+      <div class="tfc-a' + (thinkFreqCards[1] ? ' show' : '') + '">地震产生<em>次声波(<20Hz)</em>，人耳听不到。蛇、老鼠、大象等动物能感知次声波，所以震前会出现异常行为。次声波传播远、衰减小，还可以用来监测核爆和火山活动。</div>
     </div>
   </div>
 </div>`;
@@ -1640,7 +1641,7 @@ function renderFlipSection(area) {
   ];
   area.innerHTML =
 `<div style="width:100%;display:flex;flex-direction:column;align-items:center;gap:10px;">
-  <div style="font-size:13px;color:var(--text-secondary);text-align:center;">点击卡片翻转，探索三种超声波应用的工作原理</div>
+  <div style="font-size:13px;color:var(--text-secondary);text-align:center;">声呐、B 超、超声清洗都用超声波，但用途不同：声呐和 B 超靠回波带来的信息判断目标，属于声传递信息；超声清洗靠气泡破裂的冲击力去污，属于声传递能量。翻开三张卡片，看清每一步：声呐测量往返时间再除以 2；B 超把不同组织的回波强弱画成图像；清洗利用空化效应。判断一个应用是“传信息”还是“传能量”，就看它最终要的是回波里的消息，还是声波带来的作用。</div>
   <div class="think-flip-row">
     ${FLIP_DATA.map((d, i) =>
       '<div class="think-flip-card' + (thinkFlipCards[i] ? ' flipped' : '') + '" onclick="flipCard(' + i + ')">' +
@@ -1790,6 +1791,9 @@ function renderSonarSim(area) {
       已发射 ${sonarSimCount}/3 次 | 水中声速 1500 m/s
       ${sonarSimCount >= 3 ? ' | ✅ 练习完成' : ''}
     </div>
+    <div style="width:100%;padding:8px 12px;background:rgba(255,255,255,0.04);border-radius:8px;font-size:12px;color:var(--text-secondary);text-align:center;line-height:1.6;">
+      💡 拖动滑块选择目标深度，再点“发射声波”。图上绿色脉冲向下走，橙色回波向上返，声呐记下往返时间，用 s = v × t ÷ 2 算距离。水中声速取 1500 m/s：目标在 60 m 深，往返路程 120 m，回波约 0.08 s 就返回；目标越深，等待越久。注意除以 2，因为声波走了两趟。发射 3 次，分别换几个深度，看看算出的距离和滑块上标的是否一致。声呐用超声波，人耳听不见，它传递的是目标位置的信息。
+    </div>
   </div>
 </div>`;
 }
@@ -1868,8 +1872,7 @@ function renderFreqExplorer(area) {
     ${freqPlaying ? '🔊 播放中...' : '🎵 播放当前频率'}
   </button>
   <div style="width:100%;padding:8px 12px;background:rgba(255,255,255,0.04);border-radius:8px;font-size:11px;color:var(--text-secondary);text-align:center;">
-    ${allZonesDone ? '✅ 已探索全部频率区域！拖动滑块重新体验' :
-      '💡 拖动滑块从左到右，探索三个频率区域'}
+    💡 拖动滑块，频率从 10 Hz 扫到 50000 Hz。20 Hz 以下听不见，是次声波；20000 Hz 以上也听不见，是超声波；中间 20–20000 Hz 才是人耳可听声。蚊子翅膀约 300 Hz，钢琴中央 C 约 262 Hz，蝙蝠回声定位约 50000 Hz。点“播放当前频率”，在可听区内能听到对应音调；滑到次声区或超声区喇叭不响，不是坏了，而是人耳根本听不到。次声波传播远，可用于监测地震和核爆；超声波方向性好，可用于声呐、B 超和清洗。${allZonesDone ? ' 三个频率区域都已探索，可以再拖一遍复习。' : ''}
     ${freqZonesVisited.map((v, i) => v ? ' | ✓ ' + zoneLabels[i] : '').join('')}
   </div>
 </div>`;
@@ -2000,6 +2003,9 @@ function renderAppLab(area) {
       '<span style="font-size:12px;color:var(--text-muted);">点击上方任一卡片开始体验</span>'}
   </div>
   ${allDone ? '<span class="game-complete">✅ 全部应用已探索</span>' : ''}
+  <div style="width:100%;padding:8px 12px;background:rgba(255,255,255,0.04);border-radius:8px;font-size:12px;color:var(--text-secondary);text-align:center;line-height:1.6;">
+    💡 三个卡片分别对应三种应用：声呐测距、B 超成像、超声清洗。体验时注意区分它们要什么：声呐和 B 超接收回波，从回波里读出距离或图像，属于声传递信息；超声清洗让液体产生空化气泡，靠气泡破裂的冲击把污垢剥下来，属于声传递能量。同样一列超声波，用途可以完全不同；判断“传信息”还是“传能量”，就看最终利用的是回波携带的消息，还是声波做功。三个都点开即完成。
+  </div>
 </div>`;
 }
 

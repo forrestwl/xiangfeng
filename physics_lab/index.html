@@ -67,6 +67,25 @@
   }
   .header .progress-text { font-size: 13px; color: rgba(255,255,255,0.35); }
 
+  .header-nav { display: flex; justify-content: flex-end; margin-bottom: 10px; }
+  .wb-entry {
+    display: inline-flex; align-items: center; gap: 8px;
+    min-height: 42px; padding: 9px 16px;
+    border-radius: 999px; text-decoration: none;
+    color: #4facfe; font-size: 13px; font-weight: 600;
+    background: rgba(79,172,254,0.1);
+    border: 1px solid rgba(79,172,254,0.28);
+    transition: all .25s;
+  }
+  .wb-entry:hover { background: rgba(79,172,254,0.18); border-color: rgba(79,172,254,0.5); }
+  .wb-entry:active { transform: scale(.98); }
+  .wb-entry .wb-count {
+    min-width: 22px; height: 22px; padding: 0 7px;
+    display: inline-flex; align-items: center; justify-content: center;
+    border-radius: 999px; font-size: 12px; font-weight: 700;
+    color: #04223b; background: linear-gradient(135deg, #4facfe, #00f2fe);
+  }
+
   /* Modules Grid */
   .modules { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 
@@ -239,6 +258,9 @@
 <body>
 <div class="container">
   <div class="header">
+    <div class="header-nav">
+      <a class="wb-entry" href="05_运动和力/错题本.html">📕 错题本 <span class="wb-count" id="wbCount">0</span></a>
+    </div>
     <a href="../index.html" style="text-decoration:none;"><div class="logo">✦ 相风 · 物理</div></a>
     <h1>🔬 物理实验室</h1>
     <p>初中物理 · 13 个模块 · 互动实验学习</p>
@@ -314,6 +336,20 @@ function getProgress(dir) {
     } catch(e) {}
   }
   return { done, total: info.count * 4 };
+}
+
+// 错题本未掌握数量（F3）
+function wrongbookOpenCount() {
+  try {
+    const raw = localStorage.getItem('physics_wrongbook');
+    if (!raw) return 0;
+    const d = JSON.parse(raw);
+    if (!d || typeof d !== 'object' || Array.isArray(d)) return 0;
+    return Object.keys(d).filter(function(k) {
+      const e = d[k];
+      return e && typeof e === 'object' && !e.mastered;
+    }).length;
+  } catch (e) { return 0; }
 }
 
 // ══════════════════════════════════════════
@@ -465,6 +501,8 @@ function render() {
   document.getElementById('globalFill').style.width = pct + '%';
   document.getElementById('globalProgress').textContent = `已完成 ${totalDone}/${totalMissions}`;
   updateUserRow();
+  const wbCount = document.getElementById('wbCount');
+  if (wbCount) wbCount.textContent = wrongbookOpenCount();
 }
 render();
 // 2026-12-01 修改：不再自动弹出「选择用户」弹窗（手机上会盖住章节内容）

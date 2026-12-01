@@ -885,6 +885,7 @@ function renderWatch(v) {
   watchDone = done;
   v.innerHTML =
 `<div class="watch-scene">
+  <div style="width:100%;max-width:440px;padding:8px 12px;border-radius:8px;background:rgba(255,255,255,0.04);font-size:12px;line-height:1.7;color:var(--text-secondary);text-align:left;word-break:break-word;box-sizing:border-box;">画面左边是凸透镜，中间厚、边缘薄，三束平行于主光轴的光射入后向中间会聚，交于主光轴上的一点 F，这点叫焦点，焦点到透镜光心 O 的距离叫焦距 f。右边是凹透镜，中间薄、边缘厚，平行光射入后向外发散，把这些发散光线反向延长，交于同侧的虚焦点。凸透镜对光有会聚作用，凹透镜对光有发散作用，这是两种透镜最根本的区别。焦距越小，透镜对光的偏折能力越强。常见错误是以为凹透镜也能把光会聚到一点，或者把虚焦点当成光线真正会聚的位置。</div>
   <svg viewBox="0 0 540 250">
     <!-- ============ CONVEX (left) ============ -->
     <!-- Optical axis -->
@@ -1044,6 +1045,7 @@ function renderTry(v) {
 
   v.innerHTML =
 `<div class="try-scene">
+  <div style="width:100%;max-width:440px;padding:8px 12px;border-radius:8px;background:rgba(255,255,255,0.04);font-size:12px;line-height:1.7;color:var(--text-secondary);text-align:left;word-break:break-word;box-sizing:border-box;">切换凸透镜和凹透镜，可以看到光路完全不同：凸透镜把三条平行光会聚到右侧焦点，凹透镜把光发散开，只有反向延长线才交于左侧虚焦点。拖动焦距滑块，焦距从 30 变到 180，焦点位置跟着移动，焦距越小，光线偏折得越厉害，会聚点离透镜越近。让平行光正对透镜入射，凸透镜后的光线一定过焦点；过焦点的光经凸透镜后平行于主光轴；过光心的光传播方向不变，这三条特殊光线是作图的关键。常见错误是以为只有平行光才会被凸透镜会聚，其实任何光束经过凸透镜都会向主光轴偏折。</div>
   <div class="try-svg-wrap">
     ${svg}
   </div>
@@ -1101,6 +1103,7 @@ function renderThink(v) {
   if (!q) { stepDone[2] = true; saveState(); updateNav(); renderThink(v); return; }
   v.innerHTML =
 `<div class="think-scene">
+  <div style="width:100%;max-width:440px;padding:8px 12px;border-radius:8px;background:rgba(255,255,255,0.04);font-size:12px;line-height:1.7;color:var(--text-secondary);text-align:left;word-break:break-word;box-sizing:border-box;">凸透镜的焦点是平行于主光轴的光会聚成的点，是实焦点，可以用光屏承接；凹透镜的焦点是发散光线反向延长线的交点，是虚焦点，不能用光屏承接。焦距是焦点到光心的距离，用 f 表示。凸透镜成像的虚实、大小、正倒由物距 u 与 f 的关系决定，所以研究成像前必须先认清焦点和焦距。放大镜、照相机、投影仪的镜头都是凸透镜；近视眼镜的镜片是凹透镜，它先把光线发散，再让眼睛的晶状体去会聚，从而矫正近视。常见错误是把凹透镜的虚焦点画成实线交点，或者认为凹透镜能成实像。</div>
   <div class="think-progress">
     ${THINK_QS.map((_, i) => '<span class="tp' + (i < thinkIdx ? ' done' : i === thinkIdx ? ' active' : '') + '"></span>').join('')}
   </div>
@@ -1164,6 +1167,7 @@ function renderPractice(v) {
       '<span class="pt' + (practiceDone[i] ? ' done' : '') + (i === practiceTab ? ' active' : '') + '" onclick="switchPractice(' + i + ')">' + n + '</span>'
     ).join('')}
   </div>
+  <div style="width:100%;max-width:440px;padding:8px 12px;border-radius:8px;background:rgba(255,255,255,0.04);font-size:12px;line-height:1.7;color:var(--text-secondary);text-align:left;word-break:break-word;box-sizing:border-box;">辨认透镜时看形状：中间厚边缘薄的是凸透镜，中间薄边缘厚的是凹透镜；摸一摸、对着字看也能判断，凸透镜能把字放大，凹透镜把字缩小。焦距配对题中，平行光会聚点到透镜的距离就是焦距，凸透镜焦点在光线出射一侧，凹透镜虚焦点在入射一侧。光路判断题里，平行于主光轴的光经凸透镜后过焦点，过焦点的光经凸透镜后平行于主光轴，过光心的光方向不变；凹透镜则把平行光发散，反向延长线过虚焦点。常见错误是认为凹透镜也能成实像，实际上凹透镜对任何位置的物体都只成正立缩小的虚像。</div>
   <div class="practice-area" id="practiceArea"></div>
 </div>`;
   renderPracticeTab();

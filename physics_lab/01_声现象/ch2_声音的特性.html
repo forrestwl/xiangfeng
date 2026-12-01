@@ -1327,6 +1327,7 @@ function renderWatch(v) {
       : done ? '✅ 演示完成！振幅 = 响度，频率 = 音调'
       : '💡 点击播放观看波形动画，了解振幅和频率如何改变声音'}
   </div>
+  <div class="watch-hint" style="max-width:440px;text-align:center;line-height:1.7;margin-top:4px;">看这段波形：横轴是时间，纵轴是空气疏密的起伏。波形越密，一秒钟里振动次数越多，频率越高，音调也越高——演示里频率从 220 Hz 升到 520 Hz，声音就从低沉的嗡嗡变成清亮的嘀嘀。波形上下摆得越高，表示振幅越大，响度越大；同一支音叉，轻敲和重敲频率不变、音调不变，变的只是振幅和声音大小。生活里男声基频约 100–150 Hz，女声约 200–300 Hz；人耳可听范围是 20–20000 Hz，低于 20 Hz 的次声波和高于 20000 Hz 的超声波都听不到。最常见的错误是把“声音大”当成“音调高”：声音大说的是响度，由振幅决定；音调高低只看频率。</div>
   <div class="watch-cta">
     ${done ? '<span class="watch-done">✅ 观察完成</span>' :
       (watchPlaying ? '<span class="watch-hint">⏳ 自动演示中...</span>' :
@@ -1460,7 +1461,7 @@ function renderTry(v) {
     </div>
   </div>
   <div class="try-hint">
-    💡 调节滑块改变波形，点击音色按钮切换波形类型，点击「试听」听效果
+    💡 拖动振幅滑块，波形上下起伏的高度跟着变，声音一会儿强一会儿弱，但波形的疏密没有变——响度只由振幅决定，和音调无关。把振幅拉到最低几乎听不见，拉到最高震耳，频率读数仍是 440 Hz。再拖频率滑块，波形变密音调升高、变疏音调降低；调到 262 Hz 附近接近钢琴中央 C，调到 1000 Hz 明显更尖。切到正弦波、三角波、方波，频率和振幅都不变，声音的“味道”却变了，这就是音色，由发声体的材料和结构决定。常见错误：以为把音量调大就是音调变高，其实那只是振幅变大。
   </div>
 </div>`;
   // Init canvas
@@ -1625,7 +1626,7 @@ function renderFlipSection(container) {
   const bothFlipped = thinkFlips.every(Boolean);
   container.innerHTML =
 `<div class="flip-section">
-  <div style="font-size:13px;color:var(--text-secondary);text-align:center;">点击卡片翻转，探究为什么蝴蝶飞过听不到声音，蚊子飞过却能听到嗡嗡声？</div>
+  <div style="font-size:13px;color:var(--text-secondary);text-align:center;">夏天蝴蝶从耳边飞过常常听不见，蚊子一靠近，嗡嗡声却很清楚。两者翅膀都在振动，差别在快慢：蝴蝶每秒只振动 5–8 次，蚊子每秒振动 300–500 次。人耳能听到 20–20000 Hz，蝴蝶的振动低于 20 Hz，属于次声波，所以听不到；蚊子的振动落在可听范围内，所以听得到。频率决定音调，振动越快音调越高。先猜一猜再翻卡，看看和你想的是否一样。</div>
   <div class="flip-row">
     <div class="flip-card${thinkFlips[0] ? ' flipped' : ''}" onclick="flipCard(0)">
       <div class="flip-card-inner">
@@ -1684,6 +1685,7 @@ function renderPredictSection(container) {
       <text x="325" y="98" fill="var(--text-muted)" font-size="9" text-anchor="middle">琴头</text>
     </svg>
   </div>
+  <div style="font-size:13px;color:var(--text-secondary);text-align:center;line-height:1.6;">同一根吉他弦，先用大力拨一下，再轻轻拨一下。用力时弦的振幅大，波形上下摆得开，声音响；轻拨时振幅小，声音弱。两次拨的是同一根弦，长度和松紧都没变，所以振动频率相同，音调也相同；还是这把吉他，音色同样不变。点选下面的按钮标出判断，再点“查看结果”对答案。常见错误是把“用力弹”理解成音调变高，其实改变的只是响度——音调由频率决定，不会因为拨得更用力而升高。</div>
   <div class="pred-question">同一根吉他弦，用力弹和轻轻弹，什么变了？什么没变？</div>
   <div class="pred-toggles">
     ${toggleLabels.map((l, i) =>
@@ -1737,6 +1739,7 @@ function renderCompareSection(container) {
       </div>`
     ).join('')}
   </div>
+  <div style="font-size:13px;color:var(--text-secondary);text-align:center;line-height:1.6;">钢琴、小提琴、长笛同时演奏中央 C（约 262 Hz），频率相同，音调就相同；但三种乐器的波形形状明显不同：钢琴带较多泛音，小提琴的起伏更复杂，长笛接近平滑的正弦波。把三条波形放在一起比较，能看出“音调相同、音色不同”。音色由发声体的材料和结构决定，所以闭着眼也能分清钢琴和小提琴。常见错误是看到波形不同就以为音调不同，其实判断音调只看频率，也就是波形的疏密，不看波形的高低和形状。</div>
   <div class="compare-question">三种乐器演奏同一音符，<br>波形不同说明什么？</div>
   <div class="compare-cards">
     ${cardLabels.map((c, i) =>
@@ -1843,7 +1846,7 @@ function renderVolumeVis(area) {
 
   area.innerHTML =
 `<div class="vol-game">
-  <div style="font-size:13px;color:var(--text-secondary);text-align:center;">拖动滑块调节音量，观察波形和响度变化</div>
+  <div style="font-size:13px;color:var(--text-secondary);text-align:center;">拖动音量滑块，波形上下起伏的高度跟着变，分贝数值也在变：30 dB 像耳边细语，50 dB 接近正常交谈，70 dB 像繁忙马路，90 dB 已经让人不舒服。注意波形左右方向没有变密或变疏，说明改变的是振幅和响度，不是频率和音调。把滑块依次经过至少 3 个参考点，体会从“几乎听不见”到“震得耳朵发胀”的变化。现实中长时间待在 85 dB 以上环境会损伤听力，戴耳机听歌别把音量开到最大。</div>
 
   <div class="vol-svg-wrap">
     <svg id="volSVG" width="100%" height="100%" viewBox="0 0 460 120" preserveAspectRatio="none">
@@ -2012,7 +2015,7 @@ function renderPitchSlide(area) {
 
   area.innerHTML =
 `<div class="pitch-game">
-  <div style="font-size:13px;color:var(--text-secondary);text-align:center;">拖动滑块改变音调，听听不同频率的声音</div>
+  <div style="font-size:13px;color:var(--text-secondary);text-align:center;">拖动滑块，频率从 20 Hz 一路升到 20000 Hz。最左边接近人耳听觉下限，声音低得几乎听不见；262 Hz 约是钢琴中央 C，440 Hz 是标准音 A，1000 Hz 已经很尖。越往右波形越密，音调越高。低于 20 Hz 叫次声波，高于 20000 Hz 叫超声波，这两种人耳都听不见，但大象和蝙蝠能感知。常见错误是把“音量”当成“音调”：音量由振幅决定，音调才由频率决定。滑到最左和最右各一次，走完整个可听范围。</div>
 
   <div class="pitch-scale-wrap">
     <div class="pitch-scale-bg"></div>
@@ -2183,7 +2186,7 @@ function renderTimbreID(area) {
   <div class="timbre-id-round">第 ${timbreRound + 1}/${TIMBRE_ID_ROUNDS.length} 题</div>
 
   <div class="timbre-id-desc">
-    <span style="font-size:11px;color:var(--text-muted);">先听题目波形的声音，再选它最接近的乐器</span>
+    <span style="font-size:11px;color:var(--text-muted);">先点“播放这段波形的声音”，仔细听音色，再和正弦波、三角波、方波的对比声音比较。正弦波起伏平缓、没有尖角，听感圆润，接近钢琴；三角波带一点尖顶，比正弦波明亮，接近小提琴；方波像方方正正的台阶，尖锐发嗡，接近小号。频率都取 440 Hz，所以音调一样，区别只在音色，也就是波形形状和泛音组成。别只凭想象选，先听再答；答错时可以重听题目波形和三个对比波形。</span>
   </div>
 
   <div class="timbre-id-wave-btns">

@@ -906,6 +906,7 @@ function renderWatch(v) {
   const done = stepDone[0];
   v.innerHTML =
 `<div class="watch-scene">
+  <div style="width:100%;max-width:440px;padding:8px 12px;border-radius:8px;background:rgba(255,255,255,0.04);font-size:12px;line-height:1.7;color:var(--text-secondary);text-align:left;word-break:break-word;box-sizing:border-box;">演示依次播放三种情况：物距 u&gt;2f 时，像在 f 与 2f 之间，倒立、缩小、实像，照相机就是这个原理；f&lt;u&lt;2f 时，像在 2f 以外，倒立、放大、实像，投影仪用它；u&lt;f 时，像与物同侧，正立、放大、虚像，放大镜用它。仔细观察像的位置和箭头方向：实像都在透镜另一侧且倒立，虚像在同侧且正立。u=2f 时成倒立等大实像，u=f 时不成像。口诀是“一倍焦距分虚实，二倍焦距分大小”。常见错误是把“放大”和“正立”绑在一起，以为放大的像一定正立。</div>
   <svg viewBox="0 0 500 300" style="max-width:100%;">
     <!-- Background -->
     <rect width="500" height="300" fill="rgba(0,0,0,0.15)" rx="10"/>
@@ -1071,6 +1072,7 @@ let simDrag = false;
 function renderTry(v) {
   v.innerHTML =
 `<div class="try-scene">
+  <div style="width:100%;max-width:440px;padding:8px 12px;border-radius:8px;background:rgba(255,255,255,0.04);font-size:12px;line-height:1.7;color:var(--text-secondary);text-align:left;word-break:break-word;box-sizing:border-box;">拖动模拟中的物距滑块，从 360 逐渐减小到 12，观察像距 v、放大率和像的性质怎样变化。u&gt;2f 时，v 在 f 与 2f 之间，像缩小；u=2f 时，v=2f，像等大；f&lt;u&lt;2f 时，v&gt;2f，像放大；u=f 时，折射光平行射出，不成像；u&lt;f 时，在同侧成正立放大的虚像。规律是“物近像远像变大”：物体向焦点靠近，像离透镜越来越远，也越来越大。模拟中可以同时看到像距和放大率的数值，边拖边对照。常见错误是以为物距越小像一定越小，忽略了焦点两侧规律完全不同。</div>
   <div class="sim-container" id="simContainer">
     <canvas id="simCanvas" width="520" height="200" style="width:100%;height:auto;"></canvas>
   </div>
@@ -1357,6 +1359,7 @@ function renderThink(v) {
   if (!q) { stepDone[2] = true; saveState(); updateNav(); renderThink(v); return; }
   v.innerHTML =
 `<div class="think-scene">
+  <div style="width:100%;max-width:440px;padding:8px 12px;border-radius:8px;background:rgba(255,255,255,0.04);font-size:12px;line-height:1.7;color:var(--text-secondary);text-align:left;word-break:break-word;box-sizing:border-box;">凸透镜成像规律可以整理成五条：u&gt;2f，倒立缩小实像，应用是照相机；u=2f，倒立等大实像，可用来测焦距；f&lt;u&lt;2f，倒立放大实像，应用是投影仪；u=f，折射光线平行，不成像；u&lt;f，正立放大虚像，应用是放大镜。实像由实际光线会聚而成，能用光屏承接，且总是倒立的；虚像由折射光线的反向延长线相交而成，不能用光屏承接，且总是正立的。成实像时，物近像远像变大；成虚像时，物远像远像变大。常见错误是忘记虚像不能用光屏承接，或者把 u=2f 和 u=f 两个分界点记混。</div>
   <div class="think-progress">
     ${THINK_QS.map((_, i) => '<span class="tp' + (i < thinkIdx ? ' done' : i === thinkIdx ? ' active' : '') + '"></span>').join('')}
   </div>
@@ -1420,6 +1423,7 @@ function renderPractice(v) {
       '<span class="pt' + (practiceDone[i] ? ' done' : '') + (i === practiceTab ? ' active' : '') + '" onclick="switchPractice(' + i + ')">' + n + '</span>'
     ).join('')}
   </div>
+  <div style="width:100%;max-width:440px;padding:8px 12px;border-radius:8px;background:rgba(255,255,255,0.04);font-size:12px;line-height:1.7;color:var(--text-secondary);text-align:left;word-break:break-word;box-sizing:border-box;">做案例匹配题：照相机对应 u&gt;2f 的倒立缩小实像，投影仪对应 f&lt;u&lt;2f 的倒立放大实像，放大镜对应 u&lt;f 的正立放大虚像，三个应用不要张冠李戴。成像判断题先算 u 与 f、2f 的关系，再定虚实、大小、正倒；题目若说“光屏上得到清晰的像”，就一定成实像，虚像接不到。填表题注意：实像都是倒立的，虚像都是正立的；成实像时物距变小像距变大像变大。常见错误是把投影仪当成成缩小像，或者认为放大镜成的是实像、能用光屏承接。</div>
   <div class="practice-area" id="practiceArea"></div>
 </div>`;
   renderPracticeTab();

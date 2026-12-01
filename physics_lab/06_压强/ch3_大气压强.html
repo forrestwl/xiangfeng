@@ -2,543 +2,1504 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>压强 · 第3节</title>
+<title>物理实验室 · 大气压强</title>
+<link rel="icon" href="data:,">
 <style>
-/* NB_LAB */
-
-  body {
-    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Helvetica Neue", sans-serif;
-    min-height: 100dvh;
-    background: linear-gradient(135deg, #0c0e1a 0%, #1a1e3a 30%, #0d1b2a 60%, #0a0e1a 100%) !important;
-    display: flex; justify-content: center; align-items: center; margin: 0; position: relative;
-  }
-  body::before {
-    content: ''; position: fixed; top: -50%; left: -50%; width: 200%; height: 200%;
-    background: radial-gradient(ellipse at 20% 50%, rgba(175,82,222,0.08) 0%, transparent 50%),
-                radial-gradient(ellipse at 80% 20%, rgba(175,82,222,0.05) 0%, transparent 50%);
-    pointer-events: none; z-index: 0;
-  }
-
-  /* COMPACT_V5 - balanced layout */
-  .app { height: 100dvh !important; max-height: 100dvh !important; }
-  .top-bar { padding: 6px 12px !important; min-height: 34px !important; }
-  .top-bar h1 { font-size: 12px !important; }
-  .top-bar .back { font-size: 14px !important; }
-  .top-bar .progress-dots .dot { width: 6px !important; height: 6px !important; }
-  .main-area { padding: 6px !important; gap: 6px !important; flex: 1 !important; min-height: 0 !important; overflow: hidden !important; }
-  .canvas-wrap { flex: 1 !important; min-height: 200px !important; max-height: none !important; overflow: hidden !important; position: relative !important; }
-  .canvas-wrap canvas { width: 100% !important; height: 100% !important; display: block !important; }
-.canvas-wrap.quiz-active { flex-shrink: 1 !important; min-height: 55dvh !important; max-height: 75dvh !important; }
-  .canvas-wrap.quiz-active canvas { display: none !important; }
-  .info-panel { padding: 4px 10px !important; flex-shrink: 0 !important; min-height: 50px !important; max-height: 30dvh !important; overflow-y: auto !important; }
-  .info-panel .mission-label { font-size: 9px !important; line-height: 14px !important; }
-  .info-panel .mission-title { font-size: 12px !important; line-height: 16px !important; margin: 0 !important; }
-  .info-panel .mission-desc { font-size: 11px !important; line-height: 15px !important; }
-  .info-panel .mission-desc button { padding: 3px 10px !important; font-size: 10px !important; border-radius: 6px !important; }
-  .info-panel .data-display, .info-panel .speed-display,
-  .info-panel .noise-display, .info-panel .sonar-display,
-  .info-panel .wave-controls, .info-panel .angle-display { margin-top: 2px !important; padding-top: 2px !important; gap: 6px !important; }
-  .info-panel .data-item, .info-panel .speed-item,
-  .info-panel .noise-item, .info-panel .sonar-item { font-size: 10px !important; }
-  .info-panel .data-item .value, .info-panel .speed-item .value { font-size: 12px !important; }
-  .info-panel .wave-controls input[type=range] { width: 60px !important; }
-  .mission-tabs { padding: 2px 8px 6px !important; flex-shrink: 0 !important; }
-  .mission-tabs .tab { padding: 5px 4px !important; font-size: 11px !important; border-radius: 6px !important; }
-  .mission-tabs .tab .tab-check { font-size: 9px !important; margin-top: 1px !important; }
-  .knowledge-box { padding: 3px 8px !important; }
-  .knowledge-box .kb-title { font-size: 9px !important; }
-  .knowledge-box .kb-body { font-size: 10px !important; line-height: 1.3 !important; }
-  .challenge-hud { padding: 4px 8px !important; font-size: 10px !important; top: 8px !important; right: 8px !important; }
-  .challenge-hud .ch-restart { padding: 2px 8px !important; font-size: 10px !important; }
-  .mode-toggle { padding: 3px 8px !important; font-size: 9px !important; top: 8px !important; left: 8px !important; }
-  .noise-btn, .timbre-btn, .app-btn, .lens-btn { padding: 4px 10px !important; font-size: 10px !important; }
-
-  .top-bar { padding: 6px 12px !important; min-height: 36px !important; }
-  .top-bar h1 { font-size: 12px !important; }
-  .top-bar .back { font-size: 14px !important; line-height: 20px !important; }
-  .top-bar .progress-dots .dot { width: 6px !important; height: 6px !important; }
-  .main-area { padding: 4px !important; gap: 4px !important; flex: 1 !important; min-height: 0 !important; }
-  .canvas-wrap { flex-shrink: 0 !important; }
-.info-panel { padding: 4px 8px !important; flex: 1 !important; min-height: 30px !important; overflow-y: auto !important; }
-  .info-panel .mission-label { font-size: 9px !important; line-height: 14px !important; }
-  .info-panel .mission-title { font-size: 12px !important; line-height: 16px !important; margin: 0 !important; }
-  .info-panel .mission-desc { font-size: 11px !important; line-height: 15px !important; }
-  .info-panel .mission-desc button { padding: 3px 10px !important; font-size: 10px !important; border-radius: 6px !important; }
-  .info-panel .data-display, .info-panel .speed-display,
-  .info-panel .noise-display, .info-panel .sonar-display,
-  .info-panel .wave-controls, .info-panel .angle-display { margin-top: 3px !important; padding-top: 3px !important; gap: 6px !important; }
-  .info-panel .data-item, .info-panel .speed-item,
-  .info-panel .noise-item, .info-panel .sonar-item { font-size: 10px !important; }
-  .info-panel .data-item .value, .info-panel .speed-item .value { font-size: 12px !important; }
-  .info-panel .wave-controls input[type=range] { width: 60px !important; }
-  .mission-tabs { padding: 1px 6px 4px !important; flex-shrink: 0 !important; }
-  .mission-tabs .tab { padding: 4px 3px !important; font-size: 10px !important; border-radius: 6px !important; }
-  .mission-tabs .tab .tab-check { font-size: 9px !important; margin-top: 1px !important; }
-  .knowledge-box { padding: 3px 8px !important; }
-  .knowledge-box .kb-title { font-size: 9px !important; }
-  .challenge-hud { padding: 4px 8px !important; font-size: 10px !important; top: 8px !important; right: 8px !important; }
-  .challenge-hud .ch-restart { padding: 2px 8px !important; font-size: 10px !important; }
-  .mode-toggle { padding: 3px 8px !important; font-size: 9px !important; top: 8px !important; left: 8px !important; }
-  .noise-btn, .timbre-btn, .app-btn, .lens-btn { padding: 4px 10px !important; font-size: 10px !important; }
-
-  .app { background: rgba(255,255,255,0.04) !important; border: 1px solid rgba(255,255,255,0.06) !important; backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); position: relative; z-index: 1; }
-  .top-bar { background: rgba(255,255,255,0.03) !important; border-bottom: 1px solid rgba(255,255,255,0.06) !important; }
-  .top-bar h1, .top-bar h2 { color: #fff !important; }
-  .top-bar .back { color: rgba(255,255,255,0.5) !important; }
-  .top-bar .back:hover { color: #fff !important; }
-  .top-bar .progress-dots .dot { background: rgba(255,255,255,0.1) !important; }
-  .top-bar .progress-dots .dot.active { background: #AF52DE !important; }
-  .top-bar .progress-dots .dot.done { background: #34C759 !important; }
-  .canvas-wrap { background: rgba(10,12,26,0.6) !important; border-color: rgba(255,255,255,0.06) !important; }
-  .canvas-wrap canvas { filter: brightness(1.05) contrast(1.05); }
-  .info-panel { background: rgba(255,255,255,0.03) !important; border-color: rgba(255,255,255,0.06) !important; }
-  .info-panel .mission-label, .card .num { color: #AF52DE !important; }
-  .info-panel .mission-title, .card h3, .hero h1, .top-bar h1 { color: #fff !important; }
-  .info-panel .mission-desc, p, .card p, .hero p { color: rgba(255,255,255,0.4) !important; }
-  .info-panel .mission-desc button, .card .status.new, .tab.active { background: #AF52DE !important; color: #fff !important; border: none !important; }
-  .mission-tabs .tab { background: rgba(255,255,255,0.03) !important; border-color: rgba(255,255,255,0.08) !important; color: rgba(255,255,255,0.3) !important; }
-  .mission-tabs .tab:hover { border-color: #AF52DE !important; color: #AF52DE !important; }
-  .mission-tabs .tab.active { background: #AF52DE !important; color: #fff !important; border-color: #AF52DE !important; }
-  .mission-tabs .tab.done { border-color: #34C759 !important; color: #34C759 !important; }
-  .challenge-hud, .mode-toggle { background: rgba(0,0,0,0.5) !important; backdrop-filter: blur(10px) !important; }
-  .
-
-quiz-overlay { background: rgba(10,12,26,0.88) !important; backdrop-filter: blur(24px) !important; }
-  .knowledge-box { background: rgba(175,82,222,0.08) !important; border-left-color: #AF52DE !important; }
-  .knowledge-box .kb-title, .knowledge-box .kb-toggle { color: #AF52DE !important; }
-  .knowledge-box .kb-body, .card p, .hero p { color: rgba(255,255,255,0.7) !important; }
-  .knowledge-box .kb-body em { color: #AF52DE !important; }
-  .knowledge-box .kb-formula { background: rgba(255,255,255,0.06) !important; border-color: rgba(255,255,255,0.1) !important; color: #fff !important; }
-  .card { background: rgba(255,255,255,0.04) !important; border: 1px solid rgba(255,255,255,0.06) !important; backdrop-filter: blur(20px) !important; color: #fff !important; }
-  .card:hover { border-color: #AF52DE !important; transform: translateY(-2px); }
-  .card .status.done { background: rgba(52,199,89,0.12) !important; color: #34C759 !important; border: 1px solid rgba(52,199,89,0.15) !important; }
-  .card .status.new { background: rgba(175,82,222,0.1) !important; color: #AF52DE !important; border: 1px solid rgba(175,82,222,0.15) !important; }
-  .card .status.partial { background: rgba(255,255,255,0.05) !important; color: rgba(255,255,255,0.4) !important; border: 1px solid rgba(255,255,255,0.08) !important; }
-  .hero .progress-module, .module-progress { color: #AF52DE !important; background: rgba(175,82,222,0.1) !important; border: 1px solid rgba(175,82,222,0.15) !important; }
+/* ═══════════════════════════════════════
+   THEME & BASE
+   ═══════════════════════════════════════ */
+:root {
+  --bg: linear-gradient(135deg, #0c0e1a, #1a1e3a 30%, #0d1b2a 60%, #0a0e1a 100%);
+  --surface: rgba(255,255,255,0.04);
+  --surface-hover: rgba(255,255,255,0.07);
+  --border: rgba(255,255,255,0.06);
+  --border-active: rgba(0,122,255,0.3);
+  --text: #fff;
+  --text-secondary: rgba(255,255,255,0.45);
+  --text-muted: rgba(255,255,255,0.25);
+  --accent: #4FACFE;
+  --accent-deep: #007AFF;
+  --accent-glow: rgba(79,172,254,0.22);
+  --success: #34C759;
+  --error: #FF3B30;
+  --amber: #FF9F0A;
+  --radius: 14px;
+  --radius-sm: 8px;
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Helvetica Neue", sans-serif;
+}
 
 * { margin: 0; padding: 0; box-sizing: border-box; }
-body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", sans-serif; background: #f5f5f7; color: #1d1d1f; display: flex; justify-content: center; padding: 16px; }
-.app { width: 820px; max-width: 100%; background: #fff; border-radius: 20px; box-shadow: 0 20px 60px rgba(0,0,0,0.08); overflow: hidden; }
-.top-bar { display: flex; align-items: center; padding: 12px 20px; border-bottom: 1px solid #e8e8ed; }
-.top-bar .back { font-size: 20px; cursor: pointer; opacity: 0.6; text-decoration: none; color: inherit; background: none; border: none; padding: 0 8px 0 0; }
-.top-bar .back:hover { opacity: 1; }
-.top-bar h2 { font-size: 14px; font-weight: 600; opacity: 0.8; }
-.top-bar .ch-title { margin-left: auto; font-size: 13px; color: #AF52DE; font-weight: 600; }
-canvas { display: block; width: 100%; height: auto; background: #fafafe; border-bottom: 1px solid #e8e8ed; aspect-ratio: 780/300; }
-.tabs { display: flex; border-bottom: 1px solid #e8e8ed; }
-.tabs .tab { flex: 1; padding: 12px 6px; text-align: center; font-size: 14px; font-weight: 500; cursor: pointer; border: none; background: none; color: #86868b; transition: all 0.2s; border-bottom: 2px solid transparent; }
-.tabs .tab:hover { color: #1d1d1f; background: #fafafe; }
-.tabs .tab.active { color: #AF52DE; border-bottom-color: #AF52DE; }
-.content { padding: 20px 24px 28px; min-height: 340px; }
-.tab-content { display: none; }
-.tab-content.active { display: block; }
-.tab-content h3 { font-size: 17px; font-weight: 600; margin-bottom: 12px; }
-.tab-content p { font-size: 14px; line-height: 1.8; color: #3a3a3c; margin-bottom: 10px; }
-.tab-content ul { padding-left: 20px; font-size: 14px; line-height: 2; color: #3a3a3c; }
-.tab-content .highlight { background: #f5f0ff; border-left: 3px solid #AF52DE; padding: 12px 16px; border-radius: 8px; margin: 12px 0; font-size: 14px; line-height: 1.7; }
-.tab-content .btn { display: inline-block; padding: 10px 24px; border-radius: 10px; border: none; font-size: 14px; font-weight: 600; cursor: pointer; background: #AF52DE; color: #fff; transition: all 0.2s; }
-.tab-content .btn:hover { opacity: 0.85; transform: translateY(-1px); }
-.tab-content .btn.secondary { background: #f0f0f5; color: #1d1d1f; }
-.tab-content .btn.secondary:hover { background: #e5e5ea; }
-.tab-content .challenge-box { background: #fafafe; border: 1px solid #e8e8ed; border-radius: 12px; padding: 16px; margin-bottom: 12px; }
-.tab-content .challenge-box .q { font-weight: 600; margin-bottom: 6px; }
-.tab-content .challenge-box .a { color: #86868b; font-size: 13px; }
-.quiz-overlay { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 999; justify-content: center; align-items: center; padding: 20px; }
-.quiz-overlay.show { display: flex; background: rgba(10,12,26,0.92) !important; backdrop-filter: blur(20px) !important; -webkit-backdrop-filter: blur(20px) !important; }
-.quiz-panel { background: #fff; border-radius: 20px; max-width: 540px; width: 100%; max-height: 90vh; overflow-y: auto; padding: 28px 24px; }
-.quiz-panel h3 { font-size: 18px; font-weight: 700; margin-bottom: 16px; }
-.quiz-panel .q-item { margin-bottom: 18px; padding-bottom: 16px; border-bottom: 1px solid #e8e8ed; }
-.quiz-panel .q-item:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
-.quiz-panel .q-text { font-weight: 600; font-size: 14px; margin-bottom: 8px; line-height: 1.6; }
-.quiz-panel .q-opts { display: flex; flex-direction: column; gap: 5px; }
-.quiz-panel .q-opts label { font-size: 14px; display: flex; align-items: center; gap: 8px; cursor: pointer; padding: 6px 10px; border-radius: 8px; transition: background 0.15s; }
-.quiz-panel .q-opts label:hover { background: #f5f5f7; }
-.quiz-panel .q-opts input[type="radio"] { accent-color: #AF52DE; }
-.quiz-panel .quiz-result { margin-top: 16px; padding: 14px 16px; border-radius: 12px; font-weight: 600; text-align: center; }
-.quiz-panel .quiz-result.pass { background: #e8f8ee; color: #34C759; }
-.quiz-panel .quiz-result.fail { background: #fff2f2; color: #FF3B30; }
-.quiz-panel .quiz-actions { display: flex; gap: 10px; margin-top: 16px; }
-.quiz-panel .quiz-actions .btn { flex: 1; }
-@media (max-width: 600px) { body { padding: 8px; } .content { padding: 16px; } .quiz-panel { padding: 20px 16px; } }
-.knowledge-box { padding: 6px 12px; background: #f5f0ff; border-radius: 10px; border-left: 3px solid #AF52DE; flex-shrink: 0; cursor: pointer; user-select: none; margin-top: 10px; }
-.knowledge-box .kb-title { font-weight: 600; font-size: 11px; color: #AF52DE; letter-spacing: 0.3px; display: flex; align-items: center; gap: 4px; }
-.knowledge-box .kb-toggle { font-size: 9px; color: #AF52DE; opacity: 0.5; transition: transform 0.2s; }
-.knowledge-box .kb-toggle.open { transform: rotate(90deg); }
-.knowledge-box .kb-body { font-size: 11.5px; color: #1d1d1f; line-height: 1.5; margin-top: 3px; }
-.knowledge-box .kb-body em { color: #AF52DE; font-style: normal; font-weight: 500; }
-.knowledge-box .kb-formula { display: inline-block; background: #fff; border: 1px solid #e0d0f0; border-radius: 5px; padding: 1px 8px; font-family: "SF Mono", monospace; font-size: 12px; font-weight: 600; color: #1d1d1f; margin: 0 2px; }
-.knowledge-box.collapsed .kb-body { display: none; }
+
+body {
+  font-family: var(--font);
+  min-height: 100dvh;
+  background: var(--bg);
+  display: flex; justify-content: center; align-items: center;
+  padding: 16px; position: relative;
+  color: var(--text);
+}
+body::before {
+  content: ''; position: fixed; top: -50%; left: -50%; width: 200%; height: 200%;
+  background: radial-gradient(ellipse at 20% 50%, rgba(79,172,254,0.08) 0%, transparent 50%),
+              radial-gradient(ellipse at 80% 20%, rgba(0,122,255,0.05) 0%, transparent 50%);
+  pointer-events: none; z-index: 0;
+}
+
+/* ═══════════════════════════════════════
+   APP CONTAINER
+   ═══════════════════════════════════════ */
+.app {
+  width: 880px; max-width: 100vw; height: 94dvh; max-height: 760px;
+  background: rgba(255,255,255,0.04); border: 1px solid var(--border);
+  border-radius: 20px; backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
+  display: flex; flex-direction: column; overflow: hidden;
+  position: relative; z-index: 1;
+}
+
+/* ═══ TOP BAR ═══ */
+.top-bar {
+  display: flex; align-items: center; padding: 10px 16px;
+  background: rgba(255,255,255,0.03); border-bottom: 1px solid var(--border);
+  flex-shrink: 0; gap: 10px;
+}
+.top-bar .back {
+  font-size: 18px; cursor: pointer; opacity: 0.5; text-decoration: none; color: var(--text-secondary);
+  transition: opacity .2s; line-height: 1;
+}
+.top-bar .back:hover { opacity: 1; color: var(--text); }
+.top-bar h1 { font-size: 14px; font-weight: 600; color: var(--text); flex: 1; }
+.top-bar .step-dots { display: flex; gap: 6px; }
+.top-bar .step-dots .dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: rgba(255,255,255,0.1); transition: all .3s; cursor: pointer;
+}
+.top-bar .step-dots .dot.active { background: var(--accent); box-shadow: 0 0 8px var(--accent-glow); }
+.top-bar .step-dots .dot.done { background: var(--success); }
+
+/* ═══ BODY AREA ═══ */
+.body-area { flex: 1; display: flex; overflow: hidden; min-height: 0; }
+
+/* ═══ KNOWLEDGE PANEL (left) ═══
+   注意：手机端也必须可见；收起用 max-height 过渡，不用 display:none */
+.knowledge-panel {
+  width: 208px; flex-shrink: 0; padding: 16px;
+  background: rgba(255,255,255,0.015);
+  border-right: 1px solid var(--border);
+  display: flex; flex-direction: column; gap: 12px;
+  overflow-y: auto;
+}
+.knowledge-panel::-webkit-scrollbar { width: 3px; }
+.knowledge-panel::-webkit-scrollbar-thumb { background: rgba(255,255,255,.08); border-radius: 2px; }
+.kp-toggle {
+  display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  width: 100%; padding: 6px 9px; border-radius: var(--radius-sm);
+  border: 1px solid var(--border); background: var(--surface);
+  color: var(--accent); font-size: 11px; font-weight: 600;
+  cursor: pointer; font-family: var(--font); flex-shrink: 0;
+}
+.kp-toggle:hover { border-color: var(--border-active); }
+.kp-chev { transition: transform .25s; font-size: 10px; }
+.knowledge-panel.collapsed .kp-chev { transform: rotate(-90deg); }
+.kp-fold {
+  display: flex; flex-direction: column; gap: 14px;
+  overflow: hidden; max-height: 76vh; opacity: 1;
+  transition: max-height .3s ease, opacity .25s ease;
+}
+.knowledge-panel.collapsed .kp-fold { max-height: 0; opacity: 0; }
+.kp-label { font-size: 10px; font-weight: 600; color: var(--accent); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 4px; }
+.kp-title { font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+.kp-body { font-size: 12.5px; color: var(--text-secondary); line-height: 1.65; }
+.kp-body em { color: var(--accent); font-style: normal; }
+.kp-body sup { font-size: 9px; }
+.kp-formula {
+  margin-top: 6px; padding: 8px 10px; border-radius: var(--radius-sm);
+  background: rgba(79,172,254,0.06); border: 1px solid rgba(79,172,254,0.14);
+  font-size: 13px; color: var(--accent); font-family: "SF Mono", Menlo, monospace; text-align: center;
+}
+.kp-data { margin-top: 6px; }
+.kp-data table { width: 100%; border-collapse: collapse; font-size: 11px; }
+.kp-data td { padding: 3px 4px; color: var(--text-secondary); border-bottom: 1px solid rgba(255,255,255,0.04); }
+.kp-data td:last-child { text-align: right; color: var(--text); font-weight: 500; }
+
+/* ═══ MAIN CONTENT ═══ */
+.main-content {
+  flex: 1; display: flex; align-items: center; justify-content: center;
+  padding: 20px; overflow: auto; min-height: 0; position: relative;
+}
+.main-content > .step-view {
+  width: 100%; height: 100%; display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  animation: fadeUp .35s ease;
+}
+@keyframes fadeUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+
+/* ═══ NAV BAR (bottom) ═══ */
+.nav-bar {
+  display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
+  padding: 9px 16px; border-top: 1px solid var(--border);
+  flex-shrink: 0; gap: 12px;
+}
+.nav-bar .step-labels { display: flex; gap: 2px; justify-content: center; }
+.nav-bar .step-labels .sl {
+  font-size: 10px; font-weight: 500; color: var(--text-muted);
+  padding: 4px 8px; border-radius: 20px; transition: all .3s;
+  white-space: nowrap; cursor: pointer; user-select: none;
+}
+.nav-bar .step-labels .sl:hover { color: var(--text); }
+.nav-bar .step-labels .sl.active { color: var(--text); background: rgba(79,172,254,0.12); }
+.nav-bar .step-labels .sl.done { color: var(--success); }
+.finish-wrap { display: flex; justify-content: flex-end; }
+.finish-btn {
+  padding: 7px 16px; border: none; border-radius: var(--radius-sm);
+  background: linear-gradient(135deg, var(--accent-deep), var(--accent));
+  color: #fff; font-size: 12px; font-weight: 600; cursor: pointer;
+  font-family: var(--font); transition: all .2s; white-space: nowrap;
+}
+.finish-btn:hover { transform: translateY(-1px); box-shadow: 0 4px 16px var(--accent-glow); }
+
+/* ═══════════════════════════════════════
+   STEP 0：看演示
+   ═══════════════════════════════════════ */
+.watch-scene { width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 9px; }
+.watch-svg-wrap {
+  width: 100%; max-width: 520px; height: 250px;
+  border-radius: var(--radius-sm); background: rgba(0,0,0,0.28);
+  border: 1px solid rgba(255,255,255,0.05); overflow: hidden; position: relative;
+}
+.watch-svg-wrap svg { width: 100%; height: 100%; display: block; }
+.watch-svg-wrap.playing { animation: watchPulse 1.6s ease-in-out infinite; }
+@keyframes watchPulse {
+  0%,100% { box-shadow: 0 0 0 rgba(79,172,254,0); }
+  50% { box-shadow: 0 0 22px rgba(79,172,254,0.12); }
+}
+.watch-info { display: flex; gap: 26px; justify-content: center; align-items: center; flex-wrap: wrap; }
+.wi-item { display: flex; flex-direction: column; align-items: center; gap: 1px; transition: opacity .3s; }
+.wi-item .wi-label { font-size: 10px; color: var(--text-muted); }
+.wi-item .wi-value { font-size: 16px; font-weight: 700; color: var(--accent); }
+.wi-item .wi-value span { font-size: 10px; font-weight: 400; color: var(--text-muted); }
+.wi-item .wi-value.amber { color: var(--amber); }
+.watch-phases { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; }
+.wp-chip {
+  font-size: 10px; padding: 3px 10px; border-radius: 20px;
+  background: var(--surface); border: 1px solid var(--border);
+  color: var(--text-muted); transition: all .3s; white-space: nowrap;
+}
+.wp-chip.active { color: var(--accent); border-color: rgba(79,172,254,0.35); background: rgba(79,172,254,0.12); }
+.wp-chip.done { color: var(--success); border-color: rgba(52,199,89,0.28); }
+.watch-hint {
+  font-size: 11px; color: var(--text-muted); text-align: center;
+  padding: 8px 14px; border-radius: var(--radius-sm); background: rgba(255,255,255,0.03);
+  max-width: 520px; line-height: 1.65; min-height: 45px;
+  display: flex; align-items: center; justify-content: center;
+}
+.watch-hint.concluded { color: var(--text-secondary); }
+.watch-hint em { color: var(--accent); font-style: normal; }
+.watch-cta { display: flex; align-items: center; gap: 12px; }
+.watch-btn {
+  padding: 10px 30px; border: none; border-radius: 12px;
+  background: linear-gradient(135deg, var(--accent-deep), var(--accent));
+  color: #fff; font-size: 13.5px; font-weight: 600; cursor: pointer;
+  transition: all .25s; font-family: var(--font);
+}
+.watch-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 24px var(--accent-glow); }
+.watch-btn.secondary { background: rgba(255,255,255,0.06); color: var(--text-secondary); font-size: 12px; padding: 8px 18px; }
+.watch-btn.secondary:hover { box-shadow: none; color: var(--text); }
+.watch-done { font-size: 13px; color: var(--success); font-weight: 600; animation: fadeUp .3s ease; }
+.watch-done.playing { color: var(--accent); }
+
+/* ═══════════════════════════════════════
+   STEP 1：试一试
+   ═══════════════════════════════════════ */
+.try-scene { width: 100%; max-width: 540px; display: flex; flex-direction: column; align-items: center; gap: 9px; }
+.try-visual {
+  width: 100%; height: 186px; border-radius: var(--radius-sm);
+  background: rgba(0,0,0,0.28); border: 1px solid rgba(255,255,255,0.05); overflow: hidden;
+}
+.try-visual svg { width: 100%; height: 100%; display: block; }
+.try-readout { display: flex; align-items: baseline; gap: 8px; }
+.try-readout .try-distance { font-size: 29px; font-weight: 800; color: var(--amber); line-height: 1; }
+.try-readout .try-unit { font-size: 12px; color: var(--text-muted); }
+.try-formula {
+  font-size: 11.5px; color: var(--text-secondary); text-align: center;
+  font-family: "SF Mono", Menlo, monospace; line-height: 1.6;
+  word-break: break-word;
+}
+.try-formula b { color: var(--accent); }
+.try-controls { width: 100%; display: flex; flex-direction: column; gap: 8px; }
+.try-row { display: flex; align-items: center; gap: 8px; width: 100%; }
+.try-row > label { font-size: 11.5px; color: var(--text-secondary); width: 62px; flex-shrink: 0; }
+.try-row input[type=range] {
+  -webkit-appearance: none; appearance: none;
+  flex: 1; min-width: 0; height: 4px; border-radius: 2px; outline: none;
+  background: rgba(255,255,255,0.12); accent-color: var(--accent);
+}
+.try-row input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none;
+  width: 16px; height: 16px; border-radius: 50%;
+  background: var(--accent); border: none; cursor: pointer;
+  box-shadow: 0 0 8px var(--accent-glow);
+}
+.try-row .try-out {
+  font-size: 11.5px; font-weight: 600; color: var(--accent);
+  width: 64px; flex-shrink: 0; text-align: right;
+}
+.try-hint {
+  font-size: 11px; color: var(--text-muted); text-align: center;
+  padding: 6px 14px; border-radius: var(--radius-sm); background: rgba(255,255,255,0.03);
+  width: 100%; line-height: 1.6;
+}
+.try-hint em { color: var(--accent); font-style: normal; }
+.try-hint .try-done { color: var(--success); }
+.try-hint #tryProg { display: block; margin-top: 2px; }
+
+/* ═══════════════════════════════════════
+   STEP 2：想一想
+   ═══════════════════════════════════════ */
+.think-scene { width: 100%; max-width: 500px; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.think-mode {
+  font-size: 10px; font-weight: 600; color: var(--accent);
+  background: rgba(79,172,254,0.08); border: 1px solid rgba(79,172,254,0.14);
+  padding: 3px 12px; border-radius: 20px;
+}
+.think-q { font-size: 14.5px; font-weight: 600; color: var(--text); text-align: center; line-height: 1.55; }
+.think-sub { font-size: 11px; color: var(--text-muted); text-align: center; line-height: 1.5; }
+.think-complete { text-align: center; padding: 16px; animation: fadeUp .35s ease; }
+.think-complete .tc-icon { font-size: 44px; }
+.think-complete .tc-title { font-size: 18px; font-weight: 700; color: var(--text); margin: 8px 0; }
+.think-complete .tc-sub { font-size: 12.5px; color: var(--text-secondary); line-height: 1.7; margin-bottom: 18px; }
+.think-complete .tc-sub em { color: var(--accent); font-style: normal; }
+.action-btn {
+  padding: 9px 22px; border: none; border-radius: var(--radius-sm);
+  background: linear-gradient(135deg, var(--accent-deep), var(--accent));
+  color: #fff; font-size: 13px; font-weight: 600; cursor: pointer;
+  transition: all .2s; font-family: var(--font);
+}
+.action-btn:hover { transform: translateY(-1px); box-shadow: 0 4px 16px var(--accent-glow); }
+
+/* ≡ 翻卡揭示 ≡ */
+.flip-wrap { display: flex; flex-direction: column; align-items: center; gap: 12px; width: 100%; }
+.flip-row { display: flex; gap: 12px; justify-content: center; width: 100%; }
+.flip-card { width: 150px; height: 190px; perspective: 800px; cursor: pointer; }
+.flip-inner {
+  position: relative; width: 100%; height: 100%;
+  transition: transform .6s ease; transform-style: preserve-3d;
+}
+.flip-card.flipped .flip-inner { transform: rotateY(180deg); }
+.flip-front, .flip-back {
+  position: absolute; inset: 0; border-radius: var(--radius); padding: 13px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center; gap: 6px; backface-visibility: hidden; -webkit-backface-visibility: hidden;
+}
+.flip-front { background: var(--surface); border: 1px solid var(--border); color: var(--text); }
+.flip-front .flip-icon { font-size: 30px; }
+.flip-front .flip-title { font-size: 14px; font-weight: 600; }
+.flip-front .flip-hint { font-size: 10.5px; color: var(--text-muted); line-height: 1.5; }
+.flip-back {
+  background: rgba(79,172,254,0.07); border: 1px solid rgba(79,172,254,0.16);
+  transform: rotateY(180deg); color: var(--text-secondary);
+  font-size: 11.5px; line-height: 1.6;
+}
+.flip-back .fb-text { font-size: 11.5px; line-height: 1.65; }
+.flip-back .fb-verdict { font-size: 11px; font-weight: 700; margin-top: 2px; }
+.flip-back .fb-verdict.good { color: var(--success); }
+.flip-back .fb-verdict.bad { color: var(--error); }
+.flip-back .fb-note { font-size: 9.5px; color: var(--text-muted); }
+.flip-summary {
+  padding: 10px 16px; border-radius: var(--radius-sm);
+  background: rgba(79,172,254,0.06); border: 1px solid rgba(79,172,254,0.14);
+  color: var(--accent); font-size: 12px; font-weight: 600; text-align: center;
+  display: none; line-height: 1.6; max-width: 480px;
+}
+.flip-summary.show { display: block; animation: fadeUp .3s ease; }
+
+/* ═══════════════════════════════════════
+   STEP 3：练一练
+   ═══════════════════════════════════════ */
+.practice-scene { width: 100%; display: flex; flex-direction: column; gap: 12px; align-items: center; height: 100%; justify-content: flex-start; }
+.practice-area { flex: 1; width: 100%; display: flex; align-items: center; justify-content: center; min-height: 0; }
+.prac-panel { width: 100%; max-width: 520px; display: flex; flex-direction: column; gap: 10px; }
+.prac-top { display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: var(--text-secondary); gap: 8px; }
+.prac-dots { display: flex; gap: 6px; }
+.prac-dots .pd { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,0.1); transition: all .3s; }
+.prac-dots .pd.active { background: var(--accent); box-shadow: 0 0 8px var(--accent-glow); }
+.prac-dots .pd.done { background: var(--success); }
+.prac-tag {
+  font-size: 10px; color: var(--accent); background: rgba(79,172,254,0.08);
+  border: 1px solid rgba(79,172,254,0.14); padding: 2px 10px; border-radius: 20px;
+  white-space: nowrap;
+}
+.prac-q { font-size: 14px; font-weight: 600; color: var(--text); text-align: center; line-height: 1.6; }
+.prac-opts { display: flex; flex-direction: column; gap: 7px; }
+.prac-opt {
+  padding: 9px 14px; border-radius: var(--radius-sm); cursor: pointer;
+  background: var(--surface); border: 1px solid var(--border);
+  color: var(--text-secondary); font-size: 12.5px; transition: all .2s; text-align: left; line-height: 1.5;
+}
+.prac-opt:hover { border-color: var(--border-active); background: rgba(79,172,254,0.04); color: var(--text); }
+.prac-opt.correct { border-color: var(--success) !important; background: rgba(52,199,89,0.08) !important; color: var(--success) !important; }
+.prac-opt.wrong { border-color: var(--error) !important; background: rgba(255,59,48,0.06) !important; color: var(--error) !important; }
+.prac-opt.dim { pointer-events: none; }
+.prac-hint {
+  width: 100%; padding: 7px 12px; border-radius: var(--radius-sm);
+  font-size: 11px; line-height: 1.65; color: var(--amber);
+  background: rgba(255,159,10,0.07); border: 1px solid rgba(255,159,10,0.2);
+}
+.prac-fb {
+  display: none; padding: 9px 13px; border-radius: var(--radius-sm);
+  font-size: 11.5px; line-height: 1.65; color: var(--text-secondary);
+  background: rgba(79,172,254,0.06); border: 1px solid rgba(79,172,254,0.12);
+}
+.prac-fb.show { display: block; animation: fadeUp .25s ease; }
+.prac-fb.ok { background: rgba(52,199,89,0.07); border-color: rgba(52,199,89,0.18); }
+.prac-fb.ok b { color: var(--success); }
+.prac-fb.bad { background: rgba(255,59,48,0.06); border-color: rgba(255,59,48,0.16); }
+.prac-fb.bad b { color: var(--error); }
+.prac-foot { display: flex; justify-content: flex-end; min-height: 36px; }
+.game-complete-box {
+  text-align: center; display: flex; flex-direction: column; align-items: center; gap: 10px;
+  padding: 20px; animation: fadeUp .35s ease;
+}
+.game-complete-box .gc-icon { font-size: 40px; }
+.game-complete-box .gc-title { font-size: 15px; font-weight: 700; color: var(--success); }
+.game-complete-box .gc-sub { font-size: 11.5px; color: var(--text-muted); line-height: 1.7; max-width: 400px; }
+
+/* ═══════════════════════════════════════
+   STEP 4：测一测
+   ═══════════════════════════════════════ */
+.quiz-scene { width: 100%; max-width: 470px; display: flex; flex-direction: column; gap: 13px; }
+.quiz-top { display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: var(--text-secondary); }
+.quiz-top .quiz-type { font-size: 10px; color: var(--accent); background: rgba(79,172,254,0.08); border: 1px solid rgba(79,172,254,0.14); padding: 2px 10px; border-radius: 20px; }
+.quiz-progress { display: flex; gap: 5px; justify-content: center; }
+.quiz-progress .qp { width: 34px; height: 3px; border-radius: 2px; background: rgba(255,255,255,0.08); transition: all .3s; }
+.quiz-progress .qp.active { background: var(--accent); }
+.quiz-progress .qp.correct { background: var(--success); }
+.quiz-progress .qp.wrong { background: var(--error); }
+.quiz-question { font-size: 15px; font-weight: 600; color: var(--text); text-align: center; line-height: 1.6; }
+.quiz-opts { display: flex; flex-direction: column; gap: 8px; }
+.quiz-opt {
+  padding: 11px 16px; border-radius: var(--radius-sm); cursor: pointer;
+  background: var(--surface); border: 1px solid var(--border);
+  color: var(--text-secondary); font-size: 13px; transition: all .2s; text-align: left; line-height: 1.5;
+}
+.quiz-opt:hover { border-color: var(--border-active); background: rgba(79,172,254,0.04); color: var(--text); }
+.quiz-opt.correct { border-color: var(--success) !important; background: rgba(52,199,89,0.08) !important; color: var(--success) !important; }
+.quiz-opt.wrong { border-color: var(--error) !important; background: rgba(255,59,48,0.06) !important; color: var(--error) !important; }
+.quiz-opt.locked { pointer-events: none; }
+.quiz-explain {
+  padding: 10px 14px; border-radius: var(--radius-sm); display: none;
+  font-size: 12px; line-height: 1.6; color: var(--text-secondary);
+  background: rgba(79,172,254,0.06); border: 1px solid rgba(79,172,254,0.12);
+  animation: fadeUp .2s ease;
+}
+.quiz-explain.show { display: block; }
+.quiz-why {
+  padding: 10px 14px; border-radius: var(--radius-sm);
+  font-size: 12px; line-height: 1.6; color: var(--text);
+  background: rgba(255,159,10,0.08); border: 1px solid rgba(255,159,10,0.28);
+  animation: fadeUp .2s ease;
+}
+.quiz-why.show { display: block; }
+.quiz-actions { display: flex; justify-content: flex-end; min-height: 36px; }
+.quiz-result { text-align: center; font-size: 24px; font-weight: 800; }
+.quiz-result.pass { color: var(--success); }
+.quiz-result.fail { color: var(--error); }
+.quiz-score { text-align: center; font-size: 44px; font-weight: 800; color: var(--text); margin: 4px 0 2px; }
+.quiz-score span { font-size: 18px; color: var(--text-muted); }
+.quiz-passline { text-align: center; font-size: 11px; color: var(--text-muted); margin-bottom: 10px; }
+.quiz-review-title { font-size: 12px; font-weight: 600; color: var(--accent); text-align: center; margin-top: 4px; }
+.quiz-detail { width: 100%; display: flex; flex-direction: column; gap: 7px; }
+.quiz-detail-item {
+  padding: 8px 12px; border-radius: 8px; background: var(--surface); border: 1px solid var(--border);
+  font-size: 11px; line-height: 1.55;
+}
+.qdi-q { color: var(--text-secondary); }
+.qdi-a { color: var(--error); font-weight: 600; margin-top: 2px; }
+.qdi-a .qdi-exp { display: block; color: var(--text-muted); font-weight: 400; margin-top: 2px; }
+.quiz-allright {
+  text-align: center; font-size: 12.5px; color: var(--success); padding: 10px;
+  background: rgba(52,199,89,0.06); border: 1px solid rgba(52,199,89,0.15); border-radius: 8px;
+}
+.quiz-reset-row { display: flex; justify-content: center; margin-top: 6px; }
+.quiz-done-note { text-align: center; font-size: 11.5px; color: var(--text-secondary); line-height: 1.75; }
+.quiz-done-note.muted { color: var(--text-muted); font-size: 11px; }
+
+/* ═══════════════════════════════════════
+   RESPONSIVE
+   ═══════════════════════════════════════ */
+@media (max-width: 680px) {
+  /* 手机端：左侧要点不再隐藏，改为堆到主内容下方（可滚动、可收起） */
+  .knowledge-panel {
+    display: flex !important;
+    width: 100%;
+    order: 2;
+    flex-shrink: 0;
+    max-height: 30vh;
+    padding: 10px 14px 14px;
+    border-right: none;
+    border-top: 1px solid var(--border);
+    gap: 10px;
+  }
+  .main-content { order: 1; min-height: 0; }
+  .knowledge-panel .kp-title { font-size: 13px; }
+  .knowledge-panel .kp-body { font-size: 11.5px; line-height: 1.55; }
+  .app { border-radius: 14px; max-height: 98dvh; }
+  .body-area { flex-direction: column; }
+  .top-bar h1 { font-size: 12px; }
+  .main-content { padding: 12px; }
+  .nav-bar .step-labels .sl { font-size: 9px; padding: 4px 5px; }
+  .finish-btn { font-size: 11px; padding: 6px 10px; }
+  .flip-row { flex-wrap: wrap; }
+  .flip-card { width: 138px; height: 180px; }
+  .watch-svg-wrap { height: 210px; }
+  .try-visual { height: 168px; }
+  .try-row > label { width: 54px; font-size: 10.5px; }
+  .try-row .try-out { width: 58px; font-size: 10.5px; }
+  .quiz-scene { gap: 10px; }
+  .quiz-question { font-size: 14px; }
+  .quiz-opt { padding: 9px 13px; font-size: 12.5px; }
+  .quiz-explain, .quiz-why { font-size: 11.5px; padding: 9px 12px; }
+}
+@media (max-width: 420px) {
+  body { padding: 6px; }
+  .main-content { padding: 8px; }
+  .nav-bar { padding: 8px 8px; gap: 6px; }
+  .nav-bar .step-labels .sl { padding: 3px 4px; }
+  .flip-card { width: 128px; height: 176px; }
+  .think-q { font-size: 13.5px; }
+  .try-row { gap: 6px; }
+  .try-row > label { width: 50px; font-size: 10px; }
+  .try-row .try-out { width: 54px; }
+  .watch-info { gap: 16px; }
+  .prac-top { font-size: 11px; }
+  .prac-tag { font-size: 9px; padding: 2px 7px; }
+}
 </style>
 </head>
 <body>
+
 <div class="app">
+  <!-- TOP BAR -->
   <div class="top-bar">
-    <button class="back" onclick="location.href='index.html'">←</button>
-        <button class="quiz-close" id="quizClose" onclick="closeQuiz()" style="margin-top:10px;padding:6px 16px;background:rgba(255,255,255,0.1);color:rgba(255,255,255,0.6);border:1px solid rgba(255,255,255,0.15);border-radius:8px;cursor:pointer;font-size:12px;">✕ 关闭</button>
-    <h2>物理实验室</h2>
-    <span class="ch-title">第3节 大气压强</span>
+    <a class="back" href="index.html">←</a>
+    <h1>🌍 大气压强</h1>
+    <div class="step-dots" id="stepDots"></div>
   </div>
-  <canvas id="simCanvas" width="780" height="300"></canvas>
-  <div class="tabs">
-    <button class="tab active" data-tab="observe">观察</button>
-    <button class="tab" data-tab="explore">探索</button>
-    <button class="tab" data-tab="challenge">挑战</button>
-    <button class="tab" data-tab="quiz">测验</button>
-  </div>
-  <div class="content">
-    <!-- 观察 -->
-    <div id="observe" class="tab-content active">
-      <h3>🔍 观察：马德堡半球模拟</h3>
-      <p>1654年，马德堡市长奥托·冯·格里克用两个铜半球证明了大气压的存在。</p>
-      <div class="highlight">
-        <strong>实验现象：</strong><br>
-        将两个半球密合，抽出内部空气后，用 16 匹马（每侧 8 匹）才能拉开！<br><br>
-        <strong>结论：</strong>大气压强确实存在，且数值很大。标准大气压约为 1.013 × 10⁵ Pa。
-      </div>
-      <p>左侧动画模拟了马德堡半球实验：红色半球的左侧和右侧各有马匹向外拉动。</p>
-    </div>
-    <!-- 探索 -->
-    <div id="explore" class="tab-content">
-      <h3>🧪 探索：托里拆利实验</h3>
-      <p>1643年，托里拆利用水银柱测量了大气压的具体数值。</p>
-      <div class="highlight">
-        <strong>实验方法：</strong><br>
-        将长约 1 m、一端封闭的玻璃管装满水银，倒立放入水银槽中。<br>
-        管内水银面下降到一定高度后保持不变——水银柱高度约为 <strong>760 mm</strong>。<br><br>
-        <strong>计算：</strong> p₀ = ρ水银gh = 13.6×10³ × 9.8 × 0.76 ≈ 1.013×10⁵ Pa
-      </div>
-      <p>标准大气压 p₀ = 760 mmHg = 1.013 × 10⁵ Pa。海拔越高，大气压越小。</p>
-      <div style="margin: 12px 0;">
-        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
-          <span style="font-size:14px;min-width:80px;">海拔高度:</span>
-          <input type="range" id="sliderAlt" min="0" max="8848" value="0" style="flex:1;max-width:300px;" oninput="updateExplore()">
-          <span id="altVal" style="font-size:14px;font-weight:600;color:#AF52DE;">0 m</span>
-        </div>
-        <div style="font-size:15px;padding:10px 14px;background:#f5f0ff;border-radius:10px;margin-top:10px;">
-          大气压: <strong id="pResult">101300</strong> Pa &nbsp;(约 <span id="mmHgResult">760</span> mmHg)
-        </div>
-      </div>
-    </div>
-    <!-- 挑战 -->
-    <div id="challenge" class="tab-content">
-      <h3>🏆 挑战：大气压强知识</h3>
-      <p>运用大气压强知识完成以下题目。</p>
-      <div id="challengeList">
-        <div class="challenge-box" data-cid="c1">
-          <div class="q">【填空 1】标准大气压相当于多高的水银柱产生的压强？</div>
-          <div class="a"><button class="btn secondary" onclick="doChallenge('c1','760','760 mmHg')">提交答案</button> <span id="sc1"></span></div>
-        </div>
-        <div class="challenge-box" data-cid="c2">
-          <div class="q">【计算 1】若用托里拆利实验测量某地大气压，水银柱高度为 740 mm，则该处大气压比标准大气压大还是小？</div>
-          <div class="a"><button class="btn secondary" onclick="doChallenge('c2','小','小（740 < 760，标准为 760 mm）')">提交答案</button> <span id="sc2"></span></div>
-        </div>
-        <div class="challenge-box" data-cid="c3">
-          <div class="q">【判断】海拔越高，大气压越大。这句话对吗？</div>
-          <div class="a"><button class="btn secondary" onclick="doChallenge('c3','不对','不对。海拔越高，空气越稀薄，大气压越小。')">提交答案</button> <span id="sc3"></span></div>
-        </div>
-        <div class="challenge-box" data-cid="c4">
-          <div class="q">【简答】为什么在高山上煮饭不易煮熟？</div>
-          <div class="a"><button class="btn secondary" onclick="doSimple('c4','高山上大气压低，水的沸点降低，所以不易煮熟。')">查看答案</button> <span id="sc4"></span></div>
-        </div>
-        <div class="challenge-box" data-cid="c5">
-          <div class="q">【简答】吸盘挂钩为什么能吸附在墙上？</div>
-          <div class="a"><button class="btn secondary" onclick="doSimple('c5','挤出吸盘内空气，使内部气压小于外界大气压，大气压将吸盘压在墙上。')">查看答案</button> <span id="sc5"></span></div>
-        </div>
-      </div>
-    </div>
-    <!-- 测验 -->
-    <div id="quiz" class="tab-content">
-      <h3>📝 测验：大气压强</h3>
-      <p>共 5 道选择题，点击下方按钮开始测验。</p>
-      <button class="btn" onclick="startQuiz()">开始测验</button>
-    </div>
-      <div class="knowledge-box collapsed" id="knowledgeBox" onclick="toggleKnowledge()">
-        <div class="kb-title"><span class="kb-toggle" id="kbToggle">▶</span> 💡 <span id="kbTitle">知识要点</span></div>
-        <div class="kb-body" id="kbBody"></div>
-      </div>
-  </div>
-</div>
 
-<div class="quiz-overlay" id="quizOverlay">
+  <!-- BODY -->
+  <div class="body-area">
+    <aside class="knowledge-panel" id="knowledgePanel">
+      <button class="kp-toggle" id="kpToggle" type="button" onclick="toggleKnowledgePanel()" aria-expanded="true">
+        <span>📖 知识要点</span><span class="kp-chev" id="kpChev">▾</span>
+      </button>
+      <div class="kp-fold" id="kpFold">
+        <div class="kp-section">
+          <div class="kp-label" id="kpLabel">📖 学习目标</div>
+          <div class="kp-title" id="kpTitle">加载中...</div>
+          <div class="kp-body" id="kpBody"></div>
+        </div>
+        <div class="kp-section">
+          <div class="kp-label">📐 公式</div>
+          <div class="kp-formula" id="kpFormula"></div>
+        </div>
+        <div class="kp-section">
+          <div class="kp-label">📊 要点数据</div>
+          <div class="kp-data" id="kpData"></div>
+        </div>
+      </div>
+    </aside>
 
-    showQuiz();  <div class="quiz-panel">
-    <h3>📝 大气压强测验</h3>
-    <div id="quizQuestions"></div>
-    <div id="quizResult" class="quiz-result" style="display:none;"></div>
-    <div class="quiz-actions">
-      <button class="btn" id="quizSubmitBtn" onclick="submitQuiz()">提交</button>
-      <button class="btn secondary" onclick="closeQuiz()">关闭</button>
+    <main class="main-content" id="mainContent">
+      <div class="step-view" id="stepView">
+        <div style="text-align:center;color:var(--text-muted);font-size:14px;">加载中...</div>
+      </div>
+    </main>
+  </div>
+
+  <!-- NAV BAR -->
+  <div class="nav-bar">
+    <div></div>
+    <div class="step-labels" id="stepLabels"></div>
+    <div class="finish-wrap">
+      <button class="finish-btn" id="finishBtn" style="display:none" onclick="location.href='index.html'">完成学习 🎉</button>
     </div>
   </div>
 </div>
 
 <script>
-var STORAGE_KEY = 'physics_ya_qiang_ch3';
+/* ═══════════════════════════════════════
+   音效系统（Web Audio API）
+   ═══════════════════════════════════════ */
+let audioCtx = null;
+const activeOscs = new Set();
+let lastTickTime = 0;
 
-function saveProgress(tabId) {
-  var data = { done: [] };
-  try { data = JSON.parse(localStorage.getItem(STORAGE_KEY)) || { done: [] }; } catch(e) {}
-  if (data.done.indexOf(tabId) === -1) {
-    data.done.push(tabId);
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-  }
+function initAudio() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (audioCtx.state === 'suspended') audioCtx.resume();
 }
 
-document.querySelectorAll('.tab').forEach(function(tab) {
-  tab.addEventListener('click', function() {
-    document.querySelectorAll('.tab').forEach(function(t) { t.classList.remove('active'); });
-    document.querySelectorAll('.tab-content').forEach(function(c) { c.classList.remove('active'); });
-    this.classList.add('active');
-    document.getElementById(this.dataset.tab).classList.add('active');
-    saveProgress(this.dataset.tab);
-    var tabOrder = ['observe', 'explore', 'challenge', 'quiz'];
-    var idx = tabOrder.indexOf(this.dataset.tab);
-    if (idx >= 0) setKnowledge(idx);
+function playTone(freq, dur, type, vol, delay) {
+  try {
+    initAudio();
+    const t0 = audioCtx.currentTime + (delay || 0);
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type || 'sine';
+    osc.frequency.setValueAtTime(freq, t0);
+    const v = (vol == null) ? 0.16 : vol;
+    gain.gain.setValueAtTime(Math.max(v, 0.001), t0);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(t0);
+    osc.stop(t0 + dur + 0.03);
+    activeOscs.add(osc);
+    osc.onended = function() {
+      try { gain.disconnect(); } catch(e) {}
+      activeOscs.delete(osc);
+    };
+  } catch(e) { /* 音频不可用时静默 */ }
+}
+
+function stopAllAudio() {
+  activeOscs.forEach(function(osc) {
+    try { osc.stop(); } catch(e) {}
+    try { osc.disconnect(); } catch(e) {}
   });
-});
-
-// ========== CANVAS ==========
-var canvas = document.getElementById('simCanvas');
-var ctx = canvas.getContext('2d');
-var cw = canvas.width, ch = canvas.height;
-var animFrame = 0;
-
-function drawCanvas() {
-  ctx.clearRect(0, 0, cw, ch);
-  var offset = Math.sin(animFrame * 0.03) * 6;
-
-  // Left hemisphere
-  ctx.shadowColor = 'rgba(175,82,222,0.25)';
-  ctx.shadowBlur = 15;
-  // Left half
-  ctx.fillStyle = '#AF52DE';
-  ctx.beginPath();
-  ctx.arc(340 + offset, 150, 70, -Math.PI/2, Math.PI/2);
-  ctx.closePath();
-  ctx.fill();
-  // Right half
-  ctx.fillStyle = '#7C3CB0';
-  ctx.beginPath();
-  ctx.arc(440 - offset, 150, 70, Math.PI/2, -Math.PI/2);
-  ctx.closePath();
-  ctx.fill();
-  ctx.shadowBlur = 0;
-
-  // Center line
-  ctx.strokeStyle = 'rgba(255,255,255,0.5)';
-  ctx.lineWidth = 1;
-  ctx.setLineDash([4, 4]);
-  ctx.beginPath();
-  ctx.moveTo(390, 80);
-  ctx.lineTo(390, 220);
-  ctx.stroke();
-  ctx.setLineDash([]);
-
-  // Horse left (simplified)
-  var hx = 160 - offset * 1.5;
-  ctx.fillStyle = '#8B4513';
-  ctx.beginPath();
-  ctx.ellipse(hx, 140, 30, 18, 0, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillRect(hx - 5, 120, 10, 20);
-  ctx.fillRect(hx + 16, 155, 8, 3);
-
-  // Rope left
-  ctx.strokeStyle = '#c7c7cc';
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.moveTo(hx + 28, 140);
-  ctx.lineTo(340 + offset, 150);
-  ctx.stroke();
-
-  // Horse right
-  var hx2 = 620 + offset * 1.5;
-  ctx.fillStyle = '#8B4513';
-  ctx.beginPath();
-  ctx.ellipse(hx2, 140, 30, 18, 0, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillRect(hx2 - 5, 120, 10, 20);
-  ctx.fillRect(hx2 - 24, 155, 8, 3);
-
-  // Rope right
-  ctx.strokeStyle = '#c7c7cc';
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.moveTo(hx2 - 28, 140);
-  ctx.lineTo(440 - offset, 150);
-  ctx.stroke();
-
-  // Labels
-  ctx.fillStyle = '#ffffff';
-  ctx.font = 'bold 14px sans-serif';
-  ctx.textAlign = 'center';
-  ctx.fillText('马德堡半球实验', 390, 30);
-
-  ctx.fillStyle = '#8B4513';
-  ctx.font = '12px sans-serif';
-  ctx.fillText('8 匹马', 160, 125);
-  ctx.fillText('8 匹马', 620, 125);
-
-  ctx.fillStyle = '#AF52DE';
-  ctx.font = '11px sans-serif';
-  ctx.fillText('抽真空', 390, 250);
+  activeOscs.clear();
 }
 
-function animate() {
-  animFrame++;
-  drawCanvas();
-  requestAnimationFrame(animate);
+function sfxClick() { playTone(620, 0.06, 'sine', 0.06); }
+function sfxFlip() { playTone(500, 0.09, 'triangle', 0.07); }
+function sfxTick(val) {
+  const now = Date.now();
+  if (now - lastTickTime < 85) return;
+  lastTickTime = now;
+  const freq = 240 + Math.min(560, Math.max(0, val) * 40);
+  playTone(freq, 0.05, 'sine', 0.045);
 }
-animate();
-
-// ========== EXPLORE ==========
-function updateExplore() {
-  var alt = parseInt(document.getElementById('sliderAlt').value);
-  document.getElementById('altVal').textContent = alt + ' m';
-  // Approximate: pressure decreases about 11.3 Pa per meter near sea level
-  var p0 = 101300;
-  var p = p0 * Math.exp(-alt / 8400);
-  document.getElementById('pResult').textContent = Math.round(p) + ' Pa';
-  var mmHg = (p / 101300 * 760).toFixed(0);
-  document.getElementById('mmHgResult').textContent = mmHg;
+function sfxSuccess() {
+  playTone(523, 0.1, 'sine', 0.13);
+  playTone(659, 0.1, 'sine', 0.13, 0.1);
+  playTone(784, 0.24, 'sine', 0.13, 0.2);
 }
-updateExplore();
+function sfxChime() {
+  playTone(523, 0.18, 'sine', 0.12);
+  playTone(659, 0.18, 'sine', 0.12, 0.14);
+  playTone(880, 0.32, 'sine', 0.1, 0.28);
+}
+function sfxWrong() { playTone(196, 0.2, 'sawtooth', 0.07); }
+function sfxStart() {
+  playTone(330, 0.1, 'triangle', 0.1);
+  playTone(494, 0.16, 'triangle', 0.1, 0.11);
+}
 
-// ========== CHALLENGE ==========
-function doChallenge(id, answer, hint) {
-  var u = window.prompt('请输入你的答案：');
-  if (u === null) return;
-  var span = document.getElementById('s' + id);
-  if (u.trim() === answer) {
-    span.innerHTML = '✅ 正确！';
-    span.style.color = '#34C759';
-  } else {
-    span.innerHTML = '❌ 不正确。参考：' + hint;
-    span.style.color = '#FF3B30';
+/* ═══════════════════════════════════════
+   常量与知识面板
+   ═══════════════════════════════════════ */
+const STORAGE_KEY = 'physics_06_ch3_v2';
+/* ═══════════════════════════════════════
+   错题本（内联小模块 · F3）
+   全局键 physics_wrongbook，key = 章_节_idx
+   ═══════════════════════════════════════ */
+const WRONG_BOOK_KEY = 'physics_wrongbook';
+const WrongBook = (function() {
+  const MAX_ITEMS = 200;
+
+  function readAll() {
+    try {
+      const raw = localStorage.getItem(WRONG_BOOK_KEY);
+      if (!raw) return {};
+      const d = JSON.parse(raw);
+      return (d && typeof d === 'object' && !Array.isArray(d)) ? d : {};
+    } catch (e) { return {}; }
   }
-  checkAllDone();
-}
 
-function doSimple(id, hint) {
-  var span = document.getElementById('s' + id);
-  span.innerHTML = '💡 ' + hint;
-  span.style.color = '#AF52DE';
-  checkAllDone();
-}
+  function keyOf(ch, sec, idx) { return ch + '_' + sec + '_' + idx; }
 
-function checkAllDone() {
-  var allDone = true;
-  document.querySelectorAll('#challengeList .challenge-box').forEach(function(box) {
-    var sid = 's' + box.dataset.cid;
-    if (document.getElementById(sid).innerHTML.indexOf('✅') === -1 && document.getElementById(sid).innerHTML.indexOf('💡') === -1) allDone = false;
-  });
-  if (allDone) saveProgress('challenge');
-}
+  function save(all) {
+    try {
+      const keys = Object.keys(all);
+      if (keys.length > MAX_ITEMS) {
+        keys.sort(function(a, b) {
+          const ea = all[a] || {}, eb = all[b] || {};
+          return (ea.lastAt || ea.lastWrongAt || 0) - (eb.lastAt || eb.lastWrongAt || 0);
+        });
+        for (let i = 0; i < keys.length - MAX_ITEMS; i++) delete all[keys[i]];
+      }
+      localStorage.setItem(WRONG_BOOK_KEY, JSON.stringify(all));
+    } catch (e) { /* 存不下时不打断答题 */ }
+  }
 
-// ========== QUIZ ==========
-var quizData = [
-  { q: '最早测量大气压值的实验是？', opts: ['A. 马德堡半球实验', 'B. 托里拆利实验', 'C. 伽利略实验', 'D. 牛顿实验'], ans: 1 },
-  { q: '标准大气压相当于多少 mm 高的水银柱？', opts: ['A. 76', 'B. 760', 'C. 7600', 'D. 7.6'], ans: 1 },
-  { q: '下列现象中，与大气压无关的是？', opts: ['A. 吸盘挂钩', 'B. 吸管吸饮料', 'C. 船闸', 'D. 钢笔吸墨水'], ans: 2 },
-  { q: '海拔 1000 m 处的大气压与海平面相比？', opts: ['A. 更大', 'B. 更小', 'C. 相等', 'D. 无法确定'], ans: 1 },
-  { q: '用吸管喝饮料是利用了什么？', opts: ['A. 吸力', 'B. 大气压强', 'C. 液体压强', 'D. 分子引力'], ans: 1 }
+  function add(info) {
+    const all = readAll();
+    const k = keyOf(info.ch, info.sec, info.idx);
+    const prev = all[k] || null;
+    const now = Date.now();
+    all[k] = {
+      ch: info.ch,
+      sec: info.sec,
+      secName: info.secName || '',
+      idx: info.idx,
+      q: info.q || '',
+      opts: Array.isArray(info.opts) ? info.opts.slice() : [],
+      picked: info.picked,
+      correct: info.correct,
+      explain: info.explain || '',
+      tag: info.tag || '',
+      wrongCount: ((prev && prev.wrongCount) ? prev.wrongCount : 0) + 1,
+      lastWrongAt: now,
+      mastered: false,
+      correctStreak: 0,
+      lastAt: now
+    };
+    save(all);
+    return all[k];
+  }
+
+  function hit(ch, sec, idx) {
+    const all = readAll();
+    const k = keyOf(ch, sec, idx);
+    const cur = all[k];
+    if (!cur) return null;
+    const streak = (cur.correctStreak || 0) + 1;
+    cur.correctStreak = streak;
+    cur.wrongCount = 0;
+    cur.mastered = streak >= 2;
+    cur.lastAt = Date.now();
+    save(all);
+    return cur;
+  }
+
+  function list() {
+    const all = readAll();
+    return Object.keys(all).map(function(k) {
+      const e = all[k];
+      e._key = k;
+      return e;
+    }).filter(function(e) { return e && typeof e === 'object' && typeof e.q === 'string'; });
+  }
+
+  function remove(ch, sec, idx) {
+    const all = readAll();
+    delete all[keyOf(ch, sec, idx)];
+    save(all);
+  }
+
+  function clear() {
+    try { localStorage.removeItem(WRONG_BOOK_KEY); } catch (e) {}
+  }
+
+  return { add: add, hit: hit, list: list, remove: remove, clear: clear };
+})();
+
+const STEP_NAMES = ['看演示', '试一试', '想一想', '练一练', '测一测'], STEPS = STEP_NAMES;
+const TOTAL_STEPS = STEPS.length;
+
+const KNOWLEDGE = [
+  { label: '🔬 看演示', title: '大气压托住了一杯水',
+    body: '地球周围包着厚厚的大气层，大气对浸在其中的物体产生的压强叫<em>大气压强</em>。覆杯实验中，纸片被<em>外界大气压向上托住</em>，所以水不会流下来；马德堡半球用 16 匹马才拉开，说明大气压<em>确实存在而且很大</em>。',
+    formula: 'p₀ = 1.013×10⁵ Pa',
+    data: '<table><tr><td>标准大气压</td><td>1.013×10⁵ Pa</td></tr><tr><td>等价水银柱</td><td>760 mm</td></tr><tr><td>等价水柱</td><td>约 10 m</td></tr></table>' },
+  { label: '✋ 试一试', title: '海拔越高，大气压越低',
+    body: '拖动滑块上山：海拔升高，上方空气变薄，大气压<em>减小</em>。托里拆利实验中，水银柱的<em>竖直高度</em>就是大气压的“读数”：760 mm 对应标准大气压。',
+    formula: 'p₀ = 760 mmHg = 1.013×10⁵ Pa',
+    data: '<table><tr><td>海平面</td><td>约 101.3 kPa</td></tr><tr><td>2000 m</td><td>约 80 kPa</td></tr><tr><td>8848 m</td><td>约 35 kPa</td></tr></table>' },
+  { label: '💡 想一想', title: '吸盘、吸管与高压锅',
+    body: '吸盘能吸住墙：挤出内部空气后，<em>外界大气压</em>把吸盘压向墙面。吸管能吸上饮料：吸气让管内气压变小，<em>大气压</em>把饮料压进嘴里。高压锅密封后锅内气压变大，水的<em>沸点升高</em>。',
+    formula: '大气压 = “压”，不是“吸”',
+    data: '<table><tr><td>吸盘</td><td>外部大气压压住</td></tr><tr><td>吸管</td><td>大气压压上饮料</td></tr><tr><td>高压锅</td><td>气压大 → 沸点高</td></tr></table>' },
+  { label: '🎯 练一练', title: '大气压的估算',
+    body: '标准大气压约 <em>1.0×10⁵ Pa</em>，相当于每平方厘米上压着约 10 N 的力（约 1 kg 重物）。由此可用 <em>F = pS</em> 估算大气压力；用 <em>p = ρ水银gh</em> 由水银柱高度算压强。',
+    formula: 'F = pS　p = ρgh',
+    data: '<table><tr><td>1 标准大气压</td><td>≈1.0×10⁵ Pa</td></tr><tr><td>1 cm² 上</td><td>≈10 N</td></tr><tr><td>760 mmHg</td><td>≈1.013×10⁵ Pa</td></tr></table>' },
+  { label: '📝 测一测', title: '检测你的掌握',
+    body: '共 5 题，覆盖大气压的存在、托里拆利实验、标准大气压、海拔影响和“吸”的误区。特别注意：<em>是大气压把物体压过去，不是人主动“吸”</em>；<em>海拔越高，大气压越小</em>。',
+    formula: 'p₀ = 760 mmHg = 1.013×10⁵ Pa',
+    data: '<table><tr><td>马德堡半球</td><td>证明存在</td></tr><tr><td>托里拆利</td><td>测出数值</td></tr><tr><td>海拔↑</td><td>气压↓</td></tr></table>' }
 ];
 
-var quizAnswers = [];
+const QUIZ = [
+  { type: '概念', q: '最早测出大气压具体数值的实验是？',
+    opts: ['A. 马德堡半球实验', 'B. 覆杯实验', 'C. 托里拆利实验', 'D. 帕斯卡裂桶实验'], ans: 2,
+    explain: '托里拆利实验用水银柱高度测出了大气压的值：760 mmHg ≈ 1.013×10⁵ Pa。马德堡半球实验只能证明大气压存在且很大。',
+    why: {
+      0: '马德堡半球实验只证明了大气压存在而且很大，并没有测出它的具体数值。',
+      1: '覆杯实验能说明大气压托住了水和纸片，但同样给不出大气压的准确大小。',
+      3: '帕斯卡裂桶实验研究的是液体压强，与测量大气压的数值没有关系。'
+    } },
+  { type: '数值', q: '标准大气压约为多少 Pa？',
+    opts: ['A. 1.0×10³ Pa', 'B. 1.0×10⁴ Pa', 'C. 1.0×10⁵ Pa', 'D. 1.0×10⁶ Pa'], ans: 2,
+    explain: '标准大气压 p₀ = 1.013×10⁵ Pa，约等于 1.0×10⁵ Pa，也等于 760 mm 水银柱产生的压强。',
+    why: {
+      0: '数量级小了 100 倍；1.0×10³ Pa 只相当于 10 cm 左右水柱的压强。',
+      1: '数量级小了 10 倍；1.0×10⁴ Pa 大约只有 1 m 水柱的压强，不是大气压。',
+      3: '数量级大了 10 倍；标准大气压是 1.013×10⁵ Pa，约 1.0×10⁵ Pa。'
+    } },
+  { type: '应用', q: '用吸管喝饮料时，饮料能上升到嘴里，主要是因为？',
+    opts: ['A. 嘴产生了“吸力”，把饮料拉上来', 'B. 大气压把饮料压入口中', 'C. 饮料靠自身重力流上来', 'D. 杯底把饮料顶上来'], ans: 1,
+    explain: '吸气使吸管内气压变小，外界大气压大于管内气压，把饮料压进管内、送入口中。真正起作用的是大气压，不是嘴的“吸力”。',
+    why: {
+      0: '把“吸”当成了主动的拉力。嘴只是让管内气压变小，真正把饮料压上来的是外界大气压。',
+      2: '重力方向向下，只会让饮料往下流；饮料能上升是大气压从液面把它压进管里。',
+      3: '杯底对饮料的作用不会把饮料送进嘴里；关键是管内气压变小后大气压推动液面。'
+    } },
+  { type: '概念', q: '海拔越高，大气压怎样变化？',
+    opts: ['A. 越大', 'B. 越小', 'C. 不变', 'D. 先变大后变小'], ans: 1,
+    explain: '海拔越高，上方空气越稀薄，大气压越小。高山上水的沸点降低，所以饭不容易煮熟。',
+    why: {
+      0: '以为越高的地方空气压得越狠；实际上高处空气稀薄，大气压反而更小。',
+      2: '把大气压当成处处相同的固定值；大气压随海拔升高而减小，各地并不相同。',
+      3: '气压随海拔单调减小，不会先变大；这是把高空气流等现象混进来了。'
+    } },
+  { type: '实验', q: '托里拆利实验中，把玻璃管倾斜（管足够长），管内水银柱的竖直高度会？',
+    opts: ['A. 变大', 'B. 变小', 'C. 不变', 'D. 变为 0'], ans: 2,
+    explain: '水银柱的竖直高度由当时的大气压决定。倾斜后管内水银柱会变长，但竖直高度仍等于大气压支撑的高度，保持不变。',
+    why: {
+      0: '把“管内水银柱变长”当成了“竖直高度变大”；倾斜后水银柱变长，竖直高度仍由大气压决定。',
+      1: '以为倾斜会让大气压变小；同一地点大气压不变，托住的竖直高度就不变。',
+      3: '只要管上方是真空、管子足够长，水银柱就保持同一竖直高度，不会降到 0。'
+    } }
+];
 
-function startQuiz() {
-  quizAnswers = [];
-  var html = '';
-  quizData.forEach(function(item, i) {
-    html += '<div class="q-item"><div class="q-text">' + (i+1) + '. ' + item.q + '</div><div class="q-opts">';
-    item.opts.forEach(function(opt, j) {
-      html += '<label><input type="radio" name="q' + i + '" value="' + j + '" onchange="quizAnswers[' + i + ']=' + j + '"> ' + opt + '</label>';
-    });
-    html += '</div></div>';
-  });
-  document.getElementById('quizQuestions').innerHTML = html;
-  document.getElementById('quizResult').style.display = 'none';
-  document.getElementById('quizSubmitBtn').textContent = '提交';
-  document.getElementById('quizOverlay').classList.add('show');
-    document.querySelector('.canvas-wrap').classList.add('quiz-active');
+const PRACTICE = [
+  { q: '标准大气压取 1.0×10⁵ Pa，手掌面积约 0.01 m²，大气压作用在手掌上的压力约为？',
+    opts: ['100 N', '1000 N', '10000 N', '100000 N'], ans: 1,
+    hint: '第一步：取 p = 1.0×10⁵ Pa。第二步：F = pS = 1.0×10⁵ × 0.01。',
+    explain: 'F = pS = 1.0×10⁵ Pa × 0.01 m² = 1000 N。大气压虽然大，但手掌两侧都有大气压，互相抵消，所以感觉不到。' },
+  { q: '托里拆利实验中，把玻璃管换成更粗的管子，水银柱的高度会？',
+    opts: ['变高', '变低', '不变', '降为零'], ans: 2,
+    hint: '第一步：水银柱高度由大气压决定。第二步：管的粗细不改变大气压的大小。',
+    explain: '水银柱的竖直高度只由大气压决定，与玻璃管的粗细、形状无关，仍是 760 mm。' },
+  { q: '海拔 1000 m 处的大气压与海平面相比？',
+    opts: ['更大', '更小', '相等', '先大后小'], ans: 1,
+    hint: '第一步：海拔升高，上方空气变薄。第二步：空气越稀薄，大气压越小。',
+    explain: '海拔越高，空气越稀薄，大气压越小；所以高山上水的沸点更低。' },
+  { q: '托里拆利实验中水银柱高 0.76 m，水银密度取 13.6×10³ kg/m³，g 取 10 N/kg，大气压约为？',
+    opts: ['1.03×10³ Pa', '1.03×10⁴ Pa', '1.03×10⁵ Pa', '1.03×10⁶ Pa'], ans: 2,
+    hint: '第一步：p = ρgh = 13.6×10³ × 10 × 0.76。第二步：先算 13.6×10×0.76，再补上 10³。',
+    explain: 'p = ρgh = 13.6×10³ × 10 × 0.76 ≈ 1.03×10⁵ Pa，与标准大气压 1.013×10⁵ Pa 接近。' }
+];
+
+/* ═══════════════════════════════════════
+   状态
+   ═══════════════════════════════════════ */
+let curStep = 0;
+let stepDone = [false, false, false, false, false];
+let quizAnswers = [];
+let quizDone = false;
+let quizIdx = 0;
+let quizChoice = [];
+let quizLocked = false;
+
+const watch = { playing: false, start: 0 };
+let watchRaf = null;
+
+const WATCH_TOTAL = 6.0;
+
+let tryAlt = 0;            // m
+let tryTouchedAlt = false;
+
+let thinkFlips = [false, false, false];
+
+let pracIdx = 0;
+let pracChoice = null;
+let pracCorrect = false;
+let pracSolved = [false, false, false, false];
+
+/* ═══════════════════════════════════════
+   存储
+   ═══════════════════════════════════════ */
+function loadState() {
+  try {
+    const d = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+    if (Array.isArray(d.stepDone) && d.stepDone.length === TOTAL_STEPS) {
+      stepDone = d.stepDone.map(function(v) { return v === true; });
+    }
+    quizAnswers = Array.isArray(d.quizAnswers) ? d.quizAnswers.map(function(v) { return v === true; }) : [];
+    quizChoice = Array.isArray(d.quizChoice) ? d.quizChoice.slice() : [];
+    quizDone = d.quizDone === true;
+    if (quizDone) {
+      stepDone[4] = true;
+      quizIdx = QUIZ.length;
+    } else if (Number.isInteger(d.quizIdx)) {
+      quizIdx = Math.max(0, Math.min(QUIZ.length - 1, d.quizIdx));
+    } else {
+      quizIdx = Math.min(quizAnswers.length, QUIZ.length - 1);
+    }
+    if (Array.isArray(d.pracSolved) && d.pracSolved.length === PRACTICE.length) {
+      pracSolved = d.pracSolved.map(function(v) { return v === true; });
+    }
+    if (Number.isInteger(d.pracIdx)) {
+      pracIdx = Math.max(0, Math.min(PRACTICE.length - 1, d.pracIdx));
+    }
+  } catch(e) { /* 使用默认值 */ }
+  if (stepDone[2]) thinkFlips = [true, true, true];
 }
 
-function submitQuiz() {
-  var score = 0;
-  quizData.forEach(function(item, i) {
-    if (quizAnswers[i] === item.ans) score++;
-  });
-  var result = document.getElementById('quizResult');
-  result.style.display = 'block';
-  if (score >= 4) {
-    result.className = 'quiz-result pass';
-    result.textContent = '🎉 通过！得分：' + score + '/' + quizData.length;
-    saveProgress('quiz');
-    document.getElementById('quizSubmitBtn').textContent = '已完成';
-  } else {
-    result.className = 'quiz-result fail';
-    result.textContent = '😅 得分：' + score + '/' + quizData.length + '，再接再厉！';
-  }
+function saveState() {
+  try {
+    const score = quizAnswers.reduce(function(sum, v) { return sum + (v === true ? 1 : 0); }, 0);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      stepDone: stepDone,
+      quizChoice: quizChoice,
+      quizIdx: quizIdx,
+      quizAnswers: quizAnswers,
+      quizDone: quizDone,
+      pracIdx: pracIdx,
+      pracSolved: pracSolved,
+      report: {
+        score: score,
+        total: QUIZ.length,
+        passed: score >= 3,
+        done: quizDone,
+        savedAt: Date.now()
+      }
+    }));
+  } catch(e) {}
 }
 
-function closeQuiz() {
-  document.getElementById('quizOverlay').classList.remove('show');
-    document.querySelector('.canvas-wrap').classList.remove('quiz-active');
+/* ═══════════════════════════════════════
+   导航
+   ═══════════════════════════════════════ */
+function cleanupStep() {
+  if (watchRaf) { cancelAnimationFrame(watchRaf); watchRaf = null; }
+  watch.playing = false;
+  stopAllAudio();
 }
 
-const KNOWLEDGE = {
-  0: {
-    title: '💡 大气压的存在',
-    body: '地球周围被厚厚的 <em>大气层</em> 包围，大气对浸在其中的物体有压强，叫做 <em>大气压强</em>（简称大气压）。\n\n' +
-         '证明大气压存在的著名实验：<em>马德堡半球实验</em>（1654年，奥托·冯·格里克）。\n\n' +
-         '用16匹马才拉开两个抽真空的铜半球，说明大气压 <em>确实存在且很大</em>。'
-  },
-  1: {
-    title: '💡 大气压的测量',
-    body: '<em>托里拆利实验</em>（1643年）首次测量了大气压的值。\n\n' +
-         '标准大气压：\n' +
-         '• <span class="kb-formula">p₀ = 760 mmHg</span>\n' +
-         '• <span class="kb-formula">p₀ = 1.013 × 10⁵ Pa</span>\n\n' +
-         '玻璃管内水银柱上方是 <em>真空</em>，水银柱产生的压强等于大气压。'
-  },
-  2: {
-    title: '💡 大气压与海拔的关系',
-    body: '大气压随海拔的升高而 <em>减小</em>。\n\n' +
-         '原因：海拔越高，空气越 <em>稀薄</em>。\n\n' +
-         '影响：\n' +
-         '• 高山上大气压低，水的 <em>沸点降低</em>，煮饭不易熟\n' +
-         '• 用 <em>高压锅</em> 提高锅内气压，使水的沸点升高\n\n' +
-         '生活中利用大气压的例子：<em>吸盘挂钩</em>、吸管喝饮料、钢笔吸墨水。'
-  },
-  3: {
-    title: '💡 检测你的掌握',
-    body: '通过选择题来检验你对大气压的理解。\n\n' +
-         '关键点：马德堡半球实验证明大气压 <em>存在</em>；托里拆利实验测量大气压 <em>大小</em>；<em>p₀ = 760 mmHg = 1.013×10⁵ Pa</em>。'
-  }
-};
-
-function toggleKnowledge() {
-  var box = document.getElementById('knowledgeBox');
-  var toggle = document.getElementById('kbToggle');
-  box.classList.toggle('collapsed');
-  toggle.classList.toggle('open');
+function goStep(n) {
+  if (n < 0 || n >= TOTAL_STEPS) return;
+  cleanupStep();
+  curStep = n;
+  renderStep();
+  updateNav();
 }
 
-function setKnowledge(idx) {
-  var k = KNOWLEDGE[idx];
-  if (k) {
-    document.getElementById('kbTitle').textContent = k.title;
-    document.getElementById('kbBody').innerHTML = k.body.replace(/\n/g, '<br>');
-    var box = document.getElementById('knowledgeBox');
-    if (box.classList.contains('collapsed')) {
-      box.classList.remove('collapsed');
-      document.getElementById('kbToggle').classList.add('open');
+function updateNav() {
+  const dots = document.getElementById('stepDots');
+  if (dots) {
+    dots.innerHTML = '';
+    for (let i = 0; i < TOTAL_STEPS; i++) {
+      const d = document.createElement('span');
+      d.className = 'dot' + (stepDone[i] ? ' done' : '') + (i === curStep ? ' active' : '');
+      d.title = STEPS[i];
+      d.onclick = (function(idx) { return function() { goStep(idx); }; })(i);
+      dots.appendChild(d);
     }
   }
+  const labels = document.getElementById('stepLabels');
+  if (labels) {
+    labels.innerHTML = STEPS.map(function(n, i) {
+      return '<span class="sl' + (stepDone[i] ? ' done' : '') + (i === curStep ? ' active' : '') +
+        '" onclick="goStep(' + i + ')">' + (stepDone[i] ? '✅ ' : '') + n + '</span>';
+    }).join('');
+  }
+  const finishBtn = document.getElementById('finishBtn');
+  if (finishBtn) {
+    finishBtn.style.display = (curStep === TOTAL_STEPS - 1 && quizDone) ? 'block' : 'none';
+  }
 }
 
-function closeQuiz() { switchMission(0); }
+/* ═══════════════════════════════════════
+   知识面板
+   ═══════════════════════════════════════ */
+function updateKnowledge(step) {
+  const k = KNOWLEDGE[step] || KNOWLEDGE[0];
+  const label = document.getElementById('kpLabel');
+  const title = document.getElementById('kpTitle');
+  const body = document.getElementById('kpBody');
+  if (!label || !title || !body) return;
+  label.textContent = k.label;
+  title.textContent = k.title;
+  body.innerHTML = k.body;
+  document.getElementById('kpFormula').innerHTML = k.formula;
+  document.getElementById('kpData').innerHTML = k.data;
+}
+
+function toggleKnowledgePanel() {
+  const panel = document.getElementById('knowledgePanel');
+  if (!panel) return;
+  const collapsed = panel.classList.toggle('collapsed');
+  const btn = document.getElementById('kpToggle');
+  if (btn) btn.setAttribute('aria-expanded', String(!collapsed));
+}
+
+/* ═══════════════════════════════════════
+   渲染入口
+   ═══════════════════════════════════════ */
+function renderStep() {
+  const view = document.getElementById('stepView');
+  updateKnowledge(curStep);
+  switch (curStep) {
+    case 0: renderWatch(view); break;
+    case 1: renderTry(view); break;
+    case 2: renderThink(view); break;
+    case 3: renderPractice(view); break;
+    case 4: renderQuiz(view); break;
+  }
+}
+
+/* ═══════════════════════════════════════
+   STEP 0：看演示（覆杯实验 · 大气压托住水）
+   ═══════════════════════════════════════ */
+function renderWatch(v) {
+  const done = stepDone[0];
+  const playing = watch.playing;
+  v.innerHTML =
+`<div class="watch-scene">
+  <div class="watch-svg-wrap${playing ? ' playing' : ''}">
+    <svg id="watchSVG" viewBox="0 0 520 300">
+      <text x="18" y="22" font-size="10" fill="rgba(255,255,255,0.38)">覆杯实验 · 一杯水倒过来会怎样？</text>
+      <text id="watchPhaseNote" x="18" y="40" font-size="11" font-weight="600" fill="rgba(255,255,255,0.65)">准备演示</text>
+
+      <!-- 杯子（含水和纸片），整体旋转 -->
+      <g id="cupGroup" transform="rotate(0,260,173)">
+        <path d="M 210 118 L 220 228 L 300 228 L 310 118 Z" fill="rgba(79,172,254,0.06)" stroke="rgba(255,255,255,0.45)" stroke-width="3"/>
+        <rect x="218" y="130" width="84" height="96" fill="rgba(79,172,254,0.45)"/>
+        <rect x="200" y="110" width="120" height="9" rx="4" fill="#FFD60A" opacity="0.92"/>
+      </g>
+
+      <text x="336" y="126" font-size="10" fill="rgba(255,255,255,0.45)">杯中装满水</text>
+      <text x="336" y="144" font-size="10" fill="rgba(255,255,255,0.45)">纸片盖住杯口</text>
+
+      <!-- 大气压托住纸片 -->
+      <g id="atmArrows" opacity="0">
+        <line x1="260" y1="282" x2="260" y2="246" stroke="#4FACFE" stroke-width="3"/>
+        <polygon points="260,238 254,248 266,248" fill="#4FACFE"/>
+        <text x="274" y="266" font-size="10" fill="#4FACFE">大气压托住纸片</text>
+        <text x="274" y="282" font-size="9" fill="rgba(255,255,255,0.45)">水没有流下来</text>
+      </g>
+
+      <text x="392" y="76" text-anchor="middle" font-size="9" fill="rgba(255,255,255,0.4)">马德堡半球：16 匹马才拉开</text>
+    </svg>
+  </div>
+  <div class="watch-info">
+    <div class="wi-item"><span class="wi-label">标准大气压</span><span class="wi-value">1.013×10⁵ <span>Pa</span></span></div>
+    <div class="wi-item"><span class="wi-label">能托住水柱</span><span class="wi-value">≈10 <span>m</span></span></div>
+    <div class="wi-item"><span class="wi-label">托住水银柱</span><span class="wi-value amber">760 <span>mm</span></span></div>
+  </div>
+  <div class="watch-phases" id="watchPhases">
+    <span class="wp-chip">① 杯中装满水</span>
+    <span class="wp-chip">② 纸片盖住倒过来</span>
+    <span class="wp-chip">③ 大气压托住纸片</span>
+  </div>
+  <div class="watch-hint${done ? ' concluded' : ''}" id="watchHint">${done
+    ? '大气压向上托住纸片，水没有流下来。标准大气压约 1.013×10⁵ Pa，能托起约 10 m 高的水柱。'
+    : playing
+      ? '🔍 正在播放：纸片盖住杯口，把杯子慢慢倒过来…'
+      : '💡 点击「▶ 开始演示」：一杯水盖住纸片倒过来，水会流出来吗？'}</div>
+  <div class="watch-cta">
+    ${playing
+      ? '<span class="watch-done playing">⏳ 演示进行中…</span>'
+      : done
+        ? '<span class="watch-done">✅ 演示完成</span><button class="watch-btn secondary" onclick="startWatch()">🔄 再看一次</button>'
+        : '<button class="watch-btn" onclick="startWatch()">▶ 开始演示</button>'}
+  </div>
+</div>`;
+  applyWatchFrame(watch.playing ? 0 : (done ? WATCH_TOTAL : 0));
+}
+
+function clampNum(x, a, b) { return Math.max(a, Math.min(b, x)); }
+function easeInOut(x) { return x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2; }
+
+function applyWatchFrame(t) {
+  const cup = document.getElementById('cupGroup');
+  if (!cup) return;
+
+  const angle = 180 * easeInOut(clampNum((t - 1.2) / 1.8, 0, 1));
+  cup.setAttribute('transform', 'rotate(' + angle.toFixed(2) + ',260,173)');
+
+  const arrows = document.getElementById('atmArrows');
+  if (arrows) arrows.setAttribute('opacity', t >= 3.2 ? '1' : '0');
+
+  let phase = 0;
+  let note = '准备演示';
+  if (t >= 1.2 && t < 3.2) { phase = 1; note = '用纸片盖住杯口，把杯子倒过来'; }
+  else if (t >= 3.2) { phase = 2; note = '大气压向上托住纸片，水没有流下来'; }
+  const noteEl = document.getElementById('watchPhaseNote');
+  if (noteEl) noteEl.textContent = note;
+
+  const finished = t >= WATCH_TOTAL - 0.05;
+  const chips = document.querySelectorAll('#watchPhases .wp-chip');
+  for (let i = 0; i < chips.length; i++) {
+    chips[i].className = 'wp-chip' + (finished ? ' done' : (i === phase ? ' active' : (i < phase ? ' done' : '')));
+  }
+
+  const hint = document.getElementById('watchHint');
+  if (hint && watch.playing) {
+    hint.innerHTML = '🔍 正在播放：' + note;
+  }
+}
+
+function startWatch() {
+  if (watch.playing) return;
+  cleanupStep();
+  watch.playing = true;
+  watch.start = performance.now();
+  renderWatch(document.getElementById('stepView'));
+  sfxStart();
+  watchRaf = requestAnimationFrame(watchLoop);
+}
+
+function watchLoop(now) {
+  if (!watch.playing) return;
+  const t = (now - watch.start) / 1000;
+  applyWatchFrame(t);
+  if (t >= WATCH_TOTAL) { finishWatch(); return; }
+  watchRaf = requestAnimationFrame(watchLoop);
+}
+
+function finishWatch() {
+  watch.playing = false;
+  if (watchRaf) { cancelAnimationFrame(watchRaf); watchRaf = null; }
+  stepDone[0] = true;
+  saveState();
+  updateNav();
+  sfxChime();
+  renderWatch(document.getElementById('stepView'));
+}
+
+/* ═══════════════════════════════════════
+   STEP 1：试一试（海拔 → 大气压）
+   ═══════════════════════════════════════ */
+function renderTry(v) {
+  v.innerHTML =
+`<div class="try-scene">
+  <div class="try-visual">
+    <svg id="trySVG" viewBox="0 0 520 220">
+      <text x="40" y="20" font-size="10" fill="rgba(255,255,255,0.38)">拖动滑块 · 海拔越高，大气压越低</text>
+
+      <path d="M 40 195 L 150 85 L 220 150 L 300 55 L 400 195 Z" fill="rgba(79,172,254,0.10)" stroke="rgba(79,172,254,0.3)"/>
+      <text x="46" y="209" font-size="9" fill="rgba(255,255,255,0.4)">海平面</text>
+      <text x="300" y="47" text-anchor="middle" font-size="9" fill="rgba(255,255,255,0.4)">8848 m</text>
+
+      <line id="tryAltLine" x1="70" y1="195" x2="70" y2="195" stroke="rgba(255,159,10,0.4)" stroke-dasharray="3 3"/>
+      <g id="tryMarker" transform="translate(0,0)">
+        <circle cx="70" cy="195" r="6" fill="#FF9F0A"/>
+        <line x1="70" y1="201" x2="70" y2="208" stroke="#FF9F0A" stroke-width="2"/>
+      </g>
+
+      <text x="450" y="52" text-anchor="middle" font-size="9" fill="rgba(255,255,255,0.45)">气压</text>
+      <rect x="430" y="60" width="40" height="135" rx="4" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.08)"/>
+      <rect id="tryBarFill" x="430" y="195" width="40" height="0" rx="4" fill="rgba(79,172,254,0.55)"/>
+      <text id="tryBarLabel" x="450" y="209" text-anchor="middle" font-size="9" fill="#4FACFE">101.3 kPa</text>
+    </svg>
+  </div>
+  <div class="try-readout">
+    <span class="try-distance" id="tryReadout">101.3</span>
+    <span class="try-unit">kPa · 大气压</span>
+  </div>
+  <div class="try-formula" id="tryFormula"></div>
+  <div class="try-controls">
+    <div class="try-row">
+      <label for="tryAltSlider">海拔 h</label>
+      <input type="range" id="tryAltSlider" class="try-range" min="0" max="8848" step="100" value="${tryAlt}" oninput="adjustTry('alt', this.value)">
+      <span class="try-out" id="tryAltOut">${tryAlt} m</span>
+    </div>
+  </div>
+  <div class="try-hint" id="tryHint">💭 拖动滑块上山，看气压柱怎样变矮；1 标准大气压 ≈ 1.0×10⁵ Pa。　<span id="tryProg"></span></div>
+</div>`;
+  updateTryUI();
+}
+
+function pressureAt(alt) {
+  return 101325 * Math.exp(-alt / 8400);
+}
+
+function updateTryUI() {
+  if (!document.getElementById('trySVG')) return;
+  const p = pressureAt(tryAlt);
+  const kPa = p / 1000;
+  const mmHg = Math.round(p / 133.322);
+  const frac = p / 101325;
+
+  const marker = document.getElementById('tryMarker');
+  if (marker) {
+    const mx = 70 + (tryAlt / 8848) * 290;
+    const my = 195 - (tryAlt / 8848) * 140;
+    marker.setAttribute('transform', 'translate(' + (mx - 70).toFixed(1) + ',' + (my - 195).toFixed(1) + ')');
+    const line = document.getElementById('tryAltLine');
+    if (line) {
+      line.setAttribute('x1', mx.toFixed(1));
+      line.setAttribute('x2', mx.toFixed(1));
+      line.setAttribute('y1', '195');
+      line.setAttribute('y2', my.toFixed(1));
+    }
+  }
+
+  const fill = document.getElementById('tryBarFill');
+  if (fill) {
+    const h = 135 * frac;
+    fill.setAttribute('height', h.toFixed(1));
+    fill.setAttribute('y', (195 - h).toFixed(1));
+  }
+  const barLabel = document.getElementById('tryBarLabel');
+  if (barLabel) barLabel.textContent = kPa.toFixed(1) + ' kPa';
+
+  const readout = document.getElementById('tryReadout');
+  if (readout) readout.textContent = kPa.toFixed(1);
+  const formula = document.getElementById('tryFormula');
+  if (formula) {
+    formula.innerHTML = 'p ≈ p₀·e^(−h/8400)　p₀ = 1.013×10⁵ Pa<br>h = <b>' + tryAlt +
+      ' m</b> → p ≈ <b>' + kPa.toFixed(1) + ' kPa</b> ≈ <b>' + mmHg + ' mmHg</b>　·　越高气压越低';
+  }
+  const out = document.getElementById('tryAltOut');
+  if (out) out.textContent = tryAlt + ' m';
+
+  const prog = document.getElementById('tryProg');
+  if (prog) {
+    prog.innerHTML = '海拔 ' + ((tryTouchedAlt || stepDone[1]) ? '✅' : '⬜') +
+      (stepDone[1] ? '　<span class="try-done">✅ 探究完成</span>' : '');
+  }
+}
+
+function adjustTry(which, value) {
+  if (which === 'alt') {
+    tryAlt = parseInt(value, 10);
+    tryTouchedAlt = true;
+  }
+  sfxTick(tryAlt / 200);
+  updateTryUI();
+  if (tryTouchedAlt && !stepDone[1]) {
+    stepDone[1] = true;
+    saveState();
+    updateNav();
+    sfxChime();
+    updateTryUI();
+  }
+}
+
+/* ═══════════════════════════════════════
+   STEP 2：想一想（三张生活结论卡）
+   ═══════════════════════════════════════ */
+const THINK_CARDS = [
+  { icon: '🧲', title: '吸盘挂钩', hint: '卡片 1',
+    back: '<div class="fb-text">把吸盘按在墙上时挤出里面的空气，内部气压变得很小。外界大气压大，把吸盘牢牢压在墙上。不是吸盘主动“吸”墙。</div><div class="fb-verdict good">外部大气压 → 压住吸盘</div><div class="fb-note">内部气压小，外部气压大</div>' },
+  { icon: '🥤', title: '用吸管喝饮料', hint: '卡片 2',
+    back: '<div class="fb-text">用嘴吸吸管，是让管内气压变小；外界大气压把饮料压进管里、送入口中。真正把饮料压上来的是大气压，不是嘴的“吸力”。</div><div class="fb-verdict good">大气压把饮料压上来</div><div class="fb-note">“吸”只是降低管内气压</div>' },
+  { icon: '🍲', title: '高山煮饭与高压锅', hint: '卡片 3',
+    back: '<div class="fb-text">高山上气压低，水的沸点低于 100 ℃，饭不易熟。高压锅密封后内部气压变大，沸点升高，食物更容易煮熟。</div><div class="fb-verdict good">气压大 → 沸点高</div><div class="fb-note">海拔高 → 气压低 → 沸点低</div>' }
+];
+
+function renderThink(v) {
+  if (stepDone[2] && thinkFlips.every(Boolean)) {
+    v.innerHTML =
+`<div class="think-scene">
+  <div class="think-complete">
+    <div class="tc-icon">🧠</div>
+    <div class="tc-title">结论梳理完成</div>
+    <div class="tc-sub">
+      大气压是<em>“压”</em>，不是<em>“吸”</em>：吸盘和吸管都是靠外界大气压把物体压过去；<br>
+      海拔越高，空气越稀薄，<em>大气压越小</em>。
+    </div>
+    <button class="action-btn" onclick="resetThink()">🔄 重新翻卡</button>
+  </div>
+</div>`;
+    return;
+  }
+  const flipped = thinkFlips.filter(Boolean).length;
+  v.innerHTML =
+`<div class="think-scene">
+  <div class="think-mode">🃏 生活结论卡</div>
+  <div class="think-q">吸盘为什么吸得住墙？吸管为什么能把饮料吸上来？</div>
+  <div class="think-sub">逐张点击卡片翻面，看清是谁在“压”　<span class="flip-progress">已翻 ${flipped}/3</span></div>
+  <div class="flip-row">
+    ${THINK_CARDS.map(function(c, i) {
+      return '<div class="flip-card' + (thinkFlips[i] ? ' flipped' : '') + '" onclick="flipThinkCard(' + i + ')">' +
+        '<div class="flip-inner">' +
+          '<div class="flip-front"><div class="flip-icon">' + c.icon + '</div>' +
+            '<div class="flip-title">' + c.title + '</div>' +
+            '<div class="flip-hint">' + c.hint + '<br>点击翻面</div></div>' +
+          '<div class="flip-back">' + c.back + '</div>' +
+        '</div></div>';
+    }).join('')}
+  </div>
+  <div class="flip-summary${flipped === 3 ? ' show' : ''}" id="flipSummary">🧠 是大气压把物体压过去，不是人主动“吸”；海拔越高，大气压越小。</div>
+</div>`;
+}
+
+function flipThinkCard(i) {
+  if (thinkFlips[i]) return;
+  thinkFlips[i] = true;
+  sfxFlip();
+  const cards = document.querySelectorAll('.flip-card');
+  if (cards[i]) cards[i].classList.add('flipped');
+  const n = thinkFlips.filter(Boolean).length;
+  const sub = document.querySelector('.think-sub .flip-progress');
+  if (sub) sub.textContent = '已翻 ' + n + '/3';
+  if (n === 3) {
+    const summary = document.getElementById('flipSummary');
+    if (summary) summary.classList.add('show');
+    if (!stepDone[2]) {
+      stepDone[2] = true;
+      saveState();
+      updateNav();
+    }
+    sfxSuccess();
+  }
+}
+
+function resetThink() {
+  thinkFlips = [false, false, false];
+  stepDone[2] = false;
+  saveState();
+  updateNav();
+  renderThink(document.getElementById('stepView'));
+}
+
+/* ═══════════════════════════════════════
+   STEP 3：练一练（4 道判断/估算 · 分步提示）
+   ═══════════════════════════════════════ */
+function renderPractice(v) {
+  if (stepDone[3]) {
+    v.innerHTML =
+`<div class="practice-scene">
+  <div class="practice-area">
+    <div class="game-complete-box">
+      <div class="gc-icon">🎯</div>
+      <div class="gc-title">练一练完成</div>
+      <div class="gc-sub">四道题全部答对！<br>记住：标准大气压≈1.0×10⁵ Pa；水银柱高度只由大气压决定；海拔越高气压越小。</div>
+      <button class="action-btn" onclick="resetPractice()">🔄 重新练习</button>
+    </div>
+  </div>
+</div>`;
+    return;
+  }
+  const q = PRACTICE[pracIdx];
+  const dots = PRACTICE.map(function(_, i) {
+    return '<span class="pd' + (pracSolved[i] ? ' done' : (i === pracIdx ? ' active' : '')) + '"></span>';
+  }).join('');
+  const opts = q.opts.map(function(o, i) {
+    let cls = 'prac-opt';
+    if (pracCorrect) {
+      cls += ' dim';
+      if (i === q.ans) cls += ' correct';
+      else if (i === pracChoice) cls += ' wrong';
+    } else if (pracChoice === i) {
+      cls += ' wrong';
+    }
+    return '<div class="' + cls + '" onclick="practiceSelect(' + i + ')">' + o + '</div>';
+  }).join('');
+  let fb = '';
+  if (pracChoice !== null) {
+    if (pracCorrect) {
+      fb = '<div class="prac-fb ok show"><b>✅ 答对了！</b> ' + q.explain + '</div>';
+    } else {
+      fb = '<div class="prac-fb bad show"><b>❌ 还不对：</b>按上面的分步提示再想一次。（可以重新选择）</div>';
+    }
+  }
+
+  v.innerHTML =
+`<div class="practice-scene">
+  <div class="practice-area">
+    <div class="prac-panel">
+      <div class="prac-top">
+        <span>第 ${pracIdx + 1}/${PRACTICE.length} 题</span>
+        <span class="prac-tag">判断 · 大气压</span>
+        <div class="prac-dots">${dots}</div>
+      </div>
+      <div class="prac-q">${q.q}</div>
+      <div class="prac-hint">💡 ${q.hint}</div>
+      <div class="prac-opts">${opts}</div>
+      <div id="pracFb">${fb}</div>
+      <div class="prac-foot">
+        ${pracCorrect
+          ? '<button class="action-btn" onclick="practiceNext()">' + (pracIdx === PRACTICE.length - 1 ? '完成 ✔' : '下一题 →') + '</button>'
+          : ''}
+      </div>
+    </div>
+  </div>
+</div>`;
+}
+
+function practiceSelect(i) {
+  if (pracCorrect) return;
+  const q = PRACTICE[pracIdx];
+  pracChoice = i;
+  if (i === q.ans) {
+    pracCorrect = true;
+    sfxSuccess();
+  } else {
+    sfxWrong();
+  }
+  renderPractice(document.getElementById('stepView'));
+}
+
+function practiceNext() {
+  if (!pracCorrect) return;
+  pracSolved[pracIdx] = true;
+  if (pracIdx >= PRACTICE.length - 1) {
+    stepDone[3] = true;
+    saveState();
+    updateNav();
+    sfxChime();
+    renderPractice(document.getElementById('stepView'));
+    return;
+  }
+  pracIdx++;
+  pracChoice = null;
+  pracCorrect = false;
+  saveState();
+  renderPractice(document.getElementById('stepView'));
+}
+
+function resetPractice() {
+  pracIdx = 0;
+  pracChoice = null;
+  pracCorrect = false;
+  pracSolved = [false, false, false, false];
+  stepDone[3] = false;
+  saveState();
+  updateNav();
+  renderPractice(document.getElementById('stepView'));
+}
+
+/* ═══════════════════════════════════════
+   STEP 4：测一测（5 题 · 每题带 why 诊断）
+   ═══════════════════════════════════════ */
+function renderQuiz(v) {
+  if (quizDone) {
+    const score = QUIZ.reduce(function(sum, q, i) { return sum + (quizAnswers[i] ? 1 : 0); }, 0);
+    const pass = score >= 3;
+    const wrongItems = QUIZ.map(function(q, i) { return { q: q, i: i }; })
+      .filter(function(o) { return quizAnswers[o.i] !== true; });
+    v.innerHTML =
+`<div class="quiz-scene" style="align-items:center;">
+  <div class="quiz-result ${pass ? 'pass' : 'fail'}">${pass ? '🎉 通过！' : '📚 还需加油'}</div>
+  <div class="quiz-score">${score}<span>/5</span></div>
+  <div class="quiz-passline">答对 3 题及以上通过　·　错题可重新测验</div>
+  <div class="quiz-review-title">${wrongItems.length ? '错题回顾' : '答题结果'}</div>
+  <div class="quiz-detail">
+    ${wrongItems.length
+      ? wrongItems.map(function(o) {
+          return '<div class="quiz-detail-item">' +
+            '<div class="qdi-q">第 ' + (o.i + 1) + ' 题：' + o.q.q + '</div>' +
+            '<div class="qdi-a">正确答案：' + o.q.opts[o.q.ans] +
+              '<span class="qdi-exp">' + o.q.explain + '</span></div>' +
+          '</div>';
+        }).join('')
+      : '<div class="quiz-allright">🎯 全部答对，大气压强掌握得很好！</div>'}
+  </div>
+  <div class="quiz-done-note">大气压是“压”不是“吸”；标准大气压 760 mmHg ≈ 1.013×10⁵ Pa。</div>
+  <div class="quiz-done-note muted">海拔越高，空气越稀薄，大气压越小。</div>
+  <div class="quiz-reset-row">
+    <button class="action-btn" onclick="resetQuiz()">🔄 重新测验</button>
+  </div>
+  <div class="quiz-done-note muted">完成后点击底部「完成学习 🎉」返回目录</div>
+</div>`;
+    return;
+  }
+
+  const q = QUIZ[quizIdx];
+  const choice = quizChoice[quizIdx];
+  const answered = choice !== undefined;
+  const correct = quizAnswers[quizIdx] === true;
+  const qp = QUIZ.map(function(_, i) {
+    let cls = 'qp';
+    if (quizAnswers[i] === true) cls += ' correct';
+    else if (quizAnswers[i] === false) cls += ' wrong';
+    else if (i === quizIdx) cls += ' active';
+    return '<span class="' + cls + '"></span>';
+  }).join('');
+  const opts = q.opts.map(function(o, i) {
+    let cls = 'quiz-opt';
+    if (answered) {
+      cls += ' locked';
+      if (i === q.ans) cls += ' correct';
+      else if (i === choice) cls += ' wrong';
+    }
+    return '<div class="' + cls + '" onclick="quizSelect(' + i + ')">' + o + '</div>';
+  }).join('');
+
+  v.innerHTML =
+`<div class="quiz-scene">
+  <div class="quiz-top">
+    <span>📝 第 ${quizIdx + 1}/${QUIZ.length} 题</span>
+    <span class="quiz-type">${q.type}题</span>
+  </div>
+  <div class="quiz-progress">${qp}</div>
+  <div class="quiz-question">${q.q}</div>
+  <div class="quiz-opts">${opts}</div>
+  <div class="quiz-explain${answered ? ' show' : ''}">
+    ${answered ? ((correct ? '✅ 回答正确。' : '❌ 回答错误。') + q.explain) : ''}
+  </div>
+  ${(answered && !correct && q.why && typeof q.why[choice] === 'string')
+    ? '<div class="quiz-why show">💡 你选的 ' + String.fromCharCode(65 + choice) + '：' + q.why[choice] + '</div>'
+    : ''}
+  <div class="quiz-actions">
+    ${answered
+      ? '<button class="action-btn" onclick="quizNext()">' + (quizIdx === QUIZ.length - 1 ? '完成测验 ✔' : '下一题 →') + '</button>'
+      : ''}
+  </div>
+</div>`;
+}
+
+function quizSelect(i) {
+  if (quizLocked) return;
+  if (quizChoice[quizIdx] !== undefined) return;
+  quizLocked = true;
+  const q = QUIZ[quizIdx];
+  const correct = i === q.ans;
+  quizChoice[quizIdx] = i;
+  /* 错题本：答错写入快照，答对记一次「答对」（连续 2 次标记已掌握） */
+  if (!correct) {
+    WrongBook.add({
+      ch: '06', sec: 'ch3', secName: '大气压强',
+      idx: quizIdx,
+      q: q.q, opts: q.opts,
+      picked: i, correct: q.ans,
+      explain: q.explain, tag: q.tag || ''
+    });
+  } else {
+    WrongBook.hit('06', 'ch3', quizIdx);
+  }
+  quizAnswers[quizIdx] = correct;
+  if (correct) sfxSuccess();
+  else sfxWrong();
+  saveState();
+  renderQuiz(document.getElementById('stepView'));
+  quizLocked = false;
+}
+
+function quizNext() {
+  if (quizChoice[quizIdx] === undefined) return;
+  if (quizIdx >= QUIZ.length - 1) {
+    quizDone = true;
+    stepDone[4] = true;
+    saveState();
+    updateNav();
+    sfxChime();
+    renderQuiz(document.getElementById('stepView'));
+    return;
+  }
+  quizIdx++;
+  saveState();
+  renderQuiz(document.getElementById('stepView'));
+}
+
+function resetQuiz() {
+  quizIdx = 0;
+  quizAnswers = [];
+  quizChoice = [];
+  quizDone = false;
+  quizLocked = false;
+  stepDone[4] = false;
+  saveState();
+  updateNav();
+  renderQuiz(document.getElementById('stepView'));
+}
+
+/* ═══════════════════════════════════════
+   初始化
+   ═══════════════════════════════════════ */
+loadState();
+const firstIncomplete = stepDone.indexOf(false);
+curStep = firstIncomplete >= 0 ? firstIncomplete : 0;
+renderStep();
+updateNav();
 </script>
 </body>
 </html>

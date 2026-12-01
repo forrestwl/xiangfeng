@@ -1086,7 +1086,16 @@ function loadState() {
     quizAnswers = d.quizAnswers || [];
     quizChoice = d.quizChoice || {};
     quizDone = d.quizDone || false;
+    // 第 1 步归类进度：按文案校验后恢复，避免脏存档
+    if (Array.isArray(d.prevItems)) {
+      const restored = d.prevItems.map(it => PREVENTION_ITEMS.find(p => it && p.text === it.text));
+      if (restored.length === PREVENTION_ITEMS.length && restored.every(Boolean)) prevItems = restored;
+    }
+    prevPlaced = (prevItems.length && Array.isArray(d.prevPlaced))
+      ? d.prevPlaced.filter(i => Number.isInteger(i) && i >= 0 && i < prevItems.length)
+      : [];
   } catch(e) { /* defaults */ }
+  prevSelected = -1;
   if (quizDone) {
     stepDone[4] = true;
     quizIdx = QUIZ.length;
@@ -1098,7 +1107,8 @@ function loadState() {
 function saveState() {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify({
-      stepDone, quizAnswers, quizChoice, quizDone
+      stepDone, quizAnswers, quizChoice, quizDone,
+      prevItems, prevPlaced
     }));
   } catch(e) {}
 }
@@ -1221,6 +1231,7 @@ function renderWatch(v) {
     <circle cx="50" cy="222" r="4" fill="${done ? 'var(--success)' : waveIsNoise ? '#FF3B30' : '#34C759'}" class="${done ? '' : 'glowing'}"/>
     <text x="60" y="226" font-size="10" fill="${done ? 'var(--success)' : 'var(--text-muted)'}">${done ? '✅ 已观察' : (waveIsNoise ? '噪声模式' : '乐音模式')}</text>
   </svg>
+  <div class="watch-hint" style="max-width:440px;text-align:center;line-height:1.7;margin-top:4px;">屏幕上方的绿色曲线是乐音，波形规则、平滑，像正弦波一样有固定周期；切换到噪声后，上方曲线变得杂乱无章，上下乱跳，没有固定规律。物理上，乐音是发声体做规则振动产生的，噪声是无规则振动产生的。注意波形越“乱”不等于声音越大：响度看振幅，也就是波峰的高度；噪声刺耳还和它包含的频率成分杂乱有关。点中间的按钮来回切换，对比两种波形。生活中，电钻、刹车声是典型噪声；但同一段摇滚乐，对听众是乐音，对隔壁休息的人就是噪声，所以噪声还有环保角度的一重定义。</div>
   <div class="watch-cta">
     ${done ? '<span class="watch-done">✅ 观察完成 — 已对比两种波形</span>' :
       (!watchPlaying ? '' : '')}
@@ -1315,11 +1326,14 @@ function resetWatch() {
    STEP 1: TRY — dB Meter & Prevention
    ═══════════════════════════════════════ */
 function initPrevItems() {
-  if (prevPlaced.length === 0) {
-    // Shuffle prevention items
+  if (prevItems.length === 0) {
+    // Shuffle prevention items（只在首次初始化时打乱，后续重绘保持顺序）
     prevItems = [...PREVENTION_ITEMS].sort(() => Math.random() - 0.5);
     prevPlaced = [];
-    prevSelected = -1;
+  }
+  if (stepDone[1]) {
+    // 已完成的步骤刷新后仍显示全部归类（旧存档没有保存归类明细）
+    prevPlaced = prevItems.map((_, i) => i);
   }
 }
 
@@ -1390,7 +1404,7 @@ function renderTry(v) {
     ${done ? '<div style="margin-top:4px;text-align:center;font-size:12px;color:var(--success);">✅ 已完成本节探索</div>' : ''}
   </div>
 
-  ${!allPlaced ? '<div style="width:100%;padding:8px 12px;background:rgba(255,255,255,0.04);border-radius:8px;font-size:13px;color:var(--text-secondary);text-align:center;">💡 先调整分贝滑块感受不同噪声等级，再将下方的防治措施归类到正确的环节。</div>' : ''}
+  ${!allPlaced ? '<div style="width:100%;padding:8px 12px;background:rgba(255,255,255,0.04);border-radius:8px;font-size:13px;color:var(--text-secondary);text-align:center;">💡 分贝（dB）是响度的等级单位，不是频率。0 dB 是听觉下限，30 dB 像轻声耳语，50 dB 接近正常交谈（休息时不宜超过），70 dB 像繁忙马路（工作学习不宜超过），90 dB 以上长时间暴露会损伤听力，120 dB 会立刻造成伤害。先把滑块从 0 拖到 120，感受各等级的差别；再把下方的防治措施归类：消声器、降低音量在声源处；隔音门、双层玻璃、绿化带、地毯在传播过程中；耳塞、耳罩在人耳处。常见错误是把戴耳塞当成“声源处减弱”，其实它是在人耳处减弱。</div>' : ''}
 </div>`;
 
   if (allPlaced && !done) {
@@ -1419,6 +1433,7 @@ function placeInCategory(catIdx) {
     // Correct
     prevPlaced.push(prevSelected);
     prevSelected = -1;
+    saveState();
     sfxPlace();
     const fb = document.getElementById('prevFb');
     if (fb) { fb.textContent = '✅ 归类正确！'; fb.className = 'prev-feedback correct'; }
@@ -1466,7 +1481,7 @@ function renderThinkFlip(v) {
   v.innerHTML =
 `<div class="think-scene">
   <div class="think-section-title">🃏 翻卡思辨：什么是噪声？</div>
-  <div class="think-subtitle">分别从两个角度探索噪声的定义</div>
+  <div class="think-subtitle">噪声有两重定义。物理角度：发声体做无规则振动发出的是噪声，波形杂乱；规则振动发出的是乐音，波形规则。环保角度：凡是妨碍人们正常休息、学习和工作的声音都是噪声，不论它本身好不好听。同一段摇滚乐，在演唱会现场让听众享受，传到隔壁正在学习的人耳里就成了噪声。翻看两张卡片，把两个角度都过一遍，再点“继续”。考试常考“从环保角度看，乐音也可能是噪声”，别只记住物理定义。</div>
   <div class="think-flip-container">
     <div class="think-flip-card${thinkFlipPhysical ? ' flipped' : ''}" onclick="thinkFlipCard('physical')">
       <div class="think-flip-front">
@@ -1516,7 +1531,7 @@ function renderThinkPrediction(v) {
       '<div class="think-pred-card" onclick="thinkMakePrediction(2)">👂<br>人耳处</div>' +
     '</div>'}
     ${thinkPredictionChosen
-      ? '<div class="think-pred-reveal">🎯 掩耳盗铃属于【人耳处】防治。堵住耳朵不让声音进入，是在人耳处减弱噪声。最理想的防治方式是在声源处控制噪声——让声源不发出噪声。' +
+      ? '<div class="think-pred-reveal">🎯 掩耳盗铃属于【人耳处】防治：堵住耳朵，不让声音进入耳朵。但声音还在产生、还在传播，只是听的人接收不到，所以不是最好的办法。防治噪声有三个环节：在声源处减弱（给机器装消声器、把音量调低）、在传播过程中减弱（关门窗、装隔音墙、种绿化带）、在人耳处减弱（戴耳塞、耳罩）。最理想的是在声源处控制，从根上不产生噪声。常见错误是把“戴耳塞”说成“声源处减弱”，它明明作用在人耳。' +
         '<br><br><button class="think-nav-btn" onclick="thinkSection=2;renderThink(document.getElementById(\'stepView\'))">继续 →</button></div>'
       : ''}
   </div>
@@ -1556,13 +1571,13 @@ function renderThinkDB(v) {
       <div class="think-db-card${thinkDBQ1Revealed ? ' showing' : ''}" onclick="thinkRevealDB(1)">
         ${thinkDBQ1Revealed
           ? '<div style="font-weight:600;margin-bottom:4px;">❓ 保护听力的红线是多少分贝？</div>' +
-            '<div class="think-db-answer">超过90dB会损害听力。长时间暴露在85dB以上环境也会造成听力损伤。</div>'
+            '<div class="think-db-answer">超过90dB会损害听力；长时间暴露在85dB以上环境也会造成听力损伤。90dB 大约相当于嘈杂的演唱会或重型卡车旁，待久了耳朵会嗡嗡响、听阈暂时下降。保护听力要控制音量和时间，戴耳机时别超过设备音量的六成，连续听不要超过一小时。</div>'
           : '❓ 保护听力的红线是多少分贝？ <span style="font-size:11px;color:var(--text-muted);">点击查看</span>'}
       </div>
       <div class="think-db-card${thinkDBQ2Revealed ? ' showing' : ''}" onclick="thinkRevealDB(2)">
         ${thinkDBQ2Revealed
           ? '<div style="font-weight:600;margin-bottom:4px;">❓ 为保证睡眠质量，环境不宜超过多少分贝？</div>' +
-            '<div class="think-db-answer">不超过50dB。50dB相当于正常交谈的音量，超过会影响休息。</div>'
+            '<div class="think-db-answer">不超过50dB。50dB相当于正常交谈的音量，卧室里空调、冰箱的低频嗡嗡声也可能接近这个水平。长期在50dB以上环境睡觉，入睡变慢、睡眠变浅。分贝是响度等级单位，不是频率，别和Hz混淆。</div>'
           : '❓ 为保证睡眠质量，环境不宜超过多少分贝？ <span style="font-size:11px;color:var(--text-muted);">点击查看</span>'}
       </div>
     </div>
@@ -1704,7 +1719,7 @@ function renderDBExplorer(area) {
     ? '<button class="action-btn" onclick="resetDBExplorer()" style="margin-top:4px;font-size:12px;padding:6px 16px;background:rgba(255,255,255,0.08);color:var(--text-secondary)">🔄 重新体验</button>'
     : ''}
   <div style="width:100%;padding:6px 12px;background:rgba(255,255,255,0.04);border-radius:8px;font-size:12px;color:var(--text-secondary);text-align:center;">
-    💡 拖动滑块感受不同分贝等级的听觉差异（需探索至少 3 个区域）
+    💡 分贝（dB）是响度的等级单位，不是频率 Hz。拖动滑块感受：0–20 dB 几乎无声，30–40 dB 像图书馆翻书，50–60 dB 是正常交谈，70–80 dB 像马路车流，85 dB 以上长时间暴露会损伤听力，100 dB 以上很危险，120 dB 是飞机起飞。注意同样标着 dB，不同场景的听感差别很大，因为人耳对高低频的敏感度不同。探索至少 3 个区域，记住几条红线：休息不超过 50 dB，工作学习不超过 70 dB，保护听力别长时间超过 85 dB。
   </div>
 </div>`;
 
@@ -1761,7 +1776,7 @@ function renderSceneControl(area) {
     ? '<button class="action-btn" onclick="resetSceneControl()" style="margin-top:4px;font-size:12px;padding:6px 16px;background:rgba(255,255,255,0.08);color:var(--text-secondary)">🔄 重新探索</button>'
     : ''}
   <div style="width:100%;padding:6px 12px;background:rgba(255,255,255,0.04);border-radius:8px;font-size:12px;color:var(--text-secondary);text-align:center;">
-    💡 牢记三环节：声源处（源头控制）、传播中（路径阻断）、人耳处（个体防护）
+    💡 防治噪声要从三个环节入手：声源处、传播过程中、人耳处。点场景里的物体，看它属于哪一环。消声器、把机器垫平、降低音量是在声源处减弱；隔音门、双层玻璃、绿化带、地毯、吸音板是在传播过程中减弱；耳塞、耳罩、防噪耳机是在人耳处减弱。常见错误是把“戴耳塞”归到声源处——耳塞作用在耳朵上，属于人耳处。实际降噪往往几环一起用：马路装隔音屏是传播中，居民关窗是传播中，睡觉戴耳塞是人耳处，源头限速禁鸣才是声源处。
   </div>
 </div>`;
 
@@ -1822,7 +1837,7 @@ function renderSoundMap(area) {
     ? '<button class="action-btn" onclick="resetSoundMap()" style="margin-top:4px;font-size:12px;padding:6px 16px;background:rgba(255,255,255,0.08);color:var(--text-secondary)">🔄 重新探索</button>'
     : ''}
   <div style="width:100%;padding:6px 12px;background:rgba(255,255,255,0.04);border-radius:8px;font-size:12px;color:var(--text-secondary);text-align:center;">
-    💡 噪声不只是"难听"的声音——从环保角度，任何妨碍工作、学习、休息的声音都是噪声
+    💡 噪声不只是“难听”的声音。从环保角度，任何妨碍人们正常休息、学习和工作的声音都是噪声，哪怕它本身是乐音。同一段广场舞音乐，跳舞的人觉得热闹，楼上复习的学生觉得吵，对后者它就是噪声。判断一段声音是不是噪声，要看时间、地点和听的人：深夜的钢琴声、医院旁的叫卖声，音量不大也可能算噪声。乐音和噪声没有绝对界限，物理上看波形是否规则，环保上看是否影响他人。
   </div>
 </div>`;
 

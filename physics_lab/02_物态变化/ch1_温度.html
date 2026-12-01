@@ -853,6 +853,7 @@ function renderStep() {
     <ellipse cx="133" cy="301" rx="5" ry="5" fill="rgba(255,255,255,0.15)"/>
   </svg>
   <div style="font-size:13px;font-weight:500;transition:all .3s;padding:4px 16px;border-radius:20px;color:${color};background:rgba(0,0,0,0.2);">${watchPhase !== 0 ? statusText + ' · ' + tempDisplay : '点击播放观察液体热胀冷缩'}</div>
+  <div style="width:100%;max-width:440px;padding:8px 12px;border-radius:8px;background:rgba(255,255,255,0.04);font-size:12px;line-height:1.7;color:var(--text-secondary);text-align:left;word-break:break-word;box-sizing:border-box;">温度计靠液体热胀冷缩工作：玻璃泡里的水银或酒精受热体积变大，液柱沿细管上升；遇冷收缩，液柱下降。把同一支温度计先后放进冰水混合物和沸水里，液柱会停在不同高度，人们就把这两个位置分别定为 0℃ 和 100℃，中间等分 100 格，每格 1℃。演示中液柱先升后降，读数是按液面对应的刻度读出来的。注意玻璃泡要完全浸入液体，不能碰容器底和壁；示数稳定后再读，视线与液柱上表面相平。常见错误是把温度计拿出液体读数，一离开液柱就变，读到的已经不是原来的温度。</div>
   <div style="display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:2px;">
     ${done ? '<span style="font-size:13px;color:var(--success);font-weight:600;">✅ 观察完成</span>' :
       (watchPhase !== 0 ? '<span style="font-size:12px;color:var(--text-muted);">⏳ 液体' + (watchPhase === 1 ? '膨胀上升' : '收缩下降') + '…</span>' :
@@ -964,7 +965,7 @@ function renderTry(v) {
     </div>
   </div>
   <div style="width:100%;max-width:400px;padding:8px 12px;background:rgba(255,255,255,0.04);border-radius:8px;font-size:13px;color:var(--text-secondary);text-align:center;">
-    💡 拖动滑块改变温度，观察液柱变化。切换温度计类型，注意量程和分度值的不同
+    💡 实验室温度计的量程一般是 -20~110℃，分度值 1℃，一大格 10℃、一小格 1℃；体温计的量程只有 35~42℃，分度值 0.1℃，所以能读出 36.5℃ 这样的数。读数先看零刻度：液面在 0℃ 以上，从 0 往上数格；在 0℃ 以下，从 0 往下数，数值前要加负号。视线必须与液柱上表面相平，仰视会读偏小、俯视会读偏大。体温计玻璃泡上方有缩口，离开人体后水银柱在缩口处断开，所以能拿出来读；普通温度计没有缩口，必须留在被测液体中读数。常见错误是没看清分度值就把一小格当成 1℃，或者把体温计拿去测沸水，100℃ 远超它的量程。
   </div>
 </div>`;
   if (!stepDone[1]) { stepDone[1] = true; saveState(); updateNav(); }
@@ -1007,6 +1008,7 @@ function renderThink(v) {
   if (!q) { stepDone[2] = true; saveState(); updateNav(); renderThink(v); return; }
   v.innerHTML =
 `<div class="think-scene">
+  <div style="width:100%;max-width:440px;padding:8px 12px;border-radius:8px;background:rgba(255,255,255,0.04);font-size:12px;line-height:1.7;color:var(--text-secondary);text-align:left;word-break:break-word;box-sizing:border-box;">摄氏温度把标准大气压下冰水混合物的温度定为 0℃，把沸水的温度定为 100℃，中间分成 100 等份。温度是表示物体冷热程度的物理量，不能说“温度越高热量越多”：热量是热传递过程中转移的能量，温度高不代表含有的热量多，两杯水温度相同、质量不同，含有的热量也不同。热力学温度 T 与摄氏温度 t 的关系是 T = t + 273.15，单位是开尔文（K），0 K 约等于 -273.15℃。体温计能离开人体读数，是因为玻璃泡上方有很细的缩口，温度降低时水银柱在缩口处断开。常见错误是把“温度”和“热量”混为一谈，或者读数时把温度计从液体里拿出来。</div>
   <div class="think-progress">
     ${THINK_QS.map((_, i) => '<span class="tp' + (i < thinkIdx ? ' done' : i === thinkIdx ? ' active' : '') + '"></span>').join('')}
   </div>
@@ -1070,6 +1072,7 @@ function renderPractice(v) {
       '<span class="pt' + (practiceDone[i] ? ' done' : '') + (i === practiceTab ? ' active' : '') + '" onclick="switchPractice(' + i + ')">' + n + '</span>'
     ).join('')}
   </div>
+  <div style="width:100%;max-width:440px;padding:8px 12px;border-radius:8px;background:rgba(255,255,255,0.04);font-size:12px;line-height:1.7;color:var(--text-secondary);text-align:left;word-break:break-word;box-sizing:border-box;">选温度计先看量程和分度值：测体温用 35~42℃、分度值 0.1℃ 的体温计；测室温用 -20~50℃ 的寒暑表；测沸水要选量程超过 100℃ 的实验室温度计，用体温计会被胀坏。测量时玻璃泡全部浸入液体，不碰容器底和壁，否则测到的是容器温度；等示数稳定后再读数，视线与液柱上表面相平。体温计用前要甩几下，让缩口上方的水银回到玻璃泡；普通温度计不能甩，也不用甩。常见错误有三个：量程选小、玻璃泡碰底、读数时把温度计拿出液体。把三个小游戏里的读数、量程配对和两种温度计对比都做一遍，就能把这几条用熟。</div>
   <div class="practice-area" id="practiceArea"></div>
 </div>`;
   renderPracticeTab();

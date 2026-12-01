@@ -1073,6 +1073,7 @@ function renderWatch(v) {
   watchDone = done;
   v.innerHTML =
     '<div class="watch-scene">' +
+      '<div style="width:100%;max-width:440px;padding:8px 12px;border-radius:8px;background:rgba(255,255,255,0.04);font-size:12px;line-height:1.7;color:var(--text-secondary);text-align:left;word-break:break-word;box-sizing:border-box;">演示中一束光从空气斜射到水面，进入水后光线的方向发生了偏折，这种现象叫光的折射。过入射点垂直于水面的直线是法线，入射光线与法线的夹角是入射角，折射光线与法线的夹角是折射角。光从空气斜射入水中时，折射光线向法线靠拢，折射角小于入射角；入射角增大，折射角也增大，但始终小于入射角。光垂直射到水面时，入射角为 0°，传播方向不改变。生活里把筷子斜插进水里，看起来像在水面处折断了，就是光从水中射入空气时发生折射造成的。常见错误是以为光进入水中后仍然沿原方向直线传播。</div>' +
       refractionSVG(watchPlaying ? watchAnimAngle : 35, {
         showLabels: true,
         highlight: watchPlaying,
@@ -1147,6 +1148,7 @@ function renderTry(v) {
 
   v.innerHTML =
     '<div class="try-scene">' +
+      '<div style="width:100%;max-width:440px;padding:8px 12px;border-radius:8px;background:rgba(255,255,255,0.04);font-size:12px;line-height:1.7;color:var(--text-secondary);text-align:left;word-break:break-word;box-sizing:border-box;">转动“激光笔”，把入射角从 15° 调到 75°，观察屏上的折射角数值：光从空气射入水时，折射角一直比入射角小，比如入射角 45° 时折射角约 32°，入射角 60° 时折射角约 41°。反过来让光从水射入空气，折射光线会远离法线，折射角大于入射角。入射角增大到一定程度，折射光线会贴着水面，再大就发生全反射，光全部回到水中。做实验时让光斜射，不要垂直入射，垂直入射时方向不变，看不出折射。常见错误是把“空气到水折射角变小”和“水到空气折射角变大”记反。</div>' +
       '<div id="trySVG" style="cursor:grab;touch-action:none;width:100%;max-width:420px;">' +
         refractionSVG(tryAngle, {
           showLabels: false,
@@ -1279,6 +1281,7 @@ function renderThink(v) {
   if (!q) { stepDone[2] = true; saveState(); updateNav(); renderThink(v); return; }
   v.innerHTML =
     '<div class="think-scene">' +
+      '<div style="width:100%;max-width:440px;padding:8px 12px;border-radius:8px;background:rgba(255,255,255,0.04);font-size:12px;line-height:1.7;color:var(--text-secondary);text-align:left;word-break:break-word;box-sizing:border-box;">从水面上方看水里的鱼，看到的其实是鱼的虚像，位置比鱼的实际位置浅，所以叉鱼要瞄准看到的位置的下方。看起来变浅的原因是鱼反射的光从水中斜射入空气时远离法线，人眼顺着折射光线反向延长，交点比鱼的实际位置高。筷子斜插入水，水中部分看起来向上弯折；池水看起来比实际浅，都是同一个道理。海市蜃楼是空气密度不均匀导致光线连续折射和全反射形成的。常见错误是把“鱼看起来变浅”当成鱼变小了，或者沿着看到的鱼的位置直接叉下去。</div>' +
       '<div class="think-progress">' +
         THINK_QS.map(function(_, i) {
           return '<span class="tp' + (i < thinkIdx ? ' done' : i === thinkIdx ? ' active' : '') + '"></span>';
@@ -1344,6 +1347,7 @@ function renderPractice(v) {
           return '<span class="pt' + (practiceDone[i] ? ' done' : '') + (i === practiceTab ? ' active' : '') + '" onclick="switchPractice(' + i + ')">' + n + '</span>';
         }).join('') +
       '</div>' +
+      '<div style="width:100%;max-width:440px;padding:8px 12px;border-radius:8px;background:rgba(255,255,255,0.04);font-size:12px;line-height:1.7;color:var(--text-secondary);text-align:left;word-break:break-word;box-sizing:border-box;">判断折射方向的口诀：光从空气斜射入水或玻璃，折射角小于入射角，光线靠近法线；光从水或玻璃斜射入空气，折射角大于入射角，光线远离法线。垂直入射时传播方向不变，此时入射角、折射角都是 0°。作图时先画法线，再确定折射光线在法线的哪一侧，最后比较角的大小。生活中的折射现象有：水中的筷子弯折、水里的鱼变浅、池底看起来变浅、海市蜃楼、雨后彩虹（色散也伴随折射）。常见错误是把折射角和入射角的大小关系记反，或者把反射现象和折射现象混为一谈。</div>' +
       '<div class="practice-area" id="practiceArea"></div>' +
     '</div>';
   renderPracticeTab();

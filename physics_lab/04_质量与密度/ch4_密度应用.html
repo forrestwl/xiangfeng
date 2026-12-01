@@ -84,9 +84,26 @@ body::before {
   border-right: 1px solid var(--border);
   display: flex; flex-direction: column; gap: 14px;
   overflow-y: auto;
+  order: -1; /* DOM 中位于主内容之后，桌面端仍显示在左侧 */
 }
 .knowledge-panel::-webkit-scrollbar { width: 3px; }
 .knowledge-panel::-webkit-scrollbar-thumb { background: rgba(255,255,255,.08); border-radius: 2px; }
+.kp-toggle {
+  display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  width: 100%; padding: 6px 9px; border-radius: var(--radius-sm);
+  border: 1px solid var(--border); background: var(--surface);
+  color: var(--accent); font-size: 11px; font-weight: 600;
+  cursor: pointer; font-family: var(--font); flex-shrink: 0;
+}
+.kp-toggle:hover { border-color: var(--border-active); }
+.kp-chev { transition: transform .25s; font-size: 10px; }
+.knowledge-panel.collapsed .kp-chev { transform: rotate(-90deg); }
+.kp-fold {
+  display: flex; flex-direction: column; gap: 14px;
+  overflow: hidden; max-height: 82vh; opacity: 1;
+  transition: max-height .3s ease, opacity .25s ease;
+}
+.knowledge-panel.collapsed .kp-fold { max-height: 0; opacity: 0; }
 .kp-label { font-size: 10px; font-weight: 600; color: var(--accent); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 4px; }
 .kp-title { font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 6px; line-height: 1.4; }
 .kp-body { font-size: 12.5px; color: var(--text-secondary); line-height: 1.65; }
@@ -473,6 +490,7 @@ body::before {
 @media (max-width: 680px) {
   body { padding: 0; }
   /* 手机端：左侧要点不再隐藏，改为堆到主内容下方（可滚动） */
+  .body-area { flex-direction: column; }
   .knowledge-panel {
     display: flex !important;
     width: 100%;
@@ -484,7 +502,7 @@ body::before {
     border-top: 1px solid var(--border);
     gap: 10px;
   }
-  .main-content { order: 1; min-height: 0; }
+  .main-content { order: 1; min-height: 0; flex: 1; }
   .knowledge-panel .kp-title { font-size: 13px; }
   .knowledge-panel .kp-body { font-size: 11.5px; line-height: 1.55; }
   .app { width: 100vw; max-width: 100vw; height: 100dvh; max-height: 100dvh; border-radius: 0; border: none; }
@@ -514,29 +532,34 @@ body::before {
 
   <!-- BODY -->
   <div class="body-area">
-    <!-- Knowledge Panel -->
-    <aside class="knowledge-panel" id="knowledgePanel">
-      <div class="kp-section">
-        <div class="kp-label" id="kpLabel">📖 学习目标</div>
-        <div class="kp-title" id="kpTitle">加载中...</div>
-        <div class="kp-body" id="kpBody"></div>
-      </div>
-      <div class="kp-section" id="kpFormulaSec" style="display:none">
-        <div class="kp-label">📐 公式</div>
-        <div class="kp-formula" id="kpFormula"></div>
-      </div>
-      <div class="kp-section" id="kpDataSec" style="display:none">
-        <div class="kp-label">📊 数据</div>
-        <div class="kp-data" id="kpData"></div>
-      </div>
-    </aside>
-
     <!-- Main Content -->
     <main class="main-content" id="mainContent">
       <div class="step-view" id="stepView">
         <div style="text-align:center;color:var(--text-muted);font-size:14px;">加载中...</div>
       </div>
     </main>
+
+    <!-- Knowledge Panel：DOM 中位于主内容之后，手机端排在五步主内容下方 -->
+    <aside class="knowledge-panel" id="knowledgePanel">
+      <button class="kp-toggle" id="kpToggle" type="button" onclick="toggleKnowledgePanel()" aria-expanded="true">
+        <span>📖 知识要点</span><span class="kp-chev" id="kpChev">▾</span>
+      </button>
+      <div class="kp-fold" id="kpFold">
+        <div class="kp-section">
+          <div class="kp-label" id="kpLabel">📖 学习目标</div>
+          <div class="kp-title" id="kpTitle">加载中...</div>
+          <div class="kp-body" id="kpBody"></div>
+        </div>
+        <div class="kp-section" id="kpFormulaSec" style="display:none">
+          <div class="kp-label">📐 公式</div>
+          <div class="kp-formula" id="kpFormula"></div>
+        </div>
+        <div class="kp-section" id="kpDataSec" style="display:none">
+          <div class="kp-label">📊 数据</div>
+          <div class="kp-data" id="kpData"></div>
+        </div>
+      </div>
+    </aside>
   </div>
 
   <!-- BOTTOM NAV: labels always clickable -->
@@ -831,7 +854,15 @@ function loadState() {
     if (d && Array.isArray(d.stepDone) && d.stepDone.length === 5) stepDone = d.stepDone.map(Boolean);
     if (d && Array.isArray(d.quizAnswers)) quizAnswers = d.quizAnswers;
     if (d && typeof d.quizDone === 'boolean') quizDone = d.quizDone;
-    if (quizDone) stepDone[4] = true;
+    quizChoice = Array.isArray(d.quizChoice) ? d.quizChoice.slice() : [];
+    if (quizDone) {
+      stepDone[4] = true;
+      quizIdx = QUIZ.length;
+    } else if (Number.isInteger(d.quizIdx)) {
+      quizIdx = Math.max(0, Math.min(QUIZ.length - 1, d.quizIdx));
+    } else {
+      quizIdx = Math.min(quizAnswers.length, QUIZ.length - 1);
+    }
   } catch(e) { /* defaults */ }
 }
 
@@ -839,6 +870,8 @@ function saveState() {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify({
       stepDone: stepDone,
+      quizChoice: quizChoice,
+      quizIdx: quizIdx,
       quizAnswers: quizAnswers,
       quizDone: quizDone
     }));
@@ -902,6 +935,14 @@ function updateKnowledge(step, subTab) {
     dSec.style.display = '';
     document.getElementById('kpData').innerHTML = k.data;
   } else dSec.style.display = 'none';
+}
+
+function toggleKnowledgePanel() {
+  const panel = document.getElementById('knowledgePanel');
+  if (!panel) return;
+  const collapsed = panel.classList.toggle('collapsed');
+  const btn = document.getElementById('kpToggle');
+  if (btn) btn.setAttribute('aria-expanded', String(!collapsed));
 }
 
 /* ═══════════════════════════════════════

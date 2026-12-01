@@ -1100,6 +1100,7 @@ function renderWatch(v) {
     <!-- Sound wave path (connector arc) -->
     ${watchPlaying ? '<path d="M270,160 Q310,120 340,160" stroke="rgba(255,149,0,0.2)" stroke-width="2" fill="none" stroke-dasharray="4,4"/>' : ''}
   </svg>
+  <div class="watch-hint" style="max-width:420px;text-align:center;line-height:1.7;margin-top:4px;">敲响音叉后捏住叉柄，手心会感到一阵发麻；再仔细看，两根叉股的边缘在发虚，说明它们正一左一右地快速弯曲。把振动着的音叉碰到水面，水被弹开，溅起细小水花，水面同时荡开一圈圈波纹；用手按住叉股，振动停下，水花和声音立刻一起消失。可见声音由物体振动产生，振动停止，发声也停止，振动再通过空气传进耳朵。15℃ 的空气中，声音每秒约跑 340 米。用手掌轻轻贴住叉股，发麻的感觉和声音会同时消失。</div>
   <div class="watch-cta">
     ${done ? '<span class="watch-done">✅ 观察完成</span>' :
       (watchPlaying ? '<span class="watch-hint">🔊 音叉正在振动…水花飞溅！</span><span class="watch-done" style="font-size:13px;">⏳ 播放中</span>' :
@@ -1181,7 +1182,7 @@ function renderTry(v) {
     ${isVacuum && !done ? '<div style="margin-top:8px;text-align:center;font-size:13px;color:var(--error);">✅ 抽成真空后闹钟声消失了！声音不能在真空中传播</div>' : ''}
   </div>
   <div style="width:100%;margin-top:8px;padding:8px 12px;background:rgba(255,255,255,0.04);border-radius:8px;font-size:13px;color:var(--text-secondary);text-align:center;">
-    💡 拖动滑块减少空气，观察声音如何逐渐消失 — 真空不能传声
+    💡 玻璃罩里放一只正在响的闹钟，罩内空气越多，铃声越响。慢慢抽走空气：罩里的空气粒子越来越稀，铃声一点点变弱、变闷；抽到接近真空时，闹钟的锤子还在敲，声音却几乎听不见了；罩内空气少于三成时，铃声已经弱得很难听清。再把空气放回去，铃声又慢慢恢复。这个实验说明：声音的传播需要介质，真空不能传声。空气、水、钢铁都能当介质，15℃ 空气中声速约 340 m/s，水中约 1500 m/s，钢铁中约 5200 m/s。
   </div>
 </div>`;
 }
@@ -1233,9 +1234,9 @@ function renderThink(v) {
   const idx = thinkStep;
   const headers = ['\ud83c\udfc3 \u7ffb\u5361\u601d\u8fa8', '\ud83d\udd0d \u9884\u6d4b\u9a8c\u8bc1', '\ud83d\udcca \u6570\u636e\u5f52\u7eb3'];
   const instructions = [
-    '\u70b9\u51fb\u4e09\u5f20\u5361\u7247\uff0c\u770b\u770b\u58f0\u97f3\u80fd\u901a\u8fc7\u54ea\u4e9b\u4ecb\u8d28\u4f20\u64ad',
-    '\u4e0a\u9762\u7684\u5361\u7247\u8bf4\u660e\u56fa\u3001\u6db2\u3001\u6c14\u90fd\u80fd\u4f20\u58f0\u2014\u2014\u5982\u679c\u6ca1\u6709\u4ecb\u8d28\u5462\uff1f',
-    '\u6bd4\u8f83\u4e09\u79cd\u4ecb\u8d28\u7684\u58f0\u901f\uff0c\u5f52\u7eb3\u89c4\u5f8b'
+    '\u5148\u60f3\u4e00\u4e2a\u6bcf\u5929\u90fd\u5728\u53d1\u751f\u7684\u573a\u666f\uff1a\u9694\u7740\u4e00\u5835\u5899\uff0c\u4f60\u80fd\u542c\u89c1\u9694\u58c1\u6709\u4eba\u8bf4\u8bdd\uff0c\u5374\u542c\u4e0d\u6e05\u8bf4\u4e86\u4ec0\u4e48\uff1b\u628a\u8033\u6735\u8d34\u5728\u684c\u9762\u4e0a\uff0c\u8f7b\u6572\u684c\u5b50\u53e6\u4e00\u5934\uff0c\u58f0\u97f3\u6bd4\u7ad9\u7740\u542c\u6e05\u695a\u5f97\u591a\u3002\u5899\u3001\u6c34\u3001\u7a7a\u6c14\u90fd\u4e0d\u662f\u7a7a\u7684\uff0c\u5b83\u4eec\u7531\u5927\u91cf\u5206\u5b50\u7ec4\u6210\uff0c\u80fd\u628a\u632f\u52a8\u4e00\u7ad9\u4e00\u7ad9\u4f20\u4e0b\u53bb\u3002\u70b9\u5f00\u4e09\u5f20\u5361\u7247\uff0c\u770b\u770b\u58f0\u97f3\u5206\u522b\u600e\u6837\u901a\u8fc7\u56fa\u4f53\u3001\u6db2\u4f53\u3001\u6c14\u4f53\u5230\u8fbe\u4f60\u7684\u8033\u6735\uff0c\u518d\u60f3\u60f3\u54ea\u4e00\u79cd\u4f20\u5f97\u6700\u5feb\u3002',
+    '\u4e24\u540d\u5b87\u822a\u5458\u5728\u6708\u7403\u8868\u9762\u9762\u5bf9\u9762\u7ad9\u7740\uff0c\u4e2d\u95f4\u6ca1\u6709\u7a7a\u6c14\u3002\u4ed6\u4eec\u5f20\u5634\u558a\u8bdd\uff0c\u5bf9\u65b9\u4ec0\u4e48\u4e5f\u542c\u4e0d\u89c1\uff0c\u53ea\u80fd\u628a\u65e0\u7ebf\u7535\u8bbe\u5907\u8d34\u5728\u5934\u76d4\u91cc\u4ea4\u8c08\u3002\u521a\u624d\u7684\u5361\u7247\u8bf4\u660e\u56fa\u4f53\u3001\u6db2\u4f53\u3001\u6c14\u4f53\u90fd\u80fd\u4f20\u58f0\u2014\u2014\u5982\u679c\u8fde\u4ecb\u8d28\u90fd\u6ca1\u6709\uff0c\u632f\u52a8\u8fd8\u80fd\u4f20\u8fc7\u53bb\u5417\uff1f\u5148\u81ea\u5df1\u731c\u4e00\u731c\uff0c\u518d\u70b9\u9009\u9879\u9a8c\u8bc1\uff0c\u5e76\u7559\u610f\u65e0\u7ebf\u7535\u4e3a\u4ec0\u4e48\u80fd\u5728\u771f\u7a7a\u4e2d\u5de5\u4f5c\u3002',
+    '\u8868\u4e2d\u7a7a\u6c14 340 m/s\u3001\u6c34 1500 m/s\u3001\u94a2\u94c1 5200 m/s\u3002\u58f0\u97f3\u5728\u94a2\u94c1\u91cc\u8dd1 1 \u79d2\u7684\u8def\u7a0b\uff0c\u5728\u7a7a\u6c14\u91cc\u8981\u8dd1 15 \u79d2\u591a\u3002\u4e09\u79cd\u7269\u8d28\u90fd\u662f\u4ecb\u8d28\uff0c\u4e3a\u4ec0\u4e48\u5feb\u6162\u5dee\u8fd9\u4e48\u591a\uff1f\u60f3\u4e00\u60f3\u5b83\u4eec\u7684\u5206\u5b50\u6328\u5f97\u7d27\u4e0d\u7d27\u3001\u632f\u52a8\u4f20\u5f97\u5feb\u4e0d\u5feb\uff0c\u518d\u9009\u51fa\u4f60\u4ece\u6570\u636e\u91cc\u5f52\u7eb3\u51fa\u7684\u89c4\u5f8b\u3002'
   ];
   v.innerHTML = `<div class="think-scene" style="gap:8px;">
     <div class="think-progress" style="margin-bottom:4px;">
@@ -1454,7 +1455,7 @@ function renderRace(area) {
       : '<div style="margin-top:12px;text-align:center;font-size:13px;color:var(--text-muted);">⏳ 赛跑中…</div>'}
   </div>
   <div style="width:100%;margin-top:8px;padding:8px 12px;background:rgba(255,255,255,0.04);border-radius:8px;font-size:13px;color:var(--text-secondary);text-align:center;word-break:break-word;">
-    💡 声音在固体中传播最快，气体中最慢。点击开跑看谁先到终点！
+    💡 提示：比较声速先看介质，规律是固体 &gt; 液体 &gt; 气体。钢铁约 5200 m/s，水约 1500 m/s，15℃ 空气只有约 340 m/s。同样跑 1020 m，钢铁里的声音不到 0.2 秒就到终点，水里的要 0.68 秒，空气里的要整整 3 秒。1020 米正好是声音在空气中跑 3 秒的距离，方便你对照三种介质。点「开跑」，盯住三条进度条谁先满。
   </div>
 </div>`;
 }
@@ -1533,7 +1534,7 @@ function renderEcho(area) {
         : '❌ 没有回声（距离太近，＜' + minEchoDist + 'm）') +
     '</div>'}
   <div style="width:100%;margin-top:8px;padding:8px 12px;background:rgba(255,255,255,0.04);border-radius:8px;font-size:13px;color:var(--text-secondary);text-align:center;word-break:break-word;">
-    💡 距离 ≥ 17m 时才能听到回声（往返时间 ≥ 0.1s）
+    💡 提示：回声走的是往返路程，所以算距离要用 s = v × t ÷ 2。人耳要把回声和原声分开，往返时间至少 0.1 秒；15℃ 空气中声音 0.1 秒走 34 米，因此人离障碍物至少 17 米才听得到回声。距离再近，回声会和原声叠在一起。对着 34 米外的山崖喊一声，往返 0.2 秒，单程正好 34 米。把滑块拖到 17 米以上，再点「发声」验证。
   </div>
 </div>`;
 }
@@ -1590,7 +1591,7 @@ function renderTuner(area) {
     <span style="font-size:11px;color:var(--text-muted);white-space:nowrap;">🔥 40°C</span>
   </div>
   <div style="margin-top:8px;padding:8px 12px;background:rgba(255,255,255,0.04);border-radius:8px;font-size:13px;color:var(--text-secondary);text-align:center;">
-    💡 温度越高声速越快，跑完 ${TUNER_DIST}m 用时越短
+    💡 提示：温度会改变声速，用 v = 331 + 0.6T 计算。0℃ 时约 331 m/s，15℃ 时 340 m/s，25℃ 时 346 m/s。温度越高，分子运动越剧烈，声音跑完 ${TUNER_DIST} 米用的时间越短。拖动温度滑块，同时盯住速度数值和用时，看看 0℃ 和 40℃ 差多少。
   </div>
 </div>`;
   // Start fill animation

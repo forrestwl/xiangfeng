@@ -358,5 +358,8 @@ function quizNext(){quizIdx++;quizLocked=false;if(quizIdx>=QUIZ.length){quizDone
 function resetQuiz(){quizIdx=0;quizAnswers=[];quizChoice={};quizDone=false;quizLocked=false;saveState();renderQuiz(document.getElementById('stepView'));updateNav();}
 loadState();const fi=stepDone.indexOf(false);curStep=fi>=0?fi:0;renderStep();updateNav();
 </script>
+<link rel="stylesheet" href="../css/features.css">
+<script src="../js/features.js"></script>
+<script>Features.init({ chapter: '03', section: 'ch1', name: '光的传播' });</script>
 </body>
 </html>

@@ -774,6 +774,7 @@ let quizAnswers = [];
 let quizDone = false;
 let quizIdx = 0;
 let quizSel = {};
+let quizLocked = false;
 
 let thinkQ = 0;
 let thinkActivity = [false, false, false];
@@ -1914,7 +1915,9 @@ function renderQuiz(v) {
 }
 
 function quizSelect(i) {
-  if (quizIdx < quizAnswers.length) return;
+  if (quizLocked) return;
+  if (quizSel[quizIdx] !== undefined) return;
+  quizLocked = true;
   const q = QUIZ[quizIdx];
   const correct = i === q.ans;
   quizAnswers[quizIdx] = correct;
@@ -1923,6 +1926,7 @@ function quizSelect(i) {
   if (correct) sfxCorrectQuiz();
   else sfxWrong();
   renderQuiz(document.getElementById('stepView'));
+  quizLocked = false;
 }
 
 function sfxCorrectQuiz() {

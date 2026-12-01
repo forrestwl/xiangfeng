@@ -913,6 +913,7 @@ let practiceTab = 0;
 let practiceDone = [false, false, false];
 let quizIdx = 0;
 let quizAnswers = [];
+let quizChoice = {};
 let quizDone = false;
 let quizLocked = false;
 
@@ -951,6 +952,7 @@ function loadState() {
     const d = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
     stepDone = d.stepDone || [false, false, false, false, false];
     quizAnswers = d.quizAnswers || [];
+    quizChoice = d.quizChoice || {};
     quizDone = d.quizDone || false;
   } catch(e) { /* defaults */ }
 }
@@ -958,7 +960,7 @@ function loadState() {
 function saveState() {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify({
-      stepDone, quizAnswers, quizDone
+      stepDone, quizAnswers, quizChoice, quizDone
     }));
   } catch(e) {}
 }
@@ -1730,7 +1732,7 @@ function renderQuiz(v) {
   }
 
   if (quizIdx >= QUIZ.length) {
-    quizDone = true;
+    quizDone = true; stepDone[4] = true;
     saveState();
     renderQuiz(v);
     return;
@@ -1763,6 +1765,7 @@ function quizSelect(el, idx) {
   if (correct) { el.classList.add('correct'); sfxCorrect(); }
   else { el.classList.add('wrong'); opts[q.ans].classList.add('correct'); sfxWrong(); }
   quizAnswers[quizIdx] = correct;
+  quizChoice[quizIdx] = idx;
   const exp = document.getElementById('quizExplain');
   exp.textContent = (correct ? '✅ ' : '❌ ') + q.explain;
   exp.classList.add('show');
@@ -1774,7 +1777,7 @@ function quizNext() {
   quizIdx++;
   quizLocked = false;
   if (quizIdx >= QUIZ.length) {
-    quizDone = true;
+    quizDone = true; stepDone[4] = true;
     saveState();
     updateNav();
   }
@@ -1784,6 +1787,7 @@ function quizNext() {
 function resetQuiz() {
   quizIdx = 0;
   quizAnswers = [];
+  quizChoice = {};
   quizDone = false;
   quizLocked = false;
   saveState();

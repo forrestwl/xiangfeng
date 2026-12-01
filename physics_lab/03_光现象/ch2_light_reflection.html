@@ -597,7 +597,7 @@ let practiceTab = 0, practiceDone = [false,false,false];
 let game1Target = 45, game1Matched = false;
 let classifyIdx = 0, classifyCorrect = 0, classifyLocked = false;
 let mirrorDist = 60;
-let quizIdx = 0, quizAnswers = [], quizDone = false, quizLocked = false;
+let quizIdx = 0, quizAnswers = [], quizChoice = {}, quizDone = false, quizLocked = false;
 let watchPlaying = false, watchAngle = 30, watchTimer = null;
 let tryAngle = 30;
 
@@ -605,10 +605,11 @@ function loadState() {
   try { const d = JSON.parse(localStorage.getItem(STORAGE_KEY)||'{}');
     stepDone = d.stepDone||[false,false,false,false,false];
     quizAnswers = d.quizAnswers||[]; quizDone = d.quizDone||false;
+    quizChoice = d.quizChoice||{};
   } catch(e) {}
 }
 function saveState() {
-  try { localStorage.setItem(STORAGE_KEY,JSON.stringify({stepDone,quizAnswers,quizDone})); } catch(e) {}
+  try { localStorage.setItem(STORAGE_KEY,JSON.stringify({stepDone,quizAnswers,quizChoice,quizDone})); } catch(e) {}
 }
 
 /* ═══════════════════════════════════════
@@ -973,7 +974,7 @@ function renderQuiz(v){
       <button class="action-btn" onclick="resetQuiz()">🔄 重新测验</button></div></div>`;
     return;
   }
-  if(quizIdx>=QUIZ.length){quizDone=true;saveState();renderQuiz(v);return;}
+  if(quizIdx>=QUIZ.length){quizDone=true; stepDone[4] = true;saveState();renderQuiz(v);return;}
   const q=QUIZ[quizIdx];
   v.innerHTML=`<div class="quiz-scene">
     <div style="font-size:13px;color:var(--text-secondary);text-align:center;">📝 第 ${quizIdx+1}/${QUIZ.length} 题</div>
@@ -990,12 +991,13 @@ function quizSelect(el,idx){
   const c=idx===q.ans;
   if(c){el.classList.add('correct');sfxCorrect();}else{el.classList.add('wrong');opts[q.ans].classList.add('correct');sfxWrong();}
   quizAnswers[quizIdx]=c;
+  quizChoice[quizIdx]=idx;
   const exp=document.getElementById('quizExplain');
   exp.textContent=(c?'✅ ':'❌ ')+q.explain; exp.classList.add('show');
   saveState(); setTimeout(()=>{quizNext();},2000);
 }
-function quizNext(){quizIdx++;quizLocked=false;if(quizIdx>=QUIZ.length){quizDone=true;saveState();updateNav();}renderQuiz(document.getElementById('stepView'));}
-function resetQuiz(){quizIdx=0;quizAnswers=[];quizDone=false;quizLocked=false;saveState();renderQuiz(document.getElementById('stepView'));updateNav();}
+function quizNext(){quizIdx++;quizLocked=false;if(quizIdx>=QUIZ.length){quizDone=true; stepDone[4] = true;saveState();updateNav();}renderQuiz(document.getElementById('stepView'));}
+function resetQuiz(){quizIdx=0;quizAnswers=[];quizChoice={};quizDone=false;quizLocked=false;saveState();renderQuiz(document.getElementById('stepView'));updateNav();}
 
 /* ═══════════════════════════════════════
    INIT

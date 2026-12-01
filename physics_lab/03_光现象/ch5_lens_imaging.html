@@ -1727,7 +1727,16 @@ function quizSelect(el, idx) {
   exp.textContent = (correct ? '✅ ' : '❌ ') + q.explain;
   exp.classList.add('show');
   saveState();
-  setTimeout(() => { quizNext(); }, 2000);
+  // 不再自动跳题：在解析下方渲染按钮，点了才前进
+  const quizView = document.getElementById('stepView');
+  if (quizView) {
+    var isLast = quizIdx >= QUIZ.length - 1;
+    var btnText = isLast ? '完成测验 ✔' : '下一题 →';
+    var nextBtn = document.createElement('div');
+    nextBtn.style.cssText = 'text-align:center;margin-top:12px;';
+    nextBtn.innerHTML = '<button class="action-btn" onclick="quizNext()" style="font-size:13px;padding:8px 24px;">' + btnText + '</button>';
+    quizView.appendChild(nextBtn);
+  }
 }
 
 function quizNext() {

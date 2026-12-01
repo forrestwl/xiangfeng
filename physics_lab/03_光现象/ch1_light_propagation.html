@@ -220,7 +220,17 @@ function resetPinGame(){pinQIdx=0;pinQLocked=false;pinDone=false;renderPracticeT
 
 /* STEP 4: Quiz */
 function renderQuiz(v){if(quizDone){const s=quizAnswers.filter(a=>a===true).length;v.innerHTML=`<div class="quiz-scene" style="align-items:center;"><div style="text-align:center;"><div class="quiz-result ${s>=3?'pass':'fail'}">${s>=3?'🎉 通过！':'📚 还需加油'}</div><div style="font-size:48px;font-weight:800;color:var(--text);margin:8px 0;">${s}<span style="font-size:20px;color:var(--text-muted);">/5</span></div><div class="quiz-detail">${QUIZ.map((q,i)=>'<div class="quiz-detail-item"><span class="qdi-q">Q'+(i+1)+'. '+q.q.slice(0,24)+'</span><span class="qdi-a '+(quizAnswers[i]?'right':'wrong')+'">'+(quizAnswers[i]?'✓':'✗')+'</span></div>').join('')}</div><button class="action-btn" onclick="resetQuiz()">🔄 重新测验</button></div></div>`;return;}if(quizIdx>=QUIZ.length){quizDone=true; stepDone[4] = true;saveState();renderQuiz(v);return;}const q=QUIZ[quizIdx];v.innerHTML=`<div class="quiz-scene"><div style="font-size:13px;color:var(--text-secondary);text-align:center;">📝 第 ${quizIdx+1}/${QUIZ.length} 题</div><div class="quiz-progress">${QUIZ.map((_,i)=>'<span class="qp'+(i<quizIdx?' correct':i===quizIdx?' active':'')+'"></span>').join('')}</div><div class="quiz-question">${q.q}</div><div class="quiz-opts">${q.opts.map((o,i)=>'<div class="quiz-opt" onclick="quizSelect(this,'+i+')">'+o+'</div>').join('')}</div><div class="quiz-explain" id="quizExplain"></div></div>`;}
-function quizSelect(el,idx){if(quizLocked)return;quizLocked=true;const q=QUIZ[quizIdx];const opts=document.querySelectorAll('.quiz-opt');opts.forEach(o=>o.disabled=true);const c=idx===q.ans;if(c){el.classList.add('correct');sfxCorrect();}else{el.classList.add('wrong');opts[q.ans].classList.add('correct');sfxWrong();}quizAnswers[quizIdx]=c;quizChoice[quizIdx]=idx;const exp=document.getElementById('quizExplain');exp.textContent=(c?'✅ ':'❌ ')+q.explain;exp.classList.add('show');saveState();setTimeout(()=>{quizNext();},2000);}
+function quizSelect(el,idx){if(quizLocked)return;quizLocked=true;const q=QUIZ[quizIdx];const opts=document.querySelectorAll('.quiz-opt');opts.forEach(o=>o.disabled=true);const c=idx===q.ans;if(c){el.classList.add('correct');sfxCorrect();}else{el.classList.add('wrong');opts[q.ans].classList.add('correct');sfxWrong();}quizAnswers[quizIdx]=c;quizChoice[quizIdx]=idx;const exp=document.getElementById('quizExplain');exp.textContent=(c?'✅ ':'❌ ')+q.explain;exp.classList.add('show');saveState();
+  const quizView=document.getElementById('stepView');
+  if(quizView&&!quizView.querySelector('button[onclick*="quizNext"]')){
+    const isLast=quizIdx>=QUIZ.length-1;
+    const btnText=isLast?'完成测验 ✔':'下一题 →';
+    const nextBtn=document.createElement('div');
+    nextBtn.style.cssText='text-align:center;margin-top:12px;';
+    nextBtn.innerHTML='<button class="action-btn" onclick="quizNext()" style="font-size:13px;padding:8px 24px;">'+btnText+'</button>';
+    quizView.appendChild(nextBtn);
+  }
+}
 function quizNext(){quizIdx++;quizLocked=false;if(quizIdx>=QUIZ.length){quizDone=true; stepDone[4] = true;saveState();updateNav();}renderQuiz(document.getElementById('stepView'));}
 function resetQuiz(){quizIdx=0;quizAnswers=[];quizChoice={};quizDone=false;quizLocked=false;saveState();renderQuiz(document.getElementById('stepView'));updateNav();}
 loadState();const fi=stepDone.indexOf(false);curStep=fi>=0?fi:0;renderStep();updateNav();

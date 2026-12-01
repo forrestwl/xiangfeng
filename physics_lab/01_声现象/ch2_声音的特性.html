@@ -2171,7 +2171,16 @@ function quizSelect(el, idx) {
   exp.textContent = (correct ? '✅ ' : '❌ ') + q.explain;
   exp.classList.add('show');
   saveState();
-  setTimeout(() => { quizNext(); }, 2000);
+  // Show next button instead of auto-advance
+  const quizView = document.getElementById('stepView');
+  if (quizView) {
+    const isLast = quizIdx >= QUIZ.length - 1;
+    const btnText = isLast ? '完成测验 ✔' : '下一题 →';
+    const nextBtn = document.createElement('div');
+    nextBtn.style.cssText = 'text-align:center;margin-top:12px;';
+    nextBtn.innerHTML = '<button class="action-btn" onclick="quizNext()" style="font-size:13px;padding:8px 24px;">' + btnText + '</button>';
+    quizView.appendChild(nextBtn);
+  }
 }
 
 function quizNext() {

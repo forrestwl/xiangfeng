@@ -1556,6 +1556,35 @@ function renderQuiz(v) {
       '</div>' +
       '<div class="quiz-explain" id="quizExplain"></div>' +
     '</div>';
+
+  // 已答过但没点按钮就离开本步：回到本步时恢复解析和按钮，避免卡住
+  if (quizLocked && quizChoice[quizIdx] !== undefined) {
+    var restoredExp = document.getElementById('quizExplain');
+    var chosen = document.querySelectorAll('.quiz-opt')[quizChoice[quizIdx]];
+    var restoredCorrect = quizAnswers[quizIdx] === true;
+    if (chosen) chosen.classList.add(restoredCorrect ? 'correct' : 'wrong');
+    if (!restoredCorrect) {
+      var rightOpt = document.querySelectorAll('.quiz-opt')[q.ans];
+      if (rightOpt) rightOpt.classList.add('correct');
+    }
+    if (restoredExp) {
+      restoredExp.textContent = (restoredCorrect ? '✅ ' : '❌ ') + q.explain;
+      restoredExp.classList.add('show');
+    }
+    appendQuizNextButton();
+  }
+}
+
+function appendQuizNextButton() {
+  var quizView = document.getElementById('stepView');
+  if (!quizView || document.getElementById('quizNextBtnWrap')) return;
+  var isLast = quizIdx >= QUIZ.length - 1;
+  var btnText = isLast ? '完成测验 ✔' : '下一题 →';
+  var nextBtn = document.createElement('div');
+  nextBtn.id = 'quizNextBtnWrap';
+  nextBtn.style.cssText = 'text-align:center;margin-top:12px;';
+  nextBtn.innerHTML = '<button class="action-btn" onclick="quizNext()" style="font-size:13px;padding:8px 24px;">' + btnText + '</button>';
+  quizView.appendChild(nextBtn);
 }
 
 function quizSelect(el, idx) {
@@ -1573,7 +1602,8 @@ function quizSelect(el, idx) {
   exp.textContent = (correct ? '✅ ' : '❌ ') + q.explain;
   exp.classList.add('show');
   saveState();
-  setTimeout(function() { quizNext(); }, 2000);
+  // 不自动跳题：解析下方渲染按钮，点了才前进
+  appendQuizNextButton();
 }
 
 function quizNext() {

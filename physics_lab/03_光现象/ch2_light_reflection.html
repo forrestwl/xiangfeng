@@ -391,6 +391,8 @@ body::before {
   animation: fadeUp .2s ease;
 }
 .quiz-explain.show { display: block; }
+.quiz-why { padding: 10px 14px; border-radius: var(--radius-sm); font-size: 12px; line-height: 1.6; color: var(--text); background: rgba(255,159,10,0.08); border: 1px solid rgba(255,159,10,0.28); animation: fadeUp .2s ease; margin-top: 8px; }
+.quiz-why.show { display: block; }
 .quiz-result {
   text-align: center; font-size: 24px; font-weight: 800; margin-bottom: 8px;
 }
@@ -536,6 +538,101 @@ function sfxWin() {
    CONSTANTS
    ═══════════════════════════════════════ */
 const STORAGE_KEY = 'physics_reflect_ch2';
+/* ═══════════════════════════════════════
+   错题本（内联小模块 · F3）
+   全局键 physics_wrongbook，key = 章_节_idx
+   ═══════════════════════════════════════ */
+const WRONG_BOOK_KEY = 'physics_wrongbook';
+const WrongBook = (function() {
+  const MAX_ITEMS = 200;
+
+  function readAll() {
+    try {
+      const raw = localStorage.getItem(WRONG_BOOK_KEY);
+      if (!raw) return {};
+      const d = JSON.parse(raw);
+      return (d && typeof d === 'object' && !Array.isArray(d)) ? d : {};
+    } catch (e) { return {}; }
+  }
+
+  function keyOf(ch, sec, idx) { return ch + '_' + sec + '_' + idx; }
+
+  function save(all) {
+    try {
+      const keys = Object.keys(all);
+      if (keys.length > MAX_ITEMS) {
+        keys.sort(function(a, b) {
+          const ea = all[a] || {}, eb = all[b] || {};
+          return (ea.lastAt || ea.lastWrongAt || 0) - (eb.lastAt || eb.lastWrongAt || 0);
+        });
+        for (let i = 0; i < keys.length - MAX_ITEMS; i++) delete all[keys[i]];
+      }
+      localStorage.setItem(WRONG_BOOK_KEY, JSON.stringify(all));
+    } catch (e) { /* 存不下时不打断答题 */ }
+  }
+
+  function add(info) {
+    const all = readAll();
+    const k = keyOf(info.ch, info.sec, info.idx);
+    const prev = all[k] || null;
+    const now = Date.now();
+    all[k] = {
+      ch: info.ch,
+      sec: info.sec,
+      secName: info.secName || '',
+      idx: info.idx,
+      q: info.q || '',
+      opts: Array.isArray(info.opts) ? info.opts.slice() : [],
+      picked: info.picked,
+      correct: info.correct,
+      explain: info.explain || '',
+      tag: info.tag || '',
+      wrongCount: ((prev && prev.wrongCount) ? prev.wrongCount : 0) + 1,
+      lastWrongAt: now,
+      mastered: false,
+      correctStreak: 0,
+      lastAt: now
+    };
+    save(all);
+    return all[k];
+  }
+
+  function hit(ch, sec, idx) {
+    const all = readAll();
+    const k = keyOf(ch, sec, idx);
+    const cur = all[k];
+    if (!cur) return null;
+    const streak = (cur.correctStreak || 0) + 1;
+    cur.correctStreak = streak;
+    cur.wrongCount = 0;
+    cur.mastered = streak >= 2;
+    cur.lastAt = Date.now();
+    save(all);
+    return cur;
+  }
+
+  function list() {
+    const all = readAll();
+    return Object.keys(all).map(function(k) {
+      const e = all[k];
+      e._key = k;
+      return e;
+    }).filter(function(e) { return e && typeof e === 'object' && typeof e.q === 'string'; });
+  }
+
+  function remove(ch, sec, idx) {
+    const all = readAll();
+    delete all[keyOf(ch, sec, idx)];
+    save(all);
+  }
+
+  function clear() {
+    try { localStorage.removeItem(WRONG_BOOK_KEY); } catch (e) {}
+  }
+
+  return { add: add, hit: hit, list: list, remove: remove, clear: clear };
+})();
+
 const TOTAL_STEPS = 5;
 const STEP_NAMES = ['看演示', '试一试', '想一想', '练一练', '测一测'];
 
@@ -582,16 +679,49 @@ const THINK_QS = [
 
 const QUIZ = [
   { q:'光的反射定律中，反射光线、入射光线和法线的位置关系是？', opts:['在同一直线上','在同一平面内','在法线同侧','在镜面上'], ans:1,
-    explain:'反射定律第一条：三线共面——反射光线、入射光线和法线都在同一平面内。' },
+    explain:'反射定律第一条：三线共面——反射光线、入射光线和法线都在同一平面内。',
+    why: {
+      0: '选同一直线是把「三线共面」听成了「三线重合」。反射光和入射光分在法线两侧，不在一条线上。',
+      2: '选法线同侧是把两侧位置记反了。反射光线和入射光线分别在法线的两侧，不可能在同一侧。',
+      3: '选在镜面上是把镜面的位置当成了三线的位置，反射和入射光线其实都在镜面上方的空间里。'
+    }},
   { q:'一束光与镜面成30°角射到平面镜上，反射角是多少？', opts:['30°','60°','90°','120°'], ans:1,
-    explain:'入射角是光线与法线的夹角。光线与镜面成30°，则与法线成60°（90-30=60），所以入射角=60°，反射角=60°。' },
+    explain:'入射角是光线与法线的夹角。光线与镜面成30°，则与法线成60°（90-30=60），所以入射角=60°，反射角=60°。',
+    why: {
+      0: '选30°是把「与镜面的夹角」直接当成了入射角，反射角要量的其实是光线和法线的夹角。',
+      2: '选90°是以为反射角加上入射角凑成直角，可反射角始终等于入射角，不会固定在90°。',
+      3: '选120°是把入射角和反射角加在一起算了，题目问的是反射角，单独一个就是60°。'
+    }},
   { q:'镜面反射和漫反射的共同点是？', opts:['都遵循光的反射定律','反射面都光滑','反射光线都平行','反射效果相同'], ans:0,
-    explain:'镜面反射和漫反射都遵循光的反射定律。区别仅在于反射面的光滑程度不同。' },
+    explain:'镜面反射和漫反射都遵循光的反射定律。区别仅在于反射面的光滑程度不同。',
+    why: {
+      1: '选反射面都光滑是把镜面反射的特点安到了漫反射头上。漫反射的反射面恰恰是凹凸不平的。',
+      2: '选反射光线都平行只对镜面反射成立。漫反射因为表面凹凸不平，反射光线会射向四面八方的各个方向。',
+      3: '选反射效果相同是忽略了表面粗糙程度。镜面反射只在一个方向看到亮，漫反射各处都能看到。'
+    }},
   { q:'一个人站在平面镜前2m处，他的像距离他多远？', opts:['1m','2m','4m','6m'], ans:2,
-    explain:'像到镜面距离=物到镜面距离=2m，所以像与人相距2m+2m=4m。' },
+    explain:'像到镜面距离=物到镜面距离=2m，所以像与人相距2m+2m=4m。',
+    why: {
+      0: '选1m是没弄清题目问的是人和像的距离，不是像到镜面的距离，拿2米除以2毫无道理。',
+      1: '选2m是把像到镜面的距离当成了像到人的距离。像在镜后2米，人在镜前2米，加起来是4米。',
+      3: '选6m是多算了一次。像在镜后2米、人在镜前2米，加起来总共就是4米，不需要再翻倍。'
+    }},
   { q:'平面镜成像中，关于像的特点描述正确的是？', opts:['像是倒立的实像','像是缩小的虚像','像与物关于镜面对称','像比物暗'], ans:2,
-    explain:'平面镜成像特点：像与物等大、等距、左右相反、关于镜面对称，且为虚像。' }
-];
+    explain:'平面镜成像特点：像与物等大、等距、左右相反、关于镜面对称，且为虚像。',
+    why: {
+      0: '选倒立实像是把「倒立」和「实像」都套上了，可平面镜照出来的像其实是正立、等大的虚像。',
+      1: '选缩小虚像是只记对了「虚像」这一半。平面镜成的像和物体一样大，人高像也高，不会缩小。',
+      3: '选像比物暗是把「看起来稍暗」当成了像本身的特点。像与物等大等亮，亮度只受环境影响。'
+    }}
+]
+function showQuizWhy(exp, q, picked) {
+  if (!exp || !q || !q.why || typeof q.why[picked] !== 'string') return;
+  var w = document.createElement('div');
+  w.className = 'quiz-why show';
+  w.textContent = '💡 你选的 ' + String.fromCharCode(65 + picked) + '：' + q.why[picked];
+  exp.insertAdjacentElement('afterend', w);
+}
+;
 
 /* ═══════════════════════════════════════
    STATE
@@ -1003,7 +1133,7 @@ function renderQuiz(v){
     optEls[picked].classList.add(ok?'correct':'wrong');
     if(!ok) optEls[q.ans].classList.add('correct');
     const exp=document.getElementById('quizExplain');
-    exp.textContent=(ok?'✅ ':'❌ ')+q.explain; exp.classList.add('show');
+    exp.textContent=(ok?'✅ ':'❌ ')+q.explain; exp.classList.add('show'); if(!ok)showQuizWhy(exp,q,picked);
     addQuizNextBtn();
   }
 }
@@ -1015,8 +1145,20 @@ function quizSelect(el,idx){
   if(c){el.classList.add('correct');sfxCorrect();}else{el.classList.add('wrong');opts[q.ans].classList.add('correct');sfxWrong();}
   quizAnswers[quizIdx]=c;
   quizChoice[quizIdx]=idx;
+  /* 错题本：答错写入快照，答对记一次「答对」（连续 2 次标记已掌握） */
+  if (!c) {
+    WrongBook.add({
+      ch: '03', sec: 'ch2', secName: '光的反射',
+      idx: quizIdx,
+      q: q.q, opts: q.opts,
+      picked: idx, correct: q.ans,
+      explain: q.explain, tag: q.tag || ''
+    });
+  } else {
+    WrongBook.hit('03', 'ch2', quizIdx);
+  }
   const exp=document.getElementById('quizExplain');
-  exp.textContent=(c?'✅ ':'❌ ')+q.explain; exp.classList.add('show');
+  exp.textContent=(c?'✅ ':'❌ ')+q.explain; exp.classList.add('show'); if(!c)showQuizWhy(exp,q,idx);
   saveState();
   // 改为按钮前进，不再自动跳题
   addQuizNextBtn();

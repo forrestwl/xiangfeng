@@ -365,6 +365,13 @@ body::before {
   animation: fadeUp .2s ease;
 }
 .quiz-explain.show { display: block; }
+.quiz-why {
+  padding: 10px 14px; border-radius: var(--radius-sm);
+  font-size: 12px; line-height: 1.6; color: var(--text);
+  background: rgba(255,159,10,0.08); border: 1px solid rgba(255,159,10,0.28);
+  animation: fadeUp .2s ease;
+}
+.quiz-why.show { display: block; }
 .quiz-actions { display: flex; justify-content: flex-end; }
 .quiz-result { text-align: center; font-size: 24px; font-weight: 800; }
 .quiz-result.pass { color: var(--success); }
@@ -597,6 +604,101 @@ const REPORT_MARK_KEY = 'reportShown_' + SECTION_NAME;
 const TOTAL_STEPS = 5;
 const STEP_NAMES = ['看演示', '试一试', '想一想', '练一练', '测一测'];
 
+/* ═══════════════════════════════════════
+   错题本（内联小模块 · F3）
+   全局键 physics_wrongbook，key = 章_节_idx
+   ═══════════════════════════════════════ */
+const WRONG_BOOK_KEY = 'physics_wrongbook';
+const WrongBook = (function() {
+  const MAX_ITEMS = 200;
+
+  function readAll() {
+    try {
+      const raw = localStorage.getItem(WRONG_BOOK_KEY);
+      if (!raw) return {};
+      const d = JSON.parse(raw);
+      return (d && typeof d === 'object' && !Array.isArray(d)) ? d : {};
+    } catch (e) { return {}; }
+  }
+
+  function keyOf(ch, sec, idx) { return ch + '_' + sec + '_' + idx; }
+
+  function save(all) {
+    try {
+      const keys = Object.keys(all);
+      if (keys.length > MAX_ITEMS) {
+        keys.sort(function(a, b) {
+          const ea = all[a] || {}, eb = all[b] || {};
+          return (ea.lastAt || ea.lastWrongAt || 0) - (eb.lastAt || eb.lastWrongAt || 0);
+        });
+        for (let i = 0; i < keys.length - MAX_ITEMS; i++) delete all[keys[i]];
+      }
+      localStorage.setItem(WRONG_BOOK_KEY, JSON.stringify(all));
+    } catch (e) { /* 存不下时不打断答题 */ }
+  }
+
+  function add(info) {
+    const all = readAll();
+    const k = keyOf(info.ch, info.sec, info.idx);
+    const prev = all[k] || null;
+    const now = Date.now();
+    all[k] = {
+      ch: info.ch,
+      sec: info.sec,
+      secName: info.secName || '',
+      idx: info.idx,
+      q: info.q || '',
+      opts: Array.isArray(info.opts) ? info.opts.slice() : [],
+      picked: info.picked,
+      correct: info.correct,
+      explain: info.explain || '',
+      tag: info.tag || '',
+      wrongCount: ((prev && prev.wrongCount) ? prev.wrongCount : 0) + 1,
+      lastWrongAt: now,
+      mastered: false,
+      correctStreak: 0,
+      lastAt: now
+    };
+    save(all);
+    return all[k];
+  }
+
+  function hit(ch, sec, idx) {
+    const all = readAll();
+    const k = keyOf(ch, sec, idx);
+    const cur = all[k];
+    if (!cur) return null;
+    const streak = (cur.correctStreak || 0) + 1;
+    cur.correctStreak = streak;
+    cur.wrongCount = 0;
+    cur.mastered = streak >= 2;
+    cur.lastAt = Date.now();
+    save(all);
+    return cur;
+  }
+
+  function list() {
+    const all = readAll();
+    return Object.keys(all).map(function(k) {
+      const e = all[k];
+      e._key = k;
+      return e;
+    }).filter(function(e) { return e && typeof e === 'object' && typeof e.q === 'string'; });
+  }
+
+  function remove(ch, sec, idx) {
+    const all = readAll();
+    delete all[keyOf(ch, sec, idx)];
+    save(all);
+  }
+
+  function clear() {
+    try { localStorage.removeItem(WRONG_BOOK_KEY); } catch (e) {}
+  }
+
+  return { add: add, hit: hit, list: list, remove: remove, clear: clear };
+})();
+
 const KNOWLEDGE = [
   { label: '🔬 看演示', title: '伽利略斜面小车实验',
     body: '同一辆小车从<em>同一高度</em>由静止滑下，依次在毛巾、棉布、木板上滑行。表面越光滑，小车受到的<em>阻力越小</em>，滑行得越远。',
@@ -622,19 +724,47 @@ const KNOWLEDGE = [
 const QUIZ = [
   { type: '单选', q: '伽利略斜面实验中，每次都让小车从同一高度由静止滑下，目的是？',
     opts: ['A. 使小车到达水平面时的初速度相同', 'B. 使小车滑得更远', 'C. 减小小车受到的阻力', 'D. 让实验时间更长'], ans: 0,
-    explain: '这是控制变量法：同一高度由静止滑下，保证小车进入水平面时的速度相同，才能比较不同表面对滑行距离的影响。' },
+    explain: '这是控制变量法：同一高度由静止滑下，保证小车进入水平面时的速度相同，才能比较不同表面对滑行距离的影响。',
+    tag: '控制变量法（同一高度滑下）',
+    why: {
+      1: '选 B 的同学把「从同一高度释放」当成让小车跑得更远的办法；其实滑行距离的长短要留给接触面粗糙程度去改变，同一高度只是为了控制初速度。',
+      2: '选 C 混淆了「释放方式」和「接触面粗糙程度」：阻力大小由毛巾、棉布、木板决定，从多高滑下都改不了它。',
+      3: '选 D 把实验手段当成了实验目的：同一高度是为了让三次实验的初速度一样，方便对比距离，不是为了把时间拖长。'
+    } },
   { type: '单选', q: '小车在毛巾、棉布、木板上滑行的距离依次变长，说明？',
     opts: ['A. 表面越光滑，小车受到的阻力越小', 'B. 小车受到的力越大', 'C. 小车的质量变小了', 'D. 小车的速度变大了'], ans: 0,
-    explain: '初速度相同，滑得越远说明速度减小得越慢，即受到的阻力越小。表面越光滑，阻力越小，小车滑得越远。' },
+    explain: '初速度相同，滑得越远说明速度减小得越慢，即受到的阻力越小。表面越光滑，阻力越小，小车滑得越远。',
+    tag: '阻力与滑行距离',
+    why: {
+      1: '选 B 是把「滑得远」当成了「受力大」。可小车在水平面上只受阻力，滑得越远恰恰说明阻碍它的力越小。',
+      2: '选 C 把质量当成了变量：三次实验用的是同一辆小车，质量一直没变，变的是接触面的粗糙程度。',
+      3: '选 D 混淆了「滑得远」和「进入水平面时速度大」：小车每次从同一高度滑下，初速度相同，差别只在滑行途中。'
+    } },
   { type: '判断', q: '牛顿第一定律是直接通过实验测量得出的。',
     opts: ['✅ 正确', '❌ 错误'], ans: 1,
-    explain: '错误。现实中无法让物体完全不受力，牛顿第一定律是在斜面实验基础上，通过科学推理概括出来的规律。' },
+    explain: '错误。现实中无法让物体完全不受力，牛顿第一定律是在斜面实验基础上，通过科学推理概括出来的规律。',
+    tag: '牛顿第一定律的得出方式',
+    why: {
+      0: '选「正确」是忽略了现实中找不到完全不受力的物体：定律是在斜面实验基础上靠推理概括出来的，不是直接测出来的。'
+    } },
   { type: '单选', q: '一个正在运动的物体，如果它所受的一切外力突然全部消失，它将？',
     opts: ['A. 做匀速直线运动', 'B. 立即停止', 'C. 慢慢停下来', 'D. 沿原方向加速'], ans: 0,
-    explain: '不受力时运动状态不变：原来运动的物体保持原来的速度做匀速直线运动。' },
+    explain: '不受力时运动状态不变：原来运动的物体保持原来的速度做匀速直线运动。',
+    tag: '不受力时的运动状态',
+    why: {
+      1: '选 B 还是亚里士多德那套想法：以为没有力就撑不住运动。其实力消失后，物体靠惯性保持原来的速度一直走下去。',
+      2: '选 C 是把平时「会慢慢停」怪到了物体自己身上：平时停下来是因为有摩擦阻力，力全消失后就没有东西让它减速了。',
+      3: '选 D 以为不受力还能越跑越快：加速本身就需要力，没有外力时速度大小不会变，更不会增加。'
+    } },
   { type: '单选', q: '下列关于“力与运动”的说法，正确的是？',
     opts: ['A. 力不是维持物体运动的原因，而是改变物体运动状态的原因', 'B. 物体不受力就一定静止', 'C. 物体运动一定受到力的作用', 'D. 受力越大，速度一定越大'], ans: 0,
-    explain: '力不是维持运动的原因，而是改变运动状态的原因。物体不受力时可以静止，也可以做匀速直线运动。' }
+    explain: '力不是维持运动的原因，而是改变运动状态的原因。物体不受力时可以静止，也可以做匀速直线运动。',
+    tag: '力与运动的关系',
+    why: {
+      1: '选 B 只记住了「静止」这一半：不受力时物体也可以做匀速直线运动，原来是运动的就保持运动。',
+      2: '选 C 是亚里士多德的旧观念：运动不需要力来维持，冰壶离手后还能继续滑行就是靠惯性。',
+      3: '选 D 把「受力大」和「速度大」画了等号：力大只说明速度改变得快，原来速度小的物体受力后速度也可能还很小。'
+    } }
 ];
 
 const PRACTICE = [
@@ -1410,6 +1540,9 @@ function renderQuiz(v) {
   <div class="quiz-explain${answered ? ' show' : ''}">
     ${answered ? ((correct ? '✅ 回答正确。' : '❌ 回答错误。') + q.explain) : ''}
   </div>
+  ${(answered && !correct && q.why && typeof q.why[choice] === 'string')
+    ? '<div class="quiz-why show">💡 你选的 ' + String.fromCharCode(65 + choice) + '：' + q.why[choice] + '</div>'
+    : ''}
   <div class="quiz-actions">
     ${answered
       ? '<button class="action-btn" onclick="quizNext()">' + (quizIdx === QUIZ.length - 1 ? '完成测验 ✔' : '下一题 →') + '</button>'
@@ -1426,6 +1559,18 @@ function quizSelect(i) {
   const correct = i === q.ans;
   quizChoice[quizIdx] = i;
   quizAnswers[quizIdx] = correct;
+  /* 错题本：答错写入快照，答对记一次「答对」（连续 2 次标记已掌握） */
+  if (!correct) {
+    WrongBook.add({
+      ch: '05', sec: 'ch1', secName: SECTION_NAME,
+      idx: quizIdx,
+      q: q.q, opts: q.opts,
+      picked: i, correct: q.ans,
+      explain: q.explain, tag: q.tag || ''
+    });
+  } else {
+    WrongBook.hit('05', 'ch1', quizIdx);
+  }
   if (correct) sfxSuccess();
   else sfxWrong();
   saveState();

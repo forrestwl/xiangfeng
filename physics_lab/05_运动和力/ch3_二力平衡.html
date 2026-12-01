@@ -367,6 +367,13 @@ body::before {
   animation: fadeUp .2s ease;
 }
 .quiz-explain.show { display: block; }
+.quiz-why {
+  padding: 10px 14px; border-radius: var(--radius-sm);
+  font-size: 12px; line-height: 1.6; color: var(--text);
+  background: rgba(255,159,10,0.08); border: 1px solid rgba(255,159,10,0.28);
+  animation: fadeUp .2s ease;
+}
+.quiz-why.show { display: block; }
 .quiz-actions { display: flex; justify-content: flex-end; }
 .quiz-result { text-align: center; font-size: 24px; font-weight: 800; }
 .quiz-result.pass { color: var(--success); }
@@ -554,6 +561,101 @@ function sfxStart() {
    常量与知识面板
    ═══════════════════════════════════════ */
 const STORAGE_KEY = 'physics_05_ch3_v2';
+/* ═══════════════════════════════════════
+   错题本（内联小模块 · F3）
+   全局键 physics_wrongbook，key = 章_节_idx
+   ═══════════════════════════════════════ */
+const WRONG_BOOK_KEY = 'physics_wrongbook';
+const WrongBook = (function() {
+  const MAX_ITEMS = 200;
+
+  function readAll() {
+    try {
+      const raw = localStorage.getItem(WRONG_BOOK_KEY);
+      if (!raw) return {};
+      const d = JSON.parse(raw);
+      return (d && typeof d === 'object' && !Array.isArray(d)) ? d : {};
+    } catch (e) { return {}; }
+  }
+
+  function keyOf(ch, sec, idx) { return ch + '_' + sec + '_' + idx; }
+
+  function save(all) {
+    try {
+      const keys = Object.keys(all);
+      if (keys.length > MAX_ITEMS) {
+        keys.sort(function(a, b) {
+          const ea = all[a] || {}, eb = all[b] || {};
+          return (ea.lastAt || ea.lastWrongAt || 0) - (eb.lastAt || eb.lastWrongAt || 0);
+        });
+        for (let i = 0; i < keys.length - MAX_ITEMS; i++) delete all[keys[i]];
+      }
+      localStorage.setItem(WRONG_BOOK_KEY, JSON.stringify(all));
+    } catch (e) { /* 存不下时不打断答题 */ }
+  }
+
+  function add(info) {
+    const all = readAll();
+    const k = keyOf(info.ch, info.sec, info.idx);
+    const prev = all[k] || null;
+    const now = Date.now();
+    all[k] = {
+      ch: info.ch,
+      sec: info.sec,
+      secName: info.secName || '',
+      idx: info.idx,
+      q: info.q || '',
+      opts: Array.isArray(info.opts) ? info.opts.slice() : [],
+      picked: info.picked,
+      correct: info.correct,
+      explain: info.explain || '',
+      tag: info.tag || '',
+      wrongCount: ((prev && prev.wrongCount) ? prev.wrongCount : 0) + 1,
+      lastWrongAt: now,
+      mastered: false,
+      correctStreak: 0,
+      lastAt: now
+    };
+    save(all);
+    return all[k];
+  }
+
+  function hit(ch, sec, idx) {
+    const all = readAll();
+    const k = keyOf(ch, sec, idx);
+    const cur = all[k];
+    if (!cur) return null;
+    const streak = (cur.correctStreak || 0) + 1;
+    cur.correctStreak = streak;
+    cur.wrongCount = 0;
+    cur.mastered = streak >= 2;
+    cur.lastAt = Date.now();
+    save(all);
+    return cur;
+  }
+
+  function list() {
+    const all = readAll();
+    return Object.keys(all).map(function(k) {
+      const e = all[k];
+      e._key = k;
+      return e;
+    }).filter(function(e) { return e && typeof e === 'object' && typeof e.q === 'string'; });
+  }
+
+  function remove(ch, sec, idx) {
+    const all = readAll();
+    delete all[keyOf(ch, sec, idx)];
+    save(all);
+  }
+
+  function clear() {
+    try { localStorage.removeItem(WRONG_BOOK_KEY); } catch (e) {}
+  }
+
+  return { add: add, hit: hit, list: list, remove: remove, clear: clear };
+})();
+
 const TOTAL_STEPS = 5;
 const STEP_NAMES = ['看演示', '试一试', '想一想', '练一练', '测一测'];
 
@@ -582,19 +684,42 @@ const KNOWLEDGE = [
 const QUIZ = [
   { type: '单选', q: '二力平衡的条件不包括下列哪一项？',
     opts: ['A. 两个力作用在两个不同的物体上', 'B. 两个力大小相等', 'C. 两个力方向相反', 'D. 两个力作用在同一直线上'], ans: 0,
-    explain: '“作用在两个不同物体上”是相互作用力的特征，恰恰不是平衡力的条件。二力平衡的条件是：同体、等大、反向、共线。' },
+    explain: '“作用在两个不同物体上”是相互作用力的特征，恰恰不是平衡力的条件。二力平衡的条件是：同体、等大、反向、共线。',
+    why: {
+      1: '选 B 把大小相等排除掉了：平衡力必须等大，不等大合力就不为零，物体会越跑越快。',
+      2: '选 C 以为方向相同也能平衡：两个力同向会叠加成更大的合力，只有反向才能互相抵消。',
+      3: '选 D 忽略了共线这一条：两个力平行但不共线会形成转动效果，物体虽然不移动却会转起来。'
+    } },
   { type: '单选', q: '一个物体在两个力作用下做匀速直线运动，这两个力？',
     opts: ['A. 一定是一对平衡力', 'B. 一定大小不等', 'C. 方向一定相同', 'D. 无法判断'], ans: 0,
-    explain: '匀速直线运动说明物体处于平衡状态，合力为零。只受两个力时，这两个力必然大小相等、方向相反、同一直线、同一物体——是一对平衡力。' },
+    explain: '匀速直线运动说明物体处于平衡状态，合力为零。只受两个力时，这两个力必然大小相等、方向相反、同一直线、同一物体——是一对平衡力。',
+    why: {
+      1: '选 B 以为匀速就一定要有力在推：匀速直线运动合力为零，两个力若不等大，物体就会加速或减速。',
+      2: '选 C 把两个力想成同向叠加：同向的两个力合力更大，物体会越来越快，不可能保持匀速。',
+      3: '选 D 没把匀速翻译成合力为零：一旦合力为零，仅有的两个力只能等大反向共线，答案唯一。'
+    } },
   { type: '单选', q: '下列哪一对力是平衡力？',
     opts: ['A. 静止在桌面上的书：重力与桌面对书的支持力', 'B. 书对桌面的压力与桌面对书的支持力', 'C. 汽车加速时：牵引力与地面给车的摩擦力', 'D. 人推墙的力与墙推人的力'], ans: 0,
-    explain: 'A 中两个力都作用在书上，且大小相等、方向相反、同一直线，是平衡力。B、D 是相互作用力（作用在两个不同物体上）；C 中汽车在加速，两力不平衡。' },
+    explain: 'A 中两个力都作用在书上，且大小相等、方向相反、同一直线，是平衡力。B、D 是相互作用力（作用在两个不同物体上）；C 中汽车在加速，两力不平衡。',
+    why: {
+      1: '选 B 没看清力作用在谁身上：压力压在桌面上，支持力托着书，两个物体各受一个，这是相互作用力。',
+      2: '选 C 忽略了加速两个字：加速时合力向前不为零，牵引力比摩擦力大，两个力并不平衡。',
+      3: '选 D 把你推我、我推你当成互相抵消：这两个力分别作用在墙和人身上，谁也平衡不了谁，是相互作用力。'
+    } },
   { type: '判断', q: '相互作用的两个力也可以是一对平衡力。',
     opts: ['✅ 正确', '❌ 错误'], ans: 1,
-    explain: '错误。相互作用力作用在两个不同物体上，平衡力作用在同一物体上，二者不可能同时成立。' },
+    explain: '错误。相互作用力作用在两个不同物体上，平衡力作用在同一物体上，二者不可能同时成立。',
+    why: {
+      0: '选「正确」是把两对力等大反向当成全部条件：相互作用力作用在两个物体上，平衡力必须作用在同一物体上，这一点就冲突。'
+    } },
   { type: '单选', q: '吊灯静止悬挂在天花板上，它受到的拉力和重力？',
     opts: ['A. 是一对平衡力', 'B. 是相互作用力', 'C. 大小不相等', 'D. 方向相同'], ans: 0,
-    explain: '吊灯静止，处于平衡状态。拉力和重力都作用在吊灯上，大小相等、方向相反、作用在同一直线上，是一对平衡力。' }
+    explain: '吊灯静止，处于平衡状态。拉力和重力都作用在吊灯上，大小相等、方向相反、作用在同一直线上，是一对平衡力。',
+    why: {
+      1: '选 B 只盯着拉力和重力方向相反：拉力和重力都作用在吊灯这一个物体上，是平衡力；相互作用力得是两个物体互相施力。',
+      2: '选 C 以为灯挂着会拉得更紧：灯静止不动，说明合力为零，拉力正好等于重力，不多不少。',
+      3: '选 D 把重力方向和拉力方向弄反了：重力竖直向下，绳子拉力竖直向上，两者方向相反才能抵消。'
+    } }
 ];
 
 const PRACTICE = [
@@ -1339,6 +1464,9 @@ function renderQuiz(v) {
   <div class="quiz-explain${answered ? ' show' : ''}">
     ${answered ? ((correct ? '✅ 回答正确。' : '❌ 回答错误。') + q.explain) : ''}
   </div>
+  ${(answered && !correct && q.why && typeof q.why[choice] === 'string')
+    ? '<div class="quiz-why show">💡 你选的 ' + String.fromCharCode(65 + choice) + '：' + q.why[choice] + '</div>'
+    : ''}
   <div class="quiz-actions">
     ${answered
       ? '<button class="action-btn" onclick="quizNext()">' + (quizIdx === QUIZ.length - 1 ? '完成测验 ✔' : '下一题 →') + '</button>'
@@ -1354,6 +1482,18 @@ function quizSelect(i) {
   const q = QUIZ[quizIdx];
   const correct = i === q.ans;
   quizChoice[quizIdx] = i;
+  /* 错题本：答错写入快照，答对记一次「答对」（连续 2 次标记已掌握） */
+  if (!correct) {
+    WrongBook.add({
+      ch: '05', sec: 'ch3', secName: '二力平衡',
+      idx: quizIdx,
+      q: q.q, opts: q.opts,
+      picked: i, correct: q.ans,
+      explain: q.explain, tag: q.tag || ''
+    });
+  } else {
+    WrongBook.hit('05', 'ch3', quizIdx);
+  }
   quizAnswers[quizIdx] = correct;
   if (correct) sfxSuccess();
   else sfxWrong();

@@ -371,6 +371,13 @@ body::before {
   animation: fadeUp .2s ease;
 }
 .quiz-explain.show { display: block; }
+.quiz-why {
+  padding: 10px 14px; border-radius: var(--radius-sm);
+  font-size: 12px; line-height: 1.6; color: var(--text);
+  background: rgba(255,159,10,0.08); border: 1px solid rgba(255,159,10,0.28);
+  animation: fadeUp .2s ease;
+}
+.quiz-why.show { display: block; }
 .quiz-actions { display: flex; justify-content: flex-end; }
 .quiz-result { text-align: center; font-size: 24px; font-weight: 800; }
 .quiz-result.pass { color: var(--success); }
@@ -556,6 +563,101 @@ function sfxStart() {
    常量与知识面板
    ═══════════════════════════════════════ */
 const STORAGE_KEY = 'physics_05_ch4_v2';
+/* ═══════════════════════════════════════
+   错题本（内联小模块 · F3）
+   全局键 physics_wrongbook，key = 章_节_idx
+   ═══════════════════════════════════════ */
+const WRONG_BOOK_KEY = 'physics_wrongbook';
+const WrongBook = (function() {
+  const MAX_ITEMS = 200;
+
+  function readAll() {
+    try {
+      const raw = localStorage.getItem(WRONG_BOOK_KEY);
+      if (!raw) return {};
+      const d = JSON.parse(raw);
+      return (d && typeof d === 'object' && !Array.isArray(d)) ? d : {};
+    } catch (e) { return {}; }
+  }
+
+  function keyOf(ch, sec, idx) { return ch + '_' + sec + '_' + idx; }
+
+  function save(all) {
+    try {
+      const keys = Object.keys(all);
+      if (keys.length > MAX_ITEMS) {
+        keys.sort(function(a, b) {
+          const ea = all[a] || {}, eb = all[b] || {};
+          return (ea.lastAt || ea.lastWrongAt || 0) - (eb.lastAt || eb.lastWrongAt || 0);
+        });
+        for (let i = 0; i < keys.length - MAX_ITEMS; i++) delete all[keys[i]];
+      }
+      localStorage.setItem(WRONG_BOOK_KEY, JSON.stringify(all));
+    } catch (e) { /* 存不下时不打断答题 */ }
+  }
+
+  function add(info) {
+    const all = readAll();
+    const k = keyOf(info.ch, info.sec, info.idx);
+    const prev = all[k] || null;
+    const now = Date.now();
+    all[k] = {
+      ch: info.ch,
+      sec: info.sec,
+      secName: info.secName || '',
+      idx: info.idx,
+      q: info.q || '',
+      opts: Array.isArray(info.opts) ? info.opts.slice() : [],
+      picked: info.picked,
+      correct: info.correct,
+      explain: info.explain || '',
+      tag: info.tag || '',
+      wrongCount: ((prev && prev.wrongCount) ? prev.wrongCount : 0) + 1,
+      lastWrongAt: now,
+      mastered: false,
+      correctStreak: 0,
+      lastAt: now
+    };
+    save(all);
+    return all[k];
+  }
+
+  function hit(ch, sec, idx) {
+    const all = readAll();
+    const k = keyOf(ch, sec, idx);
+    const cur = all[k];
+    if (!cur) return null;
+    const streak = (cur.correctStreak || 0) + 1;
+    cur.correctStreak = streak;
+    cur.wrongCount = 0;
+    cur.mastered = streak >= 2;
+    cur.lastAt = Date.now();
+    save(all);
+    return cur;
+  }
+
+  function list() {
+    const all = readAll();
+    return Object.keys(all).map(function(k) {
+      const e = all[k];
+      e._key = k;
+      return e;
+    }).filter(function(e) { return e && typeof e === 'object' && typeof e.q === 'string'; });
+  }
+
+  function remove(ch, sec, idx) {
+    const all = readAll();
+    delete all[keyOf(ch, sec, idx)];
+    save(all);
+  }
+
+  function clear() {
+    try { localStorage.removeItem(WRONG_BOOK_KEY); } catch (e) {}
+  }
+
+  return { add: add, hit: hit, list: list, remove: remove, clear: clear };
+})();
+
 const TOTAL_STEPS = 5;
 const STEP_NAMES = ['看演示', '试一试', '想一想', '练一练', '测一测'];
 
@@ -584,19 +686,42 @@ const KNOWLEDGE = [
 const QUIZ = [
   { type: '单选', q: '下列做法中，为了增大摩擦的是？',
     opts: ['A. 鞋底刻花纹', 'B. 给门轴加润滑油', 'C. 用滚动轴承代替滑动', 'D. 在气垫船底部喷气'], ans: 0,
-    explain: '鞋底刻花纹增大了接触面的粗糙程度，从而增大摩擦；加润滑油、用滚动代替滑动、气垫船喷气形成气层，都是为了减小摩擦。' },
+    explain: '鞋底刻花纹增大了接触面的粗糙程度，从而增大摩擦；加润滑油、用滚动代替滑动、气垫船喷气形成气层，都是为了减小摩擦。',
+    why: {
+      1: '选 B 把让门轴转得顺当成增大摩擦：润滑油把接触面隔开，摩擦反而变小，这是减小摩擦的做法。',
+      2: '选 C 忘了滚动比滑动省力：用滚珠代替滑动，摩擦大大减小，是减小摩擦的典型例子。',
+      3: '选 D 以为喷气有力量就是摩擦大：气层把船托起来，船几乎不碰水面，摩擦变得很小。'
+    } },
   { type: '单选', q: '滑动摩擦力的大小与下列哪个因素有关？',
     opts: ['A. 压力大小和接触面粗糙程度', 'B. 接触面积大小', 'C. 物体运动速度', 'D. 物体的颜色'], ans: 0,
-    explain: '滑动摩擦力只与压力大小和接触面的粗糙程度有关，与接触面积、运动速度、物体颜色都无关。' },
+    explain: '滑动摩擦力只与压力大小和接触面的粗糙程度有关，与接触面积、运动速度、物体颜色都无关。',
+    why: {
+      1: '选 B 是把接触面越大越磨当成规律：压力和粗糙程度不变时，把木块侧放、平放，摩擦力读数是一样的。',
+      2: '选 C 觉得跑得快就磨得狠：滑动摩擦力跟速度无关，快慢变了，测力计的示数基本不变。',
+      3: '选 D 把无关的表面特征也列进来了：颜色不影响两个面之间的阻碍作用，摩擦力只看压力和粗糙程度。'
+    } },
   { type: '单选', q: '用弹簧测力计水平拉木块做匀速直线运动，示数为 2 N，则木块受到的摩擦力为？',
     opts: ['A. 2 N', 'B. 大于 2 N', 'C. 小于 2 N', 'D. 无法确定'], ans: 0,
-    explain: '匀速直线运动时木块处于平衡状态，水平方向的拉力与摩擦力是一对平衡力，大小相等，所以 f = F = 2 N。' },
+    explain: '匀速直线运动时木块处于平衡状态，水平方向的拉力与摩擦力是一对平衡力，大小相等，所以 f = F = 2 N。',
+    why: {
+      1: '选 B 以为拉得动就得比阻力大：匀速时物体合力为零，拉力与摩擦力正好相等，只有加速时才需要更大。',
+      2: '选 C 把拉得动理解成阻力更小：如果摩擦力小于拉力，木块会越跑越快，不会保持匀速。',
+      3: '选 D 忽略了匀速直线这个条件：一看到匀速，水平方向两个力就必然相等，答案就是 2 N。'
+    } },
   { type: '判断', q: '接触面积越大，滑动摩擦力越大。',
     opts: ['✅ 正确', '❌ 错误'], ans: 1,
-    explain: '错误。滑动摩擦力的大小只与压力大小和接触面粗糙程度有关，与接触面积大小无关。' },
+    explain: '错误。滑动摩擦力的大小只与压力大小和接触面粗糙程度有关，与接触面积大小无关。',
+    why: {
+      0: '选「正确」是把面积大、接触点多当成摩擦大的原因：滑动摩擦力只看压力和粗糙程度，把木块放倒面积变大，示数并不变。'
+    } },
   { type: '单选', q: '下列现象中，属于减小摩擦的是？',
     opts: ['A. 给自行车车轴加润滑油', 'B. 下雪天给轮胎装防滑链', 'C. 体操运动员手上抹镁粉', 'D. 鞋底做成凹凸不平'], ans: 0,
-    explain: '加润滑油使接触面分离，从而减小摩擦；防滑链、抹镁粉、凹凸不平的鞋底都是通过增大接触面粗糙程度来增大摩擦。' }
+    explain: '加润滑油使接触面分离，从而减小摩擦；防滑链、抹镁粉、凹凸不平的鞋底都是通过增大接触面粗糙程度来增大摩擦。',
+    why: {
+      1: '选 B 被下雪路滑要防滑带偏：防滑链是让接触面更粗糙、抓地更牢，属于增大摩擦的做法。',
+      2: '选 C 把抹粉防滑误当成润滑：镁粉吸汗让手更干更涩，摩擦力变大，体操运动员才不会脱手。',
+      3: '选 D 只看到凹凸两个字：鞋底凹凸是增加粗糙程度来防滑，是增大摩擦，并不是减小摩擦。'
+    } }
 ];
 
 const PRACTICE = [
@@ -1432,6 +1557,9 @@ function renderQuiz(v) {
   <div class="quiz-explain${answered ? ' show' : ''}">
     ${answered ? ((correct ? '✅ 回答正确。' : '❌ 回答错误。') + q.explain) : ''}
   </div>
+  ${(answered && !correct && q.why && typeof q.why[choice] === 'string')
+    ? '<div class="quiz-why show">💡 你选的 ' + String.fromCharCode(65 + choice) + '：' + q.why[choice] + '</div>'
+    : ''}
   <div class="quiz-actions">
     ${answered
       ? '<button class="action-btn" onclick="quizNext()">' + (quizIdx === QUIZ.length - 1 ? '完成测验 ✔' : '下一题 →') + '</button>'
@@ -1447,6 +1575,18 @@ function quizSelect(i) {
   const q = QUIZ[quizIdx];
   const correct = i === q.ans;
   quizChoice[quizIdx] = i;
+  /* 错题本：答错写入快照，答对记一次「答对」（连续 2 次标记已掌握） */
+  if (!correct) {
+    WrongBook.add({
+      ch: '05', sec: 'ch4', secName: '摩擦力',
+      idx: quizIdx,
+      q: q.q, opts: q.opts,
+      picked: i, correct: q.ans,
+      explain: q.explain, tag: q.tag || ''
+    });
+  } else {
+    WrongBook.hit('05', 'ch4', quizIdx);
+  }
   quizAnswers[quizIdx] = correct;
   if (correct) sfxSuccess();
   else sfxWrong();

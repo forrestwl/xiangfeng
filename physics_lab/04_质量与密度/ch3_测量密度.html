@@ -400,6 +400,13 @@ input[type=range]:disabled { opacity: 0.35; }
   animation: fadeUp .2s ease;
 }
 .quiz-explain.show { display: block; }
+.quiz-why {
+  padding: 10px 14px; border-radius: var(--radius-sm);
+  font-size: 12px; line-height: 1.6; color: var(--text);
+  background: rgba(255,159,10,0.08); border: 1px solid rgba(255,159,10,0.28);
+  animation: fadeUp .2s ease;
+}
+.quiz-why.show { display: block; }
 .quiz-actions { text-align: center; min-height: 38px; }
 .quiz-result { text-align: center; font-size: 23px; font-weight: 800; }
 .quiz-result.pass { color: var(--success); }
@@ -583,6 +590,101 @@ function stopContinuousTone() {
    STORAGE & CONSTANTS
    ═══════════════════════════════════════ */
 const STORAGE_KEY = 'physics_zhi_liang_yu_mi_du_ch3';
+/* ═══════════════════════════════════════
+   错题本（内联小模块 · F3）
+   全局键 physics_wrongbook，key = 章_节_idx
+   ═══════════════════════════════════════ */
+const WRONG_BOOK_KEY = 'physics_wrongbook';
+const WrongBook = (function() {
+  const MAX_ITEMS = 200;
+
+  function readAll() {
+    try {
+      const raw = localStorage.getItem(WRONG_BOOK_KEY);
+      if (!raw) return {};
+      const d = JSON.parse(raw);
+      return (d && typeof d === 'object' && !Array.isArray(d)) ? d : {};
+    } catch (e) { return {}; }
+  }
+
+  function keyOf(ch, sec, idx) { return ch + '_' + sec + '_' + idx; }
+
+  function save(all) {
+    try {
+      const keys = Object.keys(all);
+      if (keys.length > MAX_ITEMS) {
+        keys.sort(function(a, b) {
+          const ea = all[a] || {}, eb = all[b] || {};
+          return (ea.lastAt || ea.lastWrongAt || 0) - (eb.lastAt || eb.lastWrongAt || 0);
+        });
+        for (let i = 0; i < keys.length - MAX_ITEMS; i++) delete all[keys[i]];
+      }
+      localStorage.setItem(WRONG_BOOK_KEY, JSON.stringify(all));
+    } catch (e) { /* 存不下时不打断答题 */ }
+  }
+
+  function add(info) {
+    const all = readAll();
+    const k = keyOf(info.ch, info.sec, info.idx);
+    const prev = all[k] || null;
+    const now = Date.now();
+    all[k] = {
+      ch: info.ch,
+      sec: info.sec,
+      secName: info.secName || '',
+      idx: info.idx,
+      q: info.q || '',
+      opts: Array.isArray(info.opts) ? info.opts.slice() : [],
+      picked: info.picked,
+      correct: info.correct,
+      explain: info.explain || '',
+      tag: info.tag || '',
+      wrongCount: ((prev && prev.wrongCount) ? prev.wrongCount : 0) + 1,
+      lastWrongAt: now,
+      mastered: false,
+      correctStreak: 0,
+      lastAt: now
+    };
+    save(all);
+    return all[k];
+  }
+
+  function hit(ch, sec, idx) {
+    const all = readAll();
+    const k = keyOf(ch, sec, idx);
+    const cur = all[k];
+    if (!cur) return null;
+    const streak = (cur.correctStreak || 0) + 1;
+    cur.correctStreak = streak;
+    cur.wrongCount = 0;
+    cur.mastered = streak >= 2;
+    cur.lastAt = Date.now();
+    save(all);
+    return cur;
+  }
+
+  function list() {
+    const all = readAll();
+    return Object.keys(all).map(function(k) {
+      const e = all[k];
+      e._key = k;
+      return e;
+    }).filter(function(e) { return e && typeof e === 'object' && typeof e.q === 'string'; });
+  }
+
+  function remove(ch, sec, idx) {
+    const all = readAll();
+    delete all[keyOf(ch, sec, idx)];
+    save(all);
+  }
+
+  function clear() {
+    try { localStorage.removeItem(WRONG_BOOK_KEY); } catch (e) {}
+  }
+
+  return { add: add, hit: hit, list: list, remove: remove, clear: clear };
+})();
+
 const TOTAL_STEPS = 5;
 const STEP_NAMES = ['看演示', '试一试', '想一想', '练一练', '测一测'];
 
@@ -1849,21 +1951,42 @@ const QUIZ = [
   { type: 'choice', q: '托盘天平平衡时，物体的质量等于？',
     opts: ['A. 砝码总质量 + 游码示数', 'B. 砝码总质量 − 游码示数', 'C. 只等于砝码总质量', 'D. 只等于游码示数'],
     ans: 0,
-    explain: '天平平衡时，左盘物体质量 = 右盘砝码总质量 + 游码所对的刻度值。称量时应左物右码，用镊子取放砝码。' },
+    explain: '天平平衡时，左盘物体质量 = 右盘砝码总质量 + 游码所对的刻度值。称量时应左物右码，用镊子取放砝码。',
+    why: {
+      1: '选 B 把游码当成要扣掉的零头：游码是往右加在标尺上的，相当于又添了一点砝码，应该加不是减。',
+      2: '选 C 漏看了游码：砝码常常凑不成整数克，差的那一点由游码补，只读砝码结果会偏小。',
+      3: '选 D 把游码当成了主角：游码最多几克，大头的质量都在砝码上，只读游码会小得离谱。'
+    } },
   { type: 'judge', q: '用量筒测量液体体积时，视线应与凹液面最低处相平。',
     opts: ['正确', '错误'], ans: 0,
-    explain: '正确。视线要与凹液面最低处相平；仰视读数偏小，俯视读数偏大。' },
+    explain: '正确。视线要与凹液面最低处相平；仰视读数偏小，俯视读数偏大。',
+    why: {
+      1: '选「错误」多半是把凹液面最低处和最高处记混了：水在量筒里中间低两边高，读数要对准中间最低的那条线。'
+    } },
   { type: 'choice', q: '用排水法测不规则固体的体积，正确的计算式是？',
     opts: ['A. V = V₁ + V₂', 'B. V = V₂ − V₁', 'C. V = V₁ − V₂', 'D. V = V₂ × V₁'],
     ans: 1,
-    explain: 'V₁ 是原有水的体积，V₂ 是物体浸没后的总体积，物体体积 V = V₂ − V₁。物体要完全浸没且表面无气泡。' },
+    explain: 'V₁ 是原有水的体积，V₂ 是物体浸没后的总体积，物体体积 V = V₂ − V₁。物体要完全浸没且表面无气泡。',
+    why: {
+      0: '选 A 把两次读数直接相加：V₂ 里已经包含了原来的水，再加一次 V₁ 就把水算了两遍，体积会大出一截。',
+      2: '选 C 把减的顺序弄反了：物体放进去后水面只会升高，V₂ 比 V₁ 大，应该用大的减小的。',
+      3: '选 D 把求体积当成了求面积：两个体积相乘单位会变成 cm⁶，根本不是体积，排水法靠的是两次读数之差。'
+    } },
   { type: 'choice', q: '先用排水法测石块体积，再测质量，算出的密度会？',
     opts: ['A. 偏大', 'B. 偏小', 'C. 不变', 'D. 无法确定'],
     ans: 0,
-    explain: '石块沾水后质量 m 偏大，而体积 V 不变，由 ρ = m/V 可知密度偏大。所以应先测质量、后测体积。' },
+    explain: '石块沾水后质量 m 偏大，而体积 V 不变，由 ρ = m/V 可知密度偏大。所以应先测质量、后测体积。',
+    why: {
+      1: '选 B 以为沾水会让质量变小：石块从水里捞出来是湿的，表面挂着水，称出来反而更重，密度偏大。',
+      2: '选 C 觉得水很快会干、不影响：刚捞出的石块带着水珠就上秤，多出来的水也算进质量，体积却没变。',
+      3: '选 D 没抓住变量：这道题里体积是准的，变的是质量，质量偏大自然把密度往上带，方向是确定的。'
+    } },
   { type: 'judge', q: '测液体密度时，先测烧杯和液体的总质量，倒出部分液体到量筒，再测烧杯和剩余液体的质量，这种方法可以减小挂壁带来的误差。',
     opts: ['正确', '错误'], ans: 0,
-    explain: '正确。倒出的液体质量 = 总质量 − 剩余质量，量筒中液体的体积也直接读出，避免了液体挂在烧杯壁上造成的误差。' }
+    explain: '正确。倒出的液体质量 = 总质量 − 剩余质量，量筒中液体的体积也直接读出，避免了液体挂在烧杯壁上造成的误差。',
+    why: {
+      1: '选「错误」是以为倒来倒去只会更麻烦：先称总重、再称剩下的，两次一减就是倒出去的那部分，挂壁的液体不影响结果。'
+    } }
 ];
 
 let quizIdx = 0;
@@ -1919,11 +2042,32 @@ function quizSelect(idx) {
   if (!correct && opts[idx]) opts[idx].classList.add('wrong');
   if (correct) sfxCorrect(); else sfxWrong();
   quizAnswers[quizIdx] = correct;
+  /* 错题本：答错写入快照，答对记一次「答对」（连续 2 次标记已掌握） */
+  if (!correct) {
+    WrongBook.add({
+      ch: '04', sec: 'ch3', secName: '测量密度',
+      idx: quizIdx,
+      q: q.q, opts: q.opts,
+      picked: idx, correct: q.ans,
+      explain: q.explain, tag: q.tag || ''
+    });
+  } else {
+    WrongBook.hit('04', 'ch3', quizIdx);
+  }
   saveState();
   const exp = document.getElementById('quizExplain');
   if (exp) {
     exp.textContent = (correct ? '✅ 正确。' : '❌ 正确答案是 ' + q.opts[q.ans] + '。') + q.explain;
     exp.classList.add('show');
+  }
+  if (!correct && q.why && typeof q.why[idx] === 'string' && exp) {
+    const old = document.getElementById('quizWhy');
+    if (old) old.parentNode.removeChild(old);
+    const w = document.createElement('div');
+    w.id = 'quizWhy';
+    w.className = 'quiz-why show';
+    w.textContent = '💡 你选的 ' + String.fromCharCode(65 + idx) + '：' + q.why[idx];
+    exp.parentNode.insertBefore(w, exp.nextSibling);
   }
   const btn = document.getElementById('quizNextBtn');
   if (btn) btn.style.display = 'inline-block';

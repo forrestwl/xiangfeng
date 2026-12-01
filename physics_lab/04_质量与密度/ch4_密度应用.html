@@ -436,6 +436,12 @@ body::before {
   background: rgba(0,122,255,0.06); border: 1px solid rgba(0,122,255,0.12);
   animation: fadeUp .25s ease;
 }
+.quiz-why {
+  width: 100%; padding: 10px 13px; border-radius: var(--radius-sm);
+  font-size: 12px; line-height: 1.65; color: var(--text);
+  background: rgba(255,159,10,0.08); border: 1px solid rgba(255,159,10,0.28);
+  animation: fadeUp .2s ease;
+}
 .quiz-result-wrap { width: 100%; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 8px; }
 .quiz-result { font-size: 23px; font-weight: 800; }
 .quiz-result.pass { color: var(--success); }
@@ -618,6 +624,101 @@ function sfxWrong() {
    CONSTANTS
    ═══════════════════════════════════════ */
 const STORAGE_KEY = 'physics_zhi_liang_yu_mi_du_ch4';
+/* ═══════════════════════════════════════
+   错题本（内联小模块 · F3）
+   全局键 physics_wrongbook，key = 章_节_idx
+   ═══════════════════════════════════════ */
+const WRONG_BOOK_KEY = 'physics_wrongbook';
+const WrongBook = (function() {
+  const MAX_ITEMS = 200;
+
+  function readAll() {
+    try {
+      const raw = localStorage.getItem(WRONG_BOOK_KEY);
+      if (!raw) return {};
+      const d = JSON.parse(raw);
+      return (d && typeof d === 'object' && !Array.isArray(d)) ? d : {};
+    } catch (e) { return {}; }
+  }
+
+  function keyOf(ch, sec, idx) { return ch + '_' + sec + '_' + idx; }
+
+  function save(all) {
+    try {
+      const keys = Object.keys(all);
+      if (keys.length > MAX_ITEMS) {
+        keys.sort(function(a, b) {
+          const ea = all[a] || {}, eb = all[b] || {};
+          return (ea.lastAt || ea.lastWrongAt || 0) - (eb.lastAt || eb.lastWrongAt || 0);
+        });
+        for (let i = 0; i < keys.length - MAX_ITEMS; i++) delete all[keys[i]];
+      }
+      localStorage.setItem(WRONG_BOOK_KEY, JSON.stringify(all));
+    } catch (e) { /* 存不下时不打断答题 */ }
+  }
+
+  function add(info) {
+    const all = readAll();
+    const k = keyOf(info.ch, info.sec, info.idx);
+    const prev = all[k] || null;
+    const now = Date.now();
+    all[k] = {
+      ch: info.ch,
+      sec: info.sec,
+      secName: info.secName || '',
+      idx: info.idx,
+      q: info.q || '',
+      opts: Array.isArray(info.opts) ? info.opts.slice() : [],
+      picked: info.picked,
+      correct: info.correct,
+      explain: info.explain || '',
+      tag: info.tag || '',
+      wrongCount: ((prev && prev.wrongCount) ? prev.wrongCount : 0) + 1,
+      lastWrongAt: now,
+      mastered: false,
+      correctStreak: 0,
+      lastAt: now
+    };
+    save(all);
+    return all[k];
+  }
+
+  function hit(ch, sec, idx) {
+    const all = readAll();
+    const k = keyOf(ch, sec, idx);
+    const cur = all[k];
+    if (!cur) return null;
+    const streak = (cur.correctStreak || 0) + 1;
+    cur.correctStreak = streak;
+    cur.wrongCount = 0;
+    cur.mastered = streak >= 2;
+    cur.lastAt = Date.now();
+    save(all);
+    return cur;
+  }
+
+  function list() {
+    const all = readAll();
+    return Object.keys(all).map(function(k) {
+      const e = all[k];
+      e._key = k;
+      return e;
+    }).filter(function(e) { return e && typeof e === 'object' && typeof e.q === 'string'; });
+  }
+
+  function remove(ch, sec, idx) {
+    const all = readAll();
+    delete all[keyOf(ch, sec, idx)];
+    save(all);
+  }
+
+  function clear() {
+    try { localStorage.removeItem(WRONG_BOOK_KEY); } catch (e) {}
+  }
+
+  return { add: add, hit: hit, list: list, remove: remove, clear: clear };
+})();
+
 const TOTAL_STEPS = 5;
 const STEP_NAMES = ['看演示', '试一试', '想一想', '练一练', '测一测'];
 
@@ -672,27 +773,48 @@ const QUIZ = [
     q: '一个铜球质量 356 g，体积 50 cm³。已知 ρ铜 = 8.9 g/cm³，这个铜球是（　）',
     opts: ['实心球', '空心球，空心部分 10 cm³', '空心球，空心部分 20 cm³', '无法判断'],
     ans: 1,
-    explain: 'V实 = m/ρ = 356 ÷ 8.9 = 40 cm³，小于实际体积 50 cm³，所以是空心球。空心部分体积 = 50 − 40 = 10 cm³。' },
+    explain: 'V实 = m/ρ = 356 ÷ 8.9 = 40 cm³，小于实际体积 50 cm³，所以是空心球。空心部分体积 = 50 − 40 = 10 cm³。',
+    why: {
+      0: '选 A 没有拿质量和体积对一下：356 g 的实心铜只占 40 cm³，这只球有 50 cm³，多出来的 10 cm³ 就是空的。',
+      2: '选 C 看出是空心，减的时候却把 50 减 40 算成了 20：空心部分是差出来的那 10 cm³，不是一半。',
+      3: '选 D 觉得缺条件：ρ铜 = 8.9 已经给出，用它算实心应有的体积，再和 50 cm³ 一比就能判断。'
+    } },
   { type: 'judge',
     q: '把一块 100 g 的实心铝块压成铝片，它的密度不变。',
     opts: ['正确', '错误'],
     ans: 0,
-    explain: '密度是物质的特性，与物体的形状、质量、体积大小无关。铝块压成铝片后质量和体积同比例变化，密度保持不变。' },
+    explain: '密度是物质的特性，与物体的形状、质量、体积大小无关。铝块压成铝片后质量和体积同比例变化，密度保持不变。',
+    why: {
+      1: '选「错误」是觉得压扁了肯定变了：形状变了，可铝的多少没变，体积也没变，除出来密度还是那个数。'
+    } },
   { type: 'single',
     q: '盐水选种时，饱满的种子会下沉，这是因为饱满种子的密度（　）盐水密度。',
     opts: ['大于', '小于', '等于', '与盐水密度无关'],
     ans: 0,
-    explain: '饱满种子密度约 1.18 g/cm³，大于合适盐水的密度（1.10~1.18 之间），所以下沉；瘪种密度小，所受浮力大于重力而上浮。' },
+    explain: '饱满种子密度约 1.18 g/cm³，大于合适盐水的密度（1.10~1.18 之间），所以下沉；瘪种密度小，所受浮力大于重力而上浮。',
+    why: {
+      1: '选 B 把浮沉记反了：密度比液体大的物体会往下沉，饱满种子沉底，说明它比盐水更密。',
+      2: '选 C 以为沉底就是刚好一样重：密度相等时种子会悬浮在中间，能沉到底说明它比盐水重。',
+      3: '选 D 觉得沉浮和密度没关系：物体在液体里到底是浮还是沉，比的正是两者密度的大小。'
+    } },
   { type: 'judge',
     q: '两种金属混合制成合金，合金的密度等于两种金属密度的算术平均值。',
     opts: ['正确', '错误'],
     ans: 1,
-    explain: '混合物的平均密度 ρ总 = m总 / V总，必须用总质量除以总体积，不能把两种材料的密度简单相加再除以 2。' },
+    explain: '混合物的平均密度 ρ总 = m总 / V总，必须用总质量除以总体积，不能把两种材料的密度简单相加再除以 2。',
+    why: {
+      0: '选「正确」是把平均理解成算平均数：合金密度要用总质量除以总体积，两种金属体积不一样，简单相加除二会算偏。'
+    } },
   { type: 'single',
     q: '某金属块质量 158 g，体积 20 cm³。查密度表（金19.3、银10.5、铜8.9、铁7.9，单位 g/cm³），它最可能是（　）',
     opts: ['金', '银', '铜', '铁'],
     ans: 3,
-    explain: 'ρ = m/V = 158 ÷ 20 = 7.9 g/cm³，与铁的密度相同，所以最可能是铁。' }
+    explain: 'ρ = m/V = 158 ÷ 20 = 7.9 g/cm³，与铁的密度相同，所以最可能是铁。',
+    why: {
+      0: '选 A 只看金最贵重、最像：金的密度 19.3，同样 20 cm³ 该有 386 g，这块才 158 g，差得远。',
+      1: '选 B 没把密度算出来就去猜：先算 158÷20 = 7.9，银是 10.5，对不上，7.9 正好是铁。',
+      2: '选 C 把铜和铁的密度记混了：铜是 8.9、铁是 7.9，算出的 7.9 对应的是铁，不是铜。'
+    } }
 ];
 
 /* ═══════════════════════════════════════
@@ -1790,6 +1912,9 @@ function renderQuiz(v) {
   <div class="quiz-opts">${opts}</div>
   ${answered
     ? '<div class="quiz-explain">' + (quizAnswers[quizIdx] ? '✅ 回答正确。' : '❌ 回答错误。') + q.explain + '</div>' +
+      ((!quizAnswers[quizIdx] && q.why && typeof q.why[choice] === 'string')
+        ? '<div class="quiz-why show">💡 你选的 ' + String.fromCharCode(65 + choice) + '：' + q.why[choice] + '</div>'
+        : '') +
       '<div class="game-foot"><button class="action-btn" onclick="quizNext()">' +
       (quizIdx === QUIZ.length - 1 ? '完成测验 ✔' : '下一题 →') + '</button></div>'
     : ''}
@@ -1803,6 +1928,18 @@ function quizSelect(idx) {
   const q = QUIZ[quizIdx];
   const correct = idx === q.ans;
   quizChoice[quizIdx] = idx;
+  /* 错题本：答错写入快照，答对记一次「答对」（连续 2 次标记已掌握） */
+  if (!correct) {
+    WrongBook.add({
+      ch: '04', sec: 'ch4', secName: '密度应用',
+      idx: quizIdx,
+      q: q.q, opts: q.opts,
+      picked: idx, correct: q.ans,
+      explain: q.explain, tag: q.tag || ''
+    });
+  } else {
+    WrongBook.hit('04', 'ch4', quizIdx);
+  }
   quizAnswers[quizIdx] = correct;
   if (correct) sfxCorrect(); else sfxWrong();
   saveState();

@@ -369,6 +369,13 @@ body::before {
   animation: fadeUp .2s ease;
 }
 .quiz-explain.show { display: block; }
+.quiz-why {
+  padding: 10px 14px; border-radius: var(--radius-sm);
+  font-size: 12px; line-height: 1.6; color: var(--text);
+  background: rgba(255,159,10,0.08); border: 1px solid rgba(255,159,10,0.28);
+  animation: fadeUp .2s ease;
+}
+.quiz-why.show { display: block; }
 .quiz-actions { display: flex; justify-content: flex-end; }
 .quiz-result { text-align: center; font-size: 24px; font-weight: 800; }
 .quiz-result.pass { color: var(--success); }
@@ -552,6 +559,101 @@ function sfxStart() {
    常量与知识面板
    ═══════════════════════════════════════ */
 const STORAGE_KEY = 'physics_05_ch2_v2';
+/* ═══════════════════════════════════════
+   错题本（内联小模块 · F3）
+   全局键 physics_wrongbook，key = 章_节_idx
+   ═══════════════════════════════════════ */
+const WRONG_BOOK_KEY = 'physics_wrongbook';
+const WrongBook = (function() {
+  const MAX_ITEMS = 200;
+
+  function readAll() {
+    try {
+      const raw = localStorage.getItem(WRONG_BOOK_KEY);
+      if (!raw) return {};
+      const d = JSON.parse(raw);
+      return (d && typeof d === 'object' && !Array.isArray(d)) ? d : {};
+    } catch (e) { return {}; }
+  }
+
+  function keyOf(ch, sec, idx) { return ch + '_' + sec + '_' + idx; }
+
+  function save(all) {
+    try {
+      const keys = Object.keys(all);
+      if (keys.length > MAX_ITEMS) {
+        keys.sort(function(a, b) {
+          const ea = all[a] || {}, eb = all[b] || {};
+          return (ea.lastAt || ea.lastWrongAt || 0) - (eb.lastAt || eb.lastWrongAt || 0);
+        });
+        for (let i = 0; i < keys.length - MAX_ITEMS; i++) delete all[keys[i]];
+      }
+      localStorage.setItem(WRONG_BOOK_KEY, JSON.stringify(all));
+    } catch (e) { /* 存不下时不打断答题 */ }
+  }
+
+  function add(info) {
+    const all = readAll();
+    const k = keyOf(info.ch, info.sec, info.idx);
+    const prev = all[k] || null;
+    const now = Date.now();
+    all[k] = {
+      ch: info.ch,
+      sec: info.sec,
+      secName: info.secName || '',
+      idx: info.idx,
+      q: info.q || '',
+      opts: Array.isArray(info.opts) ? info.opts.slice() : [],
+      picked: info.picked,
+      correct: info.correct,
+      explain: info.explain || '',
+      tag: info.tag || '',
+      wrongCount: ((prev && prev.wrongCount) ? prev.wrongCount : 0) + 1,
+      lastWrongAt: now,
+      mastered: false,
+      correctStreak: 0,
+      lastAt: now
+    };
+    save(all);
+    return all[k];
+  }
+
+  function hit(ch, sec, idx) {
+    const all = readAll();
+    const k = keyOf(ch, sec, idx);
+    const cur = all[k];
+    if (!cur) return null;
+    const streak = (cur.correctStreak || 0) + 1;
+    cur.correctStreak = streak;
+    cur.wrongCount = 0;
+    cur.mastered = streak >= 2;
+    cur.lastAt = Date.now();
+    save(all);
+    return cur;
+  }
+
+  function list() {
+    const all = readAll();
+    return Object.keys(all).map(function(k) {
+      const e = all[k];
+      e._key = k;
+      return e;
+    }).filter(function(e) { return e && typeof e === 'object' && typeof e.q === 'string'; });
+  }
+
+  function remove(ch, sec, idx) {
+    const all = readAll();
+    delete all[keyOf(ch, sec, idx)];
+    save(all);
+  }
+
+  function clear() {
+    try { localStorage.removeItem(WRONG_BOOK_KEY); } catch (e) {}
+  }
+
+  return { add: add, hit: hit, list: list, remove: remove, clear: clear };
+})();
+
 const TOTAL_STEPS = 5;
 const STEP_NAMES = ['看演示', '试一试', '想一想', '练一练', '测一测'];
 
@@ -583,19 +685,42 @@ const KNOWLEDGE = [
 const QUIZ = [
   { type: '单选', q: '关于惯性，下列说法正确的是？',
     opts: ['A. 一切物体都有惯性', 'B. 速度越大惯性越大', 'C. 静止物体没有惯性', 'D. 惯性是一种力'], ans: 0,
-    explain: '惯性是一切物体固有的性质，大小只与质量有关。与速度、是否运动都无关，惯性也不是力。' },
+    explain: '惯性是一切物体固有的性质，大小只与质量有关。与速度、是否运动都无关，惯性也不是力。',
+    why: {
+      1: '选 B 把跑得快当成惯性大：惯性只看质量，哪怕卡车慢慢开，惯性也比飞快的小车大。',
+      2: '选 C 以为不动就没有惯性：惯性是一切物体都有的性质，静止的物体保持静止，这正是惯性的表现。',
+      3: '选 D 把惯性和力混为一谈：惯性是物体保持原状态的性质，没有方向也没有施力物体，不能说受到惯性。'
+    } },
   { type: '单选', q: '汽车突然起步时，乘客身体会？',
     opts: ['A. 向后仰', 'B. 向前倾', 'C. 不动', 'D. 向侧面倒'], ans: 0,
-    explain: '脚随车前进，上身因惯性保持原来的静止状态，相对车身就向后仰。' },
+    explain: '脚随车前进，上身因惯性保持原来的静止状态，相对车身就向后仰。',
+    why: {
+      1: '选 B 把起步和刹车的现象弄反了：起步时脚被车带着往前，上身还停在原处，所以人往后仰；前倾是刹车时的事。',
+      2: '选 C 以为人和车一起动就不会有相对运动：车加速了，上身却因为惯性保持原速，相对车厢就往后倒。',
+      3: '选 D 觉得起步会让身体往旁边甩：起步是向前的加速，惯性让人留在后面，只会前后晃，不会左右倒。'
+    } },
   { type: '单选', q: '下列情况中，惯性最大的是？',
     opts: ['A. 高速行驶的满载卡车', 'B. 静止的自行车', 'C. 慢行的电动车', 'D. 正在起步的小汽车'], ans: 0,
-    explain: '惯性只与质量有关，满载卡车质量最大，所以惯性最大，与速度无关。' },
+    explain: '惯性只与质量有关，满载卡车质量最大，所以惯性最大，与速度无关。',
+    why: {
+      1: '选 B 以为不动的最稳、惯性最大：惯性只看质量，自行车再静也只有几十千克，比满载卡车小得多。',
+      2: '选 C 把速度慢和惯性小绑在一起：惯性跟快慢无关，电动车质量小才是它惯性小的原因。',
+      3: '选 D 被正在起步、正在加速带偏：惯性不由运动状态决定，小汽车质量比满载卡车小，惯性就更小。'
+    } },
   { type: '判断', q: '物体的速度越大，它的惯性就越大。',
     opts: ['✅ 正确', '❌ 错误'], ans: 1,
-    explain: '错误。惯性大小只由质量决定，与速度无关。速度大只说明运动得快。' },
+    explain: '错误。惯性大小只由质量决定，与速度无关。速度大只说明运动得快。',
+    why: {
+      0: '选「正确」是把难停下来全算到速度头上：同一辆车装满货时更难停，那是因为质量大；速度只影响动能，不改变惯性。'
+    } },
   { type: '单选', q: '“物体受到惯性的作用继续向前运动”这句话错在哪里？',
     opts: ['A. 惯性是性质不是力，不能说“受到惯性作用”', 'B. 物体没有惯性', 'C. 惯性只在运动时存在', 'D. 这句话没错'], ans: 0,
-    explain: '惯性是物体保持运动状态的性质，不是力，不能说“受到惯性”。正确说法是“由于惯性”。' }
+    explain: '惯性是物体保持运动状态的性质，不是力，不能说“受到惯性”。正确说法是“由于惯性”。',
+    why: {
+      1: '选 B 走到另一个极端：惯性每个物体都有，这句话的毛病不在有没有，而在把性质说成了力。',
+      2: '选 C 以为不动就没惯性：静止的物体同样有惯性，它保持静止就是惯性的体现，问题出在受到这个说法上。',
+      3: '选 D 是平时听惯了「受到惯性」这种说法：惯性是性质不是力，没有施力物体，规范说法是「由于惯性」。'
+    } }
 ];
 
 /* ═══════════════════════════════════════
@@ -1418,6 +1543,9 @@ function renderQuiz(v) {
   <div class="quiz-explain${answered ? ' show' : ''}">
     ${answered ? ((correct ? '✅ 回答正确。' : '❌ 回答错误。') + q.explain) : ''}
   </div>
+  ${(answered && !correct && q.why && typeof q.why[choice] === 'string')
+    ? '<div class="quiz-why show">💡 你选的 ' + String.fromCharCode(65 + choice) + '：' + q.why[choice] + '</div>'
+    : ''}
   <div class="quiz-actions">
     ${answered
       ? '<button class="action-btn" onclick="quizNext()">' + (quizIdx === QUIZ.length - 1 ? '完成测验 ✔' : '下一题 →') + '</button>'
@@ -1433,6 +1561,18 @@ function quizSelect(i) {
   const q = QUIZ[quizIdx];
   const correct = i === q.ans;
   quizChoice[quizIdx] = i;
+  /* 错题本：答错写入快照，答对记一次「答对」（连续 2 次标记已掌握） */
+  if (!correct) {
+    WrongBook.add({
+      ch: '05', sec: 'ch2', secName: '惯性',
+      idx: quizIdx,
+      q: q.q, opts: q.opts,
+      picked: i, correct: q.ans,
+      explain: q.explain, tag: q.tag || ''
+    });
+  } else {
+    WrongBook.hit('05', 'ch2', quizIdx);
+  }
   quizAnswers[quizIdx] = correct;
   if (correct) sfxSuccess();
   else sfxWrong();

@@ -333,6 +333,12 @@ body::before {
   animation: fadeUp .2s ease;
 }
 .quiz-explain.show { display: block; }
+.quiz-why {
+  margin-top: 8px; padding: 10px 14px; border-radius: var(--radius-sm);
+  font-size: 12px; line-height: 1.6; color: var(--text);
+  background: rgba(255,159,10,0.08); border: 1px solid rgba(255,159,10,0.28);
+  animation: fadeUp .2s ease;
+}
 .quiz-result { text-align: center; font-size: 24px; font-weight: 800; margin-bottom: 8px; }
 .quiz-result.pass { color: var(--success); }
 .quiz-result.fail { color: var(--error); }
@@ -444,6 +450,101 @@ function sfxWrong() {
    CONSTANTS
    ═══════════════════════════════════════ */
 const STORAGE_KEY = 'physics_melt_ch2';
+/* ═══════════════════════════════════════
+   错题本（内联小模块 · F3）
+   全局键 physics_wrongbook，key = 章_节_idx
+   ═══════════════════════════════════════ */
+const WRONG_BOOK_KEY = 'physics_wrongbook';
+const WrongBook = (function() {
+  const MAX_ITEMS = 200;
+
+  function readAll() {
+    try {
+      const raw = localStorage.getItem(WRONG_BOOK_KEY);
+      if (!raw) return {};
+      const d = JSON.parse(raw);
+      return (d && typeof d === 'object' && !Array.isArray(d)) ? d : {};
+    } catch (e) { return {}; }
+  }
+
+  function keyOf(ch, sec, idx) { return ch + '_' + sec + '_' + idx; }
+
+  function save(all) {
+    try {
+      const keys = Object.keys(all);
+      if (keys.length > MAX_ITEMS) {
+        keys.sort(function(a, b) {
+          const ea = all[a] || {}, eb = all[b] || {};
+          return (ea.lastAt || ea.lastWrongAt || 0) - (eb.lastAt || eb.lastWrongAt || 0);
+        });
+        for (let i = 0; i < keys.length - MAX_ITEMS; i++) delete all[keys[i]];
+      }
+      localStorage.setItem(WRONG_BOOK_KEY, JSON.stringify(all));
+    } catch (e) { /* 存不下时不打断答题 */ }
+  }
+
+  function add(info) {
+    const all = readAll();
+    const k = keyOf(info.ch, info.sec, info.idx);
+    const prev = all[k] || null;
+    const now = Date.now();
+    all[k] = {
+      ch: info.ch,
+      sec: info.sec,
+      secName: info.secName || '',
+      idx: info.idx,
+      q: info.q || '',
+      opts: Array.isArray(info.opts) ? info.opts.slice() : [],
+      picked: info.picked,
+      correct: info.correct,
+      explain: info.explain || '',
+      tag: info.tag || '',
+      wrongCount: ((prev && prev.wrongCount) ? prev.wrongCount : 0) + 1,
+      lastWrongAt: now,
+      mastered: false,
+      correctStreak: 0,
+      lastAt: now
+    };
+    save(all);
+    return all[k];
+  }
+
+  function hit(ch, sec, idx) {
+    const all = readAll();
+    const k = keyOf(ch, sec, idx);
+    const cur = all[k];
+    if (!cur) return null;
+    const streak = (cur.correctStreak || 0) + 1;
+    cur.correctStreak = streak;
+    cur.wrongCount = 0;
+    cur.mastered = streak >= 2;
+    cur.lastAt = Date.now();
+    save(all);
+    return cur;
+  }
+
+  function list() {
+    const all = readAll();
+    return Object.keys(all).map(function(k) {
+      const e = all[k];
+      e._key = k;
+      return e;
+    }).filter(function(e) { return e && typeof e === 'object' && typeof e.q === 'string'; });
+  }
+
+  function remove(ch, sec, idx) {
+    const all = readAll();
+    delete all[keyOf(ch, sec, idx)];
+    save(all);
+  }
+
+  function clear() {
+    try { localStorage.removeItem(WRONG_BOOK_KEY); } catch (e) {}
+  }
+
+  return { add: add, hit: hit, list: list, remove: remove, clear: clear };
+})();
+
 const TOTAL_STEPS = 5;
 const STEP_NAMES = ['看演示', '试一试', '想一想', '练一练', '测一测'];
 
@@ -485,15 +586,40 @@ const PRACTICE_KNOWLEDGE = [
 
 const QUIZ = [
   { q: '下列物质中，属于晶体的是？', opts: ['玻璃', '松香', '冰', '沥青'], ans: 2,
-    explain: '冰是晶体，有固定的熔点0°C。玻璃、松香、沥青都是非晶体。' },
+    explain: '冰是晶体，有固定的熔点0°C。玻璃、松香、沥青都是非晶体。',
+    why: {
+      0: '选玻璃是看它透明规整，长得像晶体；可玻璃没有固定熔点，熔化时温度一直在变，是非晶体。',
+      1: '选松香是把它当成有固定形状的固体；松香一加热就慢慢变软，没有固定熔点，属于非晶体。',
+      3: '选沥青是以为黑色硬块就是晶体；可沥青受热会逐渐变软，没有固定熔点，其实是非晶体。'
+    } },
   { q: '晶体在熔化过程中的特点是？', opts: ['温度持续升高', '温度保持不变', '温度先升后降', '温度不固定'], ans: 1,
-    explain: '晶体熔化时吸收热量，但温度保持不变（即熔点）。这是在状态变化，内能增加但温度不变。' },
+    explain: '晶体熔化时吸收热量，但温度保持不变（即熔点）。这是在状态变化，内能增加但温度不变。',
+    why: {
+      0: '选温度持续升高是拿非晶体的表现往晶体上套；晶体到熔点后继续吸热，但温度停住不动。',
+      2: '选先升后降是把熔化和凝固两个过程混在一起；熔化时温度升到熔点后，就一直保持不变。',
+      3: '选温度不固定是以为所有固体熔化都一个样；晶体有固定熔点，熔化时温度才会保持不变。'
+    } },
   { q: '下列现象中属于凝固的是？', opts: ['冰化成水', '蜡油凝固成蜡块', '湿衣服晾干', '樟脑丸变小'], ans: 1,
-    explain: '凝固是液态变为固态的过程。蜡油变蜡块是凝固；冰化成水是熔化；晾干是汽化；樟脑丸变小是升华。' },
+    explain: '凝固是液态变为固态的过程。蜡油变蜡块是凝固；冰化成水是熔化；晾干是汽化；樟脑丸变小是升华。',
+    why: {
+      0: '选冰化成水是把方向弄反了：固态变液态是熔化过程；凝固正好反过来，要从液态变成固态。',
+      2: '选湿衣服晾干是衣服里的水变成水蒸气跑掉了；这属于汽化现象，不是液态变成固态的凝固。',
+      3: '选樟脑丸变小是里面的固体直接变成气体跑掉了；这叫升华，和液体变成固体的凝固不是一回事。'
+    } },
   { q: '北方冬天菜窖里放几桶水，是利用什么防止菜冻坏？', opts: ['水蒸发吸热', '水凝固放热', '水结冰膨胀', '水比热容大'], ans: 1,
-    explain: '水凝固时会放出热量，使菜窖温度不会降得太低，从而防止菜冻坏。' },
+    explain: '水凝固时会放出热量，使菜窖温度不会降得太低，从而防止菜冻坏。',
+    why: {
+      0: '选蒸发吸热是只想到水会吸热降温；可这里要的是给菜窖保温，水吸热反而让里面变得更冷。',
+      2: '选结冰膨胀是记得水结冰后体积变大；可膨胀只会撑破容器，防止菜冻坏靠的是凝固放热。',
+      3: '选比热容大是知道水的温度升得比较慢；但题里的水最后会结冰，靠的是凝固时放出的热量。'
+    } },
   { q: '同种晶体的凝固点和熔点有什么关系？', opts: ['凝固点更高', '熔点更高', '相同', '没有关系'], ans: 2,
-    explain: '同种晶体的凝固点和熔点相同。例如冰的熔点和凝固点都是0°C。' }
+    explain: '同种晶体的凝固点和熔点相同。例如冰的熔点和凝固点都是0°C。',
+    why: {
+      0: '选凝固点更高是以为结冰比化冰更费劲；同种晶体的熔点和凝固点，其实是完全相同的数值。',
+      1: '选熔点更高是把两个词的方向记反了；例如冰的熔点和凝固点都是0°C，根本没有高低之分。',
+      3: '选没关系是没把熔化和凝固看成互逆过程；同一晶体在一个温度熔化，也在这个温度凝固。'
+    } }
 ];
 
 /* ═══════════════════════════════════════
@@ -994,9 +1120,27 @@ function quizSelect(el, idx) {
   else { el.classList.add('wrong'); opts[q.ans].classList.add('correct'); sfxWrong(); }
   quizAnswers[quizIdx] = correct;
   quizChoice[quizIdx] = idx;
+  /* 错题本：答错写入快照，答对记一次「答对」（连续 2 次标记已掌握） */
+  if (!correct) {
+    WrongBook.add({
+      ch: '02', sec: 'ch2', secName: '熔化和凝固',
+      idx: quizIdx,
+      q: q.q, opts: q.opts,
+      picked: idx, correct: q.ans,
+      explain: q.explain, tag: q.tag || ''
+    });
+  } else {
+    WrongBook.hit('02', 'ch2', quizIdx);
+  }
   const exp = document.getElementById('quizExplain');
   exp.textContent = (correct ? '✅ ' : '❌ ') + q.explain;
   exp.classList.add('show');
+  if (!correct && q.why && typeof q.why[idx] === 'string') {
+    const whyEl = document.createElement('div');
+    whyEl.className = 'quiz-why show';
+    whyEl.textContent = '💡 你选的 ' + String.fromCharCode(65 + idx) + '：' + q.why[idx];
+    exp.parentNode.insertBefore(whyEl, exp.nextSibling);
+  }
   saveState();
   // 改为按钮前进，不再自动跳题
   if (!document.getElementById('quizNextBtn')) {

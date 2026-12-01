@@ -499,6 +499,13 @@ body::before {
   animation: fadeUp .2s ease;
 }
 .quiz-explain.show { display: block; }
+.quiz-why {
+  padding: 10px 14px; border-radius: var(--radius-sm);
+  font-size: 12px; line-height: 1.6; color: var(--text);
+  background: rgba(255,159,10,0.08); border: 1px solid rgba(255,159,10,0.28);
+  animation: fadeUp .2s ease;
+}
+.quiz-why.show { display: block; }
 .quiz-actions { display: flex; justify-content: flex-end; }
 .quiz-result { text-align: center; font-size: 24px; font-weight: 800; }
 .quiz-result.pass { color: var(--success); }
@@ -689,6 +696,101 @@ function sfxWatch() {
    常量与知识面板
    ═══════════════════════════════════════ */
 const STORAGE_KEY = 'physics_zhi_liang_yu_mi_du_ch2';
+/* ═══════════════════════════════════════
+   错题本（内联小模块 · F3）
+   全局键 physics_wrongbook，key = 章_节_idx
+   ═══════════════════════════════════════ */
+const WRONG_BOOK_KEY = 'physics_wrongbook';
+const WrongBook = (function() {
+  const MAX_ITEMS = 200;
+
+  function readAll() {
+    try {
+      const raw = localStorage.getItem(WRONG_BOOK_KEY);
+      if (!raw) return {};
+      const d = JSON.parse(raw);
+      return (d && typeof d === 'object' && !Array.isArray(d)) ? d : {};
+    } catch (e) { return {}; }
+  }
+
+  function keyOf(ch, sec, idx) { return ch + '_' + sec + '_' + idx; }
+
+  function save(all) {
+    try {
+      const keys = Object.keys(all);
+      if (keys.length > MAX_ITEMS) {
+        keys.sort(function(a, b) {
+          const ea = all[a] || {}, eb = all[b] || {};
+          return (ea.lastAt || ea.lastWrongAt || 0) - (eb.lastAt || eb.lastWrongAt || 0);
+        });
+        for (let i = 0; i < keys.length - MAX_ITEMS; i++) delete all[keys[i]];
+      }
+      localStorage.setItem(WRONG_BOOK_KEY, JSON.stringify(all));
+    } catch (e) { /* 存不下时不打断答题 */ }
+  }
+
+  function add(info) {
+    const all = readAll();
+    const k = keyOf(info.ch, info.sec, info.idx);
+    const prev = all[k] || null;
+    const now = Date.now();
+    all[k] = {
+      ch: info.ch,
+      sec: info.sec,
+      secName: info.secName || '',
+      idx: info.idx,
+      q: info.q || '',
+      opts: Array.isArray(info.opts) ? info.opts.slice() : [],
+      picked: info.picked,
+      correct: info.correct,
+      explain: info.explain || '',
+      tag: info.tag || '',
+      wrongCount: ((prev && prev.wrongCount) ? prev.wrongCount : 0) + 1,
+      lastWrongAt: now,
+      mastered: false,
+      correctStreak: 0,
+      lastAt: now
+    };
+    save(all);
+    return all[k];
+  }
+
+  function hit(ch, sec, idx) {
+    const all = readAll();
+    const k = keyOf(ch, sec, idx);
+    const cur = all[k];
+    if (!cur) return null;
+    const streak = (cur.correctStreak || 0) + 1;
+    cur.correctStreak = streak;
+    cur.wrongCount = 0;
+    cur.mastered = streak >= 2;
+    cur.lastAt = Date.now();
+    save(all);
+    return cur;
+  }
+
+  function list() {
+    const all = readAll();
+    return Object.keys(all).map(function(k) {
+      const e = all[k];
+      e._key = k;
+      return e;
+    }).filter(function(e) { return e && typeof e === 'object' && typeof e.q === 'string'; });
+  }
+
+  function remove(ch, sec, idx) {
+    const all = readAll();
+    delete all[keyOf(ch, sec, idx)];
+    save(all);
+  }
+
+  function clear() {
+    try { localStorage.removeItem(WRONG_BOOK_KEY); } catch (e) {}
+  }
+
+  return { add: add, hit: hit, list: list, remove: remove, clear: clear };
+})();
+
 const TOTAL_STEPS = 5;
 const STEP_NAMES = ['看演示', '试一试', '想一想', '练一练', '测一测'];
 
@@ -738,19 +840,40 @@ const SUBSTANCES = [
 const QUIZ = [
   { type: '单选', q: '密度的计算公式是？',
     opts: ['A. ρ = m / V', 'B. ρ = m × V', 'C. ρ = V / m', 'D. ρ = m + V'], ans: 0,
-    explain: '密度等于质量与体积的比值，ρ = m/V。' },
+    explain: '密度等于质量与体积的比值，ρ = m/V。',
+    why: {
+      1: '选 B 是凭「密度跟质量和体积都有关」硬乘起来：密度的定义是质量除以体积，乘出来单位会变成 g·cm³，不是密度。',
+      2: '选 C 把分子分母写反了：密度说的是单位体积里装了多少质量，所以质量要在上面、体积在下面。',
+      3: '选 D 把相加当成了求比值：质量加体积单位都不一样，根本加不到一起，密度必须用除法算。'
+    } },
   { type: '判断', q: '1 g/cm³ 等于 1000 kg/m³。',
     opts: ['✅ 正确', '❌ 错误'], ans: 0,
-    explain: '1 g/cm³ = (10⁻³ kg)/(10⁻⁶ m³) = 1000 kg/m³。' },
+    explain: '1 g/cm³ = (10⁻³ kg)/(10⁻⁶ m³) = 1000 kg/m³。',
+    why: {
+      1: '选「错误」是换算时把 1000 记反了：1 cm³ 的水质量 1 g，换成 1 m³ 就是一百万立方厘米，质量正好一千千克。'
+    } },
   { type: '单选', q: '把一块铁切去一半，剩下半块的密度将？',
     opts: ['A. 变为原来的一半', 'B. 变为原来的 2 倍', 'C. 保持不变', 'D. 无法判断'], ans: 2,
-    explain: '质量减半、体积也减半，比值不变。密度是物质的特性，与质量、体积大小无关。' },
+    explain: '质量减半、体积也减半，比值不变。密度是物质的特性，与质量、体积大小无关。',
+    why: {
+      0: '选 A 以为东西少了密度就小：切掉一半，质量和体积同时减半，一除比值没变，密度是物质本身的性质。',
+      1: '选 B 把「剩下更小」和「更密」搅在一起：体积虽小，质量也按同样比例变小，比值反而纹丝不动。',
+      3: '选 D 觉得信息不够：题目已经告诉你切去一半，质量和体积都变成原来的一半，比值算得出来，就是不变。'
+    } },
   { type: '判断', q: '水结冰后密度由 1.0 g/cm³ 变为 0.9 g/cm³，说明同种物质状态改变时密度可能变化。',
     opts: ['✅ 正确', '❌ 错误'], ans: 0,
-    explain: '同种物质状态改变，密度可能改变。水是 1.0 g/cm³，冰是 0.9 g/cm³。' },
+    explain: '同种物质状态改变，密度可能改变。水是 1.0 g/cm³，冰是 0.9 g/cm³。',
+    why: {
+      1: '选「错误」是认定同种物质密度永远一样：水结成冰，质量不变而体积变大，密度自然从 1.0 降到 0.9。'
+    } },
   { type: '单选', q: '相同体积的铝块和铁块，质量较大的是？',
     opts: ['A. 铝块', 'B. 铁块', 'C. 一样大', 'D. 无法比较'], ans: 1,
-    explain: '体积相同时，密度大的质量大。ρ铁 = 7.9 g/cm³ > ρ铝 = 2.7 g/cm³，所以铁块质量大。' }
+    explain: '体积相同时，密度大的质量大。ρ铁 = 7.9 g/cm³ > ρ铝 = 2.7 g/cm³，所以铁块质量大。',
+    why: {
+      0: '选 A 只记住了「铝比较轻」：同样体积下谁重看的是密度，铁 7.9 比铝 2.7 大，所以铁块更重。',
+      2: '选 C 把「体积相同」当成「质量相同」：体积只是一样大，里面装的物质疏密不同，铁装得更密，质量就更大。',
+      3: '选 D 觉得没给具体数值就没法比：密度表里铝 2.7、铁 7.9 都给了，体积又相同，质量大小一比就知道。'
+    } }
 ];
 
 /* ═══════════════════════════════════════
@@ -1895,6 +2018,9 @@ function renderQuiz(v) {
   <div class="quiz-explain${answered ? ' show' : ''}">
     ${answered ? ((correct ? '✅ ' : '❌ ') + '正确答案：' + q.opts[q.ans] + '。' + q.explain) : ''}
   </div>
+  ${(answered && !correct && q.why && typeof q.why[chosen] === 'string')
+    ? '<div class="quiz-why show">💡 你选的 ' + String.fromCharCode(65 + chosen) + '：' + q.why[chosen] + '</div>'
+    : ''}
   <div class="quiz-actions">
     ${answered
       ? '<button class="action-btn" onclick="quizNext()">' + (quizIdx === QUIZ.length - 1 ? '完成测验 ✔' : '下一题 →') + '</button>'
@@ -1911,6 +2037,18 @@ function quizSelect(i) {
   const correct = i === q.ans;
   quizAnswers[quizIdx] = correct;
   quizSel[quizIdx] = i;
+  /* 错题本：答错写入快照，答对记一次「答对」（连续 2 次标记已掌握） */
+  if (!correct) {
+    WrongBook.add({
+      ch: '04', sec: 'ch2', secName: '密度',
+      idx: quizIdx,
+      q: q.q, opts: q.opts,
+      picked: i, correct: q.ans,
+      explain: q.explain, tag: q.tag || ''
+    });
+  } else {
+    WrongBook.hit('04', 'ch2', quizIdx);
+  }
   saveState();
   if (correct) sfxCorrectQuiz();
   else sfxWrong();

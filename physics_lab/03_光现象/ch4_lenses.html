@@ -378,6 +378,8 @@ body::before {
   animation: fadeUp .2s ease;
 }
 .quiz-explain.show { display: block; }
+.quiz-why { padding: 10px 14px; border-radius: var(--radius-sm); font-size: 12px; line-height: 1.6; color: var(--text); background: rgba(255,159,10,0.08); border: 1px solid rgba(255,159,10,0.28); animation: fadeUp .2s ease; margin-top: 8px; }
+.quiz-why.show { display: block; }
 .quiz-result {
   text-align: center; font-size: 24px; font-weight: 800; margin-bottom: 8px;
 }
@@ -531,6 +533,101 @@ function sfxComplete() {
    CONSTANTS
    ═══════════════════════════════════════ */
 const STORAGE_KEY = 'physics_lens_ch4';
+/* ═══════════════════════════════════════
+   错题本（内联小模块 · F3）
+   全局键 physics_wrongbook，key = 章_节_idx
+   ═══════════════════════════════════════ */
+const WRONG_BOOK_KEY = 'physics_wrongbook';
+const WrongBook = (function() {
+  const MAX_ITEMS = 200;
+
+  function readAll() {
+    try {
+      const raw = localStorage.getItem(WRONG_BOOK_KEY);
+      if (!raw) return {};
+      const d = JSON.parse(raw);
+      return (d && typeof d === 'object' && !Array.isArray(d)) ? d : {};
+    } catch (e) { return {}; }
+  }
+
+  function keyOf(ch, sec, idx) { return ch + '_' + sec + '_' + idx; }
+
+  function save(all) {
+    try {
+      const keys = Object.keys(all);
+      if (keys.length > MAX_ITEMS) {
+        keys.sort(function(a, b) {
+          const ea = all[a] || {}, eb = all[b] || {};
+          return (ea.lastAt || ea.lastWrongAt || 0) - (eb.lastAt || eb.lastWrongAt || 0);
+        });
+        for (let i = 0; i < keys.length - MAX_ITEMS; i++) delete all[keys[i]];
+      }
+      localStorage.setItem(WRONG_BOOK_KEY, JSON.stringify(all));
+    } catch (e) { /* 存不下时不打断答题 */ }
+  }
+
+  function add(info) {
+    const all = readAll();
+    const k = keyOf(info.ch, info.sec, info.idx);
+    const prev = all[k] || null;
+    const now = Date.now();
+    all[k] = {
+      ch: info.ch,
+      sec: info.sec,
+      secName: info.secName || '',
+      idx: info.idx,
+      q: info.q || '',
+      opts: Array.isArray(info.opts) ? info.opts.slice() : [],
+      picked: info.picked,
+      correct: info.correct,
+      explain: info.explain || '',
+      tag: info.tag || '',
+      wrongCount: ((prev && prev.wrongCount) ? prev.wrongCount : 0) + 1,
+      lastWrongAt: now,
+      mastered: false,
+      correctStreak: 0,
+      lastAt: now
+    };
+    save(all);
+    return all[k];
+  }
+
+  function hit(ch, sec, idx) {
+    const all = readAll();
+    const k = keyOf(ch, sec, idx);
+    const cur = all[k];
+    if (!cur) return null;
+    const streak = (cur.correctStreak || 0) + 1;
+    cur.correctStreak = streak;
+    cur.wrongCount = 0;
+    cur.mastered = streak >= 2;
+    cur.lastAt = Date.now();
+    save(all);
+    return cur;
+  }
+
+  function list() {
+    const all = readAll();
+    return Object.keys(all).map(function(k) {
+      const e = all[k];
+      e._key = k;
+      return e;
+    }).filter(function(e) { return e && typeof e === 'object' && typeof e.q === 'string'; });
+  }
+
+  function remove(ch, sec, idx) {
+    const all = readAll();
+    delete all[keyOf(ch, sec, idx)];
+    save(all);
+  }
+
+  function clear() {
+    try { localStorage.removeItem(WRONG_BOOK_KEY); } catch (e) {}
+  }
+
+  return { add: add, hit: hit, list: list, remove: remove, clear: clear };
+})();
+
 const TOTAL_STEPS = 5;
 const STEP_NAMES = ['看演示', '试一试', '想一想', '练一练', '测一测'];
 
@@ -580,16 +677,49 @@ const THINK_QS = [
 
 const QUIZ = [
   { q: '凸透镜对光有什么作用？', opts: ['会聚作用', '发散作用', '反射作用', '没有作用'], ans: 0,
-    explain: '凸透镜对光有会聚作用，能将平行光会聚到焦点。' },
+    explain: '凸透镜对光有会聚作用，能将平行光会聚到焦点。',
+    why: {
+      1: '选发散是把凸透镜和凹透镜记反了。中间厚、边缘薄的凸透镜会把平行光会聚到焦点，而不是发散。',
+      2: '选反射是以为光被透镜弹了回去。其实透镜是让光穿过去并改变方向，并没有把光挡回来。',
+      3: '选没有作用是忽略了透镜的形状。中间厚边缘薄使光经过时偏折，平行光明显向中间收拢。'
+    }},
   { q: '凹透镜对光有什么作用？', opts: ['会聚作用', '发散作用', '反射作用', '没有作用'], ans: 1,
-    explain: '凹透镜对光有发散作用，平行光通过后向外发散。' },
+    explain: '凹透镜对光有发散作用，平行光通过后向外发散。',
+    why: {
+      0: '选会聚是把凹透镜当成凸透镜了。凹透镜中间薄、边缘厚，光经过后会向外张开而不是收拢。',
+      2: '选反射也是把透光当成了反光。凹透镜让光穿过去以后向外散开，并没有把光线反射回来。',
+      3: '选没有作用是没看出透镜形状的影响。中间薄的凹透镜会让光经过时向边缘偏折，明显散开。'
+    }},
   { q: '近视眼镜的镜片是什么透镜？', opts: ['凸透镜', '凹透镜', '平面镜', '三棱镜'], ans: 1,
-    explain: '近视眼镜用凹透镜矫正，利用凹透镜对光的发散作用。' },
+    explain: '近视眼镜用凹透镜矫正，利用凹透镜对光的发散作用。',
+    why: {
+      0: '选凸透镜是把近视和远视的矫正镜片弄反了。近视眼成像在视网膜前，要用发散光线的凹透镜。',
+      2: '选平面镜是以为眼镜只是反射光。眼镜要让光穿过进入眼睛，平面镜只会把光线挡在外面。',
+      3: '选三棱镜是把分光元件当成了眼镜片。三棱镜会把白光拆成彩带，矫正近视靠的是发散光。'
+    }},
   { q: '老花镜（远视眼镜）的镜片是什么透镜？', opts: ['凸透镜', '凹透镜', '平面镜', '三棱镜'], ans: 0,
-    explain: '老花镜用凸透镜矫正，利用凸透镜对光的会聚作用。' },
+    explain: '老花镜用凸透镜矫正，利用凸透镜对光的会聚作用。',
+    why: {
+      1: '选凹透镜是把老花镜和近视镜记反了。远视眼成像在视网膜后，要用会聚光的凸透镜把像拉回来。',
+      2: '选平面镜是忘了眼镜要透光。老花镜需要让光穿过后会聚，平面镜只会反光，根本不透光。',
+      3: '选三棱镜是想到分光去了。老花镜要让光线会聚到视网膜上，靠的是凸透镜，跟棱镜无关。'
+    }},
   { q: '凸透镜的焦距越短，说明它对光的会聚能力？', opts: ['越强', '越弱', '不变', '无法确定'], ans: 0,
-    explain: '焦距越短，光线经过透镜后偏折越剧烈，会聚能力越强。' }
-];
+    explain: '焦距越短，光线经过透镜后偏折越剧烈，会聚能力越强。',
+    why: {
+      1: '选越弱是把焦距和会聚本领想成了正比。焦距短说明光很快就被收到焦点，会聚反而更强。',
+      2: '选不变是以为焦距和会聚能力没关系。焦距正是衡量会聚强弱的：越短，光线偏折越厉害。',
+      3: '选无法确定是没抓住焦距的定义。焦距就是平行光会聚到焦点的距离，越短说明会聚越强。'
+    }}
+]
+function showQuizWhy(exp, q, picked) {
+  if (!exp || !q || !q.why || typeof q.why[picked] !== 'string') return;
+  var w = document.createElement('div');
+  w.className = 'quiz-why show';
+  w.textContent = '💡 你选的 ' + String.fromCharCode(65 + picked) + '：' + q.why[picked];
+  exp.insertAdjacentElement('afterend', w);
+}
+;
 
 /* ═══════════════════════════════════════
    STATE
@@ -1323,6 +1453,7 @@ function renderQuiz(v) {
     const exp = document.getElementById('quizExplain');
     exp.textContent = (isRight ? '✅ ' : '❌ ') + q.explain;
     exp.classList.add('show');
+    if (!isRight) showQuizWhy(exp, q, chosen);
     showQuizNextBtn();
   }
 }
@@ -1352,9 +1483,22 @@ function quizSelect(el, idx) {
   else { el.classList.add('wrong'); opts[q.ans].classList.add('correct'); sfxWrong(); }
   quizAnswers[quizIdx] = correct;
   quizChoice[quizIdx] = idx;
+  /* 错题本：答错写入快照，答对记一次「答对」（连续 2 次标记已掌握） */
+  if (!correct) {
+    WrongBook.add({
+      ch: '03', sec: 'ch4', secName: '透镜',
+      idx: quizIdx,
+      q: q.q, opts: q.opts,
+      picked: idx, correct: q.ans,
+      explain: q.explain, tag: q.tag || ''
+    });
+  } else {
+    WrongBook.hit('03', 'ch4', quizIdx);
+  }
   const exp = document.getElementById('quizExplain');
   exp.textContent = (correct ? '✅ ' : '❌ ') + q.explain;
   exp.classList.add('show');
+  if (!correct) showQuizWhy(exp, q, idx);
   saveState();
   // 改成点按钮才跳题
   showQuizNextBtn();

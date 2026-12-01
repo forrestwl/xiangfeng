@@ -530,6 +530,12 @@ body::before {
   animation: fadeUp .2s ease;
 }
 .quiz-explain.show { display: block; }
+.quiz-why {
+  margin-top: 8px; padding: 10px 14px; border-radius: var(--radius-sm);
+  font-size: 12px; line-height: 1.6; color: var(--text);
+  background: rgba(255,159,10,0.08); border: 1px solid rgba(255,159,10,0.28);
+  animation: fadeUp .2s ease;
+}
 .quiz-result {
   text-align: center; font-size: 24px; font-weight: 800; margin-bottom: 8px;
 }
@@ -743,6 +749,101 @@ function sfxTunerStop() {
    CONSTANTS
    ═══════════════════════════════════════ */
 const STORAGE_KEY = 'physics_sound_ch1';
+/* ═══════════════════════════════════════
+   错题本（内联小模块 · F3）
+   全局键 physics_wrongbook，key = 章_节_idx
+   ═══════════════════════════════════════ */
+const WRONG_BOOK_KEY = 'physics_wrongbook';
+const WrongBook = (function() {
+  const MAX_ITEMS = 200;
+
+  function readAll() {
+    try {
+      const raw = localStorage.getItem(WRONG_BOOK_KEY);
+      if (!raw) return {};
+      const d = JSON.parse(raw);
+      return (d && typeof d === 'object' && !Array.isArray(d)) ? d : {};
+    } catch (e) { return {}; }
+  }
+
+  function keyOf(ch, sec, idx) { return ch + '_' + sec + '_' + idx; }
+
+  function save(all) {
+    try {
+      const keys = Object.keys(all);
+      if (keys.length > MAX_ITEMS) {
+        keys.sort(function(a, b) {
+          const ea = all[a] || {}, eb = all[b] || {};
+          return (ea.lastAt || ea.lastWrongAt || 0) - (eb.lastAt || eb.lastWrongAt || 0);
+        });
+        for (let i = 0; i < keys.length - MAX_ITEMS; i++) delete all[keys[i]];
+      }
+      localStorage.setItem(WRONG_BOOK_KEY, JSON.stringify(all));
+    } catch (e) { /* 存不下时不打断答题 */ }
+  }
+
+  function add(info) {
+    const all = readAll();
+    const k = keyOf(info.ch, info.sec, info.idx);
+    const prev = all[k] || null;
+    const now = Date.now();
+    all[k] = {
+      ch: info.ch,
+      sec: info.sec,
+      secName: info.secName || '',
+      idx: info.idx,
+      q: info.q || '',
+      opts: Array.isArray(info.opts) ? info.opts.slice() : [],
+      picked: info.picked,
+      correct: info.correct,
+      explain: info.explain || '',
+      tag: info.tag || '',
+      wrongCount: ((prev && prev.wrongCount) ? prev.wrongCount : 0) + 1,
+      lastWrongAt: now,
+      mastered: false,
+      correctStreak: 0,
+      lastAt: now
+    };
+    save(all);
+    return all[k];
+  }
+
+  function hit(ch, sec, idx) {
+    const all = readAll();
+    const k = keyOf(ch, sec, idx);
+    const cur = all[k];
+    if (!cur) return null;
+    const streak = (cur.correctStreak || 0) + 1;
+    cur.correctStreak = streak;
+    cur.wrongCount = 0;
+    cur.mastered = streak >= 2;
+    cur.lastAt = Date.now();
+    save(all);
+    return cur;
+  }
+
+  function list() {
+    const all = readAll();
+    return Object.keys(all).map(function(k) {
+      const e = all[k];
+      e._key = k;
+      return e;
+    }).filter(function(e) { return e && typeof e === 'object' && typeof e.q === 'string'; });
+  }
+
+  function remove(ch, sec, idx) {
+    const all = readAll();
+    delete all[keyOf(ch, sec, idx)];
+    save(all);
+  }
+
+  function clear() {
+    try { localStorage.removeItem(WRONG_BOOK_KEY); } catch (e) {}
+  }
+
+  return { add: add, hit: hit, list: list, remove: remove, clear: clear };
+})();
+
 const TOTAL_STEPS = 5;
 const STEP_NAMES = ['看演示', '试一试', '想一想', '练一练', '测一测'];
 
@@ -791,15 +892,40 @@ const PRACTICE_KNOWLEDGE = [
 // Quiz questions
 const QUIZ = [
   { q: '声音是由物体的什么产生的？', opts: ['运动', '振动', '热传递', '分子扩散'], ans: 1,
-    explain: '声音是由物体振动产生的。一切发声的物体都在振动，振动停止发声也停止。' },
+    explain: '声音是由物体振动产生的。一切发声的物体都在振动，振动停止发声也停止。',
+    why: {
+      0: '选「运动」是把物体整体跑来跑去当成了发声原因；真正让空气跟着一推一拉的是物体来回振动，整体移动并不会产生声音。',
+      2: '选「热传递」是看到发声常伴随发热，把热量传递当成声音来源；其实热只是能量转移，声音来自物体振动。',
+      3: '选「分子扩散」是把气味散开和声音混在一起；扩散是分子跑动，声音需要物体整体振动带动周围介质。'
+    } },
   { q: '声音不能在下列哪个环境中传播？', opts: ['空气中', '水中', '真空中', '钢铁中'], ans: 2,
-    explain: '声音的传播需要介质，真空不能传声。月球上宇航员只能通过无线电交流。' },
+    explain: '声音的传播需要介质，真空不能传声。月球上宇航员只能通过无线电交流。',
+    why: {
+      0: '选空气是以为只有固体能传声；空气也是介质，只是声速比钢铁慢得多，所以声音在空气里能传。',
+      1: '选水是把水当成不能传声的东西；其实水是液体介质，声音在水中约1500m/s，比空气中传得还快。',
+      3: '选钢铁是把「硬」和「不能传声」联系在一起；钢铁是固体，传声本领很强，声速约5200m/s。'
+    } },
   { q: '15℃时，声音在空气中的传播速度约为？', opts: ['1500 m/s', '340 m/s', '5200 m/s', '3×10⁸ m/s'], ans: 1,
-    explain: '15℃时声速约340m/s。1500m/s是水中声速，5200m/s是钢铁中声速。' },
+    explain: '15℃时声速约340m/s。1500m/s是水中声速，5200m/s是钢铁中声速。',
+    why: {
+      0: '选1500是把水中的声速记成了空气声速；1500m/s是声音在水里的速度，空气里只有340m/s左右。',
+      2: '选5200是把钢铁的传声速度安到了空气身上；固体传声最快，空气里声速要慢十几倍。',
+      3: '选3×10⁸是把光速当成了声速；光一秒钟能绕地球七圈多，声音一秒钟才跑三百多米。'
+    } },
   { q: '声音在下列哪种介质中传播最快？', opts: ['空气', '水', '钢铁', '真空'], ans: 2,
-    explain: '声音在固体中传播最快，液体次之，气体最慢。钢铁中约5200m/s。' },
+    explain: '声音在固体中传播最快，液体次之，气体最慢。钢铁中约5200m/s。',
+    why: {
+      0: '选空气是按「天天听得见」来判断快慢；能听见不代表传得快，气体分子稀，声速其实最慢。',
+      1: '选水是以为液体比固体传声快；水中声速约1500m/s，钢铁约5200m/s，固体更快。',
+      3: '选真空是觉得「空」就没有阻挡；可真空里连传声的介质都没有，声音根本传不了，谈不上快慢。'
+    } },
   { q: '人对着山崖喊话，经0.2s听到回声，人距山崖约多远？(声速340m/s)', opts: ['34m', '68m', '17m', '136m'], ans: 0,
-    explain: 's = v×t÷2 = 340×0.2÷2 = 34m。回声走的是往返路程，所以要除以2。' }
+    explain: 's = v×t÷2 = 340×0.2÷2 = 34m。回声走的是往返路程，所以要除以2。',
+    why: {
+      1: '选68是只算了一趟没除以2；声音从人跑到山崖再返回，走了两趟，0.2s是往返的总时间。',
+      2: '选17是除错了数，把0.2s当成了单程时间又除以2；应该先用340×0.2算往返路程再折半。',
+      3: '选136是把时间乘了两次或者没换算；0.2s内声音共走68m，这已经是来回的总路程了。'
+    } }
 ];
 
 /* ═══════════════════════════════════════
@@ -1554,9 +1680,27 @@ function quizSelect(el, idx) {
   else { el.classList.add('wrong'); opts[q.ans].classList.add('correct'); sfxWrong(); }
   quizAnswers[quizIdx] = correct;
   quizChoice[quizIdx] = idx;
+  /* 错题本：答错写入快照，答对记一次「答对」（连续 2 次标记已掌握） */
+  if (!correct) {
+    WrongBook.add({
+      ch: '01', sec: 'ch1', secName: '声音的产生与传播',
+      idx: quizIdx,
+      q: q.q, opts: q.opts,
+      picked: idx, correct: q.ans,
+      explain: q.explain, tag: q.tag || ''
+    });
+  } else {
+    WrongBook.hit('01', 'ch1', quizIdx);
+  }
   const exp = document.getElementById('quizExplain');
   exp.textContent = (correct ? '✅ ' : '❌ ') + q.explain;
   exp.classList.add('show');
+  if (!correct && q.why && typeof q.why[idx] === 'string') {
+    const whyEl = document.createElement('div');
+    whyEl.className = 'quiz-why show';
+    whyEl.textContent = '💡 你选的 ' + String.fromCharCode(65 + idx) + '：' + q.why[idx];
+    exp.parentNode.insertBefore(whyEl, exp.nextSibling);
+  }
   saveState();
   // Show next button instead of auto-advance
   const quizView = document.getElementById('stepView');

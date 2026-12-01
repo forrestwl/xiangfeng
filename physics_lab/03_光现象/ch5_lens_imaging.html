@@ -414,6 +414,8 @@ body::before {
   animation: fadeUp .2s ease;
 }
 .quiz-explain.show { display: block; }
+.quiz-why { padding: 10px 14px; border-radius: var(--radius-sm); font-size: 12px; line-height: 1.6; color: var(--text); background: rgba(255,159,10,0.08); border: 1px solid rgba(255,159,10,0.28); animation: fadeUp .2s ease; margin-top: 8px; }
+.quiz-why.show { display: block; }
 .quiz-result {
   text-align: center; font-size: 24px; font-weight: 800; margin-bottom: 8px;
 }
@@ -559,6 +561,101 @@ function sfxSnap() {
    CONSTANTS
    ═══════════════════════════════════════ */
 const STORAGE_KEY = 'physics_imaging_ch5';
+/* ═══════════════════════════════════════
+   错题本（内联小模块 · F3）
+   全局键 physics_wrongbook，key = 章_节_idx
+   ═══════════════════════════════════════ */
+const WRONG_BOOK_KEY = 'physics_wrongbook';
+const WrongBook = (function() {
+  const MAX_ITEMS = 200;
+
+  function readAll() {
+    try {
+      const raw = localStorage.getItem(WRONG_BOOK_KEY);
+      if (!raw) return {};
+      const d = JSON.parse(raw);
+      return (d && typeof d === 'object' && !Array.isArray(d)) ? d : {};
+    } catch (e) { return {}; }
+  }
+
+  function keyOf(ch, sec, idx) { return ch + '_' + sec + '_' + idx; }
+
+  function save(all) {
+    try {
+      const keys = Object.keys(all);
+      if (keys.length > MAX_ITEMS) {
+        keys.sort(function(a, b) {
+          const ea = all[a] || {}, eb = all[b] || {};
+          return (ea.lastAt || ea.lastWrongAt || 0) - (eb.lastAt || eb.lastWrongAt || 0);
+        });
+        for (let i = 0; i < keys.length - MAX_ITEMS; i++) delete all[keys[i]];
+      }
+      localStorage.setItem(WRONG_BOOK_KEY, JSON.stringify(all));
+    } catch (e) { /* 存不下时不打断答题 */ }
+  }
+
+  function add(info) {
+    const all = readAll();
+    const k = keyOf(info.ch, info.sec, info.idx);
+    const prev = all[k] || null;
+    const now = Date.now();
+    all[k] = {
+      ch: info.ch,
+      sec: info.sec,
+      secName: info.secName || '',
+      idx: info.idx,
+      q: info.q || '',
+      opts: Array.isArray(info.opts) ? info.opts.slice() : [],
+      picked: info.picked,
+      correct: info.correct,
+      explain: info.explain || '',
+      tag: info.tag || '',
+      wrongCount: ((prev && prev.wrongCount) ? prev.wrongCount : 0) + 1,
+      lastWrongAt: now,
+      mastered: false,
+      correctStreak: 0,
+      lastAt: now
+    };
+    save(all);
+    return all[k];
+  }
+
+  function hit(ch, sec, idx) {
+    const all = readAll();
+    const k = keyOf(ch, sec, idx);
+    const cur = all[k];
+    if (!cur) return null;
+    const streak = (cur.correctStreak || 0) + 1;
+    cur.correctStreak = streak;
+    cur.wrongCount = 0;
+    cur.mastered = streak >= 2;
+    cur.lastAt = Date.now();
+    save(all);
+    return cur;
+  }
+
+  function list() {
+    const all = readAll();
+    return Object.keys(all).map(function(k) {
+      const e = all[k];
+      e._key = k;
+      return e;
+    }).filter(function(e) { return e && typeof e === 'object' && typeof e.q === 'string'; });
+  }
+
+  function remove(ch, sec, idx) {
+    const all = readAll();
+    delete all[keyOf(ch, sec, idx)];
+    save(all);
+  }
+
+  function clear() {
+    try { localStorage.removeItem(WRONG_BOOK_KEY); } catch (e) {}
+  }
+
+  return { add: add, hit: hit, list: list, remove: remove, clear: clear };
+})();
+
 const TOTAL_STEPS = 5;
 const STEP_NAMES = ['看演示', '试一试', '想一想', '练一练', '测一测'];
 
@@ -625,16 +722,49 @@ const THINK_QS = [
 // Quiz questions (Step 4)
 const QUIZ = [
   { q: '当 u > 2f 时，凸透镜成什么像？', opts: ['正立放大的虚像', '倒立缩小的实像', '倒立放大的实像', '倒立等大的实像'], ans: 1,
-    explain: 'u > 2f 时成倒立缩小的实像，应用是照相机。' },
+    explain: 'u > 2f 时成倒立缩小的实像，应用是照相机。',
+    why: {
+      0: '选正立放大虚像是把放大镜的情况套过来了。放大镜要物距小于焦距，物体远在二倍焦距外时像倒立缩小。',
+      2: '选倒立放大实像是把投影仪的位置记混了。物体在2倍焦距外离得远，成的像应该比物体小。',
+      3: '选倒立等大实像是把u=2f当成了u>2f。正好在二倍焦距时才等大，再远一点就缩小了。'
+    }},
   { q: '一倍焦距是哪种性质的分界点？', opts: ['虚实分界点', '大小分界点', '正倒分界点', '以上都是'], ans: 0,
-    explain: '一倍焦距分虚实：u > f 成实像，u < f 成虚像，u = f 不成像。' },
+    explain: '一倍焦距分虚实：u > f 成实像，u < f 成虚像，u = f 不成像。',
+    why: {
+      1: '选大小分界点是把二倍焦距的规律安到了一倍焦距上。一倍焦距两侧变的是成实像还是成虚像。',
+      2: '选正倒分界点是只看了一半：一倍焦距内成正立像，外面成倒立像，可它最核心的作用是分虚实。',
+      3: '选以上都是是把两种分界点混在一起了。一倍焦距分虚实，二倍焦距才分大小，分工不同。'
+    }},
   { q: '投影仪成像时，物体应放在什么位置？', opts: ['u > 2f', 'f < u < 2f', 'u < f', 'u = 2f'], ans: 1,
-    explain: '投影仪利用 f < u < 2f 成倒立放大实像的原理。物距在一倍和二倍焦距之间。' },
+    explain: '投影仪利用 f < u < 2f 成倒立放大实像的原理。物距在一倍和二倍焦距之间。',
+    why: {
+      0: '选u>2f是照着照相机的位置放的，那样成的像是缩小的实像，投影仪要的却是放大图像。',
+      2: '选u<f就是把物体放进了焦点以内，那是放大镜的用法，成的是虚像，根本投不到屏幕上。',
+      3: '选u=2f正好是成等大实像的位置，投出来和实物一样大，可投影仪需要的是放大的图像。'
+    }},
   { q: '二倍焦距是哪种性质的分界点？', opts: ['虚实分界点', '大小分界点', '正倒分界点', '以上都是'], ans: 1,
-    explain: '二倍焦距分大小：u > 2f 成缩小的像，u < 2f 成放大的像（实像区），u = 2f 成等大实像。' },
+    explain: '二倍焦距分大小：u > 2f 成缩小的像，u < 2f 成放大的像（实像区），u = 2f 成等大实像。',
+    why: {
+      0: '选虚实分界点是把一倍焦距的作用挪到了二倍焦距上。一倍焦距分虚实，二倍焦距分大小。',
+      2: '选正倒分界点是在焦点处就变了。物距小于焦距时成正立像，超过一倍焦距已是倒立，与2f无关。',
+      3: '选以上都是是想一次概括两个分界点。二倍焦距只管大小，虚实由一倍焦距决定，不能全算给它。'
+    }},
   { q: '"物近像远像变大"描述的是哪种成像情况？', opts: ['成虚像时', '成实像时', '放大镜成像时', '所有情况'], ans: 1,
-    explain: '"物近像远像变大"描述的是成实像时的情况：物体靠近透镜（物距减小），像距增大，像变大。成虚像时规律不同。' }
-];
+    explain: '"物近像远像变大"描述的是成实像时的情况：物体靠近透镜（物距减小），像距增大，像变大。成虚像时规律不同。',
+    why: {
+      0: '选成虚像时方向正好反了：虚像那边物体越靠近透镜，像反而越小、离得越近，和这句话相反。',
+      2: '选放大镜成像时是把放大镜当成了典型。放大镜成的是虚像，物近时像会变小，和这句话相反。',
+      3: '选所有情况是没注意虚像和实像的规律相反。这句只在成实像时成立，虚像那边物近像反而变小。'
+    }}
+]
+function showQuizWhy(exp, q, picked) {
+  if (!exp || !q || !q.why || typeof q.why[picked] !== 'string') return;
+  var w = document.createElement('div');
+  w.className = 'quiz-why show';
+  w.textContent = '💡 你选的 ' + String.fromCharCode(65 + picked) + '：' + q.why[picked];
+  exp.insertAdjacentElement('afterend', w);
+}
+;
 
 /* ═══════════════════════════════════════
    STATE
@@ -1735,9 +1865,22 @@ function quizSelect(el, idx) {
   else { el.classList.add('wrong'); opts[q.ans].classList.add('correct'); sfxWrong(); }
   quizAnswers[quizIdx] = correct;
   quizChoice[quizIdx] = idx;
+  /* 错题本：答错写入快照，答对记一次「答对」（连续 2 次标记已掌握） */
+  if (!correct) {
+    WrongBook.add({
+      ch: '03', sec: 'ch5', secName: '凸透镜成像规律',
+      idx: quizIdx,
+      q: q.q, opts: q.opts,
+      picked: idx, correct: q.ans,
+      explain: q.explain, tag: q.tag || ''
+    });
+  } else {
+    WrongBook.hit('03', 'ch5', quizIdx);
+  }
   const exp = document.getElementById('quizExplain');
   exp.textContent = (correct ? '✅ ' : '❌ ') + q.explain;
   exp.classList.add('show');
+  if (!correct) showQuizWhy(exp, q, idx);
   saveState();
   // 不再自动跳题：在解析下方渲染按钮，点了才前进
   const quizView = document.getElementById('stepView');

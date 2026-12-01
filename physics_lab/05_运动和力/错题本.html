@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>物理实验室 · 错题本</title>
+<style>
+:root {
+  --bg: linear-gradient(135deg, #0c0e1a, #1a1e3a 30%, #0d1b2a 60%, #0a0e1a 100%);
+  --surface: rgba(255,255,255,0.04);
+  --surface-hover: rgba(255,255,255,0.07);
+  --border: rgba(255,255,255,0.06);
+  --border-active: rgba(0,122,255,0.3);
+  --text: #fff;
+  --text-secondary: rgba(255,255,255,0.45);
+  --text-muted: rgba(255,255,255,0.25);
+  --accent: #4FACFE;
+  --accent-deep: #007AFF;
+  --accent-glow: rgba(79,172,254,0.22);
+  --success: #34C759;
+  --error: #FF3B30;
+  --radius: 14px;
+  --radius-sm: 8px;
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Helvetica Neue", sans-serif;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { overflow-x: hidden; }
+body {
+  font-family: var(--font);
+  min-height: 100dvh;
+  background: var(--bg);
+  color: var(--text);
+  padding: 16px 14px 32px;
+  position: relative;
+  -webkit-font-smoothing: antialiased;
+}
+body::before {
+  content: '';
+  position: fixed; top: -50%; left: -50%; width: 200%; height: 200%;
+  background: radial-gradient(ellipse at 20% 50%, rgba(79,172,254,0.08) 0%, transparent 50%),
+              radial-gradient(ellipse at 80% 20%, rgba(0,122,255,0.05) 0%, transparent 50%);
+  pointer-events: none; z-index: 0;
+}
+[hidden] { display: none !important; }
+.wrap { max-width: 760px; margin: 0 auto; position: relative; z-index: 1; }
+
+/* Top bar */
+.top {
+  display: grid; grid-template-columns: auto 1fr auto; align-items: center;
+  gap: 10px; margin-bottom: 14px;
+}
+.back, .clear-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 40px; padding: 8px 12px;
+  border-radius: 10px; border: 1px solid var(--border);
+  background: var(--surface); color: var(--text-secondary);
+  font-family: var(--font); font-size: 13px; text-decoration: none;
+  cursor: pointer; transition: all .2s;
+}
+.back:hover, .clear-btn:hover { background: var(--surface-hover); color: #fff; }
+.clear-btn { color: rgba(255,59,48,.65); border-color: rgba(255,59,48,.18); }
+.clear-btn:hover { color: var(--error); background: rgba(255,59,48,.1); }
+.top .title { text-align: center; font-size: 19px; font-weight: 800; letter-spacing: .5px; }
+
+/* Stats */
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 12px; }
+.stat {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 14px 8px; text-align: center;
+}
+.stat .num { font-size: 26px; font-weight: 800; line-height: 1.15; color: #fff; }
+.stat .num.accent { color: var(--accent); }
+.stat .num.green { color: var(--success); }
+.stat .lbl { margin-top: 3px; font-size: 11px; color: var(--text-muted); letter-spacing: .5px; }
+
+/* Chapter chips */
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+.chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 7px 11px; border-radius: 999px;
+  background: var(--surface); border: 1px solid var(--border);
+  font-size: 12px; color: var(--text-secondary);
+}
+.chip b { color: var(--accent); font-size: 13px; font-weight: 700; }
+
+/* Chapter group */
+.group {
+  background: rgba(255,255,255,0.025);
+  border: 1px solid var(--border); border-radius: var(--radius);
+  margin-bottom: 12px; overflow: hidden;
+}
+.group > summary {
+  list-style: none; display: flex; align-items: center; justify-content: space-between;
+  gap: 10px; min-height: 48px; padding: 12px 14px;
+  cursor: pointer; user-select: none;
+}
+.group > summary::-webkit-details-marker { display: none; }
+.group > summary .g-name { font-size: 14px; font-weight: 600; color: #fff; }
+.group > summary .g-count { font-size: 12px; color: var(--text-muted); }
+.group > summary .g-count b { color: var(--accent); }
+.group[open] > summary { border-bottom: 1px solid var(--border); }
+.group .g-body { padding: 10px; }
+
+/* Question card */
+.card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 14px; margin-bottom: 10px;
+}
+.card:last-child { margin-bottom: 0; }
+.card .tag {
+  display: inline-block; margin-bottom: 7px; padding: 3px 9px;
+  border-radius: 999px; font-size: 10.5px;
+  color: var(--accent); background: rgba(79,172,254,.1);
+  border: 1px solid rgba(79,172,254,.18);
+}
+.card .q { font-size: 15px; font-weight: 600; line-height: 1.6; color: #fff; word-break: break-word; }
+.card .opts { margin-top: 8px; }
+.opt {
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 8px;
+  padding: 9px 11px; margin-top: 7px; border-radius: 10px;
+  font-size: 13px; line-height: 1.55; color: var(--text-secondary);
+  background: rgba(255,255,255,0.03); border: 1px solid transparent;
+  word-break: break-word;
+}
+.opt .badge {
+  flex-shrink: 0; padding: 2px 7px; border-radius: 6px;
+  font-size: 10px; font-weight: 600; white-space: nowrap;
+}
+.opt.wrong { background: rgba(255,59,48,.1); border-color: rgba(255,59,48,.32); color: #ffc9c4; }
+.opt.wrong .badge { color: var(--error); background: rgba(255,59,48,.14); }
+.opt.correct { background: rgba(52,199,89,.1); border-color: rgba(52,199,89,.32); color: #c6f6d0; }
+.opt.correct .badge { color: var(--success); background: rgba(52,199,89,.14); }
+.explain {
+  margin-top: 10px; padding: 10px 12px; border-radius: 10px;
+  background: rgba(79,172,254,.06); border-left: 3px solid rgba(79,172,254,.45);
+  font-size: 12.5px; line-height: 1.65; color: rgba(255,255,255,.62);
+}
+.explain b { display: block; margin-bottom: 2px; font-size: 11px; color: var(--accent); font-weight: 600; }
+.meta { margin-top: 9px; font-size: 11.5px; line-height: 1.6; color: var(--text-muted); }
+.meta .status { color: var(--success); }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 11px; }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 40px; padding: 9px 14px;
+  border-radius: 10px; font-family: var(--font); font-size: 13px; font-weight: 600;
+  cursor: pointer; border: 1px solid var(--border);
+  background: var(--surface); color: var(--text-secondary);
+  transition: all .2s; flex: 1 1 auto;
+}
+.btn:hover { background: var(--surface-hover); color: #fff; }
+.btn.primary {
+  background: linear-gradient(135deg, rgba(79,172,254,.18), rgba(0,242,254,.1));
+  border-color: rgba(79,172,254,.3); color: var(--accent);
+}
+.btn.primary:hover { background: linear-gradient(135deg, rgba(79,172,254,.28), rgba(0,242,254,.16)); }
+.badge-mastered {
+  display: inline-block; margin-bottom: 7px; margin-left: 6px;
+  padding: 3px 9px; border-radius: 999px; font-size: 10.5px;
+  color: var(--success); background: rgba(52,199,89,.1);
+  border: 1px solid rgba(52,199,89,.2);
+}
+
+/* Empty state */
+.empty { text-align: center; padding: 56px 16px; }
+.empty .e-icon { font-size: 44px; margin-bottom: 12px; opacity: .8; }
+.empty p { font-size: 14px; color: var(--text-secondary); margin-bottom: 18px; }
+.empty .e-link {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 42px; padding: 10px 20px; border-radius: 10px;
+  color: var(--accent); text-decoration: none; font-size: 13px; font-weight: 600;
+  background: rgba(79,172,254,.1); border: 1px solid rgba(79,172,254,.25);
+}
+.footer { margin-top: 18px; }
+.practice-btn {
+  width: 100%; min-height: 52px; padding: 14px;
+  border: none; border-radius: var(--radius);
+  background: linear-gradient(135deg, #4FACFE, #00F2FE);
+  color: #04223b; font-family: var(--font); font-size: 16px; font-weight: 800;
+  cursor: pointer; letter-spacing: .5px;
+  box-shadow: 0 10px 30px rgba(79,172,254,.18);
+  transition: all .2s;
+}
+.practice-btn:active { transform: scale(.985); }
+.practice-btn:disabled { opacity: .4; cursor: default; box-shadow: none; }
+
+/* Practice overlay */
+.overlay {
+  position: fixed; inset: 0; z-index: 999;
+  background: rgba(4,6,14,.72); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  display: flex; align-items: center; justify-content: center;
+  padding: 12px;
+}
+.panel {
+  width: 100%; max-width: 620px; max-height: 92dvh;
+  display: flex; flex-direction: column;
+  background: linear-gradient(160deg, #141833, #0a1020);
+  border: 1px solid rgba(255,255,255,.09); border-radius: 18px;
+  box-shadow: 0 24px 70px rgba(0,0,0,.55);
+  overflow: hidden;
+}
+.panel-top {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 10px; padding: 12px 14px; border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.panel-top .p-title { font-size: 14px; font-weight: 700; color: #fff; }
+.panel-top .p-sub { font-size: 11.5px; color: var(--text-muted); margin-top: 2px; }
+.icon-btn {
+  flex-shrink: 0; width: 40px; height: 40px;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 10px; border: 1px solid var(--border);
+  background: var(--surface); color: var(--text-secondary);
+  font-size: 16px; cursor: pointer;
+}
+.icon-btn:hover { background: var(--surface-hover); color: #fff; }
+.panel-body { padding: 14px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.p-bar { height: 4px; border-radius: 2px; background: rgba(255,255,255,.08); overflow: hidden; margin-bottom: 14px; }
+.p-bar i { display: block; height: 100%; background: linear-gradient(90deg, #4FACFE, #00F2FE); border-radius: 2px; transition: width .3s ease; }
+.p-tag {
+  display: inline-block; margin-bottom: 8px; padding: 3px 9px;
+  border-radius: 999px; font-size: 10.5px; color: var(--accent);
+  background: rgba(79,172,254,.1); border: 1px solid rgba(79,172,254,.18);
+}
+.p-q { font-size: 16px; font-weight: 700; line-height: 1.65; color: #fff; word-break: break-word; }
+.p-opts { margin-top: 12px; }
+.p-opt {
+  display: block; width: 100%; text-align: left;
+  min-height: 48px; padding: 12px 14px; margin-top: 9px;
+  border-radius: 12px; border: 1px solid var(--border);
+  background: var(--surface); color: rgba(255,255,255,.72);
+  font-family: var(--font); font-size: 14px; line-height: 1.55;
+  cursor: pointer; transition: all .18s; word-break: break-word;
+}
+.p-opt:hover { background: var(--surface-hover); border-color: rgba(79,172,254,.25); }
+.p-opt.selected-correct { background: rgba(52,199,89,.14); border-color: rgba(52,199,89,.45); color: #c6f6d0; }
+.p-opt.selected-wrong { background: rgba(255,59,48,.12); border-color: rgba(255,59,48,.42); color: #ffc9c4; }
+.p-opt.show-correct { background: rgba(52,199,89,.14); border-color: rgba(52,199,89,.45); color: #c6f6d0; }
+.p-opt:disabled { cursor: default; }
+.p-feedback { margin-top: 14px; border-radius: 12px; padding: 12px 14px; font-size: 13px; line-height: 1.7; }
+.p-feedback.ok { background: rgba(52,199,89,.08); border: 1px solid rgba(52,199,89,.24); color: #b8f5c8; }
+.p-feedback.bad { background: rgba(255,59,48,.08); border: 1px solid rgba(255,59,48,.24); color: #ffc9c4; }
+.p-feedback .p-exp { display: block; margin-top: 6px; color: rgba(255,255,255,.55); font-size: 12.5px; }
+.p-actions { margin-top: 14px; }
+.p-main-btn {
+  width: 100%; min-height: 50px; padding: 13px;
+  border: none; border-radius: 12px;
+  background: linear-gradient(135deg, #4FACFE, #00F2FE);
+  color: #04223b; font-family: var(--font); font-size: 15px; font-weight: 800;
+  cursor: pointer;
+}
+.p-main-btn.ghost { background: var(--surface); color: var(--text-secondary); border: 1px solid var(--border); }
+.p-main-btn + .p-main-btn { margin-top: 9px; }
+.p-summary { text-align: center; padding: 22px 8px; }
+.p-summary .s-icon { font-size: 44px; margin-bottom: 10px; }
+.p-summary .s-title { font-size: 18px; font-weight: 800; color: #fff; margin-bottom: 8px; }
+.p-summary .s-desc { font-size: 13px; color: var(--text-secondary); line-height: 1.8; }
+
+@media (max-width: 400px) {
+  .stat .num { font-size: 22px; }
+  .chip { font-size: 11px; padding: 6px 9px; }
+  .card { padding: 12px; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="back" href="../index.html">← 返回</a>
+    <div class="title">📕 错题本</div>
+    <button class="clear-btn" type="button" onclick="clearAll()">🗑 清空</button>
+  </header>
+
+  <section class="stats">
+    <div class="stat"><div class="num" id="statTotal">0</div><div class="lbl">总错题数</div></div>
+    <div class="stat"><div class="num green" id="statMastered">0</div><div class="lbl">已掌握</div></div>
+    <div class="stat"><div class="num accent" id="statOpen">0</div><div class="lbl">待巩固</div></div>
+  </section>
+
+  <section class="chips" id="chapterStats"></section>
+
+  <main id="list"></main>
+
+  <div class="footer">
+    <button class="practice-btn" id="practiceBtn" type="button" onclick="startPractice(null)">🚀 只练错题</button>
+  </div>
+</div>
+
+<div class="overlay" id="overlay" hidden>
+  <div class="panel" role="dialog" aria-modal="true" aria-label="错题练习">
+    <div class="panel-top">
+      <div>
+        <div class="p-title">📝 错题练习</div>
+        <div class="p-sub" id="pSub">只练错题</div>
+      </div>
+      <button class="icon-btn" type="button" onclick="closePractice()" aria-label="关闭">✕</button>
+    </div>
+    <div class="panel-body" id="panelBody"></div>
+  </div>
+</div>
+
+<script>
+const WB_KEY = 'physics_wrongbook';
+const MAX_CORRECT = 2;
+const CHAPTERS = [
+  ['01', '声现象'],
+  ['02', '物态变化'],
+  ['03', '光现象'],
+  ['04', '质量与密度'],
+  ['05', '运动和力']
+];
+const CHAPTER_MAP = {};
+CHAPTERS.forEach(function(c) { CHAPTER_MAP[c[0]] = c[1]; });
+
+let session = null;
+
+/* ── 存取 ── */
+function readAll() {
+  try {
+    const raw = localStorage.getItem(WB_KEY);
+    if (!raw) return {};
+    const d = JSON.parse(raw);
+    return (d && typeof d === 'object' && !Array.isArray(d)) ? d : {};
+  } catch (e) { return {}; }
+}
+function writeAll(all) {
+  try { localStorage.setItem(WB_KEY, JSON.stringify(all)); } catch (e) {}
+}
+function allEntries() {
+  const all = readAll();
+  return Object.keys(all).map(function(k) {
+    const e = all[k];
+    return (e && typeof e === 'object' && typeof e.q === 'string') ? e : null;
+  }).filter(Boolean).map(function(e) { return e; });
+}
+function getEntry(key) {
+  const all = readAll();
+  const e = all[key];
+  return (e && typeof e === 'object' && typeof e.q === 'string') ? e : null;
+}
+function entryKey(e) { return e.ch + '_' + e.sec + '_' + e.idx; }
+function byRecent(a, b) {
+  return (b.lastWrongAt || b.lastAt || 0) - (a.lastWrongAt || a.lastAt || 0);
+}
+
+/* ── 工具 ── */
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, function(c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+  });
+}
+function pad2(n) { return n < 10 ? '0' + n : '' + n; }
+function fmtTime(ts) {
+  if (!ts) return '—';
+  const d = new Date(ts);
+  if (isNaN(d.getTime())) return '—';
+  const now = new Date();
+  const hm = pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+  const sameDay = d.getFullYear() === now.getFullYear() &&
+    d.getMonth() === now.getMonth() && d.getDate() === now.getDate();
+  if (sameDay) return '今天 ' + hm;
+  return pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) + ' ' + hm;
+}
+
+/* ── 页面渲染 ── */
+function renderPage() {
+  const entries = allEntries();
+  const open = entries.filter(function(e) { return !e.mastered; }).sort(byRecent);
+  const mastered = entries.filter(function(e) { return !!e.mastered; }).sort(byRecent);
+
+  document.getElementById('statTotal').textContent = entries.length;
+  document.getElementById('statMastered').textContent = mastered.length;
+  document.getElementById('statOpen').textContent = open.length;
+
+  const listEl = document.getElementById('list');
+  const practiceBtn = document.getElementById('practiceBtn');
+  practiceBtn.disabled = open.length === 0;
+  practiceBtn.textContent = open.length ? ('🚀 只练错题（' + open.length + '）') : '🎉 错题已全部掌握';
+
+  /* 按章统计 */
+  const ids = CHAPTERS.map(function(c) { return c[0]; });
+  entries.forEach(function(e) {
+    const id = String(e.ch || '');
+    if (id && ids.indexOf(id) < 0) ids.push(id);
+  });
+  document.getElementById('chapterStats').innerHTML = ids.map(function(id) {
+    const n = open.filter(function(e) { return String(e.ch || '') === id; }).length;
+    const name = CHAPTER_MAP[id] || ('第 ' + id + ' 章');
+    return '<span class="chip">' + esc(id) + ' ' + esc(name) + ' <b>' + n + '</b></span>';
+  }).join('');
+
+  if (!entries.length) {
+    listEl.innerHTML =
+      '<div class="empty">' +
+        '<div class="e-icon">📕</div>' +
+        '<p>还没有错题，去做几道题吧</p>' +
+        '<a class="e-link" href="ch1_牛顿第一定律.html">去做题 →</a>' +
+      '</div>';
+    return;
+  }
+
+  let html = '';
+
+  if (open.length) {
+    ids.forEach(function(id) {
+      const items = open.filter(function(e) { return String(e.ch || '') === id; });
+      if (!items.length) return;
+      const name = CHAPTER_MAP[id] || ('第 ' + id + ' 章');
+      html +=
+        '<details class="group" open>' +
+          '<summary><span class="g-name">' + esc(id) + ' · ' + esc(name) + '</span>' +
+            '<span class="g-count">未掌握 <b>' + items.length + '</b> 条</span></summary>' +
+          '<div class="g-body">' + items.map(function(e) { return cardHtml(e, false); }).join('') + '</div>' +
+        '</details>';
+    });
+  } else {
+    html +=
+      '<div class="empty" style="padding:30px 16px 24px;">' +
+        '<div class="e-icon">🎉</div>' +
+        '<p>未掌握的错题已清空</p>' +
+      '</div>';
+  }
+
+  if (mastered.length) {
+    html +=
+      '<details class="group">' +
+        '<summary><span class="g-name">✅ 已掌握</span>' +
+          '<span class="g-count">共 <b>' + mastered.length + '</b> 条</span></summary>' +
+        '<div class="g-body">' + mastered.map(function(e) { return cardHtml(e, true); }).join('') + '</div>' +
+      '</details>';
+  }
+
+  listEl.innerHTML = html;
+}
+
+function cardHtml(e, isMastered) {
+  const opts = (Array.isArray(e.opts) ? e.opts : []).map(function(o, i) {
+    let cls = 'opt';
+    let badge = '';
+    if (i === e.correct) {
+      cls += ' correct';
+      badge = (i === e.picked)
+        ? '<span class="badge">你的选择 · 正确</span>'
+        : '<span class="badge">正确答案</span>';
+    } else if (i === e.picked) {
+      cls += ' wrong';
+      badge = '<span class="badge">你的选择</span>';
+    }
+    return '<div class="' + cls + '"><span>' + esc(o) + '</span>' + badge + '</div>';
+  }).join('');
+
+  const streak = e.correctStreak || 0;
+  let status = '';
+  if (!isMastered && e.wrongCount === 0 && streak > 0) {
+    status = '<span class="status">已答对 ' + streak + ' 次，再答对 ' +
+      Math.max(1, MAX_CORRECT - streak) + ' 次即可掌握</span>';
+  }
+
+  const actions =
+    '<div class="actions">' +
+      '<button class="btn" type="button" data-action="redo" data-key="' + esc(entryKey(e)) + '">🔁 重做这题</button>' +
+      (isMastered ? '' :
+        '<button class="btn primary" type="button" data-action="master" data-key="' + esc(entryKey(e)) + '">✅ 标记已掌握</button>') +
+    '</div>';
+
+  return '<div class="card">' +
+    (e.tag ? '<span class="tag">#' + esc(e.tag) + '</span>' : '') +
+    (isMastered ? '<span class="badge-mastered">已掌握</span>' : '') +
+    '<div class="q">' + esc(e.q) + '</div>' +
+    '<div class="opts">' + opts + '</div>' +
+    '<div class="explain"><b>解析</b>' + esc(e.explain || '暂无解析') + '</div>' +
+    '<div class="meta">错 ' + (e.wrongCount || 0) + ' 次 · 最近 ' + fmtTime(e.lastWrongAt) +
+      (status ? '<br>' + status : '') + '</div>' +
+    actions +
+  '</div>';
+}
+
+/* ── 操作 ── */
+function markMastered(key) {
+  const all = readAll();
+  const e = all[key];
+  if (!e) return;
+  e.mastered = true;
+  e.wrongCount = 0;
+  e.correctStreak = Math.max(MAX_CORRECT, e.correctStreak || 0);
+  e.lastAt = Date.now();
+  writeAll(all);
+  renderPage();
+}
+
+function clearAll() {
+  if (!confirm('确定清空全部错题吗？此操作不可恢复。')) return;
+  try { localStorage.removeItem(WB_KEY); } catch (e) {}
+  closePractice();
+  renderPage();
+}
+
+/* ── 练习模式 ── */
+function startPractice(keys) {
+  let list;
+  if (keys) {
+    list = keys.slice();
+  } else {
+    list = allEntries().filter(function(e) { return !e.mastered; }).sort(byRecent)
+      .map(function(e) { return entryKey(e); });
+  }
+  list = list.filter(function(k) { return !!getEntry(k); });
+  if (!list.length) return;
+
+  session = {
+    keys: list,
+    i: 0,
+    answered: false,
+    picked: null,
+    correct: false,
+    round: 1
+  };
+  document.getElementById('overlay').hidden = false;
+  document.body.style.overflow = 'hidden';
+  renderPractice();
+}
+
+function closePractice() {
+  session = null;
+  document.getElementById('overlay').hidden = true;
+  document.body.style.overflow = '';
+  renderPage();
+}
+
+function currentKey() {
+  if (!session) return null;
+  while (session.i < session.keys.length && !getEntry(session.keys[session.i])) session.i++;
+  return session.i < session.keys.length ? session.keys[session.i] : null;
+}
+
+function renderPractice() {
+  if (!session) return;
+  const key = currentKey();
+  const body = document.getElementById('panelBody');
+
+  if (!key) {
+    const keys = session.keys;
+    const remain = keys.filter(function(k) {
+      const e = getEntry(k);
+      return e && !e.mastered;
+    }).length;
+    const done = keys.length - remain;
+    document.getElementById('pSub').textContent = '本轮完成';
+    body.innerHTML =
+      '<div class="p-summary">' +
+        '<div class="s-icon">' + (remain ? '💪' : '🎉') + '</div>' +
+        '<div class="s-title">' + (remain ? '这一轮练完了' : '全部掌握啦！') + '</div>' +
+        '<div class="s-desc">已掌握 ' + done + ' 题' +
+          (remain ? '，还有 ' + remain + ' 题需要再练一轮' : '，错题已自动移出') + '</div>' +
+      '</div>' +
+      (remain
+        ? '<button class="p-main-btn" type="button" data-pact="retry">🔁 再练一轮（' + remain + '）</button>'
+        : '') +
+      '<button class="p-main-btn ghost" type="button" data-pact="close">返回错题本</button>';
+    return;
+  }
+
+  const e = getEntry(key);
+  const idx = session.i + 1;
+  const total = session.keys.length;
+  const pct = Math.round((session.i / total) * 100);
+  document.getElementById('pSub').textContent = '第 ' + idx + '/' + total + ' 题 · 第 ' + session.round + ' 轮';
+
+  const opts = (Array.isArray(e.opts) ? e.opts : []).map(function(o, i) {
+    let cls = 'p-opt';
+    if (session.answered) {
+      if (i === e.correct) cls += ' show-correct';
+      else if (i === session.picked) cls += ' selected-wrong';
+    }
+    return '<button class="' + cls + '" type="button" data-opt="' + i + '"' +
+      (session.answered ? ' disabled' : '') + '>' + esc(o) + '</button>';
+  }).join('');
+
+  let feedback = '';
+  if (session.answered) {
+    if (session.correct) {
+      const updated = getEntry(key);
+      const mastered = updated && updated.mastered;
+      feedback =
+        '<div class="p-feedback ok">' +
+          (mastered
+            ? '🎉 答对了！已连续答对 2 次，本题已自动移出错题本。'
+            : '✅ 答对了！再答对 1 次即可移出错题本。') +
+          '<span class="p-exp">' + esc(e.explain || '') + '</span>' +
+        '</div>';
+    } else {
+      feedback =
+        '<div class="p-feedback bad">' +
+          '❌ 答错了。正确答案：' + esc((e.opts || [])[e.correct] || '') +
+          '<span class="p-exp">' + esc(e.explain || '') + '</span>' +
+        '</div>';
+    }
+  }
+
+  const action = session.answered
+    ? (session.correct
+        ? '<button class="p-main-btn" type="button" data-pact="next">' +
+            (session.i >= total - 1 ? '完成本轮 →' : '下一题 →') + '</button>'
+        : '<button class="p-main-btn" type="button" data-pact="next">🔁 再试一次</button>')
+    : '';
+
+  body.innerHTML =
+    '<div class="p-bar"><i style="width:' + pct + '%"></i></div>' +
+    (e.tag ? '<span class="p-tag">#' + esc(e.tag) + '</span>' : '') +
+    '<div class="p-q">' + esc(e.q) + '</div>' +
+    '<div class="p-opts">' + opts + '</div>' +
+    feedback +
+    (action ? '<div class="p-actions">' + action + '</div>' : '');
+}
+
+function practiceSelect(i) {
+  if (!session || session.answered) return;
+  const key = currentKey();
+  const e = key ? getEntry(key) : null;
+  if (!e) return;
+
+  const ok = i === e.correct;
+  session.answered = true;
+  session.picked = i;
+  session.correct = ok;
+
+  if (ok) {
+    const all = readAll();
+    const cur = all[key];
+    if (cur) {
+      const streak = (cur.correctStreak || 0) + 1;
+      cur.correctStreak = streak;
+      cur.wrongCount = 0;
+      cur.mastered = streak >= MAX_CORRECT;
+      cur.lastAt = Date.now();
+      writeAll(all);
+    }
+  } else {
+    const all = readAll();
+    const now = Date.now();
+    all[key] = {
+      ch: e.ch,
+      sec: e.sec,
+      secName: e.secName || '',
+      idx: e.idx,
+      q: e.q,
+      opts: Array.isArray(e.opts) ? e.opts.slice() : [],
+      picked: i,
+      correct: e.correct,
+      explain: e.explain || '',
+      tag: e.tag || '',
+      wrongCount: (e.wrongCount || 0) + 1,
+      lastWrongAt: now,
+      mastered: false,
+      correctStreak: 0,
+      lastAt: now
+    };
+    writeAll(all);
+  }
+
+  renderPractice();
+  renderPage();
+}
+
+function practiceNext() {
+  if (!session || !session.answered) return;
+  if (session.correct) session.i++;
+  session.answered = false;
+  session.picked = null;
+  session.correct = false;
+  renderPractice();
+}
+
+function retryRound() {
+  if (!session) return;
+  const remain = session.keys.filter(function(k) {
+    const e = getEntry(k);
+    return e && !e.mastered;
+  });
+  if (!remain.length) { closePractice(); return; }
+  session = { keys: remain, i: 0, answered: false, picked: null, correct: false, round: session.round + 1 };
+  renderPractice();
+}
+
+/* ── 事件委托 ── */
+document.getElementById('list').addEventListener('click', function(ev) {
+  const btn = ev.target.closest('[data-action]');
+  if (!btn) return;
+  const key = btn.getAttribute('data-key');
+  const action = btn.getAttribute('data-action');
+  if (action === 'redo') startPractice([key]);
+  else if (action === 'master') markMastered(key);
+});
+
+document.getElementById('panelBody').addEventListener('click', function(ev) {
+  const opt = ev.target.closest('[data-opt]');
+  if (opt) {
+    if (!session || session.answered) return;
+    practiceSelect(parseInt(opt.getAttribute('data-opt'), 10));
+    return;
+  }
+  const act = ev.target.closest('[data-pact]');
+  if (!act) return;
+  const what = act.getAttribute('data-pact');
+  if (what === 'next') practiceNext();
+  else if (what === 'retry') retryRound();
+  else if (what === 'close') closePractice();
+});
+
+renderPage();
+</script>
+</body>
+</html>

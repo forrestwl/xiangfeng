@@ -475,6 +475,12 @@ body::before {
   animation: fadeUp .2s ease;
 }
 .quiz-explain.show { display: block; }
+.quiz-why {
+  margin-top: 8px; padding: 10px 14px; border-radius: var(--radius-sm);
+  font-size: 12px; line-height: 1.6; color: var(--text);
+  background: rgba(255,159,10,0.08); border: 1px solid rgba(255,159,10,0.28);
+  animation: fadeUp .2s ease;
+}
 .quiz-result {
   text-align: center; font-size: 24px; font-weight: 800; margin-bottom: 8px;
 }
@@ -904,6 +910,101 @@ function sfxClick() {
    CONSTANTS
    ═══════════════════════════════════════ */
 const STORAGE_KEY = 'physics_sound_ch3';
+/* ═══════════════════════════════════════
+   错题本（内联小模块 · F3）
+   全局键 physics_wrongbook，key = 章_节_idx
+   ═══════════════════════════════════════ */
+const WRONG_BOOK_KEY = 'physics_wrongbook';
+const WrongBook = (function() {
+  const MAX_ITEMS = 200;
+
+  function readAll() {
+    try {
+      const raw = localStorage.getItem(WRONG_BOOK_KEY);
+      if (!raw) return {};
+      const d = JSON.parse(raw);
+      return (d && typeof d === 'object' && !Array.isArray(d)) ? d : {};
+    } catch (e) { return {}; }
+  }
+
+  function keyOf(ch, sec, idx) { return ch + '_' + sec + '_' + idx; }
+
+  function save(all) {
+    try {
+      const keys = Object.keys(all);
+      if (keys.length > MAX_ITEMS) {
+        keys.sort(function(a, b) {
+          const ea = all[a] || {}, eb = all[b] || {};
+          return (ea.lastAt || ea.lastWrongAt || 0) - (eb.lastAt || eb.lastWrongAt || 0);
+        });
+        for (let i = 0; i < keys.length - MAX_ITEMS; i++) delete all[keys[i]];
+      }
+      localStorage.setItem(WRONG_BOOK_KEY, JSON.stringify(all));
+    } catch (e) { /* 存不下时不打断答题 */ }
+  }
+
+  function add(info) {
+    const all = readAll();
+    const k = keyOf(info.ch, info.sec, info.idx);
+    const prev = all[k] || null;
+    const now = Date.now();
+    all[k] = {
+      ch: info.ch,
+      sec: info.sec,
+      secName: info.secName || '',
+      idx: info.idx,
+      q: info.q || '',
+      opts: Array.isArray(info.opts) ? info.opts.slice() : [],
+      picked: info.picked,
+      correct: info.correct,
+      explain: info.explain || '',
+      tag: info.tag || '',
+      wrongCount: ((prev && prev.wrongCount) ? prev.wrongCount : 0) + 1,
+      lastWrongAt: now,
+      mastered: false,
+      correctStreak: 0,
+      lastAt: now
+    };
+    save(all);
+    return all[k];
+  }
+
+  function hit(ch, sec, idx) {
+    const all = readAll();
+    const k = keyOf(ch, sec, idx);
+    const cur = all[k];
+    if (!cur) return null;
+    const streak = (cur.correctStreak || 0) + 1;
+    cur.correctStreak = streak;
+    cur.wrongCount = 0;
+    cur.mastered = streak >= 2;
+    cur.lastAt = Date.now();
+    save(all);
+    return cur;
+  }
+
+  function list() {
+    const all = readAll();
+    return Object.keys(all).map(function(k) {
+      const e = all[k];
+      e._key = k;
+      return e;
+    }).filter(function(e) { return e && typeof e === 'object' && typeof e.q === 'string'; });
+  }
+
+  function remove(ch, sec, idx) {
+    const all = readAll();
+    delete all[keyOf(ch, sec, idx)];
+    save(all);
+  }
+
+  function clear() {
+    try { localStorage.removeItem(WRONG_BOOK_KEY); } catch (e) {}
+  }
+
+  return { add: add, hit: hit, list: list, remove: remove, clear: clear };
+})();
+
 const TOTAL_STEPS = 5;
 const STEP_NAMES = ['看演示', '试一试', '想一想', '练一练', '测一测'];
 
@@ -950,15 +1051,40 @@ const PRACTICE_KNOWLEDGE = [
 // Quiz questions
 const QUIZ = [
   { q: '声呐利用什么波来探测目标？', opts: ['次声波', '超声波', '可听声', '电磁波'], ans: 1,
-    explain: '声呐利用超声波（频率高于20000Hz）在水中传播进行测距定位。' },
+    explain: '声呐利用超声波（频率高于20000Hz）在水中传播进行测距定位。',
+    why: {
+      0: '选次声波是把频率低于20Hz的波当成了探测工具；次声波方向性差、难聚焦，声呐用的是超声波。',
+      2: '选可听声是以为人耳能听到的才叫声呐；声呐故意用高于20000Hz的超声波，避开人耳和噪声。',
+      3: '选电磁波是把声呐和雷达搞混了；声呐靠水里的声波传播，电磁波在水里衰减得厉害，传不远。'
+    } },
   { q: 'B超检查利用了超声波的哪些特性？', opts: ['只有方向性好', '只有穿透力强', '只有能成像', '以上都是'], ans: 3,
-    explain: 'B超利用超声波方向性好、穿透力强、能成像的特点来检查人体内部组织。' },
+    explain: 'B超利用超声波方向性好、穿透力强、能成像的特点来检查人体内部组织。',
+    why: {
+      0: '选「只有方向性好」是把另外两个好处漏掉了；B超还要靠穿透力进到身体里、靠回波成像。',
+      1: '选「只有穿透力强」是只想到能进人体；如果方向性差，声束发散，就没法清晰定位成像。',
+      2: '选「只有能成像」是以为能成像就够了；其实成像正需要方向性好、穿透力强这两点配合。'
+    } },
   { q: '超声波清洗器利用的是什么效应？', opts: ['回声效应', '空化效应', '多普勒效应', '共振效应'], ans: 1,
-    explain: '超声波在液体中产生空化效应，形成大量微小气泡爆破，从而清洗物体表面。' },
+    explain: '超声波在液体中产生空化效应，形成大量微小气泡爆破，从而清洗物体表面。',
+    why: {
+      0: '选回声是把测距的原理搬到清洗上；清洗靠的是液体里气泡爆裂，不是听反弹回来的声音。',
+      2: '选多普勒是把「运动改变频率」的现象记串了；可清洗槽里根本没有靠运动目标测速这回事。',
+      3: '选共振是以为物体跟着频率一起振动就能掉污；其实清洗去污靠的是空化气泡爆裂产生的冲击。'
+    } },
   { q: '下列动物中，利用超声波回声定位捕食的是？', opts: ['猫头鹰', '蝙蝠', '老鹰', '海豚'], ans: 1,
-    explain: '蝙蝠发出超声波，通过接收回波来定位障碍物和猎物，这叫回声定位。海豚也利用超声波通信。' },
+    explain: '蝙蝠发出超声波，通过接收回波来定位障碍物和猎物，这叫回声定位。海豚也利用超声波通信。',
+    why: {
+      0: '选猫头鹰是把它夜间捕猎的本领当成了超声定位；猫头鹰靠敏锐视觉和听觉，不发超声波。',
+      2: '选老鹰是只看到它捕食很厉害；老鹰白天靠锐利的眼睛从高空发现猎物，根本不发超声波。',
+      3: '选海豚是知道它也会发超声波；但课本把蝙蝠当作回声定位捕食的代表，海豚更多用超声波通信导航。'
+    } },
   { q: '次声波的频率范围是？', opts: ['低于20Hz', '20-20000Hz', '高于20000Hz', '高于200000Hz'], ans: 0,
-    explain: '次声波频率低于20Hz，人耳听不到。地震、火山喷发、海啸等自然现象会产生次声波。' }
+    explain: '次声波频率低于20Hz，人耳听不到。地震、火山喷发、海啸等自然现象会产生次声波。',
+    why: {
+      1: '选20-20000Hz是把人耳能听到的范围当成了次声波；这个范围是可听声，次声波比它还低。',
+      2: '选高于20000Hz是把超声波和次声波弄反了；高于20000Hz叫超声波，次声波在另一头。',
+      3: '选高于200000Hz是记住了超声的高端却按到了次声上；次声波是频率最低的那一段。'
+    } }
 ];
 
 /* ═══════════════════════════════════════
@@ -2026,9 +2152,27 @@ function quizSelect(el, idx) {
   else { el.classList.add('wrong'); opts[q.ans].classList.add('correct'); sfxWrong(); }
   quizAnswers[quizIdx] = correct;
   quizChoice[quizIdx] = idx;
+  /* 错题本：答错写入快照，答对记一次「答对」（连续 2 次标记已掌握） */
+  if (!correct) {
+    WrongBook.add({
+      ch: '01', sec: 'ch3', secName: '声的利用',
+      idx: quizIdx,
+      q: q.q, opts: q.opts,
+      picked: idx, correct: q.ans,
+      explain: q.explain, tag: q.tag || ''
+    });
+  } else {
+    WrongBook.hit('01', 'ch3', quizIdx);
+  }
   const exp = document.getElementById('quizExplain');
   exp.textContent = (correct ? '✅ ' : '❌ ') + q.explain;
   exp.classList.add('show');
+  if (!correct && q.why && typeof q.why[idx] === 'string') {
+    const whyEl = document.createElement('div');
+    whyEl.className = 'quiz-why show';
+    whyEl.textContent = '💡 你选的 ' + String.fromCharCode(65 + idx) + '：' + q.why[idx];
+    exp.parentNode.insertBefore(whyEl, exp.nextSibling);
+  }
   saveState();
   // Show next button instead of auto-advance
   const quizView = document.getElementById('stepView');

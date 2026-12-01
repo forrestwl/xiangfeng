@@ -499,6 +499,13 @@ body::before {
   animation: fadeUp .2s ease;
 }
 .quiz-explain.show { display: block; }
+.quiz-why {
+  padding: 10px 14px; border-radius: var(--radius-sm);
+  font-size: 12px; line-height: 1.6; color: var(--text);
+  background: rgba(255,159,10,0.08); border: 1px solid rgba(255,159,10,0.28);
+  animation: fadeUp .2s ease;
+}
+.quiz-why.show { display: block; }
 .quiz-actions { display: flex; justify-content: flex-end; }
 .quiz-result { text-align: center; font-size: 24px; font-weight: 800; }
 .quiz-result.pass { color: var(--success); }
@@ -707,6 +714,101 @@ function sfxWatch() {
    常量与知识面板
    ═══════════════════════════════════════ */
 const STORAGE_KEY = 'physics_zhi_liang_yu_mi_du_ch1';
+/* ═══════════════════════════════════════
+   错题本（内联小模块 · F3）
+   全局键 physics_wrongbook，key = 章_节_idx
+   ═══════════════════════════════════════ */
+const WRONG_BOOK_KEY = 'physics_wrongbook';
+const WrongBook = (function() {
+  const MAX_ITEMS = 200;
+
+  function readAll() {
+    try {
+      const raw = localStorage.getItem(WRONG_BOOK_KEY);
+      if (!raw) return {};
+      const d = JSON.parse(raw);
+      return (d && typeof d === 'object' && !Array.isArray(d)) ? d : {};
+    } catch (e) { return {}; }
+  }
+
+  function keyOf(ch, sec, idx) { return ch + '_' + sec + '_' + idx; }
+
+  function save(all) {
+    try {
+      const keys = Object.keys(all);
+      if (keys.length > MAX_ITEMS) {
+        keys.sort(function(a, b) {
+          const ea = all[a] || {}, eb = all[b] || {};
+          return (ea.lastAt || ea.lastWrongAt || 0) - (eb.lastAt || eb.lastWrongAt || 0);
+        });
+        for (let i = 0; i < keys.length - MAX_ITEMS; i++) delete all[keys[i]];
+      }
+      localStorage.setItem(WRONG_BOOK_KEY, JSON.stringify(all));
+    } catch (e) { /* 存不下时不打断答题 */ }
+  }
+
+  function add(info) {
+    const all = readAll();
+    const k = keyOf(info.ch, info.sec, info.idx);
+    const prev = all[k] || null;
+    const now = Date.now();
+    all[k] = {
+      ch: info.ch,
+      sec: info.sec,
+      secName: info.secName || '',
+      idx: info.idx,
+      q: info.q || '',
+      opts: Array.isArray(info.opts) ? info.opts.slice() : [],
+      picked: info.picked,
+      correct: info.correct,
+      explain: info.explain || '',
+      tag: info.tag || '',
+      wrongCount: ((prev && prev.wrongCount) ? prev.wrongCount : 0) + 1,
+      lastWrongAt: now,
+      mastered: false,
+      correctStreak: 0,
+      lastAt: now
+    };
+    save(all);
+    return all[k];
+  }
+
+  function hit(ch, sec, idx) {
+    const all = readAll();
+    const k = keyOf(ch, sec, idx);
+    const cur = all[k];
+    if (!cur) return null;
+    const streak = (cur.correctStreak || 0) + 1;
+    cur.correctStreak = streak;
+    cur.wrongCount = 0;
+    cur.mastered = streak >= 2;
+    cur.lastAt = Date.now();
+    save(all);
+    return cur;
+  }
+
+  function list() {
+    const all = readAll();
+    return Object.keys(all).map(function(k) {
+      const e = all[k];
+      e._key = k;
+      return e;
+    }).filter(function(e) { return e && typeof e === 'object' && typeof e.q === 'string'; });
+  }
+
+  function remove(ch, sec, idx) {
+    const all = readAll();
+    delete all[keyOf(ch, sec, idx)];
+    save(all);
+  }
+
+  function clear() {
+    try { localStorage.removeItem(WRONG_BOOK_KEY); } catch (e) {}
+  }
+
+  return { add: add, hit: hit, list: list, remove: remove, clear: clear };
+})();
+
 const TOTAL_STEPS = 5;
 const STEP_NAMES = ['看演示', '试一试', '想一想', '练一练', '测一测'];
 
@@ -750,19 +852,40 @@ const PRACTICE_KNOWLEDGE = [
 const QUIZ = [
   { type: '单选', q: '下列情况中，物体的质量会发生变化的是？',
     opts: ['A. 把铜块从地球带到月球', 'B. 把铜块压成铜片', 'C. 用锉刀锉掉铜块的一部分', 'D. 把铜块加热升温'], ans: 2,
-    explain: '质量是物体所含物质的多少。锉掉一部分，物质减少，质量变小；位置、形状、温度改变都不影响质量。' },
+    explain: '质量是物体所含物质的多少。锉掉一部分，物质减少，质量变小；位置、形状、温度改变都不影响质量。',
+    why: {
+      0: '选 A 是把「位置变了」当成「物质变了」：铜块到了月球还是那块铜，含的铜一点没少，只是所受重力变小，质量不变。',
+      1: '选 B 把「形状改变」误认为质量改变：铜块压扁后还是那么多铜，只是摊开了，所含物质的多少没有增减。',
+      3: '选 D 把「温度升高」当成质量变大：加热只让铜块变热、体积稍微膨胀，铜的多少没变，质量还是原来那些。'
+    } },
   { type: '判断', q: '1 kg = 1000 g，1 t = 1000 kg。',
     opts: ['✅ 正确', '❌ 错误'], ans: 0,
-    explain: '质量的相邻单位进率是 1000：1 t = 1000 kg，1 kg = 1000 g。' },
+    explain: '质量的相邻单位进率是 1000：1 t = 1000 kg，1 kg = 1000 g。',
+    why: {
+      1: '选「错误」多半是把吨和千克的进率记成 100 了：其实吨和千克、千克和克都是千进制，一吨就是一千千克。'
+    } },
   { type: '单选', q: '用托盘天平称量物体质量时，物体应放在？',
     opts: ['A. 左盘', 'B. 右盘', 'C. 左右盘都可以', 'D. 直接放在横梁上'], ans: 0,
-    explain: '使用托盘天平要“左物右码”：物体放左盘，砝码放右盘。' },
+    explain: '使用托盘天平要“左物右码”：物体放左盘，砝码放右盘。',
+    why: {
+      1: '选 B 是记住了「右」字却放错了东西：习惯用右手放砝码，就以为物体也放右边，其实砝码走右盘、物体走左盘。',
+      2: '选 C 觉得天平两边对称，放哪都行：可游码装在右边标尺上，读数按左物右码设计，放反了结果就不准。',
+      3: '选 D 把天平当成了秤盘一类的工具：横梁是架子和刀口，只能承托托盘，物体得放在托盘里才能称。'
+    } },
   { type: '判断', q: '天平平衡时，物体的质量等于右盘砝码总质量加上游码在标尺上的示数。',
     opts: ['✅ 正确', '❌ 错误'], ans: 0,
-    explain: '平衡时 m物 = m砝码 + m游码。游码的示数也要计入。' },
+    explain: '平衡时 m物 = m砝码 + m游码。游码的示数也要计入。',
+    why: {
+      1: '选「错误」是漏掉了游码这一项：砝码是整数克，零点几克靠游码补上，平衡时两者加起来才是物体的质量。'
+    } },
   { type: '单选', q: '一个鸡蛋的质量最接近？',
     opts: ['A. 5 g', 'B. 50 g', 'C. 500 g', 'D. 5 kg'], ans: 1,
-    explain: '一个鸡蛋的质量约为 50 g。5 g 太小，500 g 和 5 kg 都太大。' }
+    explain: '一个鸡蛋的质量约为 50 g。5 g 太小，500 g 和 5 kg 都太大。',
+    why: {
+      0: '选 A 把鸡蛋想得太轻了：5 g 大约是一枚硬币或一颗花生，鸡蛋比它重得多，接近一两。',
+      2: '选 C 是把一瓶矿泉水的质量安到了鸡蛋上：500 g 是一斤，一个鸡蛋大约只有它的十分之一。',
+      3: '选 D 把鸡蛋当成一袋大米的量级：5 kg 是十斤，一个鸡蛋连一两都不到，差了一百倍。'
+    } }
 ];
 
 /* ═══════════════════════════════════════
@@ -1906,6 +2029,9 @@ function renderQuiz(v) {
   <div class="quiz-explain${answered ? ' show' : ''}">
     ${answered ? ((correct ? '✅ ' : '❌ ') + '正确答案：' + q.opts[q.ans] + '。' + q.explain) : ''}
   </div>
+  ${(answered && !correct && q.why && typeof q.why[chosen] === 'string')
+    ? '<div class="quiz-why show">💡 你选的 ' + String.fromCharCode(65 + chosen) + '：' + q.why[chosen] + '</div>'
+    : ''}
   <div class="quiz-actions">
     ${answered
       ? '<button class="action-btn" onclick="quizNext()">' + (quizIdx === QUIZ.length - 1 ? '完成测验 ✔' : '下一题 →') + '</button>'
@@ -1922,6 +2048,18 @@ function quizSelect(i) {
   const correct = i === q.ans;
   quizAnswers[quizIdx] = correct;
   quizSel[quizIdx] = i;
+  /* 错题本：答错写入快照，答对记一次「答对」（连续 2 次标记已掌握） */
+  if (!correct) {
+    WrongBook.add({
+      ch: '04', sec: 'ch1', secName: '质量',
+      idx: quizIdx,
+      q: q.q, opts: q.opts,
+      picked: i, correct: q.ans,
+      explain: q.explain, tag: q.tag || ''
+    });
+  } else {
+    WrongBook.hit('04', 'ch1', quizIdx);
+  }
   saveState();
   if (correct) sfxCorrectQuiz();
   else sfxWrong();

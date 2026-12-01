@@ -561,6 +561,12 @@ body::before {
   animation: fadeUp .2s ease;
 }
 .quiz-explain.show { display: block; }
+.quiz-why {
+  margin-top: 8px; padding: 10px 14px; border-radius: var(--radius-sm);
+  font-size: 12px; line-height: 1.6; color: var(--text);
+  background: rgba(255,159,10,0.08); border: 1px solid rgba(255,159,10,0.28);
+  animation: fadeUp .2s ease;
+}
 .quiz-result {
   text-align: center; font-size: 24px; font-weight: 800; margin-bottom: 8px;
 }
@@ -825,6 +831,101 @@ function getWaveSVG(isMusic, w, h) {
    CONSTANTS
    ═══════════════════════════════════════ */
 const STORAGE_KEY = 'physics_sound_ch4';
+/* ═══════════════════════════════════════
+   错题本（内联小模块 · F3）
+   全局键 physics_wrongbook，key = 章_节_idx
+   ═══════════════════════════════════════ */
+const WRONG_BOOK_KEY = 'physics_wrongbook';
+const WrongBook = (function() {
+  const MAX_ITEMS = 200;
+
+  function readAll() {
+    try {
+      const raw = localStorage.getItem(WRONG_BOOK_KEY);
+      if (!raw) return {};
+      const d = JSON.parse(raw);
+      return (d && typeof d === 'object' && !Array.isArray(d)) ? d : {};
+    } catch (e) { return {}; }
+  }
+
+  function keyOf(ch, sec, idx) { return ch + '_' + sec + '_' + idx; }
+
+  function save(all) {
+    try {
+      const keys = Object.keys(all);
+      if (keys.length > MAX_ITEMS) {
+        keys.sort(function(a, b) {
+          const ea = all[a] || {}, eb = all[b] || {};
+          return (ea.lastAt || ea.lastWrongAt || 0) - (eb.lastAt || eb.lastWrongAt || 0);
+        });
+        for (let i = 0; i < keys.length - MAX_ITEMS; i++) delete all[keys[i]];
+      }
+      localStorage.setItem(WRONG_BOOK_KEY, JSON.stringify(all));
+    } catch (e) { /* 存不下时不打断答题 */ }
+  }
+
+  function add(info) {
+    const all = readAll();
+    const k = keyOf(info.ch, info.sec, info.idx);
+    const prev = all[k] || null;
+    const now = Date.now();
+    all[k] = {
+      ch: info.ch,
+      sec: info.sec,
+      secName: info.secName || '',
+      idx: info.idx,
+      q: info.q || '',
+      opts: Array.isArray(info.opts) ? info.opts.slice() : [],
+      picked: info.picked,
+      correct: info.correct,
+      explain: info.explain || '',
+      tag: info.tag || '',
+      wrongCount: ((prev && prev.wrongCount) ? prev.wrongCount : 0) + 1,
+      lastWrongAt: now,
+      mastered: false,
+      correctStreak: 0,
+      lastAt: now
+    };
+    save(all);
+    return all[k];
+  }
+
+  function hit(ch, sec, idx) {
+    const all = readAll();
+    const k = keyOf(ch, sec, idx);
+    const cur = all[k];
+    if (!cur) return null;
+    const streak = (cur.correctStreak || 0) + 1;
+    cur.correctStreak = streak;
+    cur.wrongCount = 0;
+    cur.mastered = streak >= 2;
+    cur.lastAt = Date.now();
+    save(all);
+    return cur;
+  }
+
+  function list() {
+    const all = readAll();
+    return Object.keys(all).map(function(k) {
+      const e = all[k];
+      e._key = k;
+      return e;
+    }).filter(function(e) { return e && typeof e === 'object' && typeof e.q === 'string'; });
+  }
+
+  function remove(ch, sec, idx) {
+    const all = readAll();
+    delete all[keyOf(ch, sec, idx)];
+    save(all);
+  }
+
+  function clear() {
+    try { localStorage.removeItem(WRONG_BOOK_KEY); } catch (e) {}
+  }
+
+  return { add: add, hit: hit, list: list, remove: remove, clear: clear };
+})();
+
 const TOTAL_STEPS = 5;
 const STEP_NAMES = ['看演示', '试一试', '想一想', '练一练', '测一测'];
 
@@ -888,11 +989,36 @@ const SOUND_MAP = [
 
 // Quiz questions (Step 4)
 const QUIZ = [
-  { q: '从物理学角度看，噪声是？', opts: ['响度太大的声音', '音调太高的声音', '发声体无规则振动发出的声音', '难听的声音'], ans: 2, explain: '从物理角度，噪声是发声体做无规则振动时发出的声音，波形杂乱无章。' },
-  { q: '下列措施中，属于在传播过程中减弱噪声的是？', opts: ['禁止鸣笛', '戴耳塞', '建隔音墙', '安装消声器'], ans: 2, explain: '隔音墙在声音传播路径上阻挡噪声，属于传播过程中防治。禁止鸣笛和消声器是声源处防治，耳塞是人耳处防治。' },
-  { q: '为了保证休息和睡眠，声音不能超过？', opts: ['40 dB', '50 dB', '70 dB', '90 dB'], ans: 1, explain: '为了保护听力，声音不能超过90dB；为保证工作和学习，不能超过70dB；为保证休息和睡眠，不能超过50dB。' },
-  { q: '"掩耳盗铃"是在哪个环节防治噪声？', opts: ['声源处', '传播过程中', '人耳处', '以上都不是'], ans: 2, explain: '掩耳盗铃是在人耳处减弱噪声——堵住耳朵不让声音进入。' },
-  { q: '下列哪个不是噪声的危害？', opts: ['损害听力', '影响睡眠', '引发心脏病', '增强记忆力'], ans: 3, explain: '噪声的危害包括损害听力、影响睡眠、引发心血管疾病等，但不会增强记忆力。' }
+  { q: '从物理学角度看，噪声是？', opts: ['响度太大的声音', '音调太高的声音', '发声体无规则振动发出的声音', '难听的声音'], ans: 2, explain: '从物理角度，噪声是发声体做无规则振动时发出的声音，波形杂乱无章。',
+    why: {
+      0: '选响度太大是拿「吵不吵」来判断噪声；物理上声音再响，只要振动规则就还是乐音，不算噪声。',
+      1: '选音调太高是把尖锐刺耳当成了噪声的标准；可音调高只是频率高，振动规则的仍然是乐音。',
+      3: '选难听是用生活里的感觉来当标准；物理学看的是波形是否杂乱，难听只是人的主观感受。'
+    } },
+  { q: '下列措施中，属于在传播过程中减弱噪声的是？', opts: ['禁止鸣笛', '戴耳塞', '建隔音墙', '安装消声器'], ans: 2, explain: '隔音墙在声音传播路径上阻挡噪声，属于传播过程中防治。禁止鸣笛和消声器是声源处防治，耳塞是人耳处防治。',
+    why: {
+      0: '选禁止鸣笛是管住了喇叭这个源头；它属于声源处减弱，不是声音已经在路上传时去拦它。',
+      1: '选戴耳塞是堵在自己耳朵上；这属于人耳处减弱噪声，声音照样在空气里一路传过来，并没有变弱。',
+      3: '选安装消声器是在机器出口就把声音压下去；这也在声源处，只有隔音墙是在传播途中挡。'
+    } },
+  { q: '为了保证休息和睡眠，声音不能超过？', opts: ['40 dB', '50 dB', '70 dB', '90 dB'], ans: 1, explain: '为了保护听力，声音不能超过90dB；为保证工作和学习，不能超过70dB；为保证休息和睡眠，不能超过50dB。',
+    why: {
+      0: '选40dB是把更严格的标准记混了；课本给休息睡眠的界限是50dB，40是更安静的理想值。',
+      2: '选70dB是把保证工作学习的标准搬了过来；70dB对应工作和学习，睡觉要求更安静。',
+      3: '选90dB是记成了保护听力的上限；90dB是听觉受损的警戒线，休息睡眠远低于它。'
+    } },
+  { q: '"掩耳盗铃"是在哪个环节防治噪声？', opts: ['声源处', '传播过程中', '人耳处', '以上都不是'], ans: 2, explain: '掩耳盗铃是在人耳处减弱噪声——堵住耳朵不让声音进入。',
+    why: {
+      0: '选声源处是以为捂住自己耳朵就能让铃不响；铃照样振动发声，只是在源头没做任何处理。',
+      1: '选传播过程中是以为手挡住了空气；手贴在耳朵上，挡的是进入耳朵的声音，不是路上传的。',
+      3: '选以上都不是是没看出捂耳朵就是在防护人耳；塞住耳朵不让声音进来，正是人耳处减弱。'
+    } },
+  { q: '下列哪个不是噪声的危害？', opts: ['损害听力', '影响睡眠', '引发心脏病', '增强记忆力'], ans: 3, explain: '噪声的危害包括损害听力、影响睡眠、引发心血管疾病等，但不会增强记忆力。',
+    why: {
+      0: '选损害听力是把它当成了「不是危害」；其实长期待在噪声里，最先受伤的就是我们的耳朵。',
+      1: '选影响睡眠是忘了这也是公认的危害；噪声会让人迟迟难以入睡，睡着以后也很容易变浅。',
+      2: '选引发心脏病是觉得噪声只吵耳朵；长期噪声会让人持续紧张、血压升高，确实伤心血管。'
+    } }
 ];
 
 // Prevention items for Step 1 and Step 3 Game 2
@@ -1778,9 +1904,27 @@ function quizSelect(el, idx) {
   else { el.classList.add('wrong'); opts[q.ans].classList.add('correct'); sfxWrong(); }
   quizAnswers[quizIdx] = correct;
   quizChoice[quizIdx] = idx;
+  /* 错题本：答错写入快照，答对记一次「答对」（连续 2 次标记已掌握） */
+  if (!correct) {
+    WrongBook.add({
+      ch: '01', sec: 'ch4', secName: '噪声的危害和控制',
+      idx: quizIdx,
+      q: q.q, opts: q.opts,
+      picked: idx, correct: q.ans,
+      explain: q.explain, tag: q.tag || ''
+    });
+  } else {
+    WrongBook.hit('01', 'ch4', quizIdx);
+  }
   const exp = document.getElementById('quizExplain');
   exp.textContent = (correct ? '✅ ' : '❌ ') + q.explain;
   exp.classList.add('show');
+  if (!correct && q.why && typeof q.why[idx] === 'string') {
+    const whyEl = document.createElement('div');
+    whyEl.className = 'quiz-why show';
+    whyEl.textContent = '💡 你选的 ' + String.fromCharCode(65 + idx) + '：' + q.why[idx];
+    exp.parentNode.insertBefore(whyEl, exp.nextSibling);
+  }
   saveState();
   // 改为按钮前进，不再自动跳题
   const quizView = document.getElementById('stepView');

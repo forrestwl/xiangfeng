@@ -410,6 +410,8 @@ body::before {
   animation: fadeUp .2s ease;
 }
 .quiz-explain.show { display: block; }
+.quiz-why { padding: 10px 14px; border-radius: var(--radius-sm); font-size: 12px; line-height: 1.6; color: var(--text); background: rgba(255,159,10,0.08); border: 1px solid rgba(255,159,10,0.28); animation: fadeUp .2s ease; margin-top: 8px; }
+.quiz-why.show { display: block; }
 .quiz-result {
   text-align: center; font-size: 24px; font-weight: 800; margin-bottom: 8px;
 }
@@ -582,6 +584,101 @@ function sfxWhoosh() {
    CONSTANTS
    ═══════════════════════════════════════ */
 const STORAGE_KEY = 'physics_refract_ch3';
+/* ═══════════════════════════════════════
+   错题本（内联小模块 · F3）
+   全局键 physics_wrongbook，key = 章_节_idx
+   ═══════════════════════════════════════ */
+const WRONG_BOOK_KEY = 'physics_wrongbook';
+const WrongBook = (function() {
+  const MAX_ITEMS = 200;
+
+  function readAll() {
+    try {
+      const raw = localStorage.getItem(WRONG_BOOK_KEY);
+      if (!raw) return {};
+      const d = JSON.parse(raw);
+      return (d && typeof d === 'object' && !Array.isArray(d)) ? d : {};
+    } catch (e) { return {}; }
+  }
+
+  function keyOf(ch, sec, idx) { return ch + '_' + sec + '_' + idx; }
+
+  function save(all) {
+    try {
+      const keys = Object.keys(all);
+      if (keys.length > MAX_ITEMS) {
+        keys.sort(function(a, b) {
+          const ea = all[a] || {}, eb = all[b] || {};
+          return (ea.lastAt || ea.lastWrongAt || 0) - (eb.lastAt || eb.lastWrongAt || 0);
+        });
+        for (let i = 0; i < keys.length - MAX_ITEMS; i++) delete all[keys[i]];
+      }
+      localStorage.setItem(WRONG_BOOK_KEY, JSON.stringify(all));
+    } catch (e) { /* 存不下时不打断答题 */ }
+  }
+
+  function add(info) {
+    const all = readAll();
+    const k = keyOf(info.ch, info.sec, info.idx);
+    const prev = all[k] || null;
+    const now = Date.now();
+    all[k] = {
+      ch: info.ch,
+      sec: info.sec,
+      secName: info.secName || '',
+      idx: info.idx,
+      q: info.q || '',
+      opts: Array.isArray(info.opts) ? info.opts.slice() : [],
+      picked: info.picked,
+      correct: info.correct,
+      explain: info.explain || '',
+      tag: info.tag || '',
+      wrongCount: ((prev && prev.wrongCount) ? prev.wrongCount : 0) + 1,
+      lastWrongAt: now,
+      mastered: false,
+      correctStreak: 0,
+      lastAt: now
+    };
+    save(all);
+    return all[k];
+  }
+
+  function hit(ch, sec, idx) {
+    const all = readAll();
+    const k = keyOf(ch, sec, idx);
+    const cur = all[k];
+    if (!cur) return null;
+    const streak = (cur.correctStreak || 0) + 1;
+    cur.correctStreak = streak;
+    cur.wrongCount = 0;
+    cur.mastered = streak >= 2;
+    cur.lastAt = Date.now();
+    save(all);
+    return cur;
+  }
+
+  function list() {
+    const all = readAll();
+    return Object.keys(all).map(function(k) {
+      const e = all[k];
+      e._key = k;
+      return e;
+    }).filter(function(e) { return e && typeof e === 'object' && typeof e.q === 'string'; });
+  }
+
+  function remove(ch, sec, idx) {
+    const all = readAll();
+    delete all[keyOf(ch, sec, idx)];
+    save(all);
+  }
+
+  function clear() {
+    try { localStorage.removeItem(WRONG_BOOK_KEY); } catch (e) {}
+  }
+
+  return { add: add, hit: hit, list: list, remove: remove, clear: clear };
+})();
+
 const TOTAL_STEPS = 5;
 const STEP_NAMES = ['看演示', '试一试', '想一想', '练一练', '测一测'];
 
@@ -643,17 +740,50 @@ const THINK_QS = [
 /* Quiz questions */
 const QUIZ = [
   { q: '光从空气斜射入玻璃中，折射角___入射角？', opts: ['大于', '等于', '小于', '先大后小'],
-    ans: 2, explain: '光从空气进入玻璃（光密介质）时，折射角小于入射角。玻璃折射率约1.5，偏折比水更明显。' },
+    ans: 2, explain: '光从空气进入玻璃（光密介质）时，折射角小于入射角。玻璃折射率约1.5，偏折比水更明显。',
+    why: {
+      0: '选大于是把光疏进光密的方向弄反了。空气进玻璃是越走越密，光线会向法线靠拢，角度变小。',
+      1: '选等于是把垂直入射的特殊情况推广了。只有垂直射入时角度才都是零，斜射时一定会偏折。',
+      3: '选先大后小是以为角度会来回变。光一进玻璃就偏折一次，折射角直接比入射角小，之后保持不变。'
+    }},
   { q: '下列关于光的折射的说法中，正确的是？', opts: ['折射角一定小于入射角', '垂直入射时折射角为90°', '入射角增大时折射角也增大', '光从水中射入空气时折射角小于入射角'],
-    ans: 2, explain: '入射角增大时折射角也随之增大，这是折射规律之一。注意：只有光从光疏进入光密时折射角才小于入射角。' },
+    ans: 2, explain: '入射角增大时折射角也随之增大，这是折射规律之一。注意：只有光从光疏进入光密时折射角才小于入射角。',
+    why: {
+      0: '选「一定小于」是把空气进水的规律当成了普遍规律。光从水射入空气时，折射角反而大于入射角。',
+      1: '选垂直入射90°是把角度量错了。垂直入射时光沿法线走，折射角和入射角都是0°，不是90°。',
+      3: '选水射入空气小于是把方向搞反了。光从水这种光密介质进入空气，折射角会比入射角更大。'
+    }},
   { q: '下列现象中属于光的折射的是？', opts: ['水中倒影', '小孔成像', '海市蜃楼', '黑板反光'],
-    ans: 2, explain: '海市蜃楼是空气密度不均匀导致光线不断折射形成的奇观。水中倒影是反射，小孔成像是直线传播，黑板反光是镜面反射。' },
+    ans: 2, explain: '海市蜃楼是空气密度不均匀导致光线不断折射形成的奇观。水中倒影是反射，小孔成像是直线传播，黑板反光是镜面反射。',
+    why: {
+      0: '选水中倒影是把反射当成了折射。水面像镜子一样把岸上景物反射回来，光并没有进入水里拐弯。',
+      1: '选小孔成像是把直线传播当成了折射。光穿过小孔是沿直线走的，没有经过不同介质而拐弯。',
+      3: '选黑板反光是把镜面反射当成了折射。看不清字是光在黑板表面反射进眼睛，根本没涉及折射。'
+    }},
   { q: '池水看起来比实际浅，这是因为？', opts: ['水对光有反射作用', '光从水到空气发生折射', '水对光有吸收作用', '眼睛发生了错觉'],
-    ans: 1, explain: '池底反射的光从水斜射入空气时发生折射，折射角大于入射角，使池底的像看起来上浮了，所以池水看起来比实际浅。' },
+    ans: 1, explain: '池底反射的光从水斜射入空气时发生折射，折射角大于入射角，使池底的像看起来上浮了，所以池水看起来比实际浅。',
+    why: {
+      0: '选反射是只想到水面反光，但池底的位置看起来变了，是因为池底的光从水里射出时拐了弯。',
+      2: '选吸收是以为水把光吃掉了。吸收只会让池底看起来更暗一些，不会让池底的位置往上移动。',
+      3: '选眼睛错觉是把物理原因推给了眼睛。眼睛接收的就是折射后的光，位置偏差是光路拐弯造成的。'
+    }},
   { q: '光从水射入空气，当入射角为50°时（水的临界角约48.6°），将发生什么？',
     opts: ['光全部反射回水中', '折射角大于入射角', '光沿水面传播', '不发生折射也不反射'],
-    ans: 0, explain: '50° > 48.6°（临界角），发生全反射，光全部反射回水中。全反射的条件：光从光密→光疏，且入射角>临界角。' }
-];
+    ans: 0, explain: '50° > 48.6°（临界角），发生全反射，光全部反射回水中。全反射的条件：光从光密→光疏，且入射角>临界角。',
+    why: {
+      1: '选折射角大于是忽略了临界角这个条件。入射角超过48.6°后光根本出不去，不存在出射的折射角。',
+      2: '选沿水面传播是把临界角那一刻的状态当成了常态。正好在临界角时光才贴着水面走，50°已经超过。',
+      3: '选不发生折射也不反射是漏掉了全反射。超过临界角时光并未消失，而是全部反射回水中，仍有反射。'
+    }}
+]
+function showQuizWhy(exp, q, picked) {
+  if (!exp || !q || !q.why || typeof q.why[picked] !== 'string') return;
+  var w = document.createElement('div');
+  w.className = 'quiz-why show';
+  w.textContent = '💡 你选的 ' + String.fromCharCode(65 + picked) + '：' + q.why[picked];
+  exp.insertAdjacentElement('afterend', w);
+}
+;
 
 /* ═══════════════════════════════════════
    STATE
@@ -1582,6 +1712,7 @@ function renderQuiz(v) {
     if (restoredExp) {
       restoredExp.textContent = (restoredCorrect ? '✅ ' : '❌ ') + q.explain;
       restoredExp.classList.add('show');
+      if (!restoredCorrect) showQuizWhy(restoredExp, q, quizChoice[quizIdx]);
     }
     appendQuizNextButton();
   }
@@ -1610,9 +1741,22 @@ function quizSelect(el, idx) {
   else { el.classList.add('wrong'); opts[q.ans].classList.add('correct'); sfxWrong(); }
   quizAnswers[quizIdx] = correct;
   quizChoice[quizIdx] = idx;
+  /* 错题本：答错写入快照，答对记一次「答对」（连续 2 次标记已掌握） */
+  if (!correct) {
+    WrongBook.add({
+      ch: '03', sec: 'ch3', secName: '光的折射',
+      idx: quizIdx,
+      q: q.q, opts: q.opts,
+      picked: idx, correct: q.ans,
+      explain: q.explain, tag: q.tag || ''
+    });
+  } else {
+    WrongBook.hit('03', 'ch3', quizIdx);
+  }
   var exp = document.getElementById('quizExplain');
   exp.textContent = (correct ? '✅ ' : '❌ ') + q.explain;
   exp.classList.add('show');
+  if (!correct) showQuizWhy(exp, q, idx);
   saveState();
   // 不自动跳题：解析下方渲染按钮，点了才前进
   appendQuizNextButton();

@@ -177,6 +177,7 @@ body::before {
 .quiz-opt:disabled { cursor: default; }
 .quiz-explain { padding: 10px 14px; border-radius: var(--radius-sm); font-size: 12px; line-height: 1.5; display: none; background: rgba(79,172,254,0.06); border: 1px solid rgba(79,172,254,0.1); color: var(--text-secondary); animation: fadeUp .2s ease; }
 .quiz-explain.show { display: block; }
+.quiz-why { margin-top: 8px; padding: 10px 14px; border-radius: var(--radius-sm); font-size: 12px; line-height: 1.6; color: var(--text); background: rgba(255,159,10,0.08); border: 1px solid rgba(255,159,10,0.28); animation: fadeUp .2s ease; }
 .quiz-result { text-align: center; font-size: 24px; font-weight: 800; margin-bottom: 8px; }
 .quiz-result.pass { color: var(--success); }
 .quiz-result.fail { color: var(--error); }
@@ -222,6 +223,101 @@ function sfxCorrect(){playTone(523,0.12,'sine',0.18);setTimeout(()=>playTone(659
 function sfxWrong(){playTone(220,0.3,'sawtooth',0.12);setTimeout(()=>playTone(185,0.4,'sawtooth',0.1),150);}
 
 const STORAGE_KEY='physics_boil_ch3',TOTAL_STEPS=5,STEP_NAMES=['看演示','试一试','想一想','练一练','测一测'];
+/* ═══════════════════════════════════════
+   错题本（内联小模块 · F3）
+   全局键 physics_wrongbook，key = 章_节_idx
+   ═══════════════════════════════════════ */
+const WRONG_BOOK_KEY = 'physics_wrongbook';
+const WrongBook = (function() {
+  const MAX_ITEMS = 200;
+
+  function readAll() {
+    try {
+      const raw = localStorage.getItem(WRONG_BOOK_KEY);
+      if (!raw) return {};
+      const d = JSON.parse(raw);
+      return (d && typeof d === 'object' && !Array.isArray(d)) ? d : {};
+    } catch (e) { return {}; }
+  }
+
+  function keyOf(ch, sec, idx) { return ch + '_' + sec + '_' + idx; }
+
+  function save(all) {
+    try {
+      const keys = Object.keys(all);
+      if (keys.length > MAX_ITEMS) {
+        keys.sort(function(a, b) {
+          const ea = all[a] || {}, eb = all[b] || {};
+          return (ea.lastAt || ea.lastWrongAt || 0) - (eb.lastAt || eb.lastWrongAt || 0);
+        });
+        for (let i = 0; i < keys.length - MAX_ITEMS; i++) delete all[keys[i]];
+      }
+      localStorage.setItem(WRONG_BOOK_KEY, JSON.stringify(all));
+    } catch (e) { /* 存不下时不打断答题 */ }
+  }
+
+  function add(info) {
+    const all = readAll();
+    const k = keyOf(info.ch, info.sec, info.idx);
+    const prev = all[k] || null;
+    const now = Date.now();
+    all[k] = {
+      ch: info.ch,
+      sec: info.sec,
+      secName: info.secName || '',
+      idx: info.idx,
+      q: info.q || '',
+      opts: Array.isArray(info.opts) ? info.opts.slice() : [],
+      picked: info.picked,
+      correct: info.correct,
+      explain: info.explain || '',
+      tag: info.tag || '',
+      wrongCount: ((prev && prev.wrongCount) ? prev.wrongCount : 0) + 1,
+      lastWrongAt: now,
+      mastered: false,
+      correctStreak: 0,
+      lastAt: now
+    };
+    save(all);
+    return all[k];
+  }
+
+  function hit(ch, sec, idx) {
+    const all = readAll();
+    const k = keyOf(ch, sec, idx);
+    const cur = all[k];
+    if (!cur) return null;
+    const streak = (cur.correctStreak || 0) + 1;
+    cur.correctStreak = streak;
+    cur.wrongCount = 0;
+    cur.mastered = streak >= 2;
+    cur.lastAt = Date.now();
+    save(all);
+    return cur;
+  }
+
+  function list() {
+    const all = readAll();
+    return Object.keys(all).map(function(k) {
+      const e = all[k];
+      e._key = k;
+      return e;
+    }).filter(function(e) { return e && typeof e === 'object' && typeof e.q === 'string'; });
+  }
+
+  function remove(ch, sec, idx) {
+    const all = readAll();
+    delete all[keyOf(ch, sec, idx)];
+    save(all);
+  }
+
+  function clear() {
+    try { localStorage.removeItem(WRONG_BOOK_KEY); } catch (e) {}
+  }
+
+  return { add: add, hit: hit, list: list, remove: remove, clear: clear };
+})();
+
 const KNOWLEDGE=[
   {label:'🔬 观察',title:'水的沸腾',body:'水沸腾时：<br>1. 水中产生大量<em>气泡</em>，上升变大<br>2. 水面剧烈翻滚<br>3. 温度<em>保持不变</em>（沸点）<br>标准大气压下<em>沸点=100°C</em>',formula:'汽化：液态→气态（吸热）<br>液化：气态→液态（放热）',data:'<table><tr><td>标准大气压</td><td>沸点100°C</td></tr><tr><td>高山上</td><td>沸点<100°C</td></tr></table>',tip:'点击播放观察水沸腾全过程。'},
   {label:'🔬 探索',title:'蒸发 vs 沸腾',body:'<em>蒸发</em>：液体表面进行的缓慢汽化，任何温度下都可发生<br><em>沸腾</em>：液体表面和内部同时进行的剧烈汽化，需达到沸点',formula:'',data:'<table><tr><td></td><td>蒸发</td><td>沸腾</td></tr><tr><td>温度</td><td>任何温度</td><td>达到沸点</td></tr><tr><td>位置</td><td>液体表面</td><td>表面+内部</td></tr><tr><td>剧烈程度</td><td>缓慢</td><td>剧烈</td></tr></table>',tip:'点击卡片对比蒸发和沸腾的区别。'},
@@ -235,11 +331,31 @@ const PRACTICE_KNOWLEDGE=[
   {label:'🔄 分类',title:'汽化 vs 液化',body:'汽化：液→气（吸热）<br>液化：气→液（放热）',data:'',formula:'',tip:''}
 ];
 const QUIZ=[
-  {q:'水沸腾时，下列说法正确的是？',opts:['温度持续升高','温度保持不变','气泡由大变小','水不再汽化'],ans:1,explain:'水沸腾时温度保持在沸点不变，气泡上升过程中由小变大。'},
-  {q:'下列哪个措施不能加快蒸发？',opts:['提高温度','增大表面积','增大空气流速','降低温度'],ans:3,explain:'降低温度会减慢蒸发。提高温度、增大表面积、加大空气流速都能加快蒸发。'},
-  {q:'从冰箱里拿出的饮料瓶"出汗"是什么现象？',opts:['沸腾','蒸发','液化','熔化'],ans:2,explain:'空气中的水蒸气遇到冷的饮料瓶液化放热成小水滴，就像"出汗"一样。'},
-  {q:'蒸发和沸腾的共同点是？',opts:['都需要达到一定温度','都是汽化现象','都只在液体表面进行','都是放热过程'],ans:1,explain:'蒸发和沸腾都是汽化现象（液态→气态），都需要吸热。'},
-  {q:'高山上煮鸡蛋不易熟，这是因为？',opts:['高山气温低','高山气压低沸点低','高山氧气少','高山紫外线强'],ans:1,explain:'高山气压低，水的沸点低于100°C，水沸腾了但温度不够高，所以鸡蛋不易煮熟。'}
+  {q:'水沸腾时，下列说法正确的是？',opts:['温度持续升高','温度保持不变','气泡由大变小','水不再汽化'],ans:1,explain:'水沸腾时温度保持在沸点不变，气泡上升过程中由小变大。',why:{
+    0:'选温度持续升高是把沸腾前的情况记成了沸腾时；水到沸点后继续吸热，但温度不再上升。',
+    2:'选气泡由大变小是把沸腾和沸腾前看反了；沸腾时气泡上升途中不断有水汽进入，越升越大。',
+    3:'选水不再汽化是以为沸腾和水蒸气无关；其实沸腾正是剧烈的汽化，水一直在变成水蒸气。'
+  }},
+  {q:'下列哪个措施不能加快蒸发？',opts:['提高温度','增大表面积','增大空气流速','降低温度'],ans:3,explain:'降低温度会减慢蒸发。提高温度、增大表面积、加大空气流速都能加快蒸发。',why:{
+    0:'选提高温度是把「加热能加快」记反了；温度越高，分子跑得越快，蒸发其实会跟着加快。',
+    1:'选增大表面积是没看出它确实能加快蒸发；水面摊得越开，表面跑掉的水分子就越多，干得越快。',
+    2:'选增大空气流速是忘了吹风能带走水汽；风一吹，水面附近的水蒸气被换走，蒸发就更快。'
+  }},
+  {q:'从冰箱里拿出的饮料瓶"出汗"是什么现象？',opts:['沸腾','蒸发','液化','熔化'],ans:2,explain:'空气中的水蒸气遇到冷的饮料瓶液化放热成小水滴，就像"出汗"一样。',why:{
+    0:'选沸腾是看到瓶外有水珠就以为水在冒泡；其实出汗的是空气里的水蒸气，不是瓶里的水。',
+    1:'选蒸发是把方向弄反了：蒸发是液态变成气态；瓶外的水珠正好相反，是气态变成液态的。',
+    3:'选熔化是以为瓶子表面被化开了；可熔化要固态变成液态，这道题里根本没有固体发生熔化。'
+  }},
+  {q:'蒸发和沸腾的共同点是？',opts:['都需要达到一定温度','都是汽化现象','都只在液体表面进行','都是放热过程'],ans:1,explain:'蒸发和沸腾都是汽化现象（液态→气态），都需要吸热。',why:{
+    0:'选都需要达到一定温度是只记住了沸腾；可蒸发在任何温度下都能进行，不需要达到沸点。',
+    2:'选都只在液体表面是只记住了蒸发的特点；其实沸腾时液体内部也在同时发生剧烈的汽化。',
+    3:'选都是放热过程是把汽化和液化弄反了；其实蒸发和沸腾都是吸热过程，只有液化才放热。'
+  }},
+  {q:'高山上煮鸡蛋不易熟，这是因为？',opts:['高山气温低','高山气压低沸点低','高山氧气少','高山紫外线强'],ans:1,explain:'高山气压低，水的沸点低于100°C，水沸腾了但温度不够高，所以鸡蛋不易煮熟。',why:{
+    0:'选高山气温低是觉得天冷火烧不旺；可火照样能把水烧沸，关键是水沸腾的温度明显变低了。',
+    2:'选高山氧气少是想到人会呼吸难受；可煮鸡蛋靠的是水温和热量，和空气含氧量关系不大。',
+    3:'选高山紫外线强是把防晒的事扯了进来；鸡蛋煮不熟是水没到100°C，与紫外线没关系。'
+  }}
 ];
 
 let curStep=0,stepDone=[f,f,f,f,f],thinkIdx=0,thinkLocked=false,practiceTab=0,practiceDone=[f,f,f];
@@ -319,7 +435,19 @@ function resetClassify2Game(){classify2Idx=0;classify2Done=false;classify2QLocke
 
 /* STEP 4: QUIZ */
 function renderQuiz(v){if(quizDone){const s=quizAnswers.filter(a=>a===true).length;v.innerHTML=`<div class="quiz-scene" style="align-items:center;"><div style="text-align:center;"><div class="quiz-result ${s>=3?'pass':'fail'}">${s>=3?'🎉 通过！':'📚 还需加油'}</div><div style="font-size:48px;font-weight:800;color:var(--text);margin:8px 0;">${s}<span style="font-size:20px;color:var(--text-muted);">/5</span></div><div class="quiz-detail">${QUIZ.map((q,i)=>'<div class="quiz-detail-item"><span class="qdi-q">Q'+(i+1)+'. '+q.q.slice(0,24)+'</span><span class="qdi-a '+(quizAnswers[i]?'right':'wrong')+'">'+(quizAnswers[i]?'✓':'✗')+'</span></div>').join('')}</div><button class="action-btn" onclick="resetQuiz()">🔄 重新测验</button></div></div>`;return;}if(quizIdx>=QUIZ.length){quizDone=true; stepDone[4] = true;saveState();renderQuiz(v);return;}const q=QUIZ[quizIdx];v.innerHTML=`<div class="quiz-scene"><div style="font-size:13px;color:var(--text-secondary);text-align:center;">📝 第 ${quizIdx+1}/${QUIZ.length} 题</div><div class="quiz-progress">${QUIZ.map((_,i)=>'<span class="qp'+(i<quizIdx?' correct':i===quizIdx?' active':'')+'"></span>').join('')}</div><div class="quiz-question">${q.q}</div><div class="quiz-opts">${q.opts.map((o,i)=>'<div class="quiz-opt" onclick="quizSelect(this,'+i+')">'+o+'</div>').join('')}</div><div class="quiz-explain" id="quizExplain"></div></div>`;}
-function quizSelect(el,idx){if(quizLocked)return;quizLocked=true;const q=QUIZ[quizIdx];const opts=document.querySelectorAll('.quiz-opt');opts.forEach(o=>o.disabled=true);const c=idx===q.ans;if(c){el.classList.add('correct');sfxCorrect();}else{el.classList.add('wrong');opts[q.ans].classList.add('correct');sfxWrong();}quizAnswers[quizIdx]=c;quizChoice[quizIdx]=idx;const exp=document.getElementById('quizExplain');exp.textContent=(c?'✅ ':'❌ ')+q.explain;exp.classList.add('show');saveState();const quizView=document.getElementById('stepView');if(quizView&&!document.getElementById('quizNextWrap')){const isLast=quizIdx>=QUIZ.length-1;const nextWrap=document.createElement('div');nextWrap.id='quizNextWrap';nextWrap.style.cssText='text-align:center;margin-top:12px;';nextWrap.innerHTML='<button class="action-btn" onclick="quizNext()" style="font-size:13px;padding:8px 24px;">'+(isLast?'完成测验 ✔':'下一题 →')+'</button>';quizView.appendChild(nextWrap);}}
+function quizSelect(el,idx){if(quizLocked)return;quizLocked=true;const q=QUIZ[quizIdx];const opts=document.querySelectorAll('.quiz-opt');opts.forEach(o=>o.disabled=true);const c=idx===q.ans;if(c){el.classList.add('correct');sfxCorrect();}else{el.classList.add('wrong');opts[q.ans].classList.add('correct');sfxWrong();}quizAnswers[quizIdx]=c;quizChoice[quizIdx]=idx;
+  /* 错题本：答错写入快照，答对记一次「答对」（连续 2 次标记已掌握） */
+  if (!c) {
+    WrongBook.add({
+      ch: '02', sec: 'ch3', secName: '汽化和液化',
+      idx: quizIdx,
+      q: q.q, opts: q.opts,
+      picked: idx, correct: q.ans,
+      explain: q.explain, tag: q.tag || ''
+    });
+  } else {
+    WrongBook.hit('02', 'ch3', quizIdx);
+  }const exp=document.getElementById('quizExplain');exp.textContent=(c?'✅ ':'❌ ')+q.explain;exp.classList.add('show');if(!c&&q.why&&typeof q.why[idx]==='string'){const w=document.createElement('div');w.className='quiz-why show';w.textContent='💡 你选的 '+String.fromCharCode(65+idx)+'：'+q.why[idx];exp.parentNode.insertBefore(w,exp.nextSibling);}saveState();const quizView=document.getElementById('stepView');if(quizView&&!document.getElementById('quizNextWrap')){const isLast=quizIdx>=QUIZ.length-1;const nextWrap=document.createElement('div');nextWrap.id='quizNextWrap';nextWrap.style.cssText='text-align:center;margin-top:12px;';nextWrap.innerHTML='<button class="action-btn" onclick="quizNext()" style="font-size:13px;padding:8px 24px;">'+(isLast?'完成测验 ✔':'下一题 →')+'</button>';quizView.appendChild(nextWrap);}}
 function quizNext(){quizIdx++;quizLocked=false;if(quizIdx>=QUIZ.length){quizDone=true; stepDone[4] = true;saveState();updateNav();}renderQuiz(document.getElementById('stepView'));}
 function resetQuiz(){quizIdx=0;quizAnswers=[];quizChoice={};quizDone=false;quizLocked=false;saveState();renderQuiz(document.getElementById('stepView'));updateNav();}
 

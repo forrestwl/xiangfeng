@@ -380,6 +380,12 @@ body::before {
   animation: fadeUp .2s ease;
 }
 .quiz-explain.show { display: block; }
+.quiz-why {
+  margin-top: 8px; padding: 10px 14px; border-radius: var(--radius-sm);
+  font-size: 12px; line-height: 1.6; color: var(--text);
+  background: rgba(255,159,10,0.08); border: 1px solid rgba(255,159,10,0.28);
+  animation: fadeUp .2s ease;
+}
 .quiz-result {
   text-align: center; font-size: 24px; font-weight: 800; margin-bottom: 8px;
 }
@@ -507,6 +513,101 @@ function sfxWin() {
    CONSTANTS
    ═══════════════════════════════════════ */
 const STORAGE_KEY = 'physics_temp_ch1';
+/* ═══════════════════════════════════════
+   错题本（内联小模块 · F3）
+   全局键 physics_wrongbook，key = 章_节_idx
+   ═══════════════════════════════════════ */
+const WRONG_BOOK_KEY = 'physics_wrongbook';
+const WrongBook = (function() {
+  const MAX_ITEMS = 200;
+
+  function readAll() {
+    try {
+      const raw = localStorage.getItem(WRONG_BOOK_KEY);
+      if (!raw) return {};
+      const d = JSON.parse(raw);
+      return (d && typeof d === 'object' && !Array.isArray(d)) ? d : {};
+    } catch (e) { return {}; }
+  }
+
+  function keyOf(ch, sec, idx) { return ch + '_' + sec + '_' + idx; }
+
+  function save(all) {
+    try {
+      const keys = Object.keys(all);
+      if (keys.length > MAX_ITEMS) {
+        keys.sort(function(a, b) {
+          const ea = all[a] || {}, eb = all[b] || {};
+          return (ea.lastAt || ea.lastWrongAt || 0) - (eb.lastAt || eb.lastWrongAt || 0);
+        });
+        for (let i = 0; i < keys.length - MAX_ITEMS; i++) delete all[keys[i]];
+      }
+      localStorage.setItem(WRONG_BOOK_KEY, JSON.stringify(all));
+    } catch (e) { /* 存不下时不打断答题 */ }
+  }
+
+  function add(info) {
+    const all = readAll();
+    const k = keyOf(info.ch, info.sec, info.idx);
+    const prev = all[k] || null;
+    const now = Date.now();
+    all[k] = {
+      ch: info.ch,
+      sec: info.sec,
+      secName: info.secName || '',
+      idx: info.idx,
+      q: info.q || '',
+      opts: Array.isArray(info.opts) ? info.opts.slice() : [],
+      picked: info.picked,
+      correct: info.correct,
+      explain: info.explain || '',
+      tag: info.tag || '',
+      wrongCount: ((prev && prev.wrongCount) ? prev.wrongCount : 0) + 1,
+      lastWrongAt: now,
+      mastered: false,
+      correctStreak: 0,
+      lastAt: now
+    };
+    save(all);
+    return all[k];
+  }
+
+  function hit(ch, sec, idx) {
+    const all = readAll();
+    const k = keyOf(ch, sec, idx);
+    const cur = all[k];
+    if (!cur) return null;
+    const streak = (cur.correctStreak || 0) + 1;
+    cur.correctStreak = streak;
+    cur.wrongCount = 0;
+    cur.mastered = streak >= 2;
+    cur.lastAt = Date.now();
+    save(all);
+    return cur;
+  }
+
+  function list() {
+    const all = readAll();
+    return Object.keys(all).map(function(k) {
+      const e = all[k];
+      e._key = k;
+      return e;
+    }).filter(function(e) { return e && typeof e === 'object' && typeof e.q === 'string'; });
+  }
+
+  function remove(ch, sec, idx) {
+    const all = readAll();
+    delete all[keyOf(ch, sec, idx)];
+    save(all);
+  }
+
+  function clear() {
+    try { localStorage.removeItem(WRONG_BOOK_KEY); } catch (e) {}
+  }
+
+  return { add: add, hit: hit, list: list, remove: remove, clear: clear };
+})();
+
 const TOTAL_STEPS = 5;
 const STEP_NAMES = ['看演示', '试一试', '想一想', '练一练', '测一测'];
 
@@ -551,15 +652,40 @@ const PRACTICE_KNOWLEDGE = [
 
 const QUIZ = [
   { q: '温度计是根据什么原理制成的？', opts: ['液体的热胀冷缩', '固体的热胀冷缩', '气体的热胀冷缩', '液体的蒸发吸热'], ans: 0,
-    explain: '温度计是利用液体热胀冷缩的原理制成的。温度升高，液柱上升；温度降低，液柱下降。' },
+    explain: '温度计是利用液体热胀冷缩的原理制成的。温度升高，液柱上升；温度降低，液柱下降。',
+    why: {
+      1: '选固体是看到温度计外壳是玻璃，就以为靠固体膨胀；真正随温度升降的是里面的液体柱。',
+      2: '选气体是想到气体也会热胀冷缩；可常用温度计里装的是水银或酒精这类液体，不是气体。',
+      3: '选蒸发吸热是把降温的办法当成了测温原理；其实温度计靠的是液柱随温度升降来显示读数。'
+    } },
   { q: '标准大气压下，冰水混合物的温度是多少？', opts: ['0°C', '4°C', '100°C', '-20°C'], ans: 0,
-    explain: '摄氏温标规定：标准大气压下冰水混合物的温度为0°C，沸水的温度为100°C。' },
+    explain: '摄氏温标规定：标准大气压下冰水混合物的温度为0°C，沸水的温度为100°C。',
+    why: {
+      1: '选4°C是把水密度最大的那个温度记成了冰点；冰水混合物对应的其实是摄氏温标的0°C。',
+      2: '选100°C是记成了沸水的温度；标准大气下水沸腾才是100°C，冰水混合物是0°C。',
+      3: '选-20°C是把「冰很冷」的印象当成了固定温度；冰水混合物温度恒为0°C，与冷冻室无关。'
+    } },
   { q: '使用温度计时，下列做法正确的是？', opts: ['玻璃泡碰到容器底', '读数时视线与液柱相平', '读数时离开被测液体', '用体温计测沸水温度'], ans: 1,
-    explain: '读数时视线要与液柱上表面相平。玻璃泡不能碰底/壁，不能离开被测液体读数（体温计除外）。' },
+    explain: '读数时视线要与液柱上表面相平。玻璃泡不能碰底/壁，不能离开被测液体读数（体温计除外）。',
+    why: {
+      0: '选玻璃泡碰容器底是以为贴得越近测得越准；可碰底测到的是容器本身的温度，不是液体温度。',
+      2: '选读数时离开液体是照搬了体温计的用法；普通温度计一离开液柱就变，必须在液体里读。',
+      3: '选用体温计测沸水是不知道体温计量程只有35~42°C；沸水100°C会把它胀坏。'
+    } },
   { q: '体温计的量程和分度值分别是？', opts: ['0~100°C, 1°C', '35~42°C, 0.1°C', '-20~50°C, 0.5°C', '0~50°C, 0.2°C'], ans: 1,
-    explain: '体温计量程35~42°C，分度值0.1°C。正因为分度值小，所以能精确测量体温。' },
+    explain: '体温计量程35~42°C，分度值0.1°C。正因为分度值小，所以能精确测量体温。',
+    why: {
+      0: '选0~100°C、1°C是把它当成了实验室温度计；体温计只测人体那一段，刻度细得多。',
+      2: '选-20~50°C、0.5°C是拿寒暑表的量程来套；体温计不需要测零下，分度值也更细。',
+      3: '选0~50°C、0.2°C是记住了量程没记住分度值；体温计真正是35~42°C、每格0.1°C。'
+    } },
   { q: '为什么体温计可以离开人体读数？', opts: ['因为体温计很细', '因为体温计有缩口', '因为体温计是玻璃的', '因为体温计里是水银'], ans: 1,
-    explain: '体温计玻璃泡上方有一段很细的缩口，温度降低时水银柱在缩口处断开，使上面的水银柱不回落，因此可以离开人体读数。' }
+    explain: '体温计玻璃泡上方有一段很细的缩口，温度降低时水银柱在缩口处断开，使上面的水银柱不回落，因此可以离开人体读数。',
+    why: {
+      0: '选很细是以为管子细，水银就会自己退回去；细只影响灵敏度，真正挡住回流的是缩口那一段。',
+      2: '选玻璃是只看到了外壳材料；玻璃只负责装水银，离开人体还能读数的关键是里面的缩口。',
+      3: '选水银是把「装了水银」当成了原因；换成装酒精的温度计没有缩口，照样不能离开人体读数。'
+    } }
 ];
 
 /* ═══════════════════════════════════════
@@ -1300,9 +1426,27 @@ function quizSelect(el, idx) {
   else { el.classList.add('wrong'); opts[q.ans].classList.add('correct'); sfxWrong(); }
   quizAnswers[quizIdx] = correct;
   quizChoice[quizIdx] = idx;
+  /* 错题本：答错写入快照，答对记一次「答对」（连续 2 次标记已掌握） */
+  if (!correct) {
+    WrongBook.add({
+      ch: '02', sec: 'ch1', secName: '温度',
+      idx: quizIdx,
+      q: q.q, opts: q.opts,
+      picked: idx, correct: q.ans,
+      explain: q.explain, tag: q.tag || ''
+    });
+  } else {
+    WrongBook.hit('02', 'ch1', quizIdx);
+  }
   const exp = document.getElementById('quizExplain');
   exp.textContent = (correct ? '✅ ' : '❌ ') + q.explain;
   exp.classList.add('show');
+  if (!correct && q.why && typeof q.why[idx] === 'string') {
+    const whyEl = document.createElement('div');
+    whyEl.className = 'quiz-why show';
+    whyEl.textContent = '💡 你选的 ' + String.fromCharCode(65 + idx) + '：' + q.why[idx];
+    exp.parentNode.insertBefore(whyEl, exp.nextSibling);
+  }
   saveState();
   // Show next button instead of auto-advance
   const quizView = document.getElementById('stepView');

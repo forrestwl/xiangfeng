@@ -126,6 +126,8 @@ body::before { content: ''; position: fixed; top: -50%; left: -50%; width: 200%;
 .quiz-opt:disabled { cursor: default; }
 .quiz-explain { padding: 10px 14px; border-radius: var(--radius-sm); font-size: 12px; line-height: 1.5; display: none; background: rgba(79,172,254,0.06); border: 1px solid rgba(79,172,254,0.1); color: var(--text-secondary); animation: fadeUp .2s ease; }
 .quiz-explain.show { display: block; }
+.quiz-why { padding: 10px 14px; border-radius: var(--radius-sm); font-size: 12px; line-height: 1.6; color: var(--text); background: rgba(255,159,10,0.08); border: 1px solid rgba(255,159,10,0.28); animation: fadeUp .2s ease; margin-top: 8px; }
+.quiz-why.show { display: block; }
 .quiz-result { text-align: center; font-size: 24px; font-weight: 800; margin-bottom: 8px; }
 .quiz-result.pass { color: var(--success); }
 .quiz-result.fail { color: var(--error); }
@@ -149,9 +151,112 @@ function sfxCorrect(){playTone(523,0.12,'sine',0.18);setTimeout(()=>playTone(659
 function sfxWrong(){playTone(220,0.3,'sawtooth',0.12);setTimeout(()=>playTone(185,0.4,'sawtooth',0.1),150);}
 function sfxRainbow(){playTone(392,0.15,'sine',0.12);setTimeout(()=>playTone(440,0.15,'sine',0.12),100);setTimeout(()=>playTone(494,0.15,'sine',0.12),200);setTimeout(()=>playTone(523,0.15,'sine',0.12),300);setTimeout(()=>playTone(587,0.15,'sine',0.12),400);setTimeout(()=>playTone(659,0.15,'sine',0.12),500);setTimeout(()=>playTone(784,0.25,'sine',0.18),600);}
 const STORAGE_KEY='physics_dispersion_ch6',TOTAL_STEPS=5,STEP_NAMES=['看演示','试一试','想一想','练一练','测一测'];
+/* ═══════════════════════════════════════
+   错题本（内联小模块 · F3）
+   全局键 physics_wrongbook，key = 章_节_idx
+   ═══════════════════════════════════════ */
+const WRONG_BOOK_KEY = 'physics_wrongbook';
+const WrongBook = (function() {
+  const MAX_ITEMS = 200;
+
+  function readAll() {
+    try {
+      const raw = localStorage.getItem(WRONG_BOOK_KEY);
+      if (!raw) return {};
+      const d = JSON.parse(raw);
+      return (d && typeof d === 'object' && !Array.isArray(d)) ? d : {};
+    } catch (e) { return {}; }
+  }
+
+  function keyOf(ch, sec, idx) { return ch + '_' + sec + '_' + idx; }
+
+  function save(all) {
+    try {
+      const keys = Object.keys(all);
+      if (keys.length > MAX_ITEMS) {
+        keys.sort(function(a, b) {
+          const ea = all[a] || {}, eb = all[b] || {};
+          return (ea.lastAt || ea.lastWrongAt || 0) - (eb.lastAt || eb.lastWrongAt || 0);
+        });
+        for (let i = 0; i < keys.length - MAX_ITEMS; i++) delete all[keys[i]];
+      }
+      localStorage.setItem(WRONG_BOOK_KEY, JSON.stringify(all));
+    } catch (e) { /* 存不下时不打断答题 */ }
+  }
+
+  function add(info) {
+    const all = readAll();
+    const k = keyOf(info.ch, info.sec, info.idx);
+    const prev = all[k] || null;
+    const now = Date.now();
+    all[k] = {
+      ch: info.ch,
+      sec: info.sec,
+      secName: info.secName || '',
+      idx: info.idx,
+      q: info.q || '',
+      opts: Array.isArray(info.opts) ? info.opts.slice() : [],
+      picked: info.picked,
+      correct: info.correct,
+      explain: info.explain || '',
+      tag: info.tag || '',
+      wrongCount: ((prev && prev.wrongCount) ? prev.wrongCount : 0) + 1,
+      lastWrongAt: now,
+      mastered: false,
+      correctStreak: 0,
+      lastAt: now
+    };
+    save(all);
+    return all[k];
+  }
+
+  function hit(ch, sec, idx) {
+    const all = readAll();
+    const k = keyOf(ch, sec, idx);
+    const cur = all[k];
+    if (!cur) return null;
+    const streak = (cur.correctStreak || 0) + 1;
+    cur.correctStreak = streak;
+    cur.wrongCount = 0;
+    cur.mastered = streak >= 2;
+    cur.lastAt = Date.now();
+    save(all);
+    return cur;
+  }
+
+  function list() {
+    const all = readAll();
+    return Object.keys(all).map(function(k) {
+      const e = all[k];
+      e._key = k;
+      return e;
+    }).filter(function(e) { return e && typeof e === 'object' && typeof e.q === 'string'; });
+  }
+
+  function remove(ch, sec, idx) {
+    const all = readAll();
+    delete all[keyOf(ch, sec, idx)];
+    save(all);
+  }
+
+  function clear() {
+    try { localStorage.removeItem(WRONG_BOOK_KEY); } catch (e) {}
+  }
+
+  return { add: add, hit: hit, list: list, remove: remove, clear: clear };
+})();
+
 const KNOWLEDGE=[{label:'🔬 观察',title:'牛顿的色散实验',body:'白光通过三棱镜后分解成<em>红、橙、黄、绿、蓝、靛、紫</em>七种色光。<br>这证明白光是由多种色光复合而成的。<br>牛顿首次通过<em>棱镜</em>实验证明了光的色散现象。',formula:'',data:'<table><tr><td>红</td><td>620-750nm</td></tr><tr><td>橙</td><td>590-620nm</td></tr><tr><td>黄</td><td>570-590nm</td></tr><tr><td>绿</td><td>495-570nm</td></tr><tr><td>蓝</td><td>450-495nm</td></tr><tr><td>靛</td><td>420-450nm</td></tr><tr><td>紫</td><td>380-420nm</td></tr></table>',tip:'点击播放观察白光经过三棱镜色散为七色光的过程。'},{label:'🔬 探索',title:'色光的三原色',body:'<em>红</em>、<em>绿</em>、<em>蓝</em>是色光的三原色。<br>它们按不同比例混合可以产生各种色光。<br>电视机、手机屏幕就是利用RGB三原色原理显示彩色。<br>三种等比例混合得到<em>白光</em>。',formula:'',data:'<table><tr><td>R+G</td><td>黄</td></tr><tr><td>R+B</td><td>品红</td></tr><tr><td>G+B</td><td>青</td></tr><tr><td>R+G+B</td><td>白</td></tr></table>',tip:'拖动RGB滑块，观察不同比例混合的结果。'},{label:'💡 思考',title:'颜色与波长',body:'不同颜色的光对应不同的<em>波长</em>。<br>红光波长最长，紫光波长最短。<br>物体呈现的颜色取决于它<em>反射</em>和<em>吸收</em>的色光。<br>颜料的三原色与色光三原色不同（颜料是<em>减色法</em>）。',formula:'',data:'',tip:'注意区分色光混合（加色法）和颜料混合（减色法）。'},{label:'🎯 练习',title:'巩固色散知识',body:'通过三个小游戏巩固光的色散、颜色混合和光谱知识。',formula:'',data:'',tip:''},{label:'📝 测验',title:'检测掌握',body:'共5题，每题有解析。',formula:'',data:'',tip:''}];
 const KNOWLEDGE_P=[{label:'🎨 混色',title:'RGB调色',body:'红+绿=黄，红+蓝=品红，绿+蓝=青，RGB等量=白',formula:'',data:'<table><tr><td>R</td><td>红</td></tr><tr><td>G</td><td>绿</td></tr><tr><td>B</td><td>蓝</td></tr></table>',tip:''},{label:'🎭 物体色',title:'物体颜色',body:'物体呈现的颜色是它<em>反射</em>的色光颜色。<br>红苹果在白光下呈红色，因为只反射红光。<br>红苹果在绿光下呈黑色（无红光可反射）。',formula:'',data:'',tip:''},{label:'🌈 光谱',title:'可见光谱',body:'白光色散后形成连续光谱：<br>红橙黄绿蓝靛紫<br>红光折射最小，紫光折射最大。',formula:'',data:'',tip:''}];
-const QUIZ=[{q:'牛顿的棱镜实验证明了什么？',opts:['光可以弯曲','白光由多种色光组成','棱镜能发光','光速会变化'],ans:1,explain:'牛顿通过棱镜实验证明白光是由红、橙、黄、绿、蓝、靛、紫等色光复合而成的。'},{q:'色光的三原色是？',opts:['红、黄、蓝','红、绿、蓝','黄、品红、青','橙、绿、紫'],ans:1,explain:'色光的三原色是红(Red)、绿(Green)、蓝(Blue)，即RGB。它们按不同比例混合可以产生各种色光。'},{q:'红光照在绿叶上，叶子呈现什么颜色？',opts:['红色','绿色','黑色','黄色'],ans:2,explain:'绿叶只反射绿光，吸收其他色光。红光照在绿叶上，绿光不被反射，所以叶子呈现黑色。'},{q:'色光混合中，红光+绿光=？',opts:['蓝光','白光','黄光','青光'],ans:2,explain:'红光和绿光混合得到黄光。这是色光加色法的基本原理——红+绿=黄。'},{q:'颜料的三原色是？',opts:['红、绿、蓝','红、黄、蓝','橙、绿、紫','黄、品红、青'],ans:1,explain:'颜料的三原色是红、黄、蓝（减色法），与色光三原色（RGB加色法）不同。颜料混合是吸收某些色光。'}];
+const QUIZ=[{q:'牛顿的棱镜实验证明了什么？',opts:['光可以弯曲','白光由多种色光组成','棱镜能发光','光速会变化'],ans:1,explain:'牛顿通过棱镜实验证明白光是由红、橙、黄、绿、蓝、靛、紫等色光复合而成的。',why:{0:'选光可以弯曲是把色散当成了拐弯。光穿过棱镜后分开的是颜色，不是整束光随便弯了方向。',2:'选棱镜能发光是以为彩色光来自棱镜。棱镜本身不发光，那些颜色是白光里本来就带着的。',3:'选光速会变化是想到不同色光速度不同。棱镜实验的关键结论其实是白光里藏着多种颜色。'}},{q:'色光的三原色是？',opts:['红、黄、蓝','红、绿、蓝','黄、品红、青','橙、绿、紫'],ans:1,explain:'色光的三原色是红(Red)、绿(Green)、蓝(Blue)，即RGB。它们按不同比例混合可以产生各种色光。',why:{0:'选红黄蓝是把颜料的三原色当成了色光。颜料调色用红黄蓝，而发光屏幕用的却是红绿蓝。',2:'选黄品红青是把减色法的三原色记串了。这三种属于颜料体系，色光混合的基本色是红绿蓝。',3:'选橙绿紫是凭彩虹顺序挑的。彩虹里颜色很多，但能混出所有色光的基本只有红绿蓝三种。'}},{q:'红光照在绿叶上，叶子呈现什么颜色？',opts:['红色','绿色','黑色','黄色'],ans:2,explain:'绿叶只反射绿光，吸收其他色光。红光照在绿叶上，绿光不被反射，所以叶子呈现黑色。',why:{0:'选红色是以为物体照到什么光就变成什么色。绿叶只反射绿光，红光会被它吸收掉，不会变红。',1:'选绿色是只记得叶子本来是绿色，忘了现在光源只有红光，压根没有绿光可以让它反射出来。',3:'选黄色是以为红光和叶子原有的绿光混成了黄。可叶子不反射红光，两种光根本凑不到一起。'}},{q:'色光混合中，红光+绿光=？',opts:['蓝光','白光','黄光','青光'],ans:2,explain:'红光和绿光混合得到黄光。这是色光加色法的基本原理——红+绿=黄。',why:{0:'选蓝光是只记住了三原色里有蓝，却不知道红光加绿光混出的是黄光，蓝色由蓝光单独提供。',1:'选白光是想当然以为彩色光一混就变白。红绿蓝三种等量一起才成白光，红加绿只有两种。',3:'选青光是套用了颜料混合的经验。绿光加蓝光得到青光，红光加绿光得到黄光，两对别记混。'}},{q:'颜料的三原色是？',opts:['红、绿、蓝','红、黄、蓝','橙、绿、紫','黄、品红、青'],ans:1,explain:'颜料的三原色是红、黄、蓝（减色法），与色光三原色（RGB加色法）不同。颜料混合是吸收某些色光。',why:{0:'选红绿蓝是把色光的三原色套到了颜料上。屏幕发光用红绿蓝，颜料靠吸收光，用的是红黄蓝。',2:'选橙绿紫是凭感觉凑彩色。颜料三原色要能调出各种颜色，橙和紫其实都能由红黄蓝调出来。',3:'选黄品红青是把印刷的减色三原色记串了。黄品青是印刷油墨在用的，中学颜料三原色记红黄蓝。'}}]
+function showQuizWhy(exp, q, picked) {
+  if (!exp || !q || !q.why || typeof q.why[picked] !== 'string') return;
+  var w = document.createElement('div');
+  w.className = 'quiz-why show';
+  w.textContent = '💡 你选的 ' + String.fromCharCode(65 + picked) + '：' + q.why[picked];
+  exp.insertAdjacentElement('afterend', w);
+}
+;
 let curStep=0,stepDone=[f,f,f,f,f],thinkIdx=0,thinkLocked=false,practiceTab=0,practiceDone=[false,false,false];
 let rVal=128,gVal=128,bVal=128,game1Done=false,game2Done=false,game3Done=false,game2Idx=0,game2Locked=false;
 let quizIdx=0,quizAnswers=[],quizChoice={},quizDone=false,quizLocked=false;
@@ -220,7 +325,19 @@ function resetSortGame(){game3Done=false;sortOrder=[];shuffledColors=[];renderPr
 
 /* STEP 4: Quiz */
 function renderQuiz(v){if(quizDone){const s=quizAnswers.filter(a=>a===true).length;v.innerHTML=`<div class="quiz-scene" style="align-items:center;"><div style="text-align:center;"><div class="quiz-result ${s>=3?'pass':'fail'}">${s>=3?'🎉 通过！':'📚 还需加油'}</div><div style="font-size:48px;font-weight:800;color:var(--text);margin:8px 0;">${s}<span style="font-size:20px;color:var(--text-muted);">/5</span></div><div class="quiz-detail">${QUIZ.map((q,i)=>'<div class="quiz-detail-item"><span class="qdi-q">Q'+(i+1)+'. '+q.q.slice(0,24)+'</span><span class="qdi-a '+(quizAnswers[i]?'right':'wrong')+'">'+(quizAnswers[i]?'✓':'✗')+'</span></div>').join('')}</div><button class="action-btn" onclick="resetQuiz()">🔄 重新测验</button></div></div>`;return;}if(quizIdx>=QUIZ.length){quizDone=true; stepDone[4] = true;saveState();renderQuiz(v);return;}const q=QUIZ[quizIdx];v.innerHTML=`<div class="quiz-scene"><div style="font-size:13px;color:var(--text-secondary);text-align:center;">📝 第 ${quizIdx+1}/${QUIZ.length} 题</div><div class="quiz-progress">${QUIZ.map((_,i)=>'<span class="qp'+(i<quizIdx?' correct':i===quizIdx?' active':'')+'"></span>').join('')}</div><div class="quiz-question">${q.q}</div><div class="quiz-opts">${q.opts.map((o,i)=>'<div class="quiz-opt" onclick="quizSelect(this,'+i+')">'+o+'</div>').join('')}</div><div class="quiz-explain" id="quizExplain"></div></div>`;}
-function quizSelect(el,idx){if(quizLocked)return;quizLocked=true;const q=QUIZ[quizIdx];const opts=document.querySelectorAll('.quiz-opt');opts.forEach(o=>o.disabled=true);const c=idx===q.ans;if(c){el.classList.add('correct');sfxCorrect();}else{el.classList.add('wrong');opts[q.ans].classList.add('correct');sfxWrong();}quizAnswers[quizIdx]=c;quizChoice[quizIdx]=idx;const exp=document.getElementById('quizExplain');exp.textContent=(c?'✅ ':'❌ ')+q.explain;exp.classList.add('show');saveState();if(!document.querySelector('button[onclick*="quizNext"]')){const quizView=document.getElementById('stepView');if(quizView){const isLast=quizIdx>=QUIZ.length-1;const btnText=isLast?'完成测验 ✔':'下一题 →';const nextBtn=document.createElement('div');nextBtn.style.cssText='text-align:center;margin-top:12px;';nextBtn.innerHTML='<button class="action-btn" onclick="quizNext()" style="font-size:13px;padding:8px 24px;">'+btnText+'</button>';quizView.appendChild(nextBtn);}}}
+function quizSelect(el,idx){if(quizLocked)return;quizLocked=true;const q=QUIZ[quizIdx];const opts=document.querySelectorAll('.quiz-opt');opts.forEach(o=>o.disabled=true);const c=idx===q.ans;if(c){el.classList.add('correct');sfxCorrect();}else{el.classList.add('wrong');opts[q.ans].classList.add('correct');sfxWrong();}quizAnswers[quizIdx]=c;quizChoice[quizIdx]=idx;
+  /* 错题本：答错写入快照，答对记一次「答对」（连续 2 次标记已掌握） */
+  if (!c) {
+    WrongBook.add({
+      ch: '03', sec: 'ch6', secName: '光的色散',
+      idx: quizIdx,
+      q: q.q, opts: q.opts,
+      picked: idx, correct: q.ans,
+      explain: q.explain, tag: q.tag || ''
+    });
+  } else {
+    WrongBook.hit('03', 'ch6', quizIdx);
+  }const exp=document.getElementById('quizExplain');exp.textContent=(c?'✅ ':'❌ ')+q.explain;exp.classList.add('show');if(!c)showQuizWhy(exp,q,idx);saveState();if(!document.querySelector('button[onclick*="quizNext"]')){const quizView=document.getElementById('stepView');if(quizView){const isLast=quizIdx>=QUIZ.length-1;const btnText=isLast?'完成测验 ✔':'下一题 →';const nextBtn=document.createElement('div');nextBtn.style.cssText='text-align:center;margin-top:12px;';nextBtn.innerHTML='<button class="action-btn" onclick="quizNext()" style="font-size:13px;padding:8px 24px;">'+btnText+'</button>';quizView.appendChild(nextBtn);}}}
 function quizNext(){quizIdx++;quizLocked=false;if(quizIdx>=QUIZ.length){quizDone=true; stepDone[4] = true;saveState();updateNav();}renderQuiz(document.getElementById('stepView'));}
 function resetQuiz(){quizIdx=0;quizAnswers=[];quizChoice={};quizDone=false;quizLocked=false;saveState();renderQuiz(document.getElementById('stepView'));updateNav();}
 loadState();const fi=stepDone.indexOf(false);curStep=fi>=0?fi:0;renderStep();updateNav();

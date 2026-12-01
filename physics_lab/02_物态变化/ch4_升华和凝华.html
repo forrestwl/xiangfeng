@@ -168,6 +168,8 @@ body::before { content: ''; position: fixed; top: -50%; left: -50%; width: 200%;
 .quiz-opt:disabled { cursor: default; }
 .quiz-explain { padding: 10px 14px; border-radius: var(--radius-sm); font-size: 12px; line-height: 1.5; display: none; background: rgba(79,172,254,0.06); border: 1px solid rgba(79,172,254,0.1); color: var(--text-secondary); animation: fadeUp .2s ease; }
 .quiz-explain.show { display: block; }
+.quiz-why { padding: 10px 14px; border-radius: var(--radius-sm); font-size: 12px; line-height: 1.6; color: var(--text); background: rgba(255,159,10,0.08); border: 1px solid rgba(255,159,10,0.28); animation: fadeUp .2s ease; margin-top: 8px; }
+.quiz-why.show { display: block; }
 .quiz-result { text-align: center; font-size: 24px; font-weight: 800; margin-bottom: 8px; }
 .quiz-result.pass { color: var(--success); }
 .quiz-result.fail { color: var(--error); }
@@ -213,6 +215,101 @@ function sfxCorrect(){playTone(523,0.12,'sine',0.18);setTimeout(()=>playTone(659
 function sfxWrong(){playTone(220,0.3,'sawtooth',0.12);setTimeout(()=>playTone(185,0.4,'sawtooth',0.1),150);}
 
 const STORAGE_KEY='physics_subl_ch4',TOTAL_STEPS=5,STEP_NAMES=['看演示','试一试','想一想','练一练','测一测'];
+/* ═══════════════════════════════════════
+   错题本（内联小模块 · F3）
+   全局键 physics_wrongbook，key = 章_节_idx
+   ═══════════════════════════════════════ */
+const WRONG_BOOK_KEY = 'physics_wrongbook';
+const WrongBook = (function() {
+  const MAX_ITEMS = 200;
+
+  function readAll() {
+    try {
+      const raw = localStorage.getItem(WRONG_BOOK_KEY);
+      if (!raw) return {};
+      const d = JSON.parse(raw);
+      return (d && typeof d === 'object' && !Array.isArray(d)) ? d : {};
+    } catch (e) { return {}; }
+  }
+
+  function keyOf(ch, sec, idx) { return ch + '_' + sec + '_' + idx; }
+
+  function save(all) {
+    try {
+      const keys = Object.keys(all);
+      if (keys.length > MAX_ITEMS) {
+        keys.sort(function(a, b) {
+          const ea = all[a] || {}, eb = all[b] || {};
+          return (ea.lastAt || ea.lastWrongAt || 0) - (eb.lastAt || eb.lastWrongAt || 0);
+        });
+        for (let i = 0; i < keys.length - MAX_ITEMS; i++) delete all[keys[i]];
+      }
+      localStorage.setItem(WRONG_BOOK_KEY, JSON.stringify(all));
+    } catch (e) { /* 存不下时不打断答题 */ }
+  }
+
+  function add(info) {
+    const all = readAll();
+    const k = keyOf(info.ch, info.sec, info.idx);
+    const prev = all[k] || null;
+    const now = Date.now();
+    all[k] = {
+      ch: info.ch,
+      sec: info.sec,
+      secName: info.secName || '',
+      idx: info.idx,
+      q: info.q || '',
+      opts: Array.isArray(info.opts) ? info.opts.slice() : [],
+      picked: info.picked,
+      correct: info.correct,
+      explain: info.explain || '',
+      tag: info.tag || '',
+      wrongCount: ((prev && prev.wrongCount) ? prev.wrongCount : 0) + 1,
+      lastWrongAt: now,
+      mastered: false,
+      correctStreak: 0,
+      lastAt: now
+    };
+    save(all);
+    return all[k];
+  }
+
+  function hit(ch, sec, idx) {
+    const all = readAll();
+    const k = keyOf(ch, sec, idx);
+    const cur = all[k];
+    if (!cur) return null;
+    const streak = (cur.correctStreak || 0) + 1;
+    cur.correctStreak = streak;
+    cur.wrongCount = 0;
+    cur.mastered = streak >= 2;
+    cur.lastAt = Date.now();
+    save(all);
+    return cur;
+  }
+
+  function list() {
+    const all = readAll();
+    return Object.keys(all).map(function(k) {
+      const e = all[k];
+      e._key = k;
+      return e;
+    }).filter(function(e) { return e && typeof e === 'object' && typeof e.q === 'string'; });
+  }
+
+  function remove(ch, sec, idx) {
+    const all = readAll();
+    delete all[keyOf(ch, sec, idx)];
+    save(all);
+  }
+
+  function clear() {
+    try { localStorage.removeItem(WRONG_BOOK_KEY); } catch (e) {}
+  }
+
+  return { add: add, hit: hit, list: list, remove: remove, clear: clear };
+})();
+
 const KNOWLEDGE=[
   {label:'🔬 观察',title:'升华与凝华',body:'<em>升华</em>：固态→气态，<em>吸热</em><br><em>凝华</em>：气态→固态，<em>放热</em><br>干冰（固态CO₂）升华吸热，使周围温度降低。<br>碘受热升华成紫色蒸气，遇冷凝华成碘晶体。',formula:'升华（固→气）吸热<br>凝华（气→固）放热',data:'<table><tr><td>干冰</td><td>-78.5°C 升华</td></tr><tr><td>碘</td><td>113°C 升华</td></tr></table>',tip:'点击播放观察干冰升华和碘升华凝华演示。'},
   {label:'🔬 探索',title:'六种物态变化',body:'六种物态变化：<br><em>熔化</em>：固→液，吸热<br><em>凝固</em>：液→固，放热<br><em>汽化</em>：液→气，吸热<br><em>液化</em>：气→液，放热<br><em>升华</em>：固→气，吸热<br><em>凝华</em>：气→固，放热',formula:'',data:'<table><tr><td>过程</td><td>方向</td><td>吸/放热</td></tr><tr><td>熔化</td><td>固→液</td><td>吸热</td></tr><tr><td>凝固</td><td>液→固</td><td>放热</td></tr><tr><td>汽化</td><td>液→气</td><td>吸热</td></tr><tr><td>液化</td><td>气→液</td><td>放热</td></tr><tr><td>升华</td><td>固→气</td><td>吸热</td></tr><tr><td>凝华</td><td>气→固</td><td>放热</td></tr></table>',tip:'在六种物态变化中，吸热和放热各三种，点击箭头查看。'},
@@ -226,12 +323,20 @@ const PRACTICE_KNOWLEDGE=[
   {label:'🔄 填空',title:'物态变化循环',body:'填写完整的物态变化循环图',formula:'',data:'',tip:''}
 ];
 const QUIZ=[
-  {q:'下列现象中属于升华的是？',opts:['冰融化成水','湿衣服晾干','樟脑丸变小','水结成冰'],ans:2,explain:'樟脑丸（萘）从固态直接变成气态扩散到空气中，是升华现象。冰融化是熔化，晾干是汽化，结冰是凝固。'},
-  {q:'霜的形成属于什么物态变化？',opts:['凝固','液化','凝华','熔化'],ans:2,explain:'霜是空气中的水蒸气在温度低于0°C时直接凝华成固态的冰晶，属于凝华现象，放出热量。'},
-  {q:'干冰用于人工降雨，利用了什么原理？',opts:['干冰熔化吸热','干冰汽化吸热','干冰升华吸热','干冰凝华放热'],ans:2,explain:'干冰（固态CO₂）升华吸热，使周围温度急剧降低，空气中的水蒸气遇冷液化成小水滴，形成降雨。'},
-  {q:'冬天玻璃窗上的冰花出现在哪一侧？',opts:['外侧','内侧','两侧都有','取决于天气'],ans:1,explain:'室内温暖的水蒸气遇到冰冷的玻璃窗凝华成冰花，所以冰花出现在玻璃的内侧。'},
-  {q:'六种物态变化中，属于吸热的有几个？',opts:['2个','3个','4个','6个'],ans:1,explain:'吸热过程有3个：熔化（固→液）、汽化（液→气）、升华（固→气）。放热过程也有3个：凝固、液化、凝华。'}
-];
+  {q:'下列现象中属于升华的是？',opts:['冰融化成水','湿衣服晾干','樟脑丸变小','水结成冰'],ans:2,explain:'樟脑丸（萘）从固态直接变成气态扩散到空气中，是升华现象。冰融化是熔化，晾干是汽化，结冰是凝固。',why:{0:'选冰融化成水是把「固态变液态」当成了升华。升华是固体直接变气体，中间不会经过水。',1:'选湿衣服晾干是把「水变成水蒸气」当成升华。那是液态变气态的汽化，升华的起点必须是固体。',3:'选水结成冰是把「液态变固态」叫成了升华。升华是固→气，方向正好反，水结冰其实是凝固。'}},
+  {q:'霜的形成属于什么物态变化？',opts:['凝固','液化','凝华','熔化'],ans:2,explain:'霜是空气中的水蒸气在温度低于0°C时直接凝华成固态的冰晶，属于凝华现象，放出热量。',why:{0:'选凝固是把「水蒸气直接变冰晶」简化成水先变冰。霜形成时并没有先化成水，气是一步变成固态的。',1:'选液化是把「气→固」和「气→液」搞混了。液化得到的是小水珠，比如露水；霜是冰晶，不是水滴。',3:'选熔化是把方向弄反了：熔化是固体变液体，比如冰化成水；而霜是气体直接变固体，两者起点不同。'}},
+  {q:'干冰用于人工降雨，利用了什么原理？',opts:['干冰熔化吸热','干冰汽化吸热','干冰升华吸热','干冰凝华放热'],ans:2,explain:'干冰（固态CO₂）升华吸热，使周围温度急剧降低，空气中的水蒸气遇冷液化成小水滴，形成降雨。',why:{0:'选熔化是以为干冰会先变成水，其实干冰是固态二氧化碳，常温下直接变成气体，根本不会化成水。',1:'选汽化是默认干冰先化成液体再蒸发，可干冰不经过液态，直接从固态变成二氧化碳气体。',3:'选凝华放热把方向和吸放热都弄反了：干冰是固态直接变气体并吸热，不是气体变固体放热。'}},
+  {q:'冬天玻璃窗上的冰花出现在哪一侧？',opts:['外侧','内侧','两侧都有','取决于天气'],ans:1,explain:'室内温暖的水蒸气遇到冰冷的玻璃窗凝华成冰花，所以冰花出现在玻璃的内侧。',why:{0:'选外侧是以为冰花由室外冷空气冻成，其实水蒸气在屋里，只有屋里这侧的玻璃表面才会结冰花。',2:'选两侧都有是把玻璃当成两边都有水蒸气。冬天室外空气很干，只有室内才有充足水汽可凝华。',3:'选取决于天气是没抓住关键：不管外面多冷，冰花都由室内水蒸气凝华，位置总在屋里这一侧。'}},
+  {q:'六种物态变化中，属于吸热的有几个？',opts:['2个','3个','4个','6个'],ans:1,explain:'吸热过程有3个：熔化（固→液）、汽化（液→气）、升华（固→气）。放热过程也有3个：凝固、液化、凝华。',why:{0:'选2个是漏数了一种。熔化、汽化、升华三种变化都要吸热，比如冰化水、水蒸发、干冰升华。',2:'选4个是把凝固或液化也算成吸热了。其实凝固、液化、凝华都在放热，吸热的只有三种。',3:'选6个是以为所有变化都吸热。六种变化里有一半放热：凝固、液化、凝华都会向外放出热量。'}}
+]
+function showQuizWhy(exp, q, picked) {
+  if (!exp || !q || !q.why || typeof q.why[picked] !== 'string') return;
+  var w = document.createElement('div');
+  w.className = 'quiz-why show';
+  w.textContent = '💡 你选的 ' + String.fromCharCode(65 + picked) + '：' + q.why[picked];
+  exp.insertAdjacentElement('afterend', w);
+}
+;
 
 let curStep=0,stepDone=[f,f,f,f,f],thinkIdx=0,thinkLocked=false,practiceTab=0,practiceDone=[false,false,false];
 let transRevealed=[false,false,false,false,false,false];
@@ -321,7 +426,19 @@ function resetCycleGame(){cycleItems=[];cycleDone=false;renderPracticeTab();}
 
 /* STEP 4: QUIZ */
 function renderQuiz(v){if(quizDone){const s=quizAnswers.filter(a=>a===true).length;v.innerHTML=`<div class="quiz-scene" style="align-items:center;"><div style="text-align:center;"><div class="quiz-result ${s>=3?'pass':'fail'}">${s>=3?'🎉 通过！':'📚 还需加油'}</div><div style="font-size:48px;font-weight:800;color:var(--text);margin:8px 0;">${s}<span style="font-size:20px;color:var(--text-muted);">/5</span></div><div class="quiz-detail">${QUIZ.map((q,i)=>'<div class="quiz-detail-item"><span class="qdi-q">Q'+(i+1)+'. '+q.q.slice(0,24)+'</span><span class="qdi-a '+(quizAnswers[i]?'right':'wrong')+'">'+(quizAnswers[i]?'✓':'✗')+'</span></div>').join('')}</div><button class="action-btn" onclick="resetQuiz()">🔄 重新测验</button></div></div>`;return;}if(quizIdx>=QUIZ.length){quizDone=true; stepDone[4] = true;saveState();renderQuiz(v);return;}const q=QUIZ[quizIdx];v.innerHTML=`<div class="quiz-scene"><div style="font-size:13px;color:var(--text-secondary);text-align:center;">📝 第 ${quizIdx+1}/${QUIZ.length} 题</div><div class="quiz-progress">${QUIZ.map((_,i)=>'<span class="qp'+(i<quizIdx?' correct':i===quizIdx?' active':'')+'"></span>').join('')}</div><div class="quiz-question">${q.q}</div><div class="quiz-opts">${q.opts.map((o,i)=>'<div class="quiz-opt" onclick="quizSelect(this,'+i+')">'+o+'</div>').join('')}</div><div class="quiz-explain" id="quizExplain"></div></div>`;}
-function quizSelect(el,idx){if(quizLocked)return;quizLocked=true;const q=QUIZ[quizIdx];const opts=document.querySelectorAll('.quiz-opt');opts.forEach(o=>o.disabled=true);const c=idx===q.ans;if(c){el.classList.add('correct');sfxCorrect();}else{el.classList.add('wrong');opts[q.ans].classList.add('correct');sfxWrong();}quizAnswers[quizIdx]=c;quizChoice[quizIdx]=idx;const exp=document.getElementById('quizExplain');exp.textContent=(c?'✅ ':'❌ ')+q.explain;exp.classList.add('show');saveState();showQuizNextBtn();}
+function quizSelect(el,idx){if(quizLocked)return;quizLocked=true;const q=QUIZ[quizIdx];const opts=document.querySelectorAll('.quiz-opt');opts.forEach(o=>o.disabled=true);const c=idx===q.ans;if(c){el.classList.add('correct');sfxCorrect();}else{el.classList.add('wrong');opts[q.ans].classList.add('correct');sfxWrong();}quizAnswers[quizIdx]=c;quizChoice[quizIdx]=idx;
+  /* 错题本：答错写入快照，答对记一次「答对」（连续 2 次标记已掌握） */
+  if (!c) {
+    WrongBook.add({
+      ch: '02', sec: 'ch4', secName: '升华和凝华',
+      idx: quizIdx,
+      q: q.q, opts: q.opts,
+      picked: idx, correct: q.ans,
+      explain: q.explain, tag: q.tag || ''
+    });
+  } else {
+    WrongBook.hit('02', 'ch4', quizIdx);
+  }const exp=document.getElementById('quizExplain');exp.textContent=(c?'✅ ':'❌ ')+q.explain;exp.classList.add('show');if(!c)showQuizWhy(exp,q,idx);saveState();showQuizNextBtn();}
 function showQuizNextBtn(){const v=document.getElementById('stepView');if(!v||v.querySelector('.quiz-next-wrap'))return;const isLast=quizIdx>=QUIZ.length-1;const wrap=document.createElement('div');wrap.className='quiz-next-wrap';wrap.style.cssText='text-align:center;margin-top:12px;';wrap.innerHTML='<button class="action-btn" onclick="quizNext()" style="font-size:13px;padding:8px 24px;">'+(isLast?'完成测验 ✔':'下一题 →')+'</button>';const scene=v.querySelector('.quiz-scene');(scene||v).appendChild(wrap);}
 function quizNext(){quizIdx++;quizLocked=false;if(quizIdx>=QUIZ.length){quizDone=true; stepDone[4] = true;saveState();updateNav();}renderQuiz(document.getElementById('stepView'));}
 function resetQuiz(){quizIdx=0;quizAnswers=[];quizChoice={};quizDone=false;quizLocked=false;saveState();renderQuiz(document.getElementById('stepView'));updateNav();}

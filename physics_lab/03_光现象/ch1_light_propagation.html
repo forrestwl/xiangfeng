@@ -142,6 +142,8 @@ body::before { content: ''; position: fixed; top: -50%; left: -50%; width: 200%;
 .quiz-opt:disabled { cursor: default; }
 .quiz-explain { padding: 10px 14px; border-radius: var(--radius-sm); font-size: 12px; line-height: 1.5; display: none; background: rgba(79,172,254,0.06); border: 1px solid rgba(79,172,254,0.1); color: var(--text-secondary); animation: fadeUp .2s ease; }
 .quiz-explain.show { display: block; }
+.quiz-why { padding: 10px 14px; border-radius: var(--radius-sm); font-size: 12px; line-height: 1.6; color: var(--text); background: rgba(255,159,10,0.08); border: 1px solid rgba(255,159,10,0.28); animation: fadeUp .2s ease; margin-top: 8px; }
+.quiz-why.show { display: block; }
 .quiz-result { text-align: center; font-size: 24px; font-weight: 800; margin-bottom: 8px; }
 .quiz-result.pass { color: var(--success); }
 .quiz-result.fail { color: var(--error); }
@@ -164,9 +166,112 @@ function playTone(f,d,t,v,s){try{initAudio();const tt=audioCtx.currentTime+(s||0
 function sfxCorrect(){playTone(523,0.12,'sine',0.18);setTimeout(()=>playTone(659,0.12,'sine',0.18),120);setTimeout(()=>playTone(784,0.25,'sine',0.18),240);}
 function sfxWrong(){playTone(220,0.3,'sawtooth',0.12);setTimeout(()=>playTone(185,0.4,'sawtooth',0.1),150);}
 const STORAGE_KEY='physics_light_ch1',TOTAL_STEPS=5,STEP_NAMES=['看演示','试一试','想一想','练一练','测一测'];
+/* ═══════════════════════════════════════
+   错题本（内联小模块 · F3）
+   全局键 physics_wrongbook，key = 章_节_idx
+   ═══════════════════════════════════════ */
+const WRONG_BOOK_KEY = 'physics_wrongbook';
+const WrongBook = (function() {
+  const MAX_ITEMS = 200;
+
+  function readAll() {
+    try {
+      const raw = localStorage.getItem(WRONG_BOOK_KEY);
+      if (!raw) return {};
+      const d = JSON.parse(raw);
+      return (d && typeof d === 'object' && !Array.isArray(d)) ? d : {};
+    } catch (e) { return {}; }
+  }
+
+  function keyOf(ch, sec, idx) { return ch + '_' + sec + '_' + idx; }
+
+  function save(all) {
+    try {
+      const keys = Object.keys(all);
+      if (keys.length > MAX_ITEMS) {
+        keys.sort(function(a, b) {
+          const ea = all[a] || {}, eb = all[b] || {};
+          return (ea.lastAt || ea.lastWrongAt || 0) - (eb.lastAt || eb.lastWrongAt || 0);
+        });
+        for (let i = 0; i < keys.length - MAX_ITEMS; i++) delete all[keys[i]];
+      }
+      localStorage.setItem(WRONG_BOOK_KEY, JSON.stringify(all));
+    } catch (e) { /* 存不下时不打断答题 */ }
+  }
+
+  function add(info) {
+    const all = readAll();
+    const k = keyOf(info.ch, info.sec, info.idx);
+    const prev = all[k] || null;
+    const now = Date.now();
+    all[k] = {
+      ch: info.ch,
+      sec: info.sec,
+      secName: info.secName || '',
+      idx: info.idx,
+      q: info.q || '',
+      opts: Array.isArray(info.opts) ? info.opts.slice() : [],
+      picked: info.picked,
+      correct: info.correct,
+      explain: info.explain || '',
+      tag: info.tag || '',
+      wrongCount: ((prev && prev.wrongCount) ? prev.wrongCount : 0) + 1,
+      lastWrongAt: now,
+      mastered: false,
+      correctStreak: 0,
+      lastAt: now
+    };
+    save(all);
+    return all[k];
+  }
+
+  function hit(ch, sec, idx) {
+    const all = readAll();
+    const k = keyOf(ch, sec, idx);
+    const cur = all[k];
+    if (!cur) return null;
+    const streak = (cur.correctStreak || 0) + 1;
+    cur.correctStreak = streak;
+    cur.wrongCount = 0;
+    cur.mastered = streak >= 2;
+    cur.lastAt = Date.now();
+    save(all);
+    return cur;
+  }
+
+  function list() {
+    const all = readAll();
+    return Object.keys(all).map(function(k) {
+      const e = all[k];
+      e._key = k;
+      return e;
+    }).filter(function(e) { return e && typeof e === 'object' && typeof e.q === 'string'; });
+  }
+
+  function remove(ch, sec, idx) {
+    const all = readAll();
+    delete all[keyOf(ch, sec, idx)];
+    save(all);
+  }
+
+  function clear() {
+    try { localStorage.removeItem(WRONG_BOOK_KEY); } catch (e) {}
+  }
+
+  return { add: add, hit: hit, list: list, remove: remove, clear: clear };
+})();
+
 const KNOWLEDGE=[{label:'🔬 观察',title:'光沿直线传播',body:'光在<em>同种均匀介质</em>中沿直线传播。<br>影子、日食、月食都是光沿直线传播的例证。<br>光速：真空/空气中约 <em>3×10⁸ m/s</em>',formula:'c = 3 × 10⁸ m/s',data:'<table><tr><td>真空/空气</td><td>3.0×10⁸ m/s</td></tr><tr><td>水</td><td>2.25×10⁸ m/s</td></tr><tr><td>玻璃</td><td>2.0×10⁸ m/s</td></tr></table>',tip:'点击播放观察光沿直线传播的现象。'},{label:'🔬 探索',title:'小孔成像',body:'小孔成像：物体发出的光通过小孔在屏上形成<em>倒立</em>的实像。<br>像的大小与<em>物距</em>和<em>像距</em>有关。<br>小孔越小，像越清晰（但越暗）。',formula:'',data:'<table><tr><td>物距>像距</td><td>缩小倒立实像</td></tr><tr><td>物距=像距</td><td>等大倒立实像</td></tr><tr><td>物距<像距</td><td>放大倒立实像</td></tr></table>',tip:'拖动滑块改变物体与小孔的距离，观察像的变化。'},{label:'💡 思考',title:'光速与光源',body:'<em>光源</em>：自身能发光的物体<br>如太阳、电灯、蜡烛、萤火虫<br>月亮不是光源（反射太阳光）<br>光在不同介质中传播速度不同：<br>真空 > 空气 > 水 > 玻璃',formula:'v = c / n',data:'',tip:'注意区分光源和非光源。'},{label:'🎯 练习',title:'巩固知识',body:'通过三个小游戏巩固光沿直线传播的知识。',formula:'',data:'',tip:''},{label:'📝 测验',title:'检测掌握',body:'共5题，每题有解析。',formula:'',data:'',tip:''}];
 const KNOWLEDGE_P=[{label:'🌓 影子',title:'影子形成',body:'影子是光沿直线传播过程中遇到不透明物体时形成的暗区',formula:'',data:'',tip:''},{label:'⚡ 光速',title:'光速排序',body:'真空>空气>水>玻璃',formula:'',data:'<table><tr><td>真空</td><td>3×10⁸ m/s</td></tr><tr><td>空气</td><td>≈3×10⁸ m/s</td></tr><tr><td>水</td><td>2.25×10⁸ m/s</td></tr></table>',tip:''},{label:'📷 小孔',title:'小孔成像',body:'倒立实像，大小与物距像距有关',formula:'',data:'',tip:''}];
-const QUIZ=[{q:'光在真空中传播的速度约为？',opts:['3×10⁷ m/s','3×10⁸ m/s','3×10⁹ m/s','3×10⁶ m/s'],ans:1,explain:'光在真空中的速度约为3×10⁸ m/s（即30万公里/秒），是宇宙中最快的速度。'},{q:'下列物体属于光源的是？',opts:['月亮','镜子','太阳','白墙'],ans:2,explain:'太阳自身能发光，是光源。月亮反射太阳光，镜子和白墙反射光，都不是光源。'},{q:'小孔成像所成的像是？',opts:['正立的虚像','倒立的实像','正立的实像','倒立的虚像'],ans:1,explain:'小孔成像成的是倒立的实像。因为光沿直线传播，物体上部发出的光通过小孔到达屏的下部，所以像是倒立的。'},{q:'日食的形成原因是？',opts:['光的反射','光的折射','光沿直线传播','光的色散'],ans:2,explain:'日食是月球运行到太阳和地球之间时，由于光沿直线传播，月球的影子落在地球上形成的。'},{q:'光从空气斜射入水中时速度如何变化？',opts:['增大','不变','减小','先增后减'],ans:2,explain:'光从空气进入水中时速度减小（空气≈3×10⁸ m/s，水≈2.25×10⁸ m/s），因为水的折射率大于空气。'}];
+const QUIZ=[{q:'光在真空中传播的速度约为？',opts:['3×10⁷ m/s','3×10⁸ m/s','3×10⁹ m/s','3×10⁶ m/s'],ans:1,explain:'光在真空中的速度约为3×10⁸ m/s（即30万公里/秒），是宇宙中最快的速度。',why:{0:'选3×10⁷是数量级记小了一级，把光速当成每秒三千万米。光一秒能绕地球七圈半，约三亿米。',2:'选3×10⁹是数量级记大了一级，以为光一秒跑三十亿米。记住光速约三亿米每秒，即3×10⁸。',3:'选3×10⁶多半是把声音的速度级别套到了光上，光比声音快得多，正确数量级是10⁸。'}},{q:'下列物体属于光源的是？',opts:['月亮','镜子','太阳','白墙'],ans:2,explain:'太阳自身能发光，是光源。月亮反射太阳光，镜子和白墙反射光，都不是光源。',why:{0:'选月亮是把「看起来亮」当成了「自己会发光」。月亮的光是反射太阳来的，它本身并不发光。',1:'选镜子是以为反光强就算光源。镜子只是把照到它的光转个方向反射出去，本身不产生光。',3:'选白墙和选镜子是同一个误区：白墙看着亮，是因为它反射照来的光，并不是本身能发出光来。'}},{q:'小孔成像所成的像是？',opts:['正立的虚像','倒立的实像','正立的实像','倒立的虚像'],ans:1,explain:'小孔成像成的是倒立的实像。因为光沿直线传播，物体上部发出的光通过小孔到达屏的下部，所以像是倒立的。',why:{0:'选正立虚像是把照相机和小孔搞混了。光沿直线穿过小孔后上下方向会颠倒，像一定是倒立的。',2:'选正立实像是只记对了「实像」这一半。光走直线穿小孔，上下位置会互换，像应该倒立。',3:'选倒立虚像是把「实像」和「虚像」弄混了。小孔成的像能被屏接住，是实像，不是虚像。'}},{q:'日食的形成原因是？',opts:['光的反射','光的折射','光沿直线传播','光的色散'],ans:2,explain:'日食是月球运行到太阳和地球之间时，由于光沿直线传播，月球的影子落在地球上形成的。',why:{0:'选反射是想到月亮反光，但日食的关键是月球挡住了太阳射来的光，影子落下靠的是光走直线。',1:'选折射是以为光穿过月球附近时拐了弯。日食其实是月球把直射来的光挡住，没让光改变方向。',3:'选色散是联想到三棱镜分光。日食跟颜色分开没关系，是月球挡住直射光、影子落在地球上。'}},{q:'光从空气斜射入水中时速度如何变化？',opts:['增大','不变','减小','先增后减'],ans:2,explain:'光从空气进入水中时速度减小（空气≈3×10⁸ m/s，水≈2.25×10⁸ m/s），因为水的折射率大于空气。',why:{0:'选增大是以为进到更密的水里光会跑得更快。正好相反，介质越密，光在里面传播得越慢。',1:'选不变是以为换了介质速度不受影响。光在空气约3×10⁸，在水中只有约2.25×10⁸。',3:'选先增后减是想复杂了：光一进水里速度马上变小，不存在先变快的阶段，之后就稳定变慢。'}}]
+function showQuizWhy(exp, q, picked) {
+  if (!exp || !q || !q.why || typeof q.why[picked] !== 'string') return;
+  var w = document.createElement('div');
+  w.className = 'quiz-why show';
+  w.textContent = '💡 你选的 ' + String.fromCharCode(65 + picked) + '：' + q.why[picked];
+  exp.insertAdjacentElement('afterend', w);
+}
+;
 let curStep=0,stepDone=[f,f,f,f,f],thinkIdx=0,thinkLocked=false,practiceTab=0,practiceDone=[false,false,false],pinDist=50,shadowDist=30;
 let speedQIdx=0,speedDone=false,pinDone=false,quizIdx=0,quizAnswers=[],quizChoice={},quizDone=false,quizLocked=false;
 function f(){return false;}
@@ -226,7 +331,19 @@ function resetPinGame(){pinQIdx=0;pinQLocked=false;pinDone=false;renderPracticeT
 
 /* STEP 4: Quiz */
 function renderQuiz(v){if(quizDone){const s=quizAnswers.filter(a=>a===true).length;v.innerHTML=`<div class="quiz-scene" style="align-items:center;"><div style="text-align:center;"><div class="quiz-result ${s>=3?'pass':'fail'}">${s>=3?'🎉 通过！':'📚 还需加油'}</div><div style="font-size:48px;font-weight:800;color:var(--text);margin:8px 0;">${s}<span style="font-size:20px;color:var(--text-muted);">/5</span></div><div class="quiz-detail">${QUIZ.map((q,i)=>'<div class="quiz-detail-item"><span class="qdi-q">Q'+(i+1)+'. '+q.q.slice(0,24)+'</span><span class="qdi-a '+(quizAnswers[i]?'right':'wrong')+'">'+(quizAnswers[i]?'✓':'✗')+'</span></div>').join('')}</div><button class="action-btn" onclick="resetQuiz()">🔄 重新测验</button></div></div>`;return;}if(quizIdx>=QUIZ.length){quizDone=true; stepDone[4] = true;saveState();renderQuiz(v);return;}const q=QUIZ[quizIdx];v.innerHTML=`<div class="quiz-scene"><div style="font-size:13px;color:var(--text-secondary);text-align:center;">📝 第 ${quizIdx+1}/${QUIZ.length} 题</div><div class="quiz-progress">${QUIZ.map((_,i)=>'<span class="qp'+(i<quizIdx?' correct':i===quizIdx?' active':'')+'"></span>').join('')}</div><div class="quiz-question">${q.q}</div><div class="quiz-opts">${q.opts.map((o,i)=>'<div class="quiz-opt" onclick="quizSelect(this,'+i+')">'+o+'</div>').join('')}</div><div class="quiz-explain" id="quizExplain"></div></div>`;}
-function quizSelect(el,idx){if(quizLocked)return;quizLocked=true;const q=QUIZ[quizIdx];const opts=document.querySelectorAll('.quiz-opt');opts.forEach(o=>o.disabled=true);const c=idx===q.ans;if(c){el.classList.add('correct');sfxCorrect();}else{el.classList.add('wrong');opts[q.ans].classList.add('correct');sfxWrong();}quizAnswers[quizIdx]=c;quizChoice[quizIdx]=idx;const exp=document.getElementById('quizExplain');exp.textContent=(c?'✅ ':'❌ ')+q.explain;exp.classList.add('show');saveState();
+function quizSelect(el,idx){if(quizLocked)return;quizLocked=true;const q=QUIZ[quizIdx];const opts=document.querySelectorAll('.quiz-opt');opts.forEach(o=>o.disabled=true);const c=idx===q.ans;if(c){el.classList.add('correct');sfxCorrect();}else{el.classList.add('wrong');opts[q.ans].classList.add('correct');sfxWrong();}quizAnswers[quizIdx]=c;quizChoice[quizIdx]=idx;
+  /* 错题本：答错写入快照，答对记一次「答对」（连续 2 次标记已掌握） */
+  if (!c) {
+    WrongBook.add({
+      ch: '03', sec: 'ch1', secName: '光的传播',
+      idx: quizIdx,
+      q: q.q, opts: q.opts,
+      picked: idx, correct: q.ans,
+      explain: q.explain, tag: q.tag || ''
+    });
+  } else {
+    WrongBook.hit('03', 'ch1', quizIdx);
+  }const exp=document.getElementById('quizExplain');exp.textContent=(c?'✅ ':'❌ ')+q.explain;exp.classList.add('show');if(!c)showQuizWhy(exp,q,idx);saveState();
   const quizView=document.getElementById('stepView');
   if(quizView&&!quizView.querySelector('button[onclick*="quizNext"]')){
     const isLast=quizIdx>=QUIZ.length-1;

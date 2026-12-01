@@ -175,7 +175,8 @@
     border: 1px solid rgba(255,255,255,.1); border-radius: 20px;
     padding: 28px 24px 20px; width: 360px; max-width: 92vw;
     box-shadow: 0 20px 60px rgba(0,0,0,.5); animation: authUp .25s ease;
-    max-height: 80vh; overflow-y: auto;
+    max-height: 82dvh; overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
   }
   .phy-box::-webkit-scrollbar { width: 4px; }
   .phy-box::-webkit-scrollbar-thumb { background: rgba(255,255,255,.1); border-radius: 2px; }
@@ -272,7 +273,9 @@ function getProgress(dir) {
   const v2Map = {
     '01_声现象': ['physics_sound_ch1','physics_sound_ch2','physics_sound_ch3','physics_sound_ch4'],
     '02_物态变化': ['physics_temp_ch1','physics_melt_ch2','physics_boil_ch3','physics_subl_ch4'],
-    '03_光现象': ['physics_light_ch1','physics_reflect_ch2','physics_refract_ch3','physics_lens_ch4','physics_imaging_ch5','physics_dispersion_ch6']
+    '03_光现象': ['physics_light_ch1','physics_reflect_ch2','physics_refract_ch3','physics_lens_ch4','physics_imaging_ch5','physics_dispersion_ch6'],
+    '04_质量与密度': ['physics_zhi_liang_yu_mi_du_ch1','physics_zhi_liang_yu_mi_du_ch2','physics_zhi_liang_yu_mi_du_ch3','physics_zhi_liang_yu_mi_du_ch4'],
+    '05_运动和力': ['physics_05_ch1_v2','physics_05_ch2_v2','physics_05_ch3_v2','physics_05_ch4_v2']
   };
   // Try v2 keys first
   const v2keys = v2Map[dir];
@@ -464,7 +467,9 @@ function render() {
   updateUserRow();
 }
 render();
-if (!curUser()) setTimeout(showUserLogin, 300);
+// 2026-12-01 修改：不再自动弹出「选择用户」弹窗（手机上会盖住章节内容）
+// 需要选用户时点页面底部的「🔑 选择用户」按钮即可；未选用户也能正常浏览，只是不记进度。
+// 原代码：if (!curUser()) setTimeout(showUserLogin, 300);
 </script>
 </body>
 </html>

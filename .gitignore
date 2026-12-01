@@ -5,3 +5,7 @@ __pycache__/
 .claude/
 .env
 .cc-switch/
+
+# 改版备份与归档（本地保险，不进版本库）
+*.bak-*
+_archive/

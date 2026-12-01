@@ -525,7 +525,21 @@ body::before {
    RESPONSIVE
    ═══════════════════════════════════════ */
 @media (max-width: 680px) {
-  .knowledge-panel { display: none; }
+  /* 手机端：左侧要点不再隐藏，改为堆到主内容下方（可滚动） */
+  .knowledge-panel {
+    display: flex !important;
+    width: 100%;
+    order: 2;
+    flex-shrink: 0;
+    max-height: 38vh;
+    padding: 10px 14px 14px;
+    border-right: none;
+    border-top: 1px solid var(--border);
+    gap: 10px;
+  }
+  .main-content { order: 1; min-height: 0; }
+  .knowledge-panel .kp-title { font-size: 13px; }
+  .knowledge-panel .kp-body { font-size: 11.5px; line-height: 1.55; }
   .app { border-radius: 14px; max-height: 98dvh; }
   .body-area { flex-direction: column; }
   .top-bar h1 { font-size: 12px; }

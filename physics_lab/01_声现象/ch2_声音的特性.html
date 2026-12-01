@@ -914,9 +914,9 @@ const PRACTICE_KNOWLEDGE = [
     formula: '', data: '<table><tr><td>🔵 低频</td><td>低沉（如大鼓）</td></tr><tr><td>🟢 中频</td><td>适中（如说话）</td></tr><tr><td>🔴 高频</td><td>尖细（如鸟鸣）</td></tr></table>',
     tip: '完整的从最低到最高滑动一次，感受音调的变化。' },
   { label: '🎹 挑战', title: '音色辨别',
-    body: '先听三种波形的声音，分辨它们的差别。<br><em>音色</em>由发声体的材料和结构决定：波形形状不同，音色就不同。',
-    formula: '', data: '<table><tr><td>正弦波</td><td>纯净、平缓</td></tr><tr><td>三角波</td><td>略明亮</td></tr><tr><td>方波</td><td>尖锐、发嗡</td></tr></table>',
-    tip: '仔细听三种波形的音色差别，注意波形形状。' }
+    body: '先听三种波形的声音，再判断它们分别最接近哪种乐器。<br><em>音色</em>由发声体的材料和结构决定。',
+    formula: '', data: '<table><tr><td>正弦波</td><td>圆润 → 🎹钢琴</td></tr><tr><td>三角波</td><td>明亮 → 🎻小提琴</td></tr><tr><td>方波</td><td>有力 → 🎺小号</td></tr></table>',
+    tip: '仔细听每个波形的音色差别。' }
 ];
 
 
@@ -1989,26 +1989,26 @@ const TIMBRE_ID_ROUNDS = [
   {
     targetWave: 'sine',
     targetName: '正弦波',
-    question: '听题目声音，它属于下面哪种波形？',
-    options: ['三角波', '正弦波', '方波'],
-    correctIdx: 1,
-    explain: '这段声音纯净、没有杂音，波形起伏平缓、没有折角，是正弦波。'
+    question: '正弦波的声音，最接近下面哪种乐器？',
+    options: ['🎹钢琴', '🎻小提琴', '🎺小号'],
+    correctIdx: 0,
+    explain: '正弦波起伏平缓、没有尖角，听感圆润，最接近钢琴的音色。'
   },
   {
     targetWave: 'triangle',
     targetName: '三角波',
-    question: '听题目声音，它属于下面哪种波形？',
-    options: ['三角波', '方波', '正弦波'],
-    correctIdx: 0,
-    explain: '这段声音比正弦波略明亮，波形是尖顶的三角，是三角波。'
+    question: '三角波的声音，最接近下面哪种乐器？',
+    options: ['🎹钢琴', '🎻小提琴', '🎺小号'],
+    correctIdx: 1,
+    explain: '三角波是尖顶的起伏，比正弦波明亮，最接近小提琴的音色。'
   },
   {
     targetWave: 'square',
     targetName: '方波',
-    question: '听题目声音，它属于下面哪种波形？',
-    options: ['正弦波', '方波', '三角波'],
-    correctIdx: 1,
-    explain: '这段声音最扎耳朵、发“嗡”，波形是方方正正的台阶，是方波。'
+    question: '方波的声音，最接近下面哪种乐器？',
+    options: ['🎹钢琴', '🎻小提琴', '🎺小号'],
+    correctIdx: 2,
+    explain: '方波是方方正正的台阶，尖锐发嗡，最接近小号那种有力的音色。'
   }
 ];
 
@@ -2057,11 +2057,11 @@ function renderTimbreID(area) {
   <div class="timbre-id-round">第 ${timbreRound + 1}/${TIMBRE_ID_ROUNDS.length} 题</div>
 
   <div class="timbre-id-desc">
-    <span style="font-size:11px;color:var(--text-muted);">先点「播放题目声音」听一遍，再用下面三个按钮对比</span>
+    <span style="font-size:11px;color:var(--text-muted);">先听题目波形的声音，再选它最接近的乐器</span>
   </div>
 
   <div class="timbre-id-wave-btns">
-    <button class="timbre-id-wave-btn" onclick="playTimbreWaveSound('${r.targetWave}')" style="font-weight:600;">🔊 播放题目声音</button>
+    <button class="timbre-id-wave-btn" onclick="playTimbreWaveSound('${r.targetWave}')" style="font-weight:600;">🔊 播放这段波形的声音</button>
   </div>
 
   <div class="timbre-id-wave-btns">

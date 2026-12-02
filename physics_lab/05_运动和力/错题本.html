@@ -330,17 +330,69 @@ function allEntries() {
   const all = readAll();
   return Object.keys(all).map(function(k) {
     const e = all[k];
-    return (e && typeof e === 'object' && typeof e.q === 'string') ? e : null;
-  }).filter(Boolean).map(function(e) { return e; });
+    if (!(e && typeof e === 'object' && typeof e.q === 'string')) return null;
+    const copy = Object.assign({}, e);
+    copy._key = k;
+    copy.legacy = isLegacyKey(k, e);
+    return copy;
+  }).filter(Boolean);
 }
 function getEntry(key) {
   const all = readAll();
   const e = all[key];
   return (e && typeof e === 'object' && typeof e.q === 'string') ? e : null;
 }
-function entryKey(e) { return e.ch + '_' + e.sec + '_' + e.idx; }
+/* 题干稳定哈希：只依赖文本，与题号、选项顺序无关 */
+function hash8(s){var h=5381;s=String(s==null?'':s);for(var i=0;i<s.length;i++){h=((h<<5)+h+s.charCodeAt(i))>>>0;}return ('0000000'+h.toString(16)).slice(-8);}
+function newKeyOf(e) { return e.ch + '_' + e.sec + '_' + hash8(e.q); }
+/* 旧格式 = 章_节_题号（结尾纯数字）；8 位全数字哈希不误判 */
+function isLegacyKey(k, e) {
+  if (!/_\d+$/.test(k)) return false;
+  if (e && typeof e.q === 'string' && newKeyOf(e) === k) return false;
+  return true;
+}
+function sameQuestion(e, ch, sec, q) {
+  return !!e && typeof e === 'object' &&
+    String(e.ch) === String(ch) && String(e.sec) === String(sec) && e.q === q;
+}
+function entryKey(e) { return e._key || newKeyOf(e); }
 function byRecent(a, b) {
   return (b.lastWrongAt || b.lastAt || 0) - (a.lastWrongAt || a.lastAt || 0);
+}
+/* 把同一道题的所有旧键/新键条目合并成一条，返回新键条目 */
+function consolidate(all, ch, sec, q) {
+  const nk = ch + '_' + sec + '_' + hash8(q);
+  let base = null, wrong = 0, streak = 0, mastered = false, lastAt = 0, lastWrongAt = 0;
+  Object.keys(all).forEach(function(k) {
+    const e = all[k];
+    if (!sameQuestion(e, ch, sec, q)) return;
+    if (!base || k === nk) base = e;
+    wrong += (e.wrongCount || 0);
+    streak = Math.max(streak, e.correctStreak || 0);
+    mastered = mastered || !!e.mastered;
+    lastAt = Math.max(lastAt, e.lastAt || 0);
+    lastWrongAt = Math.max(lastWrongAt, e.lastWrongAt || 0);
+    delete all[k];
+  });
+  if (!base) return null;
+  const out = Object.assign({}, base);
+  out.wrongCount = wrong;
+  out.correctStreak = streak;
+  out.mastered = mastered;
+  if (lastAt) out.lastAt = lastAt;
+  if (lastWrongAt) out.lastWrongAt = lastWrongAt;
+  all[nk] = out;
+  return out;
+}
+/* 旧键 → 新键迁移（同题多条目合并）；已是新键时原样返回 */
+function migrateKey(key) {
+  const all = readAll();
+  const e = all[key];
+  if (!e) return key;
+  if (!isLegacyKey(key, e)) return key;
+  const out = consolidate(all, e.ch, e.sec, e.q);
+  writeAll(all);
+  return out ? newKeyOf(e) : key;
 }
 
 /* ── 工具 ── */
@@ -465,6 +517,7 @@ function cardHtml(e, isMastered) {
 
   return '<div class="card">' +
     (e.tag ? '<span class="tag">#' + esc(e.tag) + '</span>' : '') +
+    (e.legacy ? '<span class="tag">旧格式</span>' : '') +
     (isMastered ? '<span class="badge-mastered">已掌握</span>' : '') +
     '<div class="q">' + esc(e.q) + '</div>' +
     '<div class="opts">' + opts + '</div>' +
@@ -477,6 +530,7 @@ function cardHtml(e, isMastered) {
 
 /* ── 操作 ── */
 function markMastered(key) {
+  key = migrateKey(key);
   const all = readAll();
   const e = all[key];
   if (!e) return;
@@ -504,7 +558,7 @@ function startPractice(keys) {
     list = allEntries().filter(function(e) { return !e.mastered; }).sort(byRecent)
       .map(function(e) { return entryKey(e); });
   }
-  list = list.filter(function(k) { return !!getEntry(k); });
+  list = list.map(migrateKey).filter(function(k) { return !!getEntry(k); });
   if (!list.length) return;
 
   session = {
@@ -615,8 +669,14 @@ function renderPractice() {
 
 function practiceSelect(i) {
   if (!session || session.answered) return;
-  const key = currentKey();
-  const e = key ? getEntry(key) : null;
+  let key = currentKey();
+  if (!key) return;
+  const migrated = migrateKey(key);
+  if (migrated !== key) {
+    key = migrated;
+    session.keys[session.i] = key;
+  }
+  const e = getEntry(key);
   if (!e) return;
 
   const ok = i === e.correct;

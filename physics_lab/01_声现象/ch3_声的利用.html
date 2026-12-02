@@ -912,7 +912,8 @@ function sfxClick() {
 const STORAGE_KEY = 'physics_sound_ch3';
 /* ═══════════════════════════════════════
    错题本（内联小模块 · F3）
-   全局键 physics_wrongbook，key = 章_节_idx
+   全局键 physics_wrongbook，key = 章_节_题干哈希
+   与题号 idx、选项顺序无关；旧键（章_节_题号）可读可迁移
    ═══════════════════════════════════════ */
 const WRONG_BOOK_KEY = 'physics_wrongbook';
 const WrongBook = (function() {
@@ -927,7 +928,21 @@ const WrongBook = (function() {
     } catch (e) { return {}; }
   }
 
-  function keyOf(ch, sec, idx) { return ch + '_' + sec + '_' + idx; }
+  /* 题干稳定哈希：只依赖文本，与题号、选项顺序无关 */
+  function hash8(s){var h=5381;s=String(s==null?'':s);for(var i=0;i<s.length;i++){h=((h<<5)+h+s.charCodeAt(i))>>>0;}return ('0000000'+h.toString(16)).slice(-8);}
+  function keyOf(ch, sec, q) { return ch + '_' + sec + '_' + hash8(q); }
+
+  /* 旧格式 = 章_节_题号（结尾纯数字）；8 位全数字哈希不误判 */
+  function isLegacyKey(k, e) {
+    if (!/_\d+$/.test(k)) return false;
+    if (e && typeof e.q === 'string' && keyOf(e.ch, e.sec, e.q) === k) return false;
+    return true;
+  }
+
+  function sameQuestion(e, ch, sec, q) {
+    return !!e && typeof e === 'object' &&
+      String(e.ch) === String(ch) && String(e.sec) === String(sec) && e.q === q;
+  }
 
   function save(all) {
     try {
@@ -943,10 +958,36 @@ const WrongBook = (function() {
     } catch (e) { /* 存不下时不打断答题 */ }
   }
 
+  /* 把同一道题的所有旧键/新键条目合并成一条，返回新键条目 */
+  function consolidate(all, ch, sec, q) {
+    const nk = keyOf(ch, sec, q);
+    let base = null, wrong = 0, streak = 0, mastered = false, lastAt = 0, lastWrongAt = 0;
+    Object.keys(all).forEach(function(k) {
+      const e = all[k];
+      if (!sameQuestion(e, ch, sec, q)) return;
+      if (!base || k === nk) base = e;
+      wrong += (e.wrongCount || 0);
+      streak = Math.max(streak, e.correctStreak || 0);
+      mastered = mastered || !!e.mastered;
+      lastAt = Math.max(lastAt, e.lastAt || 0);
+      lastWrongAt = Math.max(lastWrongAt, e.lastWrongAt || 0);
+      delete all[k];
+    });
+    if (!base) return null;
+    const out = Object.assign({}, base);
+    out.wrongCount = wrong;
+    out.correctStreak = streak;
+    out.mastered = mastered;
+    if (lastAt) out.lastAt = lastAt;
+    if (lastWrongAt) out.lastWrongAt = lastWrongAt;
+    all[nk] = out;
+    return out;
+  }
+
   function add(info) {
     const all = readAll();
-    const k = keyOf(info.ch, info.sec, info.idx);
-    const prev = all[k] || null;
+    const k = keyOf(info.ch, info.sec, info.q);
+    const prev = consolidate(all, info.ch, info.sec, info.q);
     const now = Date.now();
     all[k] = {
       ch: info.ch,
@@ -969,16 +1010,32 @@ const WrongBook = (function() {
     return all[k];
   }
 
-  function hit(ch, sec, idx) {
+  function hit(ch, sec, idx, q) {
     const all = readAll();
-    const k = keyOf(ch, sec, idx);
-    const cur = all[k];
+    /* 兼容未传题干的旧调用：只能按旧键找 */
+    if (q == null) {
+      const oldKey = ch + '_' + sec + '_' + idx;
+      const cur = all[oldKey];
+      if (!cur) return null;
+      const streak = (cur.correctStreak || 0) + 1;
+      cur.correctStreak = streak;
+      cur.wrongCount = 0;
+      cur.mastered = streak >= 2;
+      cur.lastAt = Date.now();
+      save(all);
+      return cur;
+    }
+    const k = keyOf(ch, sec, q);
+    let cur = all[k] || null;
+    if (!cur) cur = consolidate(all, ch, sec, q);
     if (!cur) return null;
     const streak = (cur.correctStreak || 0) + 1;
+    cur.idx = idx;
     cur.correctStreak = streak;
     cur.wrongCount = 0;
     cur.mastered = streak >= 2;
     cur.lastAt = Date.now();
+    all[k] = cur;
     save(all);
     return cur;
   }
@@ -987,14 +1044,21 @@ const WrongBook = (function() {
     const all = readAll();
     return Object.keys(all).map(function(k) {
       const e = all[k];
-      e._key = k;
-      return e;
-    }).filter(function(e) { return e && typeof e === 'object' && typeof e.q === 'string'; });
+      if (!e || typeof e !== 'object') return null;
+      const copy = Object.assign({}, e);
+      copy._key = k;
+      copy.legacy = isLegacyKey(k, e);
+      return copy;
+    }).filter(function(e) { return e && typeof e.q === 'string'; });
   }
 
-  function remove(ch, sec, idx) {
+  function remove(ch, sec, idx, q) {
     const all = readAll();
-    delete all[keyOf(ch, sec, idx)];
+    if (q != null) {
+      consolidate(all, ch, sec, q);
+    } else {
+      delete all[ch + '_' + sec + '_' + idx];
+    }
     save(all);
   }
 
@@ -2168,7 +2232,7 @@ function quizSelect(el, idx) {
       explain: q.explain, tag: q.tag || ''
     });
   } else {
-    WrongBook.hit('01', 'ch3', quizIdx);
+    WrongBook.hit('01', 'ch3', quizIdx, q.q);
   }
   const exp = document.getElementById('quizExplain');
   exp.textContent = (correct ? '✅ ' : '❌ ') + q.explain;

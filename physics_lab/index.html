@@ -187,6 +187,9 @@
     display: flex; justify-content: center; align-items: center;
     animation: authIn .2s ease;
   }
+  /* 2026-12-02 强制选用户门：锁背景滚动，遮罩更实 */
+  body.gate-open { overflow: hidden; }
+  .phy-overlay.gate { background: rgba(5,8,20,0.88); backdrop-filter: blur(6px); }
   @keyframes authIn { from { opacity: 0; } to { opacity: 1; } }
   @keyframes authUp { from { opacity: 0; transform: translateY(20px) scale(.96); } to { opacity: 1; transform: translateY(0); } }
   .phy-box {
@@ -408,7 +411,9 @@ function selectUser(name) {
   var list = getUsers();
   if (!list.some(function(u){return u.name===name;})) return;
   Storage.prototype.setItem.call(localStorage, '_currentUser', name);
-  closeOverlay(); render();
+  closeOverlay();
+  document.body.classList.remove('gate-open');
+  render();
 }
 
 function createUserBtn() {
@@ -421,7 +426,9 @@ function createUserBtn() {
   list.push({name:name, pin:'physics', role:list.length===0?'admin':'student', created:Date.now()});
   Storage.prototype.setItem.call(localStorage, '_users', JSON.stringify(list));
   Storage.prototype.setItem.call(localStorage, '_currentUser', name);
-  closeOverlay(); render();
+  closeOverlay();
+  document.body.classList.remove('gate-open');
+  render();
 }
 
 function showUserMgr() {
@@ -505,9 +512,20 @@ function render() {
   if (wbCount) wbCount.textContent = wrongbookOpenCount();
 }
 render();
-// 2026-12-01 修改：不再自动弹出「选择用户」弹窗（手机上会盖住章节内容）
-// 需要选用户时点页面底部的「🔑 选择用户」按钮即可；未选用户也能正常浏览，只是不记进度。
-// 原代码：if (!curUser()) setTimeout(showUserLogin, 300);
+// 2026-12-02：必须选择用户才能使用（林叔要求）。未选用户 → 强制门，不可关闭。
+if (!curUser()) setTimeout(showUserGate, 300);
+
+function showUserGate() {
+  showUserLogin();
+  if (!_overlay) return;
+  var c = _overlay.querySelector('.close');
+  if (c) c.remove();
+  _overlay.classList.add('gate');
+  document.body.classList.add('gate-open');
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); }
+  }, true);
+}
 </script>
 </body>
 </html>

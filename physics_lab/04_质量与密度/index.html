@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" href="data:,">
 <title>NB物理 · 质量与密度</title>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -52,6 +53,53 @@
   .card .status.new { background: rgba(0,122,255,0.1); color: #007AFF; border: 1px solid rgba(0,122,255,0.15); }
   .card .status.partial { background: rgba(255,255,255,0.05); color: rgba(255,255,255,0.4); border: 1px solid rgba(255,255,255,0.08); }
   @media (max-width: 600px) { .grid { grid-template-columns: 1fr; padding: 12px 16px 24px; } .hero { padding: 24px 20px 16px; } }
+
+  /* ═══ F6 章末闯关入口 ═══ */
+  .challenge-entry {
+    display: flex; align-items: center; gap: 14px;
+    margin: 0 24px 4px; padding: 15px 18px;
+    border-radius: 14px; border: 1px solid rgba(255,255,255,0.08);
+    background: linear-gradient(135deg, var(--ce-glow), rgba(255,255,255,0.03));
+    text-decoration: none; color: inherit;
+    transition: all 0.3s; position: relative; overflow: hidden;
+  }
+  .challenge-entry::after {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(135deg, var(--ce-glow), transparent 62%);
+    opacity: 0.65; pointer-events: none;
+  }
+  .challenge-entry > * { position: relative; z-index: 1; }
+  .challenge-entry:hover {
+    border-color: var(--ce-accent); transform: translateY(-2px);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.18);
+  }
+  .challenge-entry .ce-icon {
+    font-size: 24px; flex-shrink: 0;
+    filter: drop-shadow(0 2px 6px var(--ce-glow));
+  }
+  .challenge-entry .ce-main {
+    display: flex; flex-direction: column; gap: 4px;
+    min-width: 0; flex: 1;
+  }
+  .challenge-entry .ce-title {
+    font-size: 15px; font-weight: 700; color: #fff; letter-spacing: 0.04em;
+  }
+  .challenge-entry .ce-sub {
+    font-size: 12px; color: rgba(255,255,255,0.42); line-height: 1.4;
+    overflow-wrap: anywhere;
+  }
+  .challenge-entry .ce-go {
+    font-size: 12px; color: var(--ce-accent); white-space: nowrap; font-weight: 600;
+  }
+  .challenge-entry.passed {
+    border-color: rgba(52,199,89,0.35);
+    background: linear-gradient(135deg, rgba(52,199,89,0.15), rgba(255,255,255,0.03));
+  }
+  .challenge-entry.passed .ce-go,
+  .challenge-entry.passed .ce-sub { color: #34C759; }
+  @media (max-width: 600px) {
+    .challenge-entry { margin: 0 16px 4px; padding: 13px 14px; gap: 12px; }
+  }
 </style>
 </head>
 <body>
@@ -66,6 +114,15 @@
     <p>初中物理 · 质量 · 密度 · 测量密度 · 密度应用</p>
     <div class="progress-module" id="moduleProgress">加载中...</div>
   </div>
+  <a class="challenge-entry" href="challenge.html" id="challengeEntry"
+     style="--ce-accent:#007AFF;--ce-glow:rgba(0,122,255,.16)">
+    <span class="ce-icon">⚔️</span>
+    <span class="ce-main">
+      <span class="ce-title">章末闯关</span>
+      <span class="ce-sub" id="challengeStatus">未闯关</span>
+    </span>
+    <span class="ce-go">进入 ›</span>
+  </a>
   <div class="grid" id="chapterGrid"></div>
 </div>
 <script>
@@ -89,6 +146,24 @@ function p() {
   document.getElementById('moduleProgress').textContent = '已完成 ' + c + '/' + CHAPTERS.length + ' 节';
 }
 p();
+</script>
+<script>
+(function () {
+  var CH = '04';
+  var box = document.getElementById('challengeEntry');
+  var el = document.getElementById('challengeStatus');
+  if (!box || !el) return;
+  try {
+    var r = JSON.parse(localStorage.getItem('physics_challenge_' + CH) || 'null');
+    if (!r || !r.attempts) return;
+    if (r.passed) {
+      box.classList.add('passed');
+      el.textContent = '闯关 最好 ' + r.best + '/10 ✅';
+    } else {
+      el.textContent = '闯关 最好 ' + r.best + '/10 · 再练一次';
+    }
+  } catch (e) {}
+})();
 </script>
 </body>
 </html>

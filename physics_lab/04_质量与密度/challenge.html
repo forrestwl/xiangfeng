@@ -1,0 +1,1018 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>物理实验室 · 章末闯关 · 质量与密度</title>
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    --accent: #007AFF;
+    --accent-deep: #0056b3;
+    --accent-soft: rgba(0, 122, 255, .13);
+    --accent-glow: rgba(0, 122, 255, .24);
+    --accent-ring: rgba(0, 122, 255, .18);
+    --ink: #2a241b;
+    --ink-soft: #6b6254;
+    --ink-mute: #9a8f7d;
+    --paper: #fbf7ee;
+    --paper-soft: #fffdf8;
+    --line: #e6dccb;
+    --green: #1f8a4c;
+    --green-soft: rgba(31,138,76,.11);
+    --red: #c0392b;
+    --red-soft: rgba(192,57,43,.09);
+    --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", sans-serif;
+    --kai: "Kaiti SC", "STKaiti", "KaiTi", "Songti SC", "STSong", serif;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html, body { min-height: 100%; }
+
+  body {
+    font-family: var(--font);
+    color: var(--ink);
+    background: linear-gradient(135deg, #0c0e1a 0%, #1a1e3a 30%, #0d1b2a 60%, #0a0e1a 100%);
+    padding: 22px 12px 28px;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    position: relative;
+    overflow-x: hidden;
+    -webkit-text-size-adjust: 100%;
+  }
+  body::before {
+    content: '';
+    position: fixed;
+    inset: -40% -30%;
+    background:
+      radial-gradient(ellipse at 22% 8%, rgba(0, 122, 255, .14) 0%, transparent 52%),
+      radial-gradient(ellipse at 82% 78%, rgba(79,172,254,.055) 0%, transparent 46%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .paper {
+    width: 720px;
+    max-width: 100%;
+    background:
+      linear-gradient(180deg, rgba(255,255,255,.62) 0%, rgba(255,255,255,0) 170px),
+      var(--paper);
+    border: 1px solid rgba(255,255,255,.5);
+    border-radius: 22px;
+    box-shadow: 0 26px 74px rgba(0,0,0,.42), 0 1px 0 rgba(255,255,255,.55) inset;
+    overflow: hidden;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ── 顶栏 ── */
+  .topbar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 13px 20px;
+    border-bottom: 1px solid var(--line);
+    background: rgba(255,255,255,.34);
+  }
+  .back {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    flex: 0 0 auto;
+    color: var(--ink-soft);
+    text-decoration: none;
+    font-size: 18px;
+    line-height: 1;
+    border: 1px solid transparent;
+    transition: all .2s;
+  }
+  .back:hover { color: var(--ink); background: rgba(0,0,0,.04); border-color: var(--line); }
+  .brand {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .18em;
+    color: var(--ink-mute);
+    text-transform: uppercase;
+  }
+  .topbar .spacer { flex: 1; }
+  .top-badge {
+    font-size: 11.5px;
+    color: var(--accent-deep);
+    background: var(--accent-soft);
+    border: 1px solid var(--accent-ring);
+    border-radius: 99px;
+    padding: 4px 10px;
+    white-space: nowrap;
+  }
+
+  /* ── 头部 ── */
+  .quiz-head { padding: 24px 26px 0; }
+  .eyebrow {
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: .16em;
+    color: var(--accent-deep);
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .quiz-head h1 {
+    font-family: var(--kai);
+    font-size: clamp(27px, 5.6vw, 36px);
+    line-height: 1.25;
+    font-weight: 700;
+    letter-spacing: .05em;
+    color: var(--ink);
+  }
+  .quiz-head .sub {
+    margin-top: 7px;
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--ink-soft);
+    overflow-wrap: anywhere;
+  }
+
+  .status-strip {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px 14px;
+    flex-wrap: wrap;
+    margin: 17px 26px 0;
+    padding: 9px 13px;
+    border: 1px dashed var(--line);
+    border-radius: 11px;
+    background: rgba(255,255,255,.38);
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: var(--ink-soft);
+  }
+  .status-strip b { color: var(--ink); }
+
+  .progress-row {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    flex-wrap: wrap;
+    margin: 17px 26px 0;
+  }
+  .progress-text { font-size: 12.5px; color: var(--ink-soft); white-space: nowrap; }
+  .progress-text b { color: var(--ink); font-size: 14px; }
+  .progress-track {
+    flex: 1;
+    min-width: 110px;
+    height: 8px;
+    border-radius: 99px;
+    background: #e9dfcd;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    border-radius: 99px;
+    background: linear-gradient(90deg, var(--accent), var(--accent-deep));
+    transition: width .25s ease;
+  }
+  .answered-text { font-size: 11.5px; color: var(--ink-mute); white-space: nowrap; }
+
+  .dots {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin: 11px 26px 0;
+  }
+  .dot {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 1px solid var(--line);
+    background: var(--paper-soft);
+    color: var(--ink-mute);
+    font: inherit;
+    font-size: 10.5px;
+    line-height: 1;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    padding: 0;
+    transition: all .18s;
+  }
+  .dot:hover { border-color: var(--accent); color: var(--accent-deep); }
+  .dot.answered { background: var(--accent-soft); border-color: var(--accent-ring); color: var(--accent-deep); font-weight: 700; }
+  .dot.current { outline: 2px solid var(--accent); outline-offset: 1px; color: var(--ink); }
+
+  /* ── 题卡 ── */
+  .q-card {
+    margin: 17px 26px 0;
+    padding: 21px 20px 20px;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: var(--paper-soft);
+    box-shadow: 0 1px 0 rgba(255,255,255,.7) inset, 0 8px 22px rgba(80,60,30,.045);
+  }
+  .q-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 12px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+  .q-num {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: .12em;
+    color: var(--accent-deep);
+    background: var(--accent-soft);
+    border-radius: 99px;
+    padding: 4px 10px;
+  }
+  .q-sec {
+    font-size: 11.5px;
+    color: var(--ink-mute);
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+  .q-text {
+    font-family: var(--kai);
+    font-size: clamp(18px, 2.7vw, 21px);
+    line-height: 1.66;
+    font-weight: 700;
+    letter-spacing: .015em;
+    color: var(--ink);
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+  .opts { display: flex; flex-direction: column; gap: 9px; margin-top: 17px; }
+  .opt {
+    display: flex;
+    align-items: flex-start;
+    gap: 11px;
+    width: 100%;
+    min-height: 48px;
+    padding: 12px 13px;
+    border: 1px solid var(--line);
+    border-radius: 11px;
+    background: var(--paper-soft);
+    color: var(--ink);
+    font: inherit;
+    font-size: 14.5px;
+    line-height: 1.55;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color .18s, background .18s, box-shadow .18s;
+  }
+  .opt:hover { border-color: var(--accent); background: #fffcf4; }
+  .opt.selected {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    box-shadow: 0 0 0 2px var(--accent-ring);
+  }
+  .opt-key {
+    flex: 0 0 25px;
+    width: 25px;
+    height: 25px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    margin-top: 1px;
+    background: #f1e8d8;
+    color: var(--ink-soft);
+    font-size: 11.5px;
+    font-weight: 800;
+    line-height: 1;
+  }
+  .opt.selected .opt-key { background: var(--accent); color: #fff; }
+  .opt-text { flex: 1; min-width: 0; overflow-wrap: anywhere; word-break: break-word; }
+
+  /* ── 操作 ── */
+  .nav-row { display: flex; gap: 11px; margin: 16px 26px 0; }
+  .btn {
+    flex: 1;
+    min-width: 0;
+    min-height: 48px;
+    padding: 11px 15px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--paper-soft);
+    color: var(--ink);
+    font: inherit;
+    font-size: 14.5px;
+    font-weight: 700;
+    line-height: 1.35;
+    text-align: center;
+    text-decoration: none;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    transition: all .2s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .btn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent-deep); }
+  .btn:disabled { opacity: .38; cursor: not-allowed; }
+  .btn.primary {
+    border-color: transparent;
+    color: #fff;
+    background: linear-gradient(135deg, var(--accent), var(--accent-deep));
+    box-shadow: 0 8px 18px var(--accent-glow);
+  }
+  .btn.primary:hover:not(:disabled) { color: #fff; filter: brightness(1.05); transform: translateY(-1px); }
+  .btn.ghost { background: transparent; }
+
+  .hint {
+    min-height: 18px;
+    margin: 11px 26px 0;
+    text-align: center;
+    font-size: 11.5px;
+    line-height: 1.55;
+    color: var(--ink-mute);
+    overflow-wrap: anywhere;
+  }
+  .hint.warn { color: var(--red); }
+
+  .foot {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px 14px;
+    flex-wrap: wrap;
+    margin: 17px 26px 22px;
+    padding-top: 13px;
+    border-top: 1px solid var(--line);
+    font-size: 11.5px;
+    line-height: 1.5;
+    color: var(--ink-mute);
+  }
+  .foot a { color: var(--ink-soft); text-decoration: none; }
+  .foot a:hover { color: var(--accent-deep); text-decoration: underline; }
+
+  /* ── 结果页 ── */
+  .result-card {
+    margin: 17px 26px 0;
+    padding: 24px 20px 20px;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    background:
+      radial-gradient(ellipse at 50% 0%, var(--accent-soft), transparent 68%),
+      var(--paper-soft);
+    text-align: center;
+    box-shadow: 0 1px 0 rgba(255,255,255,.7) inset, 0 10px 26px rgba(80,60,30,.055);
+  }
+  .result-badge {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 99px;
+    font-size: 11.5px;
+    font-weight: 800;
+    letter-spacing: .08em;
+    color: var(--accent-deep);
+    background: var(--accent-soft);
+    border: 1px solid var(--accent-ring);
+  }
+  .result-badge.pass { color: var(--green); background: var(--green-soft); border-color: rgba(31,138,76,.24); }
+  .result-badge.fail { color: var(--red); background: var(--red-soft); border-color: rgba(192,57,43,.2); }
+  .score-num {
+    margin-top: 4px;
+    font-family: var(--kai);
+    font-size: clamp(52px, 12vw, 68px);
+    line-height: 1.1;
+    font-weight: 700;
+    color: var(--ink);
+    letter-spacing: .01em;
+  }
+  .score-num small { font-size: .38em; color: var(--ink-mute); font-weight: 400; letter-spacing: .04em; }
+  .result-title {
+    margin-top: 2px;
+    font-family: var(--kai);
+    font-size: clamp(20px, 4.2vw, 25px);
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .result-title.pass { color: var(--green); }
+  .result-title.fail { color: var(--red); }
+  .result-meta {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-top: 12px;
+  }
+  .chip {
+    font-size: 11.5px;
+    line-height: 1.45;
+    color: var(--ink-soft);
+    background: rgba(255,255,255,.62);
+    border: 1px solid var(--line);
+    border-radius: 99px;
+    padding: 4px 10px;
+    overflow-wrap: anywhere;
+  }
+  .result-actions { display: flex; gap: 11px; flex-wrap: wrap; margin-top: 17px; }
+  .result-actions .btn { flex: 1; min-width: 132px; }
+
+  .review-title {
+    margin: 22px 26px 0;
+    font-family: var(--kai);
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: .04em;
+    color: var(--ink);
+  }
+  .review-list { display: flex; flex-direction: column; gap: 11px; margin: 12px 26px 0; }
+  .review-card {
+    padding: 14px 15px;
+    border: 1px solid var(--line);
+    border-left: 4px solid var(--ink-mute);
+    border-radius: 12px;
+    background: var(--paper-soft);
+  }
+  .review-card.ok { border-left-color: var(--green); }
+  .review-card.bad { border-left-color: var(--red); }
+  .review-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 7px 10px;
+    flex-wrap: wrap;
+    margin-bottom: 7px;
+  }
+  .review-no { font-size: 11px; font-weight: 800; letter-spacing: .1em; color: var(--ink-mute); }
+  .review-tag {
+    font-size: 10.5px;
+    font-weight: 700;
+    border-radius: 99px;
+    padding: 2px 8px;
+    background: rgba(0,0,0,.045);
+    color: var(--ink-soft);
+  }
+  .review-card.ok .review-tag { color: var(--green); background: var(--green-soft); }
+  .review-card.bad .review-tag { color: var(--red); background: var(--red-soft); }
+  .review-q {
+    font-size: 14px;
+    line-height: 1.62;
+    font-weight: 600;
+    color: var(--ink);
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+  .review-lines { margin-top: 8px; display: flex; flex-direction: column; gap: 4px; }
+  .review-line {
+    font-size: 12.5px;
+    line-height: 1.58;
+    color: var(--ink-soft);
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+  .review-line b { color: var(--ink); }
+  .review-line.ok b { color: var(--green); }
+  .review-line.bad b { color: var(--red); }
+  .review-explain {
+    margin-top: 7px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: #f7f1e5;
+    font-size: 12.5px;
+    line-height: 1.62;
+    color: var(--ink-soft);
+    overflow-wrap: anywhere;
+  }
+  .review-explain b { color: var(--ink); }
+  .review-why { background: var(--red-soft); }
+  .review-why b { color: var(--red); }
+
+  .error-box {
+    margin: 24px 26px;
+    padding: 18px;
+    border-radius: 12px;
+    border: 1px solid rgba(192,57,43,.24);
+    background: var(--red-soft);
+    color: var(--red);
+    font-size: 13px;
+    line-height: 1.6;
+  }
+
+  @media (max-width: 560px) {
+    body { padding: 10px 8px 20px; }
+    .paper { border-radius: 18px; }
+    .topbar { padding: 10px 14px; }
+    .quiz-head { padding: 20px 16px 0; }
+    .status-strip, .progress-row, .dots, .q-card, .nav-row, .hint, .foot,
+    .result-card, .review-title, .review-list, .error-box {
+      margin-left: 16px;
+      margin-right: 16px;
+    }
+    .status-strip { padding: 8px 11px; }
+    .q-card { padding: 17px 14px 16px; }
+    .q-text { font-size: 18px; }
+    .opt { font-size: 14px; padding: 11px 12px; }
+    .btn { font-size: 14px; }
+    .result-card { padding: 20px 14px 16px; }
+    .review-card { padding: 13px 12px; }
+  }
+</style>
+</head>
+<body>
+<div class="paper">
+  <div class="topbar">
+    <a class="back" href="index.html" aria-label="返回章首页">←</a>
+    <span class="brand">相风 · 物理</span>
+    <span class="spacer"></span>
+    <span class="top-badge">⚔️ 10 题 · 8 题通关</span>
+  </div>
+  <div id="view"></div>
+</div>
+
+<script src="../js/quizbank/ch04.js"></script>
+<script>
+/* ═══════════════════════════════════════════════════════════════════════
+   F6 · 章末闯关（04 质量与密度）
+   —— 从本章全部节的题库抽 10 题：每节先 1 题，余下随机补满，按题干去重
+   —— 选项顺序每题打乱，ans / why 同步重映射
+   —— 交卷后判分、错题写回全局 physics_wrongbook、成绩存本机
+   —— 纯原生 JS，无框架、无外链；file:// 可直接运行
+   ═══════════════════════════════════════════════════════════════════════ */
+(function () {
+  'use strict';
+
+  var CH = '04';
+  var CH_NAME = '质量与密度';
+  var SECTIONS = [{"key": "ch1", "name": "质量"}, {"key": "ch2", "name": "密度"}, {"key": "ch3", "name": "测量密度"}, {"key": "ch4", "name": "密度应用"}];
+  var TOTAL = 10;
+  var PASS = 8;
+  var STORE_KEY = 'physics_challenge_' + CH;
+  var WRONG_BOOK_KEY = 'physics_wrongbook';
+
+  var state = {
+    paper: [],
+    answers: [],
+    current: 0,
+    startedAt: 0,
+    finished: false,
+    result: null
+  };
+
+  /* ── 基础工具 ───────────────────────────────────────────── */
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function shuffle(a) {
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+
+  function letter(i) { return String.fromCharCode(65 + i); }
+
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+
+  function fmtDuration(ms) {
+    var sec = Math.max(0, Math.round((ms || 0) / 1000));
+    var m = Math.floor(sec / 60);
+    var s = sec % 60;
+    return pad2(m) + ':' + pad2(s);
+  }
+
+  function readJSON(key, fallback) {
+    try {
+      var raw = localStorage.getItem(key);
+      if (!raw) return fallback;
+      var v = JSON.parse(raw);
+      return v == null ? fallback : v;
+    } catch (e) { return fallback; }
+  }
+
+  /* ── 抽题：每节 1 题 + 全部题随机补满，按题干去重 ───────── */
+  function prepare(raw, sec, srcIndex) {
+    var perm = raw.opts.map(function (_, i) { return i; });
+    shuffle(perm);
+
+    /* 保证选项顺序真的变了（随机到恒等排列时交换前两项） */
+    if (perm.length > 1) {
+      var same = true;
+      for (var k = 0; k < perm.length; k++) {
+        if (perm[k] !== k) { same = false; break; }
+      }
+      if (same) { var t = perm[0]; perm[0] = perm[1]; perm[1] = t; }
+    }
+
+    var opts = perm.map(function (oldIdx) { return raw.opts[oldIdx]; });
+    var ans = perm.indexOf(raw.ans);
+    var why = {};
+
+    /* 新下标 -> 该选项原本的 why 文案（只映射错误选项） */
+    for (var ni = 0; ni < perm.length; ni++) {
+      var oldIdx2 = perm[ni];
+      if (oldIdx2 !== raw.ans && raw.why && typeof raw.why[oldIdx2] === 'string') {
+        why[ni] = raw.why[oldIdx2];
+      }
+    }
+
+    return {
+      q: raw.q,
+      opts: opts,
+      ans: ans,
+      explain: raw.explain || '',
+      why: why,
+      tag: raw.tag || '',
+      sec: sec.key,
+      secName: sec.name,
+      srcIndex: srcIndex,
+      srcOrder: perm,
+      chosen: null
+    };
+  }
+
+  function pickPaper() {
+    var bank = window.QB && window.QB[CH];
+    if (!bank) return [];
+
+    var used = {};
+    var picked = [];
+
+    /* 第一轮：本章每节各抽 1 道 */
+    SECTIONS.forEach(function (sec) {
+      var arr = bank[sec.key];
+      if (!Array.isArray(arr) || !arr.length) return;
+      var order = arr.map(function (_, i) { return i; });
+      shuffle(order);
+      for (var k = 0; k < order.length; k++) {
+        var raw = arr[order[k]];
+        if (!raw || used[raw.q]) continue;
+        used[raw.q] = true;
+        picked.push(prepare(raw, sec, order[k]));
+        break;
+      }
+    });
+
+    /* 第二轮：从本章全部剩余题里随机补满 */
+    var rest = [];
+    SECTIONS.forEach(function (sec) {
+      var arr = bank[sec.key];
+      if (!Array.isArray(arr)) return;
+      arr.forEach(function (raw, idx) {
+        if (!raw || used[raw.q]) return;
+        rest.push({ raw: raw, sec: sec, idx: idx });
+      });
+    });
+    shuffle(rest);
+
+    for (var i = 0; i < rest.length && picked.length < TOTAL; i++) {
+      var item = rest[i];
+      if (used[item.raw.q]) continue;
+      used[item.raw.q] = true;
+      picked.push(prepare(item.raw, item.sec, item.idx));
+    }
+
+    /* 整卷题序也随机 */
+    shuffle(picked);
+    picked.forEach(function (q, i) { q.no = i + 1; });
+    return picked.slice(0, TOTAL);
+  }
+
+  /* ── 错题本：最小写入口，哈希/键/字段与各节课件内联版一致 ── */
+  /* 题干稳定哈希：只依赖文本，与题号、选项顺序无关 */
+  function hash8(s){var h=5381;s=String(s==null?'':s);for(var i=0;i<s.length;i++){h=((h<<5)+h+s.charCodeAt(i))>>>0;}return ('0000000'+h.toString(16)).slice(-8);}
+  function keyOf(ch, sec, q) { return ch + '_' + sec + '_' + hash8(q); }
+
+  function readWrongBook() {
+    var d = readJSON(WRONG_BOOK_KEY, {});
+    return (d && typeof d === 'object' && !Array.isArray(d)) ? d : {};
+  }
+
+  function saveWrongBook(all) {
+    try { localStorage.setItem(WRONG_BOOK_KEY, JSON.stringify(all)); } catch (e) {}
+  }
+
+  function addWrong(q, picked, idx) {
+    if (!q || typeof q.q !== 'string') return null;
+    var all = readWrongBook();
+    var key = keyOf(CH, q.sec, q.q);
+    var now = Date.now();
+    var prev = all[key];
+    var entry = {
+      ch: CH,
+      sec: q.sec,
+      secName: q.secName || '',
+      idx: typeof idx === 'number' ? idx : 0,
+      q: q.q,
+      opts: Array.isArray(q.opts) ? q.opts.slice() : [],
+      picked: picked,
+      correct: q.ans,
+      explain: q.explain || '',
+      tag: q.tag || '',
+      wrongCount: 1,
+      lastWrongAt: now,
+      mastered: false,
+      correctStreak: 0,
+      lastAt: now
+    };
+    if (prev && typeof prev === 'object') {
+      entry = Object.assign({}, prev, entry, {
+        wrongCount: (prev.wrongCount || 0) + 1,
+        lastWrongAt: now,
+        mastered: false,
+        correctStreak: 0,
+        lastAt: now
+      });
+    }
+    all[key] = entry;
+    saveWrongBook(all);
+    return { key: key, entry: entry };
+  }
+
+  /* ── 成绩留存 ───────────────────────────────────────────── */
+  function readRecord() {
+    var r = readJSON(STORE_KEY, null);
+    if (!r || typeof r !== 'object' || Array.isArray(r)) return null;
+    return r;
+  }
+
+  function saveRecord(score, total, durationMs, wrongCount) {
+    var prev = readRecord() || {};
+    var rec = {
+      best: Math.max(typeof prev.best === 'number' ? prev.best : 0, score),
+      attempts: (typeof prev.attempts === 'number' ? prev.attempts : 0) + 1,
+      passed: !!prev.passed || score >= PASS,
+      lastScore: score,
+      lastTotal: total,
+      lastWrongCount: wrongCount,
+      lastDurationMs: durationMs,
+      lastAt: Date.now()
+    };
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(rec)); } catch (e) {}
+    return rec;
+  }
+
+  function recordLine() {
+    var r = readRecord();
+    if (!r || !r.attempts) return '还没有闯关记录 · 本次是第 1 次挑战';
+    return '历史最好 <b>' + esc(r.best) + '/10</b> · 本次是第 <b>' + (r.attempts + 1) + '</b> 次挑战' +
+      (r.passed ? ' · 已通关 ✅' : '');
+  }
+
+  /* ── 渲染 ───────────────────────────────────────────────── */
+  var view = document.getElementById('view');
+
+  function renderQuiz() {
+    var q = state.paper[state.current];
+    if (!q) {
+      view.innerHTML = '<div class="error-box">题库没有加载成功，请刷新页面再试一次。</div>';
+      return;
+    }
+
+    var answered = state.answers.filter(function (v) { return v !== null; }).length;
+    var pct = Math.round(((state.current + 1) / TOTAL) * 100);
+    var chosen = state.answers[state.current];
+
+    var dots = state.paper.map(function (item, i) {
+      var cls = 'dot';
+      if (state.answers[i] !== null) cls += ' answered';
+      if (i === state.current) cls += ' current';
+      return '<button type="button" class="' + cls + '" data-act="jump" data-i="' + i + '" ' +
+        'aria-label="跳到第 ' + (i + 1) + ' 题">' + (i + 1) + '</button>';
+    }).join('');
+
+    var opts = q.opts.map(function (o, i) {
+      return '<button type="button" class="opt' + (chosen === i ? ' selected' : '') + '" ' +
+        'data-act="opt" data-i="' + i + '">' +
+        '<span class="opt-key">' + letter(i) + '</span>' +
+        '<span class="opt-text">' + esc(o) + '</span>' +
+        '</button>';
+    }).join('');
+
+    var isLast = state.current >= state.paper.length - 1;
+    var hint = answered >= TOTAL
+      ? '全部答完，可以交卷了。'
+      : '还有 ' + (TOTAL - answered) + ' 题未作答；可以随时回看修改。';
+
+    view.innerHTML =
+      '<div class="quiz-head">' +
+        '<div class="eyebrow">' + esc(CH) + ' · ' + esc(CH_NAME) + '</div>' +
+        '<h1>章末综合闯关</h1>' +
+        '<p class="sub">从本章各节题库随机抽 ' + TOTAL + ' 题，答对 ' + PASS + ' 题及以上通关；交卷后才显示答案。</p>' +
+      '</div>' +
+      '<div class="status-strip">' +
+        '<span>' + recordLine() + '</span>' +
+        '<span>用时 <b id="timer">00:00</b></span>' +
+      '</div>' +
+      '<div class="progress-row">' +
+        '<span class="progress-text">第 <b>' + (state.current + 1) + '</b> / ' + TOTAL + ' 题</span>' +
+        '<span class="progress-track"><span class="progress-fill" style="display:block;width:' + pct + '%"></span></span>' +
+        '<span class="answered-text">已答 ' + answered + '/' + TOTAL + '</span>' +
+      '</div>' +
+      '<div class="dots">' + dots + '</div>' +
+      '<section class="q-card">' +
+        '<div class="q-meta">' +
+          '<span class="q-num">第 ' + (state.current + 1) + ' 题</span>' +
+          '<span class="q-sec">' + esc(q.secName) + '</span>' +
+        '</div>' +
+        '<div class="q-text">' + esc(q.q) + '</div>' +
+        '<div class="opts">' + opts + '</div>' +
+      '</section>' +
+      '<div class="nav-row">' +
+        '<button type="button" class="btn" data-act="prev"' + (state.current === 0 ? ' disabled' : '') + '>← 上一题</button>' +
+        (isLast
+          ? '<button type="button" class="btn primary" data-act="submit">交卷</button>'
+          : '<button type="button" class="btn primary" data-act="next">下一题 →</button>') +
+      '</div>' +
+      '<p class="hint" id="hint">' + hint + '</p>' +
+      '<div class="foot">' +
+        '<span>每次进入都会重新抽题 · 选项顺序随机</span>' +
+        '<a href="index.html">← 返回章首页</a>' +
+      '</div>';
+
+    updateTimer();
+  }
+
+  function renderResult() {
+    var r = state.result;
+    if (!r) return;
+    var passed = r.score >= PASS;
+
+    var cards = state.paper.map(function (q, i) {
+      var chosen = state.answers[i];
+      var ok = chosen === q.ans;
+      var yourText = chosen == null
+        ? '未作答'
+        : letter(chosen) + '. ' + esc(q.opts[chosen]);
+      var rightText = letter(q.ans) + '. ' + esc(q.opts[q.ans]);
+      var why = '';
+      if (!ok) {
+        var whyText = (q.why && typeof q.why[chosen] === 'string')
+          ? q.why[chosen]
+          : '这个选项对应的概念还需要再核对一遍。';
+        why = '<div class="review-explain review-why"><b>错因说明：</b>' + esc(whyText) + '</div>';
+      }
+
+      return '<article class="review-card ' + (ok ? 'ok' : 'bad') + '">' +
+        '<div class="review-top">' +
+          '<span class="review-no">第 ' + (i + 1) + ' 题 · ' + esc(q.secName) + '</span>' +
+          '<span class="review-tag">' + (ok ? '✅ 答对' : '❌ 答错') + '</span>' +
+        '</div>' +
+        '<div class="review-q">' + esc(q.q) + '</div>' +
+        '<div class="review-lines">' +
+          '<div class="review-line ' + (ok ? 'ok' : 'bad') + '"><b>你的选择：</b>' + yourText + '</div>' +
+          '<div class="review-line ok"><b>正确答案：</b>' + rightText + '</div>' +
+        '</div>' +
+        why +
+        '<div class="review-explain"><b>解析：</b>' + esc(q.explain || '暂无解析。') + '</div>' +
+      '</article>';
+    }).join('');
+
+    view.innerHTML =
+      '<div class="quiz-head">' +
+        '<div class="eyebrow">' + esc(CH) + ' · ' + esc(CH_NAME) + '</div>' +
+        '<h1>章末闯关 · 成绩单</h1>' +
+        '<p class="sub">逐题回顾你的选择、正确答案和错因说明；答错的题已经写入错题本。</p>' +
+      '</div>' +
+      '<section class="result-card">' +
+        '<span class="result-badge ' + (passed ? 'pass' : 'fail') + '">' + (passed ? '通关' : '再练一次') + '</span>' +
+        '<div class="score-num">' + r.score + '<small> / ' + TOTAL + '</small></div>' +
+        '<div class="result-title ' + (passed ? 'pass' : 'fail') + '">' +
+          (passed ? '🎉 恭喜通关！' : '还差一点，再练一次') +
+        '</div>' +
+        '<div class="result-meta">' +
+          '<span class="chip">⏱ 用时 ' + fmtDuration(r.durationMs) + '</span>' +
+          '<span class="chip">🏅 历史最好 ' + r.rec.best + '/10</span>' +
+          '<span class="chip">🔁 第 ' + r.rec.attempts + ' 次挑战</span>' +
+          '<span class="chip">' + (r.rec.passed ? '✅ 已通关' : '🎯 目标 ' + PASS + '/10') + '</span>' +
+        '</div>' +
+        '<div class="result-actions">' +
+          '<button type="button" class="btn primary" data-act="retry">🔄 再练一次</button>' +
+          '<a class="btn" href="index.html">← 返回章首页</a>' +
+        '</div>' +
+      '</section>' +
+      '<h2 class="review-title">📋 逐题回顾</h2>' +
+      '<div class="review-list">' + cards + '</div>' +
+      '<div class="foot" style="margin-top:20px">' +
+        '<span>错题已写入本机错题本 · 成绩只保存在这台设备</span>' +
+        '<a href="index.html">← 返回章首页</a>' +
+      '</div>';
+  }
+
+  /* ── 计时器 ─────────────────────────────────────────────── */
+  function updateTimer() {
+    var el = document.getElementById('timer');
+    if (el && !state.finished) {
+      el.textContent = fmtDuration(Date.now() - state.startedAt);
+    }
+  }
+  setInterval(updateTimer, 1000);
+
+  /* ── 交卷 ───────────────────────────────────────────────── */
+  function trySubmit() {
+    if (state.finished) return;
+    var unanswered = [];
+    state.answers.forEach(function (v, i) { if (v === null) unanswered.push(i); });
+    if (unanswered.length) {
+      state.current = unanswered[0];
+      renderQuiz();
+      var hint = document.getElementById('hint');
+      if (hint) {
+        hint.textContent = '还有 ' + unanswered.length + ' 题未作答，先答完再交卷。';
+        hint.classList.add('warn');
+      }
+      return;
+    }
+    submit();
+  }
+
+  function submit() {
+    if (state.finished) return;
+    var score = 0;
+    var wrong = 0;
+    state.paper.forEach(function (q, i) {
+      if (state.answers[i] === q.ans) {
+        score++;
+      } else {
+        wrong++;
+        addWrong(q, state.answers[i], i);
+      }
+    });
+    var durationMs = Date.now() - state.startedAt;
+    var rec = saveRecord(score, TOTAL, durationMs, wrong);
+    state.finished = true;
+    state.result = {
+      score: score,
+      total: TOTAL,
+      wrongCount: wrong,
+      durationMs: durationMs,
+      rec: rec
+    };
+    renderResult();
+    try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { window.scrollTo(0, 0); }
+  }
+
+  /* ── 开始新一卷 ─────────────────────────────────────────── */
+  function startPaper() {
+    state.paper = pickPaper();
+    state.answers = state.paper.map(function () { return null; });
+    state.current = 0;
+    state.startedAt = Date.now();
+    state.finished = false;
+    state.result = null;
+    if (!state.paper.length) {
+      view.innerHTML = '<div class="error-box">题库没有加载成功，请刷新页面再试一次。</div>';
+      return;
+    }
+    renderQuiz();
+  }
+
+  /* ── 事件 ───────────────────────────────────────────────── */
+  view.addEventListener('click', function (e) {
+    var btn = e.target.closest ? e.target.closest('[data-act]') : null;
+    if (!btn) return;
+    var act = btn.getAttribute('data-act');
+
+    if (act === 'opt') {
+      if (state.finished) return;
+      state.answers[state.current] = Number(btn.getAttribute('data-i'));
+      renderQuiz();
+    } else if (act === 'jump') {
+      if (state.finished) return;
+      state.current = Number(btn.getAttribute('data-i'));
+      renderQuiz();
+    } else if (act === 'prev') {
+      if (state.finished || state.current <= 0) return;
+      state.current--;
+      renderQuiz();
+    } else if (act === 'next') {
+      if (state.finished || state.current >= state.paper.length - 1) return;
+      state.current++;
+      renderQuiz();
+    } else if (act === 'submit') {
+      trySubmit();
+    } else if (act === 'retry') {
+      startPaper();
+    }
+  });
+
+  /* ── 对外只读/测试钩子（不参与页面展示） ─────────────────── */
+  window.F6 = {
+    CH: CH,
+    CH_NAME: CH_NAME,
+    SECTIONS: SECTIONS,
+    TOTAL: TOTAL,
+    PASS: PASS,
+    STORE_KEY: STORE_KEY,
+    WRONG_BOOK_KEY: WRONG_BOOK_KEY,
+    state: state,
+    readRecord: readRecord,
+    readWrongBook: readWrongBook,
+    addWrong: addWrong,
+    hash8: hash8,
+    keyOf: keyOf,
+    newPaper: startPaper,
+    submit: submit
+  };
+
+  startPaper();
+})();
+</script>
+</body>
+</html>

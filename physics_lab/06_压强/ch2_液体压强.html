@@ -1569,6 +1569,9 @@ renderStep();
 updateNav();
 </script>
 <link rel="stylesheet" href="../css/features.css">
+<script src="../js/quizbank.js"></script>
+<script src="../js/quizbank/ch06.js"></script>
+<script>QuizBank.apply(QUIZ, '06', 'ch2'); QUIZ.forEach(function(q){ if (q.type === undefined) q.type = '单选'; }); (function(v){ if (v && v.querySelector('.quiz-question')) renderStep(); })(document.getElementById('stepView'));</script>
 <script src="../js/features.js"></script>
 <script>Features.init({ chapter: '06', section: 'ch2', name: '液体压强' });</script>
 </body>

@@ -359,6 +359,9 @@ function resetQuiz(){quizIdx=0;quizAnswers=[];quizChoice={};quizDone=false;quizL
 loadState();const fi=stepDone.indexOf(false);curStep=fi>=0?fi:0;renderStep();updateNav();
 </script>
 <link rel="stylesheet" href="../css/features.css">
+<script src="../js/quizbank.js"></script>
+<script src="../js/quizbank/ch03.js"></script>
+<script>QuizBank.apply(QUIZ, '03', 'ch1');</script>
 <script src="../js/features.js"></script>
 <script>Features.init({ chapter: '03', section: 'ch1', name: '光的传播' });</script>
 </body>

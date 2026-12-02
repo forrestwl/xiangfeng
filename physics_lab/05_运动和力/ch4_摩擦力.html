@@ -1633,6 +1633,9 @@ renderStep();
 updateNav();
 </script>
 <link rel="stylesheet" href="../css/features.css">
+<script src="../js/quizbank.js"></script>
+<script src="../js/quizbank/ch05.js"></script>
+<script>QuizBank.apply(QUIZ, '05', 'ch4'); QUIZ.forEach(function(q){ if (q.type === undefined) q.type = '单选'; }); (function(v){ if (v && v.querySelector('.quiz-question')) renderStep(); })(document.getElementById('stepView'));</script>
 <script src="../js/features.js"></script>
 <script>Features.init({ chapter: '05', section: 'ch4', name: '摩擦力' });</script>
 </body>

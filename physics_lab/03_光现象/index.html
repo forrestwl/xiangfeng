@@ -40,7 +40,7 @@
   /* ═══ F6 章末闯关入口 ═══ */
   .challenge-entry {
     display: flex; align-items: center; gap: 14px;
-    margin: 0 24px 4px; padding: 15px 18px;
+    margin: 18px 24px 28px; padding: 15px 18px;
     border-radius: 14px; border: 1px solid rgba(255,255,255,0.08);
     background: linear-gradient(135deg, var(--ce-glow), rgba(255,255,255,0.03));
     text-decoration: none; color: inherit;
@@ -81,7 +81,7 @@
   .challenge-entry.passed .ce-go,
   .challenge-entry.passed .ce-sub { color: #34C759; }
   @media (max-width: 600px) {
-    .challenge-entry { margin: 0 16px 4px; padding: 13px 14px; gap: 12px; }
+    .challenge-entry { margin: 16px 16px 24px; padding: 13px 14px; gap: 12px; }
   }
 </style>
 </head>
@@ -97,6 +97,7 @@
     <p>光的传播 · 反射 · 折射 · 透镜 · 色散</p>
     <div class="progress-module" id="moduleProgress">加载中...</div>
   </div>
+  <div class="grid" id="chapterGrid"></div>
   <a class="challenge-entry" href="challenge.html" id="challengeEntry"
      style="--ce-accent:#007AFF;--ce-glow:rgba(0,122,255,.16)">
     <span class="ce-icon">⚔️</span>
@@ -106,7 +107,7 @@
     </span>
     <span class="ce-go">进入 ›</span>
   </a>
-  <div class="grid" id="chapterGrid"></div>
+
 </div>
 <script>
 var CHAPTERS = [

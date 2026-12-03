@@ -1189,10 +1189,12 @@ function drawWaveOnCanvas(canvas, amp, freq, timbre, phase) {
   // Arrow tips
   ctx.beginPath(); ctx.moveTo(5, arrowY1 + 5); ctx.lineTo(8, arrowY1); ctx.lineTo(11, arrowY1 + 5); ctx.stroke();
   ctx.beginPath(); ctx.moveTo(5, arrowY2 - 5); ctx.lineTo(8, arrowY2); ctx.lineTo(11, arrowY2 - 5); ctx.stroke();
-  ctx.fillStyle = 'rgba(79,172,254,0.4)';
-  ctx.font = '9px sans-serif';
+  ctx.fillStyle = 'rgba(79,172,254,0.55)';
+  ctx.font = '10px sans-serif';
   ctx.textAlign = 'center';
-  ctx.fillText('振幅', 8, arrowY1 - 3);
+  // 振幅拉满时 arrowY1 会贴近顶边，标注文字会被画布裁掉 → 强制留出字高
+  const ampLabelY = Math.max(12, arrowY1 - 4);
+  ctx.fillText('振幅', 12, ampLabelY);
 }
 
 function drawWaveOnCanvasSmall(canvas, amp, freq, timbre, phase) {

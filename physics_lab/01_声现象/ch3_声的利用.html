@@ -1627,11 +1627,11 @@ function renderBatSection(area) {
   </div>
   <div class="think-bat-question">蝙蝠在漆黑的山洞中为什么不会撞到障碍物？</div>
   <div class="think-bat-options">
-    <div class="think-bat-opt' + (thinkBatSelected === 'eye' ? ' selected' : '') + '" onclick="batSelect(\'eye\')"' + (revealed ? ' disabled' : '') + '>👁️ 用眼睛看</div>
-    <div class="think-bat-opt' + (thinkBatSelected === 'touch' ? ' selected' : '') + '" onclick="batSelect(\'touch\')"' + (revealed ? ' disabled' : '') + '>🦇 用触觉感知</div>
-    <div class="think-bat-opt' + (thinkBatSelected === 'sonar' ? ' selected' : '') + '" onclick="batSelect(\'sonar\')"' + (revealed ? ' disabled' : '') + '>🔊 用超声波定位</div>
+    <div class="think-bat-opt ${thinkBatSelected === 'eye' ? ' selected' : ''}" onclick="batSelect(\'eye\')" ${revealed ? 'disabled' : ''}>👁️ 用眼睛看</div>
+    <div class="think-bat-opt ${thinkBatSelected === 'touch' ? ' selected' : ''}" onclick="batSelect(\'touch\')" ${revealed ? 'disabled' : ''}>🦇 用触觉感知</div>
+    <div class="think-bat-opt ${thinkBatSelected === 'sonar' ? ' selected' : ''}" onclick="batSelect(\'sonar\')" ${revealed ? 'disabled' : ''}>🔊 用超声波定位</div>
   </div>
-  <div class="think-reveal' + (revealed ? ' show' : '') + '">${revealText}</div>
+  <div class="think-reveal ${revealed ? 'show' : ''}">${revealText}</div>
 </div>`;
 }
 
@@ -1673,13 +1673,13 @@ function renderFreqSection(area) {
     </svg>
   </div>
   <div class="think-freq-cards">
-    <div class="think-freq-card' + (thinkFreqCards[0] ? ' revealed' : '') + '" onclick="freqCardClick(0)"' + (thinkFreqCards[0] ? ' disabled' : '') + '>
+    <div class="think-freq-card ${thinkFreqCards[0] ? 'revealed' : ''}" onclick="freqCardClick(0)" ${thinkFreqCards[0] ? 'disabled' : ''}>
       <div class="tfc-q">🐬 海豚发出的是哪种声波？人耳能听到吗？</div>
-      <div class="tfc-a' + (thinkFreqCards[0] ? ' show' : '') + '">海豚发出的是<em>超声波(>20000Hz)</em>，人耳听不到。海豚靠发出的超声波遇到物体反射的回波来导航、捕食和互相交流，这和蝙蝠的回声定位一样，属于利用声传递信息。</div>
+      <div class="tfc-a ${thinkFreqCards[0] ? 'show' : ''}">海豚发出的是<em>超声波(>20000Hz)</em>，人耳听不到。海豚靠发出的超声波遇到物体反射的回波来导航、捕食和互相交流，这和蝙蝠的回声定位一样，属于利用声传递信息。</div>
     </div>
-    <div class="think-freq-card' + (thinkFreqCards[1] ? ' revealed' : '') + '" onclick="freqCardClick(1)"' + (thinkFreqCards[1] ? ' disabled' : '') + '>
+    <div class="think-freq-card ${thinkFreqCards[1] ? 'revealed' : ''}" onclick="freqCardClick(1)" ${thinkFreqCards[1] ? 'disabled' : ''}>
       <div class="tfc-q">🌍 地震前动物异常是因为听到了什么？</div>
-      <div class="tfc-a' + (thinkFreqCards[1] ? ' show' : '') + '">地震产生<em>次声波(<20Hz)</em>，人耳听不到。蛇、老鼠、大象等动物能感知次声波，所以震前会出现异常行为。次声波传播远、衰减小，还可以用来监测核爆和火山活动。</div>
+      <div class="tfc-a ${thinkFreqCards[1] ? 'show' : ''}">地震产生<em>次声波(<20Hz)</em>，人耳听不到。蛇、老鼠、大象等动物能感知次声波，所以震前会出现异常行为。次声波传播远、衰减小，还可以用来监测核爆和火山活动。</div>
     </div>
   </div>
 </div>`;
@@ -1795,7 +1795,7 @@ function renderSonarSim(area) {
 
   area.innerHTML =
 `<div class="sonar-sim">
-  <svg viewBox="0 0 260 250">
+  <svg viewBox="0 -4 260 258">
     <!-- Sky -->
     <rect x="0" y="0" width="260" height="35" fill="rgba(10,10,30,0.3)"/>
     <!-- Water -->
@@ -1823,7 +1823,7 @@ function renderSonarSim(area) {
     <!-- Target object -->
     <g transform="translate(130, ${35 + depth * 110 / 200})">
       <rect x="-12" y="-6" width="24" height="12" rx="4" fill="rgba(255,100,50,0.4)" stroke="rgba(255,100,50,0.6)" stroke-width="1"/>
-      <text x="0" y="22" text-anchor="middle" font-size="7" fill="rgba(255,100,50,0.4)">🎯 ${depth}m</text>
+      <text x="0" y="22" text-anchor="middle" font-size="7" fill="rgba(255,100,50,0.85)">🎯 ${depth}m</text>
     </g>
     <!-- Sea floor -->
     <path d="M0,220 Q30,215 60,220 Q90,225 120,220 Q150,215 180,220 Q210,225 240,220 L260,220 L260,250 L0,250 Z" fill="rgba(80,60,40,0.3)"/>

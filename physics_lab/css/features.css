@@ -345,3 +345,157 @@
   .feat-pin-box .feat-act { flex: 1 1 0; }
   .feat-btn { width: 26px; height: 26px; font-size: 13px; }
 }
+
+/* ═══════════════════════════════════════════════════════════
+   手机端可读性统一修正（2026-12-03）
+   1) --text-muted 原为 rgba(255,255,255,0.25)，深底 9-9.5px 小字几乎不可见，
+      统一提到 0.58；--text-secondary 同步提到 0.65 保持层级关系。
+      本文件在 body 末尾加载，:root 同特异性后定义覆盖各页内联 :root。
+   2) SVG 里的白色低透明度文字（刻度/标注）统一提到 0.6，
+      仅命中 rgba(255,255,255,0.0x~0.4x)，不影响彩色语义文字与图形描边。
+   3) SVG 文字最小字号 8.5，避免 6-8 号刻度数字糊成一团。
+   ═══════════════════════════════════════════════════════════ */
+:root {
+  --text-muted: rgba(255,255,255,0.58);
+  --text-secondary: rgba(255,255,255,0.65);
+}
+
+svg text[fill^="rgba(255,255,255,0.0"],
+svg text[fill^="rgba(255,255,255,0.1"],
+svg text[fill^="rgba(255,255,255,0.2"],
+svg text[fill^="rgba(255,255,255,0.3"],
+svg text[fill^="rgba(255,255,255,0.4"],
+svg g[fill^="rgba(255,255,255,0.0"],
+svg g[fill^="rgba(255,255,255,0.1"],
+svg g[fill^="rgba(255,255,255,0.2"],
+svg g[fill^="rgba(255,255,255,0.3"],
+svg g[fill^="rgba(255,255,255,0.4"] {
+  fill: rgba(255,255,255,0.6) !important;
+}
+
+svg text[font-size="6"],
+svg text[font-size="7"],
+svg text[font-size="8"] {
+  font-size: 8.5px !important;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   长内容可上下拉（2026-12-03 林叔反馈：练一练/测一测 上半截看不到）
+   原因：.step-view 原为 height:100% + justify-content:center，
+   内容高于视口时上下同时溢出，上方那截没有滚动余量、永远滚不到。
+   做法：容器不再垂直居中（改 stretch + flex-start），
+   子层用 min-height:100% 撑满；内容短仍居中，内容长则整块变高，
+   由 .main-content 的 overflow:auto 正常滚动。
+   ═══════════════════════════════════════════════════════════ */
+.main-content {
+  align-items: stretch !important;
+  justify-content: flex-start !important;
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  /* 只交给浏览器处理竖向平移；横向手势留给 JS，否则 iOS 會把手势当滚动接管，
+     导致 touchend 收不到（表现为「滑一次就不能再滑」） */
+  touch-action: pan-y;
+}
+
+.main-content > .step-view {
+  height: auto !important;
+  min-height: 100%;
+  justify-content: center;
+  overflow: visible;
+}
+
+/* 手机端：底部导航条不遮挡，留出呼吸空间 */
+@media (max-width: 600px) {
+  .main-content { padding: 12px 12px 18px !important; }
+  .main-content > .step-view { justify-content: flex-start; padding-bottom: 8px; }
+}
+
+/* ═══════════════════════════════════════════════════════════
+   手机端：整页一起滚（2026-12-03 林叔反馈）
+   原结构是两个各自独立滚动的小盒子：上面内容区一个、下面知识点面板一个，
+   拉上面时下面文字不动，观感像“分居两块”。
+   改成：页面天然高度，内容区/侧栏都不再自己滚，由整个页面统一滚动；
+   顶栏和底部导航条用 sticky 固定，滚动时仍在。
+   ═══════════════════════════════════════════════════════════ */
+@media (max-width: 600px) {
+  /* 只让 html 当滚动容器；body 必须 visible，否则 body 自己成为滚动盒，
+     下面知识点面板会被截在 body 高度内，整页只能滚十几像素 */
+  html {
+    height: auto !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  body {
+    height: auto !important;
+    overflow: visible !important;
+    /* 横向手势留给 JS，竖向交给浏览器滚动 */
+    touch-action: pan-y;
+  }
+
+  .app {
+    height: auto !important;
+    min-height: 100vh;
+    overflow: visible !important;
+  }
+
+  .body-area {
+    display: flex !important;
+    flex-direction: column !important;
+    height: auto !important;
+    overflow: visible !important;
+    flex: none !important;
+    min-height: 0 !important;
+  }
+
+  /* 保证顺序：内容区在前，知识点面板在后（DOM 里侧栏可能在前） */
+  .main-content { order: 1; }
+  .knowledge-panel, aside { order: 2; }
+
+  .main-content {
+    display: block !important;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    /* P2 修复（2026-12-03 龙五复核）：这里原为 touch-action:auto，会覆盖文件上部的
+       pan-y，导致 iOS 把横滑当 pans 接管 → 只发 touchcancel → 表现为「滑了没反应」。
+       统一保留 pan-y：竖向交给浏览器，横向留给 JS。 */
+    touch-action: pan-y;
+  }
+
+  .main-content > .step-view {
+    height: auto !important;
+    min-height: 0 !important;
+    justify-content: flex-start;
+  }
+
+  /* 知识点侧栏在手机上变成下方正文，跟着一起滚 */
+  .knowledge-panel, aside {
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+    flex: none !important;
+  }
+
+  .top-bar {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    /* P4 修复（2026-12-03 龙五复核）：原背景几乎全透明（.03），滚动时正文从栏后透出糊影；
+       且只写了无前缀 backdrop-filter，iOS Safari 老版本不认 → 退化成完全透明。
+       改为实底 + 双前缀。 */
+    background: rgba(12,16,28,.88) !important;
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+  }
+
+  .nav-bar {
+    position: sticky;
+    bottom: 0;
+    z-index: 30;
+    background: rgba(12,16,28,.92) !important;
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+  }
+}

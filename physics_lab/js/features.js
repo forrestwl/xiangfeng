@@ -1412,7 +1412,8 @@
       if (tag === 'input' || tag === 'textarea' || tag === 'select') return true;
       // P1 修复（2026-12-03 龙五复核）：交互式拖拽容器不能参与翻页，
       // 否则「拖光线调角度/拖透镜」会被同时判定为左右滑 → 误翻页（实测 ch3 0→1、ch5 1→2）
-      if (el.closest && el.closest('input[type=range], .slider, .slider-wrap, canvas, #trySVG, .ae-visual, [data-drag], [data-no-swipe]')) return true;
+      // 顶/底栏也要排除：在导航条或顶栏上横滑不应切步（实测底栏横滑 1→2）
+      if (el.closest && el.closest('input[type=range], .slider, .slider-wrap, canvas, #trySVG, .ae-visual, .nav-bar, .top-bar, [data-drag], [data-no-swipe]')) return true;
       return false;
     }
 
@@ -1454,8 +1455,13 @@
     document.addEventListener('touchend', function (e) {
       if (!armed) return;
       armed = false;
+      var wasLocked = locked;
+      locked = 0;
       var t = e.changedTouches && e.changedTouches[0];
       if (!t) return;
+      // 只响应已锁定为横向的手势。此前只按位移 dx 判定，
+      // 斜着竖滑（横向漂移 ≥55px）会被误判成翻页（实测：dx -60 / dy 110 翻页）。
+      if (wasLocked !== 1) return;
       fire(t.clientX);
     }, { passive: true });
 
@@ -1468,7 +1474,10 @@
         /* 左滑 = 下一页。最后一页一律不响应——必须手点「完成学习」才离开 */
         if (isLastStep()) return;
         var n = document.getElementById('nextBtn');
-        if (n && !n.disabled) { if (isFinalAction(n)) return; n.click(); return; }
+        // 按钮文字可能仍停在「完成学习」：页面的 updateNav 到过最后一页后
+        // 不会把文字改回来。此时不能点它（会离开页面），但也不能直接 return，
+        // 否则从最后一页退回后永远滑不回下一步 → 回退到 safeGoStep。
+        if (n && !n.disabled && !isFinalAction(n)) { n.click(); return; }
         var st1 = stepInfo();
         if (st1.cur != null && st1.total != null && st1.cur < st1.total - 1) {
           safeGoStep(st1.cur + 1);

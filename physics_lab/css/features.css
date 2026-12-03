@@ -494,6 +494,10 @@ svg text[font-size="8"] {
     position: sticky;
     bottom: 0;
     z-index: 30;
+    /* .app 现在是 height:auto + min-height:100vh，短内容时 flex 会有剩余空间，
+       底栏原本会停在内容末尾、悬在半屏（实测第 4 步在 05/06 章悬空 300px）。
+       margin-top:auto 把剩余空间吸到上边，底栏始终贴视口底部；内容长时自动失效。 */
+    margin-top: auto;
     background: rgba(12,16,28,.92) !important;
     -webkit-backdrop-filter: blur(8px);
     backdrop-filter: blur(8px);

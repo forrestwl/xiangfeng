@@ -279,6 +279,38 @@
     injectTools();
     watchQuizState();
     bindEscape();
+    bindSwipe();
+    patchGoStep();
+  }
+
+  /* ─────────────────────────────────────────────────────────────
+     切步时回到顶部（2026-12-03 林叔反馈「上面显示不全」）
+     手机上读到一半往下滑，再切到下一步时新内容仍停在原滚动位置，
+     顶部就被顶出去了。给各页的 goStep 包一层，先进顶再渲染。
+     ───────────────────────────────────────────────────────────── */
+  function patchGoStep() {
+    var install = function () {
+      try {
+        var orig = window.goStep;
+        if (typeof orig !== 'function' || orig.__ocScrollTop) return;
+        var wrapped = function () {
+          try {
+            window.scrollTo(0, 0);
+            var se = document.scrollingElement || document.documentElement;
+            if (se) se.scrollTop = 0;
+          } catch (e) {}
+          return orig.apply(this, arguments);
+        };
+        wrapped.__ocScrollTop = true;
+        window.goStep = wrapped;
+      } catch (e) {}
+    };
+    install();
+    // 页面脚本可能比 features.js 晚执行，再补一次
+    if (document.readyState !== 'complete') {
+      window.addEventListener('load', install);
+    }
+    setTimeout(install, 300);
   }
 
   /* ─────────────────────────────────────────────────────────────
@@ -1357,6 +1389,139 @@
       if (document.getElementById('featParentOverlay')) { closeParentOverlay(); return; }
       if (document.getElementById('featPinOverlay')) { closePinOverlay(); }
     });
+  }
+
+  /* ─────────────────────────────────────────────────────────────
+     F9 左右滑动翻页（手机上底部按钮太小不好点，滑动优先）
+     —— 只点现有 prevBtn / nextBtn，不碰页面原有五步逻辑
+     —— 竖滑/滑块/输入框/弹层内不触发
+     ───────────────────────────────────────────────────────────── */
+  var swipeBound = false;
+  function bindSwipe() {
+    if (swipeBound) return;
+    swipeBound = true;
+
+    var sx = 0, sy = 0, st = 0, armed = false, locked = 0, lastX = 0;
+
+    function blocked(el) {
+      if (document.getElementById('featReportOverlay') ||
+          document.getElementById('featParentOverlay') ||
+          document.getElementById('featPinOverlay')) return true;
+      if (!el || !el.tagName) return false;
+      var tag = el.tagName.toLowerCase();
+      if (tag === 'input' || tag === 'textarea' || tag === 'select') return true;
+      // P1 修复（2026-12-03 龙五复核）：交互式拖拽容器不能参与翻页，
+      // 否则「拖光线调角度/拖透镜」会被同时判定为左右滑 → 误翻页（实测 ch3 0→1、ch5 1→2）
+      if (el.closest && el.closest('input[type=range], .slider, .slider-wrap, canvas, #trySVG, .ae-visual, [data-drag], [data-no-swipe]')) return true;
+      return false;
+    }
+
+    document.addEventListener('touchstart', function (e) {
+      if (e.touches.length !== 1 || blocked(e.target)) { armed = false; return; }
+      armed = true;
+      locked = 0;                     // 0 未定 / 1 横向 / 2 竖向
+      sx = e.touches[0].clientX;
+      sy = e.touches[0].clientY;
+      st = Date.now();
+      lastX = sx;   // P3：必须给初值，否则 touchcancel 时 fire(0) 会算出巨大位移而误翻页
+    }, { passive: true });
+
+    /* 关键：横向手势必须由 JS 接管（preventDefault），否则 iOS 会当成页面滚动/导航接管，
+       只发 touchcancel 不发 touchend —— 表现就是「滑一次之后再也滑不动」 */
+    document.addEventListener('touchmove', function (e) {
+      if (!armed || e.touches.length !== 1) return;
+      var cx = e.touches[0].clientX - sx;
+      var cy = e.touches[0].clientY - sy;
+      if (locked === 0) {
+        if (Math.abs(cx) < 10 && Math.abs(cy) < 10) return;     // 还没方向
+        locked = Math.abs(cx) > Math.abs(cy) * 1.2 ? 1 : 2;
+      }
+      lastX = e.touches[0].clientX;                              // P3：无条件更新，cancel 时才有真实末点
+      if (locked === 1) {
+        if (e.cancelable) e.preventDefault();                    // 锁死为横向：不交给浏览器
+      }
+    }, { passive: false });
+
+    /* 手势被系统抢走（touchcancel）时：若判定为横向意图，照样执行翻页
+       —— iOS 在可滚动区域里常把横向手势当滚动接管，只发 cancel 不发 end */
+    document.addEventListener('touchcancel', function () {
+      var wasArmed = armed, wasLocked = locked;
+      armed = false;
+      locked = 0;
+      if (wasArmed && wasLocked === 1) fire(lastX);
+    }, { passive: true });
+
+    document.addEventListener('touchend', function (e) {
+      if (!armed) return;
+      armed = false;
+      var t = e.changedTouches && e.changedTouches[0];
+      if (!t) return;
+      fire(t.clientX);
+    }, { passive: true });
+
+    /* 统一翻页入口 */
+    function fire(endX) {
+      var dx = endX - sx;
+      if (Date.now() - st > 900) return;          // 慢拖不算
+      if (Math.abs(dx) < 55) return;              // 位移太小
+      if (dx < 0) {
+        /* 左滑 = 下一页。最后一页一律不响应——必须手点「完成学习」才离开 */
+        if (isLastStep()) return;
+        var n = document.getElementById('nextBtn');
+        if (n && !n.disabled) { if (isFinalAction(n)) return; n.click(); return; }
+        var st1 = stepInfo();
+        if (st1.cur != null && st1.total != null && st1.cur < st1.total - 1) {
+          safeGoStep(st1.cur + 1);
+        }
+      } else {
+        /* 右滑 = 上一页（第一页不响应） */
+        var p = document.getElementById('prevBtn');
+        if (p && !p.disabled) { p.click(); return; }
+        var st2 = stepInfo();
+        if (st2.cur != null && st2.cur > 0) {
+          safeGoStep(st2.cur - 1);
+        }
+      }
+    }
+
+    /* 当前步骤信息（兼容各章全局命名差异）
+       注意：各页的 TOTAL_STEPS / curStep 多是 let 声明，不在 window 上，
+       只能用 typeof 直接访问全局词法绑定 */
+    function stepInfo() {
+      var total = null, cur = null;
+      try { if (typeof TOTAL_STEPS === 'number') total = TOTAL_STEPS; } catch (e) {}
+      try { if (total == null && typeof STEP_NAMES !== 'undefined' && STEP_NAMES.length) total = STEP_NAMES.length; } catch (e) {}
+      try { if (typeof curStep === 'number') cur = curStep; } catch (e) {}
+      try { if (cur == null && typeof currentStep === 'number') cur = currentStep; } catch (e) {}
+      if (cur == null) {
+        var dots = document.querySelectorAll('#stepDots .dot');
+        for (var i = 0; i < dots.length; i++) if (dots[i].classList.contains('active')) cur = i;
+        if (total == null && dots.length) total = dots.length;
+      }
+      return { total: total, cur: cur };
+    }
+
+    /* 调用页面自带的 goStep；取不到就放弃 */
+    function safeGoStep(i) {
+      try { if (typeof goStep === 'function') { goStep(i); return true; } } catch (e) {}
+      return false;
+    }
+
+    /* 是否已在最后一步 */
+    function isLastStep() {
+      var s = stepInfo();
+      if (s.cur != null && s.total != null) return s.cur >= s.total - 1;
+      var dots = document.querySelectorAll('#stepDots .dot');
+      if (dots.length) return dots[dots.length - 1].classList.contains('active');
+      return false;
+    }
+
+    /* 按钮是否已是「完成/交卷」终结动作 */
+    function isFinalAction(btn) {
+      if (btn.dataset && btn.dataset.swipeBlock === '1') return true;
+      var t = (btn.textContent || '').trim();
+      return /完成学习|交卷/.test(t);
+    }
   }
 
   /* ─────────────────────────────────────────────────────────────

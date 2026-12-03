@@ -301,6 +301,77 @@
     }, 2600);
   }
 
+  /* iOS 判定（含 iPadOS 桌面 UA） */
+  function isIOS() {
+    var ua = navigator.userAgent || '';
+    if (/iPad|iPhone|iPod/.test(ua)) return true;
+    return navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;
+  }
+
+  /* iOS 兜底：把 A4 讲义缩小显示出来 + 给出「分享 → 打印」路径
+     （2026-12-03 林叔反馈「打印机没反应」：iOS Safari 调 window.print() 无效） */
+  function showShareHint(cleanup, sheet) {
+    var oldBar = document.querySelector('.ho-ios-hint');
+    if (oldBar && oldBar.parentNode) oldBar.parentNode.removeChild(oldBar);
+    var oldBack = document.querySelector('.ho-ios-backdrop');
+    if (oldBack && oldBack.parentNode) oldBack.parentNode.removeChild(oldBack);
+
+    function close() {
+      var b = document.querySelector('.ho-ios-hint');
+      if (b && b.parentNode) b.parentNode.removeChild(b);
+      var k = document.querySelector('.ho-ios-backdrop');
+      if (k && k.parentNode) k.parentNode.removeChild(k);
+      if (sheet) {
+        sheet.style.left = '';
+        sheet.style.top = '';
+        sheet.style.transform = '';
+        sheet.style.transformOrigin = '';
+        sheet.style.zIndex = '';
+        sheet.style.boxShadow = '';
+      }
+      if (typeof cleanup === 'function') cleanup();
+    }
+
+    /* 遮罩 + 讲义预览 */
+    if (sheet) {
+      var back = document.createElement('div');
+      back.className = 'ho-ios-backdrop';
+      back.style.cssText = 'position:fixed;inset:0;z-index:99997;background:rgba(8,10,18,.92);' +
+        'overflow:auto;-webkit-overflow-scrolling:touch;';
+      back.addEventListener('click', function (ev) { if (ev.target === back) close(); });
+      document.body.appendChild(back);
+
+      var vw = Math.min(window.innerWidth, 620) - 20;
+      var w = sheet.offsetWidth || 794;
+      var k = Math.min(1, vw / w);
+      sheet.style.left = '50%';
+      sheet.style.top = '14px';
+      sheet.style.transformOrigin = 'top center';
+      sheet.style.transform = 'translateX(-50%) scale(' + k + ')';
+      sheet.style.zIndex = '99998';
+      sheet.style.boxShadow = '0 12px 44px rgba(0,0,0,.55)';
+    }
+
+    var bar = document.createElement('div');
+    bar.className = 'ho-ios-hint';
+    bar.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:100000;' +
+      'background:rgba(18,22,36,.98);color:#fff;padding:12px 14px 16px;' +
+      'box-shadow:0 -8px 28px rgba(0,0,0,.45);' +
+      'font:13px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;';
+    bar.innerHTML =
+      '<div style="display:flex;align-items:flex-start;gap:10px;">' +
+        '<div style="flex:1;">' +
+          '<div style="font-weight:600;margin-bottom:4px;">讲义已生成（上面白纸就是）</div>' +
+          '<div style="color:rgba(255,255,255,.78);">点浏览器的“分享”按钮 → 选“打印”，即可出纸质版或 PDF。</div>' +
+        '</div>' +
+        '<button type="button" class="ho-ios-close" style="flex:none;border:1px solid rgba(255,255,255,.25);' +
+          'background:transparent;color:#fff;border-radius:8px;padding:6px 12px;font-size:13px;">关闭</button>' +
+      '</div>';
+
+    bar.querySelector('.ho-ios-close').addEventListener('click', close);
+    document.body.appendChild(bar);
+  }
+
   /* ─────────────────────────────────────────────────────────────
      对外：build / print / init
      ───────────────────────────────────────────────────────────── */
@@ -340,11 +411,18 @@
       window.addEventListener('afterprint', cleanup);
     }
 
+    /* iOS Safari 不支持 window.print()：调了不报错也不弹框 → 用户看到「没反应」
+       （2026-12-03 林叔反馈）改为保留讲义 + 明确指引用户走「分享 → 打印」 */
+    if (isIOS() || typeof window.print !== 'function') {
+      showShareHint(cleanup, el);
+      return;
+    }
+
     /* build 里已强制排版完成，这里同步唤起打印，保留用户手势（移动端更稳） */
     try {
       window.print();
     } catch (e) {
-      cleanup();
+      showShareHint(cleanup, el);
     }
 
     /* 兜底：部分浏览器不触发 afterprint */

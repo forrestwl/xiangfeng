@@ -135,11 +135,12 @@ body::before {
 
 /* ═══ NAV BAR (bottom labels, always clickable) ═══ */
 .nav-bar {
-  display: flex; align-items: center; justify-content: space-between;
+  display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
   padding: 9px 16px; border-top: 1px solid var(--border);
   flex-shrink: 0; gap: 12px;
 }
-.nav-bar .step-labels { display: flex; gap: 2px; }
+.nav-bar .step-labels { display: flex; gap: 2px; justify-content: center; grid-column: 2; }
+.nav-bar #finishBtn { grid-column: 3; justify-self: end; }
 .nav-bar .step-labels .sl {
   font-size: 10px; font-weight: 500; color: var(--text-muted);
   padding: 4px 9px; border-radius: 20px; transition: all .3s;
@@ -970,7 +971,7 @@ function updateNav() {
       '" onclick="goStep(' + i + ')">' + n + '</span>';
   }).join('');
   const finish = document.getElementById('finishBtn');
-  finish.style.display = (curStep === TOTAL_STEPS - 1 && quizDone) ? 'inline-block' : 'none';
+  finish.style.display = (curStep === TOTAL_STEPS - 1) ? 'inline-block' : 'none';
 }
 
 function finishCourse() {

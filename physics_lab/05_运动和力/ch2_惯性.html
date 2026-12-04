@@ -905,7 +905,7 @@ function updateNav() {
   }
   const finishBtn = document.getElementById('finishBtn');
   if (finishBtn) {
-    finishBtn.style.display = (curStep === TOTAL_STEPS - 1 && quizDone) ? 'block' : 'none';
+    finishBtn.style.display = (curStep === TOTAL_STEPS - 1) ? 'block' : 'none';
   }
 }
 

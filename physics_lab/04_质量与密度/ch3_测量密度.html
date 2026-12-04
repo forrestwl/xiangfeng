@@ -144,11 +144,12 @@ input[type=range]:disabled { opacity: 0.35; }
 
 /* ═══ NAV BAR ═══ */
 .nav-bar {
-  display: flex; align-items: center; justify-content: space-between;
+  display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
   padding: 9px 16px; border-top: 1px solid var(--border);
   flex-shrink: 0; gap: 10px;
 }
-.step-labels { display: flex; gap: 2px; flex-wrap: nowrap; overflow-x: auto; }
+.step-labels { display: flex; gap: 2px; justify-content: center; grid-column: 2; flex-wrap: nowrap; overflow-x: auto; }
+.nav-bar #finishBtn { grid-column: 3; justify-self: end; }
 .step-labels .sl {
   font-size: 10px; font-weight: 500; color: var(--text-muted);
   padding: 4px 7px; border-radius: 20px; transition: all .3s;
@@ -910,7 +911,7 @@ function updateNav() {
     return '<span class="' + cls + '" onclick="goStep(' + i + ')">' + name + (stepDone[i] ? ' ✓' : '') + '</span>';
   }).join('');
   const fb = document.getElementById('finishBtn');
-  fb.style.display = stepDone[4] ? 'inline-block' : 'none';
+  fb.style.display = (curStep === TOTAL_STEPS - 1) ? 'inline-block' : 'none';
 }
 
 /* ═══════════════════════════════════════

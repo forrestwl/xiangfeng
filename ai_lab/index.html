@@ -1042,7 +1042,7 @@ function renderPanel(){
       '<div class="coach-row"><b>验收</b>' + c.pass + '</div>' +
       '<div class="coach-row"><b>不要</b>' + c.avoid + '</div>' +
       '<div class="coach-row"><b>安全</b>' + c.safety + '</div>' +
-      '<div class="coach-actions"><button class="mini-btn primary" id="printCoach">🖨 打印本次教练卡</button>' +
+      '<div class="coach-actions"><button class="mini-btn primary" id="printCoach">' + printBtnLabel('本次教练卡') + '</button>' +
       '<button class="mini-btn danger" id="resetAll">清空本机进度</button></div></div>';
     $('#printCoach').addEventListener('click', function(){ printCoach(s.id); });
     $('#resetAll').addEventListener('click', resetAll);
@@ -2755,7 +2755,7 @@ function renderPortfolio(){
   bigHTML += '</div>';
   view.innerHTML = '<div class="step-view">' +
     stepHead('我的 AI 作品集','12 次的进度、判断变化、知识卡、大作品和提问配方，都放在这里。可以打印。') +
-    '<div class="btn-row"><button class="btn primary" id="pfPrint">🖨 打印作品集</button>' +
+    '<div class="btn-row"><button class="btn primary" id="pfPrint">' + printBtnLabel('作品集') + '</button>' +
     '<button class="btn ghost" id="pfHome">回课程地图</button>' +
     (!p ? '<button class="btn ghost" id="pfPre">补做开课前判断</button>' : '') +
     (!q ? '<button class="btn ghost" id="pfPost">做结课后判断</button>' : '') + '</div>' +
@@ -2769,9 +2769,259 @@ function renderPortfolio(){
 }
 
 /* ===== 打印 ===== */
+function printBtnLabel(what){
+  /* what 传「本次教练卡 / 作品集」这类宾语，两边读起来都顺 */
+  return isIOSLike() ? '📄 分享 PDF（' + what + '）' : '🖨 打印' + what;
+}
+
+/* ===== 分享 PDF（iPad / 手机）：iOS 上 window.print() 弹的是打印框，分享出去是整个网页 ─==== */
+function isIOSLike(){
+  var ua = navigator.userAgent || '';
+  return /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+}
+
+/* 把打印用的 HTML 排成 A4 页面（canvas 逐页绘制），再封成真 PDF */
+function htmlToPdfBlob(title, html){
+  return new Promise(function(resolve, reject){
+    try {
+      var PW = 794, PH = 1123, M = 48, SS = 2;      // A4 @96dpi，2 倍超采样
+      var FONT = '"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif';
+      var cv = document.createElement('canvas');
+      cv.width = PW * SS; cv.height = PH * SS;
+      var ctx = cv.getContext('2d');
+      var shots = [], pageNo = 0, y = M;
+
+      function resetPage(){
+        ctx.setTransform(SS, 0, 0, SS, 0, 0);
+        ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, PW, PH);
+        ctx.textBaseline = 'alphabetic';
+        y = M;
+      }
+      function newPage(){
+        if (pageNo > 0) shots.push(cv.toDataURL('image/jpeg', 0.92));
+        pageNo++; resetPage();
+      }
+      function ensure(h){
+        if (y + h > PH - M) newPage();
+      }
+      function wrap(text, font, maxW){
+        ctx.font = font;
+        var lines = [], cur = '';
+        var arr = String(text).split('');
+        for (var i = 0; i < arr.length; i++){
+          var ch = arr[i];
+          if (ch === '\n'){ lines.push(cur); cur = ''; continue; }
+          var t = cur + ch;
+          if (cur && ctx.measureText(t).width > maxW){ lines.push(cur); cur = ch; }
+          else cur = t;
+        }
+        if (cur) lines.push(cur);
+        return lines.length ? lines : [''];
+      }
+      function text(txt, o){
+        o = o || {};
+        var size = o.size || 14, weight = o.weight || '400';
+        var font = weight + ' ' + size + 'px ' + FONT;
+        var ind = o.indent || 0;
+        var lines = wrap(txt, font, PW - M * 2 - ind);
+        var lh = o.lineH || Math.round(size * 1.75);
+        if (o.before) y += o.before;
+        for (var i = 0; i < lines.length; i++){
+          ensure(lh);
+          ctx.font = font;
+          ctx.fillStyle = o.color || '#111';
+          ctx.fillText(lines[i], M + ind, y + size);
+          y += lh;
+        }
+        if (o.after) y += o.after;
+      }
+      function rule(){
+        ensure(10);
+        ctx.strokeStyle = '#ccc'; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(M, y + 4); ctx.lineTo(PW - M, y + 4); ctx.stroke();
+        y += 10;
+      }
+      function table(rows, colW){
+        var fs = 13, pad = 6;
+        function metrics(cells){
+          var isHead = cells.some(function(c){ return c.th; });
+          var wrapped = cells.map(function(c, ci){
+            return wrap(c.text, (isHead ? '600 ' : '400 ') + fs + 'px ' + FONT, colW[ci] - pad * 2);
+          });
+          var lineN = Math.max.apply(null, wrapped.map(function(l){ return l.length; }));
+          return { wrapped: wrapped, isHead: isHead, h: lineN * Math.round(fs * 1.6) + pad * 2 };
+        }
+        function draw(cells, m){
+          var x = M;
+          m.wrapped.forEach(function(lines, ci){
+            var w = colW[ci];
+            ctx.strokeStyle = '#bbb'; ctx.lineWidth = 1;
+            ctx.strokeRect(x + 0.5, y + 0.5, w, m.h);
+            if (m.isHead){ ctx.fillStyle = '#f3f3f3'; ctx.fillRect(x + 1, y + 1, w - 1, m.h - 1); }
+            ctx.fillStyle = '#111';
+            ctx.font = (m.isHead ? '600 ' : '400 ') + fs + 'px ' + FONT;
+            lines.forEach(function(ln, li){
+              ctx.fillText(ln, x + pad, y + pad + fs + li * Math.round(fs * 1.6));
+            });
+            x += w;
+          });
+          y += m.h;
+        }
+        var head = (rows.length && rows[0].some(function(c){ return c.th; })) ? rows[0] : null;
+        var hm = head ? metrics(head) : null;
+        var from = 0;
+        if (head){ ensure(hm.h); draw(head, hm); from = 1; }
+        for (var i = from; i < rows.length; i++){
+          var m = metrics(rows[i]);
+          if (y + m.h > PH - M){
+            newPage();
+            if (hm){ draw(head, hm); }      /* 跨页续排：重画表头，别让第二页光秃秃 */
+          }
+          draw(rows[i], m);
+        }
+      }
+      function block(html, o){
+        o = o || {};
+        var d = document.createElement('div');
+        d.innerHTML = html;
+        var totalW = PW - M * 2;
+        Array.prototype.forEach.call(d.children, function(el){
+          var tag = el.tagName.toLowerCase();
+          var cls = el.className || '';
+          if (tag === 'h1'){ text(el.textContent, { size: 25, weight: '700', before: 4, after: 6 }); }
+          else if (tag === 'h2'){ y += 10; text(el.textContent, { size: 16, weight: '600', before: 6, after: 2 }); rule(); }
+          else if (tag === 'ul' || tag === 'ol'){
+            Array.prototype.forEach.call(el.children, function(li){
+              text('• ' + li.textContent.trim(), { size: 14, indent: 12, lineH: 24 });
+            });
+            y += 2;
+          }
+          else if (tag === 'table'){
+            var rows = [];
+            Array.prototype.forEach.call(el.querySelectorAll('tr'), function(tr){
+              rows.push(Array.prototype.map.call(tr.children, function(td){
+                return { text: td.textContent.trim(), th: td.tagName.toLowerCase() === 'th' };
+              }));
+            });
+            var cols = rows[0].length;
+            var colW = o.colW || (cols === 2 ? [150, totalW - 150] : (function(){ var a = []; for (var i = 0; i < cols; i++) a.push(totalW / cols); return a; })());
+            table(rows, colW);
+            y += 6;
+          }
+          else if (cls.indexOf('pr-box') >= 0){
+            /* 方框：先算子内容高度太麻烦，直接画边框包住（内容不跨页） */
+            var inner = el.innerHTML;
+            var startY = y;
+            y += 8;
+            Array.prototype.forEach.call(el.children, function(innerEl){
+              var pcls = innerEl.className || '';
+              text(innerEl.textContent, { size: pcls.indexOf('pr-meta') >= 0 ? 12 : 14, color: pcls.indexOf('pr-meta') >= 0 ? '#666' : '#111', indent: 10, lineH: 22 });
+            });
+            y += 8;
+            ctx.strokeStyle = '#bbb'; ctx.lineWidth = 1;
+            ctx.strokeRect(M + 0.5, startY + 0.5, totalW, y - startY);
+          }
+          else {
+            var size = cls.indexOf('pr-meta') >= 0 || cls.indexOf('pr-foot') >= 0 ? 12 : 14;
+            var color = cls.indexOf('pr-meta') >= 0 || cls.indexOf('pr-foot') >= 0 ? '#666' : '#111';
+            text(el.textContent, { size: size, color: color, lineH: size * 1.8 });
+            if (cls.indexOf('pr-foot') >= 0){ y += 4; }
+          }
+        });
+      }
+
+      resetPage();
+      block(html, {});
+      shots.push(cv.toDataURL('image/jpeg', 0.92));
+
+      /* ---- 组 PDF：每页是一张 JPEG（DCTDecode）---- */
+      var WPT = 595.28, HPT = 841.89;
+      var parts = [];
+      var len = 0;
+      function put(s){
+        var u = typeof s === 'string' ? new TextEncoder().encode(s) : s;
+        parts.push(u); len += u.length;
+        return u.length;
+      }
+      function b64(s){
+        var bin = atob(s.split(',')[1]);
+        var u = new Uint8Array(bin.length);
+        for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+        return u;
+      }
+      var offsets = [];
+      function obj(n, body, stream){
+        offsets[n] = len;
+        put(n + ' 0 obj\n');
+        put(body);
+        if (stream){ put('\nstream\n'); put(stream); put('\nendstream'); }
+        put('\nendobj\n');
+      }
+
+      put('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
+      var n = shots.length;
+      var kids = [];
+      for (var i = 0; i < n; i++) kids.push((3 + i * 3) + ' 0 R');
+      obj(1, '<< /Type /Catalog /Pages 2 0 R >>');
+      obj(2, '<< /Type /Pages /Kids [' + kids.join(' ') + '] /Count ' + n + ' >>');
+      for (var p = 0; p < n; p++){
+        var pageObj = 3 + p * 3, contObj = 4 + p * 3, imgObj = 5 + p * 3;
+        var jpg = b64(shots[p]);
+        obj(pageObj, '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + WPT.toFixed(2) + ' ' + HPT.toFixed(2) + '] ' +
+          '/Resources << /XObject << /Im0 ' + imgObj + ' 0 R >> >> /Contents ' + contObj + ' 0 R >>');
+        var cont = 'q ' + WPT.toFixed(2) + ' 0 0 ' + HPT.toFixed(2) + ' 0 0 cm /Im0 Do Q';
+        obj(contObj, '<< /Length ' + cont.length + ' >>', new TextEncoder().encode(cont));
+        obj(imgObj, '<< /Type /XObject /Subtype /Image /Width ' + cv.width + ' /Height ' + cv.height +
+          ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + jpg.length + ' >>', jpg);
+      }
+      var maxObj = 2 + n * 3;
+      var xrefPos = len;
+      var xref = 'xref\n0 ' + (maxObj + 1) + '\n0000000000 65535 f \n';
+      for (var k = 1; k <= maxObj; k++){
+        xref += ('0000000000' + (offsets[k] || 0)).slice(-10) + ' 00000 n \n';
+      }
+      put(xref);
+      put('trailer\n<< /Size ' + (maxObj + 1) + ' /Root 1 0 R >>\nstartxref\n' + xrefPos + '\n%%EOF\n');
+
+      var total = 0; parts.forEach(function(u){ total += u.length; });
+      var out = new Uint8Array(total), off = 0;
+      parts.forEach(function(u){ out.set(u, off); off += u.length; });
+      resolve(new Blob([out], { type: 'application/pdf' }));
+    } catch (e){ reject(e); }
+  });
+}
+
+/* 生成 PDF 并交给系统分享；不支持时退化为下载/新窗口预览 */
+function sharePdf(title, html){
+  htmlToPdfBlob(title, html).then(function(blob){
+    var safe = String(title || '文档').replace(/[\\/:*?"<>|]/g, '_').slice(0, 40);
+    var file = null;
+    try { file = new File([blob], safe + '.pdf', { type: 'application/pdf' }); } catch (e){ file = null; }
+    if (file && navigator.canShare && navigator.canShare({ files: [file] }) && navigator.share){
+      return navigator.share({ files: [file], title: title }).catch(function(err){
+        if (err && err.name === 'AbortError') return;
+        fallback();
+      });
+    }
+    fallback();
+    function fallback(){
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url; a.download = safe + '.pdf'; a.rel = 'noopener';
+      document.body.appendChild(a); a.click();
+      setTimeout(function(){ URL.revokeObjectURL(url); a.remove(); }, 4000);
+    }
+  }).catch(function(e){
+    alert('生成 PDF 失败：' + (e && e.message ? e.message : e));
+  });
+}
+
 function printDoc(title, html){
   document.title = title;
   document.getElementById('printRoot').innerHTML = html;
+  /* iPad/iPhone：iOS 的 window.print 分享出去是整个网页（林叔 2026-12-05 反馈）
+     → 自己排 A4、生成真 PDF，再交给系统分享 */
+  if (isIOSLike()){ sharePdf(title, html); return; }
   setTimeout(function(){ window.print(); }, 60);
 }
 window.addEventListener('afterprint', function(){
@@ -3614,7 +3864,7 @@ function finalHTML(){
     '<h2>12 次，做完了</h2>' +
     '<p>你知道 AI 是什么、怎么训练、怎么工作；也知道它能做什么、靠什么、有什么风险，还做了一个能讲 3 分钟的作品。</p>' +
     '<div class="btn-row" style="justify-content:center"><button class="btn primary" id="finalPortfolio">打开作品集</button>' +
-    '<button class="btn ghost" id="finalPrint">打印作品集</button></div></div>';
+    '<button class="btn ghost" id="finalPrint">' + printBtnLabel('作品集') + '</button></div></div>';
 }
 function bindFinal(){
   const a = document.getElementById('finalPortfolio');

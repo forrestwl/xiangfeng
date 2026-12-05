@@ -1,0 +1,3631 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<link rel="icon" href="data:,">
+<title>相风 AI 实验室 · 一学期</title>
+<style>
+
+:root{
+  --bg: linear-gradient(135deg,#0c0e1a,#1a1e3a 30%,#0d1b2a 60%,#0a0e1a 100%);
+  --surface: rgba(255,255,255,.04);
+  --surface-hover: rgba(255,255,255,.07);
+  --border: rgba(255,255,255,.07);
+  --border-active: rgba(255,149,0,.35);
+  --text:#fff;
+  --text-secondary:rgba(255,255,255,.55);
+  --text-muted:rgba(255,255,255,.32);
+  --accent:#FF9500;
+  --accent-glow:rgba(255,149,0,.22);
+  --accent2:#4FACFE;
+  --accent2-glow:rgba(79,172,254,.18);
+  --success:#34C759;
+  --error:#FF5A52;
+  --radius:16px;
+  --radius-sm:10px;
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Display","PingFang SC","Helvetica Neue",sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{height:100%;}
+body{
+  font-family:var(--font);min-height:100dvh;background:var(--bg);
+  display:flex;justify-content:center;align-items:center;padding:14px;
+  color:var(--text);position:relative;overflow:hidden;
+}
+body::before{
+  content:'';position:fixed;inset:-50%;
+  background:radial-gradient(ellipse at 18% 45%,rgba(255,149,0,.07),transparent 52%),
+             radial-gradient(ellipse at 82% 20%,rgba(79,172,254,.06),transparent 50%);
+  pointer-events:none;z-index:0;
+}
+button{font-family:inherit;}
+.app{
+  width:1040px;max-width:100vw;height:94dvh;max-height:820px;
+  background:var(--surface);border:1px solid var(--border);border-radius:22px;
+  backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);
+  display:flex;flex-direction:column;overflow:hidden;position:relative;z-index:1;
+}
+.top-bar{
+  display:flex;align-items:center;padding:10px 16px;gap:10px;flex-shrink:0;
+  background:rgba(255,255,255,.03);border-bottom:1px solid var(--border);
+}
+.top-bar .back{
+  border:none;background:none;color:var(--text-secondary);font-size:18px;cursor:pointer;
+  line-height:1;padding:4px 6px;border-radius:8px;transition:all .2s;
+}
+.top-bar .back:hover{color:var(--text);background:var(--surface-hover);}
+.top-bar h1{font-size:14px;font-weight:600;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.step-dots{display:flex;gap:7px;align-items:center;}
+.step-dots .dot{
+  width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.12);
+  border:none;padding:0;cursor:pointer;transition:all .25s;
+}
+.step-dots .dot.active{background:var(--accent);box-shadow:0 0 10px var(--accent-glow);transform:scale(1.15);}
+.step-dots .dot.done{background:var(--success);}
+.coach-toggle{
+  border:1px solid var(--border);background:rgba(255,255,255,.03);
+  color:var(--text-secondary);font-size:11px;font-weight:600;padding:6px 11px;
+  border-radius:999px;cursor:pointer;white-space:nowrap;transition:all .2s;
+}
+.coach-toggle:hover{color:var(--text);border-color:rgba(255,255,255,.18);}
+.coach-toggle.on{color:var(--accent);border-color:rgba(255,149,0,.4);background:rgba(255,149,0,.08);}
+.body-area{flex:1;display:flex;overflow:hidden;min-height:0;}
+.knowledge-panel{
+  width:226px;flex-shrink:0;padding:16px;overflow-y:auto;
+  background:rgba(255,255,255,.015);border-right:1px solid var(--border);
+  display:flex;flex-direction:column;gap:12px;
+}
+.knowledge-panel::-webkit-scrollbar{width:3px;}
+.knowledge-panel::-webkit-scrollbar-thumb{background:rgba(255,255,255,.1);border-radius:2px;}
+.kp-label{font-size:10px;font-weight:700;color:var(--accent);letter-spacing:1px;margin-bottom:4px;}
+.kp-title{font-size:15px;font-weight:600;line-height:1.35;margin-bottom:5px;}
+.kp-body{font-size:12.5px;color:var(--text-secondary);line-height:1.65;}
+.kp-body em{color:var(--accent);font-style:normal;}
+.kp-chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px;}
+.chip{font-size:10.5px;color:rgba(255,255,255,.6);background:rgba(255,255,255,.05);
+  padding:3px 8px;border-radius:999px;border:1px solid var(--border);}
+.kp-tip{
+  padding:10px 11px;border-radius:var(--radius-sm);
+  background:rgba(79,172,254,.06);border:1px solid rgba(79,172,254,.12);
+  font-size:11.5px;color:rgba(255,255,255,.58);line-height:1.55;
+}
+.kp-progress{display:flex;gap:4px;margin-top:7px;}
+.kp-progress i{height:4px;flex:1;border-radius:2px;background:rgba(255,255,255,.1);}
+.kp-progress i.done{background:var(--success);}
+.coach-card{font-size:12px;color:var(--text-secondary);line-height:1.65;}
+.coach-card h3{font-size:14px;color:var(--text);margin-bottom:6px;}
+.coach-card .coach-row{margin:8px 0;}
+.coach-card .coach-row b{color:var(--accent);font-size:10.5px;letter-spacing:.5px;display:block;margin-bottom:2px;}
+.coach-card ul{padding-left:16px;margin:2px 0;}
+.coach-card li{margin:3px 0;}
+.coach-actions{display:flex;flex-direction:column;gap:7px;margin-top:10px;}
+.mini-btn{
+  border:1px solid var(--border);background:rgba(255,255,255,.03);color:var(--text-secondary);
+  font-size:11px;padding:7px 9px;border-radius:8px;cursor:pointer;transition:all .2s;
+}
+.mini-btn:hover{color:var(--text);background:var(--surface-hover);}
+.mini-btn.primary{background:linear-gradient(135deg,var(--accent),#e08500);border:none;color:#fff;font-weight:600;}
+.mini-btn.danger{color:#ff8f8a;border-color:rgba(255,90,82,.2);}
+.main-content{flex:1;overflow-y:auto;min-height:0;padding:20px;}
+.main-content::-webkit-scrollbar{width:5px;}
+.main-content::-webkit-scrollbar-thumb{background:rgba(255,255,255,.09);border-radius:3px;}
+.step-view{max-width:760px;margin:0 auto;animation:fadeUp .32s ease;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.step-title{font-size:22px;font-weight:700;letter-spacing:.01em;}
+.step-sub{font-size:13px;color:var(--text-secondary);line-height:1.65;margin-top:7px;margin-bottom:16px;}
+.card{background:rgba(255,255,255,.035);border:1px solid var(--border);border-radius:var(--radius);padding:15px;margin:11px 0;}
+.card.soft{background:rgba(79,172,254,.04);border-color:rgba(79,172,254,.12);}
+.card.warm{background:rgba(255,149,0,.05);border-color:rgba(255,149,0,.14);}
+.card h3{font-size:15px;margin-bottom:7px;}
+.card p{font-size:13px;color:var(--text-secondary);line-height:1.7;}
+.card p+p{margin-top:7px;}
+.small{font-size:11.5px;color:var(--text-muted);line-height:1.6;}
+.btn{
+  border:none;border-radius:10px;padding:10px 18px;font-size:13px;font-weight:600;
+  cursor:pointer;transition:all .2s;background:rgba(255,255,255,.07);color:var(--text);
+}
+.btn:hover{background:rgba(255,255,255,.12);}
+.btn.primary{background:linear-gradient(135deg,var(--accent),#e08500);color:#fff;}
+.btn.primary:hover{transform:translateY(-1px);box-shadow:0 6px 18px var(--accent-glow);}
+.btn.blue{background:linear-gradient(135deg,#4FACFE,#2f88d9);color:#fff;}
+.btn.ghost{background:transparent;border:1px solid var(--border);color:var(--text-secondary);}
+.btn:disabled{opacity:.35;cursor:not-allowed;transform:none;box-shadow:none;}
+.btn-row{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin-top:12px;}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;}
+.week-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px;}
+.week-card{
+  position:relative;background:rgba(255,255,255,.035);border:1px solid var(--border);
+  border-radius:18px;padding:16px;cursor:pointer;transition:all .22s;overflow:hidden;
+}
+.week-card:hover{background:rgba(255,255,255,.06);border-color:rgba(255,149,0,.25);transform:translateY(-2px);}
+.week-card .wc-top{display:flex;align-items:center;gap:10px;margin-bottom:8px;}
+.week-card .wc-icon{font-size:24px;}
+.week-card .wc-num{font-size:10px;color:var(--text-muted);letter-spacing:.12em;}
+.week-card h3{font-size:16px;margin:1px 0 4px;}
+.week-card .wc-desc{font-size:12px;color:var(--text-secondary);line-height:1.55;min-height:38px;}
+.week-card .wc-bar{height:3px;border-radius:2px;background:rgba(255,255,255,.08);margin-top:12px;overflow:hidden;}
+.week-card .wc-bar i{display:block;height:100%;background:var(--accent);border-radius:2px;}
+.week-card .wc-foot{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:10.5px;color:var(--text-muted);}
+.week-card.done{border-color:rgba(52,199,89,.28);}
+.week-card.done .wc-bar i{background:var(--success);}
+.home-view{max-width:900px;margin:0 auto;}
+.hero{display:flex;gap:18px;align-items:center;padding:10px 4px 18px;}
+.logo-orb{
+  width:74px;height:74px;border-radius:24px;flex-shrink:0;display:grid;place-items:center;
+  font-size:36px;background:radial-gradient(circle at 30% 25%,rgba(255,177,60,.35),rgba(79,172,254,.16));
+  border:1px solid rgba(255,255,255,.14);box-shadow:0 0 34px rgba(255,149,0,.15);
+}
+.hero h1{font-size:28px;letter-spacing:.01em;}
+.hero .hero-sub{font-size:13px;color:var(--text-secondary);line-height:1.65;margin-top:6px;}
+.hero .hero-tag{display:inline-block;font-size:10px;letter-spacing:.14em;color:var(--accent);margin-bottom:6px;}
+.home-actions{display:flex;gap:9px;flex-wrap:wrap;margin:2px 0 4px;}
+.stat-strip{display:flex;gap:14px;flex-wrap:wrap;font-size:11.5px;color:var(--text-muted);margin-top:6px;}
+.stat-strip b{color:var(--text);font-size:14px;}
+.banner{
+  display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:14px;
+  background:rgba(52,199,89,.07);border:1px solid rgba(52,199,89,.2);
+  font-size:12.5px;color:rgba(255,255,255,.72);line-height:1.55;
+}
+.footer-note{font-size:10.5px;color:var(--text-muted);text-align:center;margin:18px 0 4px;}
+/* cards / flip */
+.flip-card{
+  position:relative;min-height:150px;border-radius:14px;cursor:pointer;
+  background:rgba(255,255,255,.04);border:1px solid var(--border);padding:14px;
+  transition:all .22s;
+}
+.flip-card:hover{background:rgba(255,255,255,.065);}
+.flip-card .fc-face{font-size:13.5px;line-height:1.6;}
+.flip-card .fc-back{display:none;margin-top:9px;padding-top:9px;border-top:1px dashed rgba(255,255,255,.12);
+  font-size:12.5px;color:var(--text-secondary);line-height:1.65;}
+.flip-card.flipped .fc-back{display:block;animation:fadeUp .25s ease;}
+.flip-card.flipped{border-color:rgba(255,149,0,.22);}
+.fc-label{font-size:10px;color:var(--accent);letter-spacing:.1em;margin-bottom:6px;}
+/* sort game */
+.sort-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;}
+.sort-card{
+  border:1px solid var(--border);border-radius:13px;padding:12px;background:rgba(255,255,255,.03);
+  transition:all .2s;
+}
+.sort-card .sc-title{font-size:13px;line-height:1.5;min-height:39px;}
+.sort-card .sc-btns{display:flex;gap:6px;margin-top:9px;}
+.sort-card .sc-btns button{
+  flex:1;border:1px solid var(--border);background:transparent;color:var(--text-secondary);
+  font-size:11px;padding:6px;border-radius:8px;cursor:pointer;
+}
+.sort-card .sc-btns button.sel{background:rgba(79,172,254,.16);border-color:rgba(79,172,254,.4);color:#fff;}
+.sort-card.right{border-color:rgba(52,199,89,.45);background:rgba(52,199,89,.07);}
+.sort-card.wrong{border-color:rgba(255,90,82,.45);background:rgba(255,90,82,.06);}
+.sort-card .sc-why{font-size:10.5px;color:var(--text-muted);margin-top:6px;line-height:1.5;display:none;}
+.sort-card.revealed .sc-why{display:block;}
+/* decision tree */
+.tree-box{display:flex;flex-direction:column;align-items:center;gap:12px;}
+.tree-q{font-size:20px;font-weight:600;text-align:center;line-height:1.5;}
+.tree-log{width:100%;font-size:11.5px;color:var(--text-muted);line-height:1.6;text-align:center;min-height:18px;}
+/* classifier */
+.classifier{display:grid;grid-template-columns:1.15fr .85fr;gap:12px;}
+.fruit-pool{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;}
+.fruit{
+  border:1px solid var(--border);border-radius:11px;padding:8px 6px;text-align:center;
+  cursor:pointer;background:rgba(255,255,255,.03);transition:all .18s;user-select:none;
+}
+.fruit:hover{background:rgba(255,255,255,.07);}
+.fruit.selected{border-color:rgba(79,172,254,.45);background:rgba(79,172,254,.09);}
+.fruit .f-emoji{font-size:26px;line-height:1.15;}
+.fruit .f-name{font-size:10px;color:var(--text-secondary);margin-top:2px;}
+.fruit .f-label{font-size:9px;color:var(--text-muted);margin-top:1px;}
+.test-box{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
+  border:1px dashed rgba(255,255,255,.16);border-radius:13px;padding:14px;background:rgba(255,255,255,.02);}
+.test-box .t-emoji{font-size:44px;}
+.result-line{font-size:14px;font-weight:700;color:var(--accent);min-height:20px;}
+.explain{font-size:11.5px;color:var(--text-secondary);line-height:1.6;}
+/* form */
+.field{display:flex;flex-direction:column;gap:5px;margin:9px 0;}
+.field label{font-size:11.5px;color:var(--text-secondary);font-weight:600;}
+.field input,.field textarea,.field select{
+  width:100%;border:1px solid var(--border);border-radius:9px;background:rgba(0,0,0,.18);
+  color:var(--text);font-family:inherit;font-size:13px;padding:9px 10px;outline:none;
+  transition:border-color .2s;resize:vertical;
+}
+.field input:focus,.field textarea:focus,.field select:focus{border-color:rgba(255,149,0,.4);}
+.field textarea{min-height:70px;line-height:1.6;}
+.check-row{display:flex;align-items:flex-start;gap:8px;font-size:12.5px;color:var(--text-secondary);line-height:1.55;margin:9px 0;cursor:pointer;}
+.check-row input{accent-color:var(--accent);margin-top:2px;}
+/* fact check */
+.source-box{font-size:13px;line-height:1.8;color:rgba(255,255,255,.72);}
+.ai-sent{
+  display:block;width:100%;text-align:left;border:1px solid var(--border);background:rgba(255,255,255,.035);
+  border-radius:10px;padding:10px 12px;margin:7px 0;color:var(--text);font-size:13px;line-height:1.65;
+  cursor:pointer;transition:all .18s;font-family:inherit;
+}
+.ai-sent:hover{background:rgba(255,255,255,.07);}
+.ai-sent:disabled{opacity:1;cursor:default;}
+.ai-sent.correct{border-color:rgba(52,199,89,.45);background:rgba(52,199,89,.07);}
+.ai-sent.wrongpick{border-color:rgba(255,90,82,.45);background:rgba(255,90,82,.07);}
+/* project */
+.project-card{
+  border:1px solid var(--border);border-radius:16px;padding:15px;background:rgba(255,255,255,.035);
+  cursor:pointer;transition:all .2s;
+}
+.project-card:hover{background:rgba(255,255,255,.06);}
+.project-card.selected{border-color:rgba(255,149,0,.4);background:rgba(255,149,0,.06);}
+.project-card h3{font-size:15px;margin-bottom:6px;}
+.project-card p{font-size:12px;color:var(--text-secondary);line-height:1.6;}
+/* done */
+.done-banner{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:16px;
+  padding:12px 14px;border-radius:13px;background:rgba(52,199,89,.08);
+  border:1px solid rgba(52,199,89,.22);font-size:12.5px;color:rgba(255,255,255,.75);
+}
+/* nav */
+.nav-bar{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:9px 16px;border-top:1px solid var(--border);flex-shrink:0;
+}
+.step-labels{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;}
+.step-labels::-webkit-scrollbar{display:none;}
+.step-labels .sl{
+  border:none;background:none;font-family:inherit;font-size:10.5px;color:var(--text-muted);
+  padding:5px 9px;border-radius:20px;white-space:nowrap;cursor:pointer;transition:all .2s;
+}
+.step-labels .sl.active{color:var(--text);background:rgba(255,149,0,.13);}
+.step-labels .sl.done{color:var(--success);}
+.nav-btn{
+  border:1px solid var(--border);border-radius:9px;background:transparent;color:var(--text-secondary);
+  font-size:12px;font-weight:600;padding:8px 16px;cursor:pointer;white-space:nowrap;transition:all .2s;
+}
+.nav-btn.primary{background:linear-gradient(135deg,var(--accent),#e08500);border:none;color:#fff;}
+.nav-btn:disabled{opacity:.35;cursor:not-allowed;}
+.pick-btn{
+  border:1px solid var(--border);background:rgba(255,255,255,.02);color:var(--text-secondary);
+  font-size:12px;padding:8px 15px;border-radius:9px;cursor:pointer;transition:all .18s;font-family:inherit;
+}
+.pick-btn:hover{background:rgba(255,255,255,.06);color:var(--text);}
+.pick-btn.sel{background:rgba(255,149,0,.13);border-color:rgba(255,149,0,.42);color:#fff;}
+.pick-btn:disabled{opacity:.4;cursor:not-allowed;}
+.hint-line{font-size:11px;color:var(--text-muted);margin-top:8px;line-height:1.55;}
+.good{color:var(--success);}
+.bad{color:#ff8f8a;}
+.big-result{font-size:17px;font-weight:700;line-height:1.5;margin:10px 0 4px;}
+.big-result b{color:var(--accent);}
+.flip-card.flipped .fc-hint{display:none;}
+/* tree */
+.tree-prompt{font-size:10.5px;color:var(--accent);letter-spacing:.1em;}
+.tree-choices{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;}
+.tree-emoji{font-size:52px;line-height:1.1;}
+.tree-path{font-size:11.5px;color:var(--text-muted);line-height:1.6;text-align:center;}
+/* fruit map */
+.fruit-map{display:grid;grid-template-columns:30px repeat(3,1fr);grid-template-rows:20px repeat(2,minmax(62px,auto));gap:6px;margin-top:10px;}
+.fm-col,.fm-row{font-size:10px;color:var(--text-muted);display:grid;place-items:center;letter-spacing:.08em;}
+.fm-cell{border:1px dashed rgba(255,255,255,.11);border-radius:10px;display:flex;flex-wrap:wrap;gap:3px;align-items:center;justify-content:center;padding:5px;transition:all .2s;}
+.fm-cell.has{border-style:solid;background:rgba(255,255,255,.03);}
+.fruit-dot{font-size:22px;line-height:1.1;text-align:center;border-radius:8px;padding:2px 4px;transition:all .2s;}
+.fruit-dot small{display:block;font-size:8.5px;color:var(--text-muted);margin-top:1px;letter-spacing:0;line-height:1.25;}
+.fruit-dot.nearest{outline:2px solid var(--accent);background:rgba(255,149,0,.13);}
+.fruit-dot.fresh{outline:2px dashed var(--accent2);background:rgba(79,172,254,.1);}
+.test-fruit{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:rgba(79,172,254,.05);border:1px solid rgba(79,172,254,.14);}
+.test-fruit .tf-emoji{font-size:34px;}
+/* prompt */
+.prompt-preview{white-space:pre-wrap;word-break:break-word;font-size:12px;line-height:1.7;background:rgba(0,0,0,.2);border:1px dashed rgba(255,255,255,.14);border-radius:10px;padding:11px;color:var(--text-secondary);min-height:54px;}
+.ai-sent.flagged{border-color:rgba(255,149,0,.45);background:rgba(255,149,0,.08);}
+.ai-sent.missed{border-color:rgba(255,149,0,.55);background:rgba(255,149,0,.1);}
+/* check statements */
+.stmt{border:1px solid var(--border);border-radius:13px;padding:12px;margin:9px 0;background:rgba(255,255,255,.03);}
+.stmt .st-text{font-size:13.5px;line-height:1.55;margin-bottom:9px;}
+.stmt .st-btns{display:flex;gap:7px;}
+.stmt .st-btns .pick-btn{flex:1;padding:7px 10px;font-size:11.5px;}
+.stmt .st-why{display:none;font-size:11px;line-height:1.55;color:var(--text-secondary);margin-top:9px;padding-top:8px;border-top:1px dashed rgba(255,255,255,.12);}
+.stmt.revealed .st-why{display:block;}
+/* portfolio / readout */
+.readout{display:flex;align-items:baseline;gap:8px;margin:4px 0 6px;}
+.readout b{font-size:30px;color:var(--accent);font-weight:800;line-height:1;}
+.readout span{font-size:12px;color:var(--text-secondary);}
+.pf-section{border-top:1px solid var(--border);padding-top:12px;margin-top:14px;}
+.pf-section h3{font-size:14px;margin-bottom:6px;}
+.pf-line{font-size:12px;color:var(--text-secondary);line-height:1.65;margin:4px 0;}
+.pf-line b{color:var(--text);font-weight:600;}
+.pf-empty{font-size:12px;color:var(--text-muted);}
+/* celebrate */
+.celebrate{text-align:center;padding:26px 18px;border-radius:18px;background:radial-gradient(circle at 50% 0%,rgba(255,149,0,.16),rgba(255,255,255,.03));border:1px solid rgba(255,149,0,.25);margin-top:16px;}
+.celebrate .cel-icon{font-size:46px;}
+.celebrate h2{font-size:22px;margin:8px 0 6px;}
+.celebrate p{font-size:12.5px;color:var(--text-secondary);line-height:1.65;}
+.print-root{display:none;}
+.app.home-mode .knowledge-panel,.app.home-mode .nav-bar,.app.home-mode .step-dots{display:none;}
+.app.home-mode .main-content{padding:26px;}
+.app.plain-mode .knowledge-panel,.app.plain-mode .nav-bar,.app.plain-mode .step-dots{display:none;}
+.app.plain-mode .main-content{padding:26px;}
+@media(max-width:820px){
+  body{padding:0;align-items:stretch;}
+  .app{width:100vw;height:100dvh;max-height:none;border-radius:0;border:none;}
+  .knowledge-panel{display:none;}
+  .app.coach-on .knowledge-panel{
+    display:block;position:fixed;left:10px;right:10px;top:54px;bottom:62px;width:auto;
+    z-index:40;background:rgba(10,12,24,.98);border:1px solid rgba(255,255,255,.12);
+    border-radius:16px;box-shadow:0 24px 70px rgba(0,0,0,.65);padding:18px;
+  }
+  .main-content{padding:16px 14px 10px;}
+  .top-bar{padding:10px 12px;}
+  .top-bar h1{font-size:13px;}
+  .step-title{font-size:19px;}
+  .week-grid,.grid2{grid-template-columns:1fr;}
+  .grid3{grid-template-columns:1fr 1fr;}
+  .classifier{grid-template-columns:1fr;}
+  .sort-grid{grid-template-columns:1fr;}
+  .coach-toggle{font-size:10px;padding:6px 8px;}
+  .nav-bar{padding:8px 10px;gap:6px;}
+  .step-labels .sl{font-size:9.5px;padding:5px 6px;}
+  .nav-btn{padding:8px 11px;font-size:11px;}
+}
+@media print{
+  @page{size:A4;margin:16mm;}
+  html,body{height:auto!important;background:#fff!important;color:#111!important;display:block!important;overflow:visible!important;padding:0!important;}
+  body::before{display:none!important;}
+  .app{display:none!important;}
+  .print-root{
+    display:block!important;font-family:-apple-system,"PingFang SC","Helvetica Neue",sans-serif;
+    font-size:11.5pt;line-height:1.65;color:#111;
+  }
+  .print-root h1{font-size:20pt;margin:0 0 4pt;}
+  .print-root h2{font-size:13pt;margin:16pt 0 6pt;border-bottom:1px solid #ccc;padding-bottom:3pt;}
+  .print-root p{margin:4pt 0;color:#222;}
+  .print-root .pr-meta{color:#666;font-size:9.5pt;}
+  .print-root ul{padding-left:16pt;margin:4pt 0;}
+  .print-root li{margin:2pt 0;}
+  .print-root table{width:100%;border-collapse:collapse;margin:6pt 0;}
+  .print-root td,.print-root th{border:1px solid #bbb;padding:5pt 7pt;text-align:left;vertical-align:top;font-size:10.5pt;}
+  .print-root th{background:#f3f3f3;}
+  .print-root .pr-box{border:1px solid #bbb;border-radius:6pt;padding:8pt 10pt;margin:7pt 0;page-break-inside:avoid;}
+  .print-root .pr-cb{display:inline-block;width:11pt;height:11pt;border:1px solid #555;border-radius:2pt;margin-right:5pt;vertical-align:-1.5pt;}
+  .print-root .pr-avoid{page-break-inside:avoid;}
+  .print-root .pr-foot{margin-top:18pt;color:#777;font-size:9pt;border-top:1px solid #ddd;padding-top:6pt;}
+  .print-root .pr-two{display:grid;grid-template-columns:1fr 1fr;gap:12pt;}
+}
+
+
+/* ===== v2 长线课程组件 ===== */
+.module-block{margin-top:16px;}
+.module-head{display:flex;align-items:flex-end;gap:10px;margin:16px 0 8px;flex-wrap:wrap;}
+.module-head h2{font-size:16px;}
+.module-head .m-num{font-size:10px;color:var(--accent);letter-spacing:.14em;}
+.module-head .m-sub{font-size:11px;color:var(--text-muted);line-height:1.5;}
+.session-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+.sess-card{background:rgba(255,255,255,.035);border:1px solid var(--border);border-radius:15px;padding:13px;cursor:pointer;transition:all .2s;position:relative;min-height:118px;}
+.sess-card:hover{background:rgba(255,255,255,.06);border-color:rgba(255,149,0,.22);transform:translateY(-1px);}
+.sess-card.locked{opacity:.55;}
+.sess-card.locked:hover{transform:none;border-color:var(--border);}
+.sess-card.done{border-color:rgba(52,199,89,.28);}
+.sess-card .ss-top{display:flex;align-items:center;gap:8px;}
+.sess-card .ss-icon{font-size:22px;}
+.sess-card .ss-num{font-size:9.5px;color:var(--text-muted);letter-spacing:.1em;}
+.sess-card h3{font-size:14px;margin:6px 0 3px;line-height:1.35;}
+.sess-card .ss-desc{font-size:11px;color:var(--text-secondary);line-height:1.5;min-height:32px;}
+.sess-card .ss-bar{height:3px;border-radius:2px;background:rgba(255,255,255,.08);margin-top:9px;overflow:hidden;}
+.sess-card .ss-bar i{display:block;height:100%;background:var(--accent);border-radius:2px;}
+.sess-card.done .ss-bar i{background:var(--success);}
+.sess-card .ss-foot{display:flex;justify-content:space-between;margin-top:6px;font-size:10px;color:var(--text-muted);}
+.sess-badge{font-size:9px;color:var(--accent);border:1px solid rgba(255,149,0,.3);border-radius:999px;padding:2px 6px;margin-left:auto;}
+.sess-card.locked .sess-badge{color:var(--text-muted);border-color:var(--border);}
+.tool-strip{display:flex;gap:7px;flex-wrap:wrap;margin:8px 0 2px;}
+.tool-pill{font-size:10.5px;color:var(--text-secondary);background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:999px;padding:4px 9px;}
+/* 规则机 / 学习机 */
+.machine-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.machine{border:1px solid var(--border);border-radius:14px;padding:12px;background:rgba(255,255,255,.03);transition:all .2s;}
+.machine.active{border-color:rgba(255,149,0,.4);background:rgba(255,149,0,.05);}
+.machine h3{font-size:14px;margin-bottom:2px;}
+.machine .m-tag{font-size:10px;color:var(--accent);letter-spacing:.08em;}
+.machine .m-rule{font-size:11px;color:var(--text-secondary);line-height:1.55;margin:5px 0 8px;}
+.belt{display:flex;gap:5px;flex-wrap:wrap;margin:8px 0;}
+.belt .fruit{font-size:23px;line-height:1;padding:3px;border-radius:6px;background:rgba(255,255,255,.04);}
+.basket-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px;}
+.basket{border:1px solid var(--border);border-radius:10px;padding:8px;text-align:center;background:rgba(0,0,0,.14);}
+.basket .b-name{font-size:10px;color:var(--text-muted);}
+.basket .b-count{font-size:22px;font-weight:700;color:var(--accent);line-height:1.3;}
+.basket .b-items{font-size:17px;min-height:22px;}
+.basket.unknown .b-count{color:var(--text-secondary);}
+/* 教它认猫 */
+.animal-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;}
+.animal-card{border:1px solid var(--border);border-radius:11px;padding:7px;text-align:center;cursor:pointer;background:rgba(255,255,255,.03);transition:all .15s;user-select:none;}
+.animal-card:hover{background:rgba(255,255,255,.07);}
+.animal-card.selected{border-color:rgba(79,172,254,.5);background:rgba(79,172,254,.1);}
+.animal-card .a-emoji{font-size:29px;line-height:1.2;}
+.animal-card .a-tags{font-size:8.5px;color:var(--text-muted);line-height:1.35;}
+.animal-card .a-pred{font-size:9px;margin-top:2px;line-height:1.3;}
+.animal-card.right .a-pred{color:var(--success);}
+.animal-card.wrong .a-pred{color:#ff8f8a;}
+.animal-card .a-pred b{font-weight:600;}
+/* 拆开 AI */
+.ai-diagram{display:flex;flex-wrap:wrap;align-items:stretch;gap:6px;margin:10px 0;}
+.ai-node{border:1px solid var(--border);border-radius:11px;padding:8px;text-align:center;background:rgba(255,255,255,.03);display:flex;flex-direction:column;justify-content:center;font-size:11px;color:var(--text-secondary);min-width:64px;flex:1;}
+.ai-arrow{display:grid;place-items:center;color:var(--text-muted);font-size:12px;min-width:14px;}
+.ai-slot{border:1px dashed rgba(255,149,0,.4);border-radius:11px;padding:8px;text-align:center;background:rgba(255,149,0,.03);min-height:64px;display:flex;flex-direction:column;justify-content:center;cursor:pointer;transition:all .15s;min-width:84px;flex:1;}
+.ai-slot .s-label{font-size:10px;color:var(--text-muted);}
+.ai-slot .s-val{font-size:12px;color:var(--accent);font-weight:600;min-height:16px;}
+.ai-slot.filled{border-style:solid;background:rgba(52,199,89,.06);border-color:rgba(52,199,89,.4);}
+.ai-slot.filled .s-label{color:rgba(255,255,255,.5);}
+.ai-slot.wrong{animation:shake .3s;border-color:rgba(255,90,82,.6);}
+.ai-chip-row{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px;}
+.ai-chip{border:1px solid var(--border);border-radius:9px;background:rgba(255,255,255,.04);color:var(--text);padding:7px 10px;font-size:11.5px;cursor:pointer;transition:all .15s;font-family:inherit;}
+.ai-chip.sel{border-color:rgba(255,149,0,.5);background:rgba(255,149,0,.12);}
+.ai-chip.used{opacity:.25;pointer-events:none;}
+/* 拼定义 */
+.blank-sentence{font-size:15px;line-height:2.2;color:var(--text-secondary);}
+.blank{display:inline-block;min-width:64px;border-bottom:2px solid var(--accent);text-align:center;color:var(--accent);font-weight:600;cursor:pointer;padding:0 6px;margin:0 2px;transition:all .15s;}
+.blank.filled{border-bottom-color:var(--success);color:var(--success);}
+.blank.wrong{animation:shake .3s;}
+@keyframes shake{0%,100%{transform:none}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.chip-pool{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px;}
+.word-chip{border:1px solid var(--border);border-radius:999px;background:rgba(255,255,255,.04);padding:7px 12px;font-size:12px;cursor:pointer;transition:all .15s;}
+.word-chip:hover{background:rgba(255,255,255,.08);}
+.word-chip.used{opacity:.25;pointer-events:none;}
+/* 感知机 */
+.perc-wrap{background:#0c1020;border:1px solid var(--border);border-radius:12px;padding:6px;margin:8px 0;}
+#percCanvas{display:block;width:100%;height:auto;border-radius:8px;}
+.perc-controls{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin-top:8px;}
+.meter{height:8px;border-radius:4px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:8px;}
+.meter i{display:block;height:100%;background:linear-gradient(90deg,var(--accent2),var(--success));border-radius:4px;transition:width .3s;}
+.meter-label{display:flex;justify-content:space-between;font-size:10.5px;color:var(--text-muted);margin-top:4px;}
+/* 三组数据 */
+.data-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;}
+.data-card{border:1px solid var(--border);border-radius:12px;padding:10px;background:rgba(255,255,255,.03);}
+.data-card h3{font-size:12.5px;margin-bottom:2px;}
+.data-card .d-meta{font-size:10px;color:var(--text-muted);}
+.data-card .d-bar{height:42px;display:flex;align-items:flex-end;margin:8px 0 2px;}
+.data-card .d-bar i{width:100%;background:linear-gradient(180deg,var(--accent),#e08500);border-radius:5px 5px 0 0;transition:height .4s;}
+.data-card .d-pct{font-size:15px;font-weight:700;color:var(--accent);}
+.data-card .d-pct small{font-size:10px;color:var(--text-muted);font-weight:400;}
+.data-card.good{border-color:rgba(52,199,89,.35);}
+.data-card.bad{border-color:rgba(255,90,82,.3);}
+/* 排序 */
+.order-slots{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0;}
+.order-slot{flex:1;min-width:84px;min-height:46px;border:1px dashed rgba(255,255,255,.18);border-radius:9px;display:flex;align-items:center;justify-content:center;text-align:center;padding:5px;font-size:11px;color:var(--text-muted);cursor:pointer;transition:all .15s;}
+.order-slot.filled{border-style:solid;border-color:rgba(79,172,254,.4);background:rgba(79,172,254,.08);color:var(--text);}
+.order-slot.ok{border-color:rgba(52,199,89,.5);background:rgba(52,199,89,.08);}
+.order-slot.err{border-color:rgba(255,90,82,.5);background:rgba(255,90,82,.08);}
+.order-pool{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;}
+.order-chip{border:1px solid var(--border);border-radius:8px;background:rgba(255,255,255,.04);padding:7px 10px;font-size:11.5px;cursor:pointer;font-family:inherit;color:var(--text);}
+.order-chip.used{opacity:.22;pointer-events:none;}
+/* 下一个词 */
+.pred-q{font-size:15px;line-height:1.7;}
+.pred-options{display:flex;flex-direction:column;gap:7px;margin-top:8px;}
+.pred-opt{border:1px solid var(--border);border-radius:10px;background:rgba(255,255,255,.03);padding:8px 10px;cursor:pointer;text-align:left;color:var(--text);font-family:inherit;font-size:12.5px;transition:all .15s;}
+.pred-opt:hover{background:rgba(255,255,255,.06);}
+.pred-opt .po-row{display:flex;justify-content:space-between;gap:10px;align-items:center;}
+.pred-opt .po-bar{height:6px;background:rgba(255,255,255,.08);border-radius:3px;margin-top:5px;overflow:hidden;}
+.pred-opt .po-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent2),#2f88d9);border-radius:3px;}
+.pred-opt.top{border-color:rgba(52,199,89,.4);background:rgba(52,199,89,.06);}
+.pred-opt.top .po-pct{color:var(--success);}
+.po-pct{font-size:10.5px;color:var(--text-muted);}
+/* 材料判断 */
+.judge-card{border:1px solid var(--border);border-radius:12px;padding:11px;margin:8px 0;background:rgba(255,255,255,.03);}
+.judge-card .j-mat{font-size:12.5px;line-height:1.65;color:var(--text-secondary);}
+.judge-card .j-ai{font-size:13px;line-height:1.65;margin-top:6px;}
+.judge-card .j-btns{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;}
+.judge-card .j-btns .pick-btn{flex:1;font-size:10.5px;padding:6px;}
+.judge-card.right{border-color:rgba(52,199,89,.4);}
+.judge-card.wrong{border-color:rgba(255,90,82,.4);}
+/* 提示词配方 */
+.recipe-grid{display:grid;grid-template-columns:1fr;gap:9px;}
+.recipe-row{border:1px solid var(--border);border-radius:11px;padding:9px;background:rgba(255,255,255,.03);}
+.recipe-row .r-label{font-size:10px;color:var(--accent);letter-spacing:.08em;margin-bottom:6px;}
+.recipe-chips{display:flex;gap:6px;flex-wrap:wrap;}
+.recipe-chip{border:1px solid var(--border);border-radius:8px;background:rgba(255,255,255,.03);padding:6px 9px;font-size:11px;cursor:pointer;color:var(--text-secondary);font-family:inherit;}
+.recipe-chip.on{border-color:rgba(255,149,0,.45);background:rgba(255,149,0,.12);color:#fff;}
+/* 出处配对 */
+.match-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.match-col h3{font-size:12px;color:var(--text-muted);margin-bottom:6px;}
+.match-item{border:1px solid var(--border);border-radius:10px;padding:9px;background:rgba(255,255,255,.03);font-size:12px;line-height:1.55;cursor:pointer;margin:6px 0;transition:all .15s;}
+.match-item.sel{border-color:rgba(255,149,0,.45);background:rgba(255,149,0,.09);}
+.match-item.matched{border-color:rgba(52,199,89,.4);background:rgba(52,199,89,.06);opacity:.75;cursor:default;}
+.match-item.wrong{border-color:rgba(255,90,82,.4);}
+/* 知识卡 */
+.kcard-builder{display:grid;grid-template-columns:1.05fr .95fr;gap:12px;}
+.kcard-preview{background:linear-gradient(160deg,#f7efe2,#efe3d0);border-radius:14px;padding:14px;color:#3b3024;min-height:260px;display:flex;flex-direction:column;}
+.kcard-preview .kc-top{font-size:10px;letter-spacing:.12em;color:#9a7d5a;}
+.kcard-preview h3{font-size:17px;color:#3b3024;margin:4px 0 6px;}
+.kcard-preview .kc-art{font-size:44px;text-align:center;margin:4px 0 6px;}
+.kcard-preview .kc-fact{font-size:12px;line-height:1.6;margin:2px 0;}
+.kcard-preview .kc-foot{margin-top:auto;font-size:9.5px;color:#9a7d5a;border-top:1px solid rgba(90,70,50,.15);padding-top:6px;}
+.kcard-preview .kc-tag{display:inline-block;font-size:9px;background:rgba(90,70,50,.1);border-radius:999px;padding:2px 6px;margin-top:4px;}
+/* 事实判断 */
+.fact-row{display:flex;align-items:center;gap:7px;border:1px solid var(--border);border-radius:9px;padding:7px 9px;margin:6px 0;font-size:11.5px;background:rgba(255,255,255,.02);}
+.fact-row .f-text{flex:1;line-height:1.45;}
+.fact-row .f-btns{display:flex;gap:4px;}
+.fact-row .f-btns .pick-btn{padding:4px 8px;font-size:10px;}
+.fact-row.right{border-color:rgba(52,199,89,.4);}
+.fact-row.wrong{border-color:rgba(255,90,82,.4);}
+/* 真实 AI 任务 */
+.task-card{border:1px solid rgba(79,172,254,.16);background:rgba(79,172,254,.04);border-radius:14px;padding:13px;}
+.task-card .task-step{font-size:12.5px;line-height:1.7;color:var(--text-secondary);margin:5px 0;}
+.task-card .task-step b{color:var(--text);}
+.task-card .task-prompt{font-size:12px;line-height:1.7;background:rgba(0,0,0,.2);border:1px dashed rgba(255,255,255,.12);border-radius:9px;padding:9px;margin:7px 0;white-space:pre-wrap;color:var(--text-secondary);}
+/* 训练配方自检 */
+.rel-row{display:flex;justify-content:space-between;align-items:center;gap:8px;border:1px solid var(--border);border-radius:10px;padding:9px 10px;margin:6px 0;font-size:12px;}
+.rel-row .rel-btns{display:flex;gap:5px;}
+.rel-row .rel-btns .pick-btn{padding:5px 9px;font-size:10.5px;}
+/* 路线图 */
+.roadmap-list{display:flex;flex-direction:column;gap:8px;margin-top:10px;}
+.roadmap-item{border:1px solid var(--border);border-radius:11px;padding:10px 12px;background:rgba(255,255,255,.03);}
+.roadmap-item h3{font-size:13px;margin-bottom:3px;}
+.roadmap-item p{font-size:11.5px;color:var(--text-secondary);line-height:1.55;}
+.roadmap-item .r-badge{font-size:9px;color:var(--text-muted);border:1px solid var(--border);border-radius:999px;padding:2px 6px;margin-left:6px;}
+.range-row{border:1px solid var(--border);border-radius:12px;padding:10px;margin:8px 0;background:rgba(255,255,255,.03);}
+.range-row .rr-top{display:flex;justify-content:space-between;gap:10px;font-size:12px;margin-bottom:6px;}
+.range-row .rr-val{color:var(--accent);font-weight:700;font-size:13px;}
+.range-row input[type=range]{width:100%;accent-color:var(--accent);height:22px;}
+.range-row .rr-hint{font-size:10px;color:var(--text-muted);display:flex;justify-content:space-between;margin-top:2px;}
+.timeline{display:flex;gap:6px;overflow-x:auto;padding:4px 0;}
+.tl-item{flex:1;min-width:88px;border:1px solid var(--border);border-radius:10px;padding:8px 6px;text-align:center;font-size:10.5px;color:var(--text-secondary);background:rgba(255,255,255,.03);cursor:pointer;transition:all .15s;}
+.tl-item:hover{background:rgba(255,255,255,.07);}
+.tl-item.on{border-color:rgba(255,149,0,.5);background:rgba(255,149,0,.1);color:#fff;}
+.tl-item .ti-icon{font-size:20px;display:block;margin-bottom:3px;}
+.tl-detail{border:1px solid var(--border);border-radius:12px;padding:12px;background:rgba(255,255,255,.03);margin-top:10px;}
+.tl-detail h3{font-size:14px;margin-bottom:4px;}
+.tl-detail .tl-ex{font-size:12px;color:var(--text-secondary);line-height:1.65;}
+.tl-detail .tl-chg{font-size:11.5px;color:var(--accent);line-height:1.6;margin-top:6px;}
+.big-preview{background:linear-gradient(160deg,#f7efe2,#efe3d0);border-radius:14px;padding:16px;color:#3b3024;min-height:220px;}
+.big-preview h3{color:#3b3024;font-size:18px;}
+.big-preview .bp-meta{font-size:10px;color:#9a7d5a;letter-spacing:.1em;}
+.big-preview .bp-line{font-size:12px;line-height:1.7;margin:5px 0;}
+.pick-btn.wide{flex:1;min-width:82px;text-align:center;}
+.stat-strip span + span{position:relative;padding-left:14px;}
+.stat-strip span + span::before{content:'·';position:absolute;left:0;color:var(--text-muted);}
+@media(max-width:820px){
+  .session-grid{grid-template-columns:1fr;}
+  .machine-row{grid-template-columns:1fr;}
+  .ai-diagram{flex-direction:column;}
+  .ai-arrow{transform:rotate(90deg);min-height:10px;}
+  .data-grid{grid-template-columns:1fr;}
+  .kcard-builder{grid-template-columns:1fr;}
+  .match-grid{grid-template-columns:1fr;}
+  .order-slots{flex-direction:column;align-items:stretch;}
+  .order-slots .ai-arrow{align-self:center;min-height:10px;}
+  .order-slot{min-width:0;min-height:38px;font-size:11px;}
+  .timeline{flex-wrap:wrap;overflow:visible;}
+  .tl-item{flex:1 1 30%;min-width:0;font-size:9.5px;}
+}
+
+</style>
+</head>
+<body>
+
+
+
+
+
+<div class="app home-mode" id="app">
+  <header class="top-bar">
+    <button class="back" id="backBtn" aria-label="返回" style="display:none">←</button>
+    <h1 id="topTitle">相风 AI 实验室</h1>
+    <div class="step-dots" id="stepDots"></div>
+    <button class="coach-toggle" id="coachBtn">🧑‍🏫 教练模式</button>
+  </header>
+  <div class="body-area">
+    <aside class="knowledge-panel" id="kp"></aside>
+    <main class="main-content"><div id="view"></div></main>
+  </div>
+  <nav class="nav-bar" id="navBar"></nav>
+</div>
+<div class="print-root" id="printRoot"></div>
+<script>
+(function(){
+'use strict';
+const $ = function(s, r){ return (r || document).querySelector(s); };
+const $$ = function(s, r){ return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+const KEY = 'chenxue_ai_lab_v2';
+const STEP_NAMES = ['看现象','试一试','想一想','用一用','记一记'];
+const STEP_ICONS = ['👀','🧪','💡','📱','🧩'];
+
+const MODULES = [
+  { id:1, num:'第 1 模块', title:'认识 AI', sub:'它是什么、怎么训练、怎么工作' },
+  { id:2, num:'第 2 模块', title:'把 AI 用起来', sub:'会提问、会核对、做一张知识卡' },
+  { id:3, num:'第 3 模块', title:'边界与基础', sub:'能做什么、靠什么、有什么风险' },
+  { id:4, num:'第 4 模块', title:'趋势与作品', sub:'往哪走，做一个大作品' }
+];
+
+const SESSIONS = [
+  {
+    id:1, module:1, icon:'🤖', title:'AI 是什么', short:'会学习的机器', ready:true,
+    goal:'分清规则机器和学习机器，知道 AI 从例子里找规律、再做预测。',
+    coach:{ time:'60–75 分钟', materials:['iPad 或电脑','豆包（家长账号）','纸和笔'],
+      ask:['规则机器和学习机器差在哪？','如果例子不全，它会怎样？','AI 需要哪三样东西？'],
+      pass:'能说出：AI 从例子学规律、做预测；需要数据、模型、算力。',
+      avoid:'不要让他背定义；先让他自己发现。',
+      safety:'用家长账号；不输入真实姓名、学校、住址、照片。' },
+    tips:[
+      '先让他在两台机器上都点一次，别急着讲答案。',
+      '先只留猫的例子，再放回狗；让他自己看到准确率变化。',
+      '三个部件让他自己放；放错不要提示，先看他怎么想。',
+      '豆包生图用家长账号；画得不像也没关系，重点是看它“学到”的猫。',
+      '拼定义用词块，不要让他写字。'
+    ]
+  },
+  {
+    id:2, module:1, icon:'🧠', title:'怎么训练', short:'例子、标签、错误、调整', ready:true,
+    goal:'看懂训练循环：例子和标签决定它能学什么；错误会推动它调整。',
+    coach:{ time:'60–75 分钟', materials:['iPad 或电脑','豆包（家长账号）','纸和笔'],
+      ask:['训练和编程差在哪？','数据少或偏会怎样？','一个错误标签会带来什么？'],
+      pass:'能说出训练需要例子、标签、测试；数据不全会学偏。',
+      avoid:'不要讲梯度、权重公式；用“分界线在移动”讲。',
+      safety:'只使用本机模拟器和家长账号；不上传真人照片。' },
+    tips:[
+      '先让他在训练器上多点几轮，看分界线怎么动。',
+      '“标错一个点”打开再关掉，让他看到准确率上限被卡住。',
+      '三组数据跑完再问哪组最好，不要提前告诉他。',
+      '排序错了就清空重来，让他自己说为什么。',
+      '训练配方三项都调成“好”，再让他讲一遍为什么。'
+    ]
+  },
+  {
+    id:3, module:1, icon:'🔮', title:'怎么工作', short:'预测，不是思考', ready:true,
+    goal:'知道它在猜下一个最可能的输出；没材料时会补出很像真的内容。',
+    coach:{ time:'60–75 分钟', materials:['iPad 或电脑','豆包（家长账号）','纸和笔'],
+      ask:['它是在查答案还是在猜？','为什么会编？','怎么发现它编？'],
+      pass:'能说出它在预测；会编；要回材料核对。',
+      avoid:'不要说“AI 有意识”或“它什么都懂”；用概率和接话解释。',
+      safety:'问它不知道的事可以，但不要让它编真实的人或地址。' },
+    tips:[
+      '下一个词先让他自己猜，再看概率条。',
+      '无答案填空不要提示；他选完再解释。',
+      '流程拼图让他自己排，排错就重来。',
+      '豆包续写和“今天午饭吃了什么”分开问，观察两次反应。',
+      '最后让他用自己的话讲“为什么会编”，不要背句子。'
+    ]
+  },
+  {
+    id:4, module:2, icon:'💬', title:'会提问', short:'把任务说清楚', ready:true,
+    goal:'会用任务、材料、限制、格式、核对五格把问题说清楚。',
+    coach:{ time:'60–75 分钟', materials:['iPad 或电脑','豆包（家长账号）','纸和笔'],
+      ask:['哪种问法更好？','缺了哪一格？','豆包执行得怎么样？'],
+      pass:'能自己拼出一个有任务、材料、限制的提示词。',
+      avoid:'不要给标准答案让他抄；先让他选，再补。',
+      safety:'给的材料用课页里的，不粘贴真实个人信息。' },
+    tips:[
+      '两种问法先让他选，选完再看差别。',
+      '配方五格让他自己点；只填三格也算过关。',
+      '缺格诊断错两次也没关系，重点是知道缺哪一格。',
+      '复制给豆包时，先看格式和限制有没有被执行。',
+      '最后让他读一遍自己的配方，不要帮他改。'
+    ]
+  },
+  {
+    id:5, module:2, icon:'🔎', title:'会核对', short:'AI 会编，怎么查', ready:true,
+    goal:'能找到材料里没有的句子，把说法和出处配对。',
+    coach:{ time:'60–75 分钟', materials:['iPad 或电脑','豆包（家长账号）','纸和笔'],
+      ask:['这句材料里有吗？','出处在哪？','数字和人名对得上吗？'],
+      pass:'能找出至少一处没依据的说法，并说出核对步骤。',
+      avoid:'不要直接告诉他哪句错；先让他自己点。',
+      safety:'历史材料以原文或可靠来源为准，不把 AI 当答案机。' },
+    tips:[
+      '先让他自己找错句，找不到再提示“主张投降的是谁？”',
+      '出处配对先让他说理由，再点。',
+      '核对步骤排序错了就重来。',
+      '豆包核对时，让他自己指出一处没依据的。',
+      '清单四项都勾上，再让他复述一遍。'
+    ]
+  },
+  {
+    id:6, module:2, icon:'🗂️', title:'小作品一', short:'一张知识卡', ready:true,
+    goal:'用 AI 帮一张知识卡，自己检查事实，能讲 1 分钟。',
+    coach:{ time:'60–75 分钟', materials:['iPad 或电脑','豆包（家长账号）','纸和笔'],
+      ask:['这张卡给谁看？','哪三条事实最重要？','哪一条是错的？'],
+      pass:'有一张知识卡，事实正确，能讲给家长听。',
+      avoid:'不要替他排版；不要追求好看，先求看懂。',
+      safety:'生成图不出现真人照片；作品不发布到公开平台。' },
+    tips:[
+      '三张样卡先让他选，不要提前讲原则。',
+      '排版器只选三件事，让他自己取舍。',
+      '事实检查必须全对；选到错事实就回上一步换。',
+      '豆包生图和写句子分开做，先检查事实。',
+      '作品卡只写名字和改过的一处，其他用选。'
+    ]
+  },
+  {
+    id:7, module:3, icon:'🧭', title:'AI 能做什么', short:'能力与边界', ready:true,
+    goal:'分清 AI 擅长、需要数据、必须人来做的事。',
+    coach:{ time:'60–75 分钟', materials:['iPad 或电脑','豆包（家长账号）','纸和笔'],
+      ask:['哪些事 AI 做得比人好？','哪些事必须人来做？','为什么？'],
+      pass:'能说出 AI 擅长分类、预测、生成、规划；重要决定要人做。',
+      avoid:'不要说 AI 什么都能或什么都不能；让他自己分。',
+      safety:'用家长账号；不上传真人照片。' },
+    tips:[
+      '先让他分任务，不要急着纠正；分完再解释。',
+      '四张能力卡都点开，让他各举一个例子。',
+      '边界场景先让他选，选错也让他说理由。',
+      '豆包三个任务分开问，重点看它什么时候要你补充信息。',
+      '使用边界三条都勾上，让他讲一条自己的例子。'
+    ]
+  },
+  {
+    id:8, module:3, icon:'🏗️', title:'需要什么基础', short:'数据、算力、算法', ready:true,
+    goal:'知道 AI 靠数据、算力、算法三样东西支撑，缺一不可。',
+    coach:{ time:'60–75 分钟', materials:['iPad 或电脑','豆包（家长账号）','纸和笔'],
+      ask:['三样地基缺一个会怎样？','为什么大模型贵？','它在哪里跑？'],
+      pass:'能说出数据、算力、算法缺一不可；大模型需要更大的资源和成本。',
+      avoid:'不要讲参数、GPU 细节；用“地基”和“算力账单”讲。',
+      safety:'只在本机模拟；不登录云训练平台。' },
+    tips:[
+      '先让他把三个滑块拉满一次，再拉一个到 0。',
+      '三张数据卡都点开，比较时间和准确率。',
+      '“在哪里跑”先让他猜，再点。',
+      '豆包回答里找数据、算力、算法三个词，找不到也没关系。',
+      '资源配对让他说理由，不要只点。'
+    ]
+  },
+  {
+    id:9, module:3, icon:'🛡️', title:'风险与责任', short:'偏见、隐私、真假', ready:true,
+    goal:'能分辨偏见、隐私、版权、假消息，知道保护自己和别人。',
+    coach:{ time:'60–75 分钟', materials:['iPad 或电脑','豆包（家长账号）','纸和笔'],
+      ask:['这四个风险怎么区分？','哪些信息不能给 AI？','转发前要问什么？'],
+      pass:'能分辨偏见、隐私、版权、假消息；能说出 3 条不给 AI 的信息。',
+      avoid:'不要用恐吓方式讲；强调“先停一下、核对、问家长”。',
+      safety:'不生成真实人物的假消息；不输入真实个人信息。' },
+    tips:[
+      '六张风险卡一张张过，让他先分类再解释。',
+      '隐私红线先让他自己选，再一起看答案。',
+      '假消息场景先让他说会怎么做，再看选项。',
+      '豆包编假消息只用虚构事件，不用真人真事。',
+      '公约五条都勾上，贴在书桌旁。'
+    ]
+  },
+  {
+    id:10, module:4, icon:'🚀', title:'趋势', short:'从规则到大模型', ready:true,
+    goal:'看懂从规则到学习、从大模型到多模态和智能体的变化。',
+    coach:{ time:'60–75 分钟', materials:['iPad 或电脑','豆包（家长账号）','纸和笔'],
+      ask:['从规则到大模型变了什么？','智能体怎么工作？','哪些没变？'],
+      pass:'能说出多模态、智能体的变化；也说出仍然靠数据、预测、会犯错。',
+      avoid:'不要讲 Transformer、参数量；用时间线和“变/没变”讲。',
+      safety:'多模态任务只传画或物体照片，不传真人。' },
+    tips:[
+      '时间线五站都点开，让他说哪一站最像现在的豆包。',
+      '输入类型先让他猜，再点。',
+      '智能体顺序让他自己排，错了重来。',
+      '豆包多模态任务只用画或物体照片。',
+      '“变了/没变”让他自己分，重点说“没变”的三条。'
+    ]
+  },
+  {
+    id:11, module:4, icon:'🎨', title:'大作品', short:'选题与第一版', ready:true,
+    goal:'选一个愿意给人看的作品，用 AI 做出第一版。',
+    coach:{ time:'75–90 分钟', materials:['iPad 或电脑','豆包（家长账号）','画纸或平板'],
+      ask:['给谁看？','第一版哪里不对？','只改哪一处？'],
+      pass:'有一个作品方向、说明卡和第一版；能说出一处要改的。',
+      avoid:'不要替他选方向；不要一次改三处。',
+      safety:'AI 生成图不出现真人；作品不公开。' },
+    tips:[
+      '三个方向让他自己选，不替他选。',
+      '说明卡只选，不写字；选完读一遍。',
+      '改一处先让他说理由，再看提示。',
+      '豆包做第一版时，先给说明卡，不要一次写完整。',
+      '第一版记录三条都勾上，再进下一次。'
+    ]
+  },
+  {
+    id:12, module:4, icon:'🎤', title:'迭代与演示', short:'3 分钟讲清楚', ready:true,
+    goal:'改一处、比一版，能讲清给谁、做了什么、改了哪里。',
+    coach:{ time:'60–75 分钟', materials:['iPad 或电脑','豆包（家长账号）','作品第一版'],
+      ask:['给谁看、做了什么、改了哪一处？','第二版更好吗？','下一步加什么？'],
+      pass:'有第二版，能 3 分钟讲清给谁、做了什么、改了哪一处。',
+      avoid:'不要要求完美；不要一次改五处。',
+      safety:'演示不出现真实个人信息；作品不公开。' },
+    tips:[
+      '两版对比先让他选，再说为什么。',
+      '演示顺序排对，再让他口述一遍。',
+      '只改一处先让他选，再说理由。',
+      '豆包改一处后，回来看事实有没有变。',
+      '作品卡只写名字、介绍、改过的一处；3 分钟演示不背稿。'
+    ]
+  }
+];
+
+const SCENARIOS = [
+  { q:'训练数据里只有红苹果和香蕉。给它一个青苹果，最可能怎样？',
+    options:['一定认对','可能认错，因为例子里没有青苹果','它会自己上网查'],
+    ok:1, why:'它只见过红苹果和香蕉；没见过的青苹果可能被归到最近的类。' },
+  { q:'AI 回答里有一句「《资治通鉴》第 88 页写着……」，最该做什么？',
+    options:['直接相信','查原文或可靠来源','先转发给同学'],
+    ok:1, why:'越具体的人名、页码、数字，越可能是编的；要回原文核对。' },
+  { q:'想让 AI 写给一年级同学看的恐龙介绍，哪种问法更好？',
+    options:['写一篇恐龙作文','给一年级同学写 100 字，只用 3 个短句，不要难字','随便写，越长越好'],
+    ok:1, why:'说清对象、字数、难度，它才知道往哪里写。' },
+  { q:'AI 为什么会把没发生的事说得像真的？',
+    options:['它记错了','它在预测最可能的词，没有材料也会补','它故意骗人'],
+    ok:1, why:'它按概率接话；没有依据时，也会把最像答案的话补出来。' },
+  { q:'训练一个认猫的模型，最需要什么？',
+    options:['很多带标签的猫图','更贵的电脑','更长的提示词'],
+    ok:0, why:'训练靠例子和标签；数据和标签不对，模型就学不好。' }
+];
+
+function blankState(){
+  return { v:2, done:{}, step:{}, pre:null, post:null, project:{ card:null, prompt:null, big:null }, coach:false, checks:{} };
+}
+function loadState(){
+  try{
+    const raw = localStorage.getItem(KEY);
+    if(!raw) return blankState();
+    const s = JSON.parse(raw);
+    const d = blankState();
+    const out = Object.assign(d, s || {});
+    out.done = out.done && typeof out.done === 'object' ? out.done : {};
+    out.step = out.step && typeof out.step === 'object' ? out.step : {};
+    out.checks = out.checks && typeof out.checks === 'object' ? out.checks : {};
+    out.project = out.project && typeof out.project === 'object' ? out.project : { card:null, prompt:null, big:null };
+    out.project.card = out.project.card || null;
+    out.project.prompt = out.project.prompt || null;
+    out.project.big = out.project.big || null;
+    return out;
+  }catch(e){ return blankState(); }
+}
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} }
+function ensureSession(id){
+  if(!Array.isArray(state.done[id])) state.done[id] = [false,false,false,false,false];
+  while(state.done[id].length < 5) state.done[id].push(false);
+  if(typeof state.step[id] !== 'number') state.step[id] = 0;
+}
+function isDone(id, s){ ensureSession(id); return !!state.done[id][s]; }
+function sessionDoneCount(id){ ensureSession(id); return state.done[id].filter(Boolean).length; }
+function readySessions(){ return SESSIONS.filter(function(s){ return s.ready; }); }
+function allReadyDone(){ return readySessions().every(function(s){ return sessionDoneCount(s.id) === 5; }); }
+function firstSixDone(){ return SESSIONS.filter(function(s){ return s.id <= 6; }).every(function(s){ return sessionDoneCount(s.id) === 5; }); }
+function nextReady(id){
+  const list = readySessions();
+  const i = list.map(function(s){ return s.id; }).indexOf(id);
+  for(let j = i + 1; j < list.length; j++){
+    if(sessionDoneCount(list[j].id) < 5) return list[j].id;
+  }
+  return null;
+}
+function markDone(id, s){
+  ensureSession(id); state.done[id][s] = true; save();
+  renderChrome(); renderNav();
+  const box = $('#doneSlot');
+  if(box && !box.innerHTML) box.innerHTML = doneBanner(id, s);
+  bindDoneButtons();
+}
+
+let state = loadState();
+let screen = { type:'home', session:1, step:0, module:1 };
+const app = $('#app'), view = $('#view'), kp = $('#kp'), navBar = $('#navBar');
+const topTitle = $('#topTitle'), stepDots = $('#stepDots'), backBtn = $('#backBtn'), coachBtn = $('#coachBtn');
+
+function currentSession(){ return SESSIONS.filter(function(s){ return s.id === screen.session; })[0] || SESSIONS[0]; }
+function currentModule(){ return MODULES.filter(function(m){ return m.id === screen.module; })[0] || MODULES[0]; }
+
+function render(){
+  if(screen.type === 'home') renderHome();
+  else if(screen.type === 'lab') renderLab();
+  else if(screen.type === 'portfolio') renderPortfolio();
+  else if(screen.type === 'pre' || screen.type === 'post') renderCheck(screen.type);
+  else if(screen.type === 'roadmap') renderRoadmap(screen.module);
+  renderChrome();
+}
+
+function renderChrome(){
+  const isLab = screen.type === 'lab';
+  app.classList.toggle('home-mode', screen.type === 'home');
+  app.classList.toggle('plain-mode', screen.type !== 'home' && !isLab);
+  backBtn.style.display = screen.type === 'home' ? 'none' : 'inline-block';
+  coachBtn.style.display = isLab ? 'inline-flex' : 'none';
+  coachBtn.classList.toggle('on', !!state.coach);
+  coachBtn.textContent = state.coach ? '🧑‍🏫 教练模式：开' : '🧑‍🏫 教练模式';
+  app.classList.toggle('coach-on', !!state.coach && isLab);
+  if(isLab){
+    const s = currentSession();
+    topTitle.textContent = '第 ' + s.id + ' 次 · ' + s.title;
+    stepDots.innerHTML = STEP_NAMES.map(function(n, i){
+      return '<button class="dot ' + (i === screen.step ? 'active ' : '') + (isDone(s.id, i) ? 'done' : '') + '" data-step="' + i + '" title="' + n + '"></button>';
+    }).join('');
+    $$('#stepDots .dot').forEach(function(b){
+      b.addEventListener('click', function(){ goStep(parseInt(b.dataset.step, 10)); });
+    });
+  }else{
+    topTitle.textContent = screen.type === 'home' ? '相风 AI 实验室 · 一学期'
+      : (screen.type === 'portfolio' ? '我的 AI 作品集'
+      : (screen.type === 'pre' ? '开课前的 5 个场景' : (screen.type === 'post' ? '结课后的 5 个场景' : '第二阶段 · 路线')));
+    stepDots.innerHTML = '';
+  }
+}
+
+function renderNav(){
+  if(screen.type !== 'lab'){ navBar.innerHTML = ''; return; }
+  const s = currentSession(), step = screen.step;
+  let label = '下一步 →';
+  if(step === 4){
+    const nx = nextReady(s.id);
+    label = nx ? '下一次 →' : '回课程地图';
+  }
+  navBar.innerHTML = '<div class="step-labels">' + STEP_NAMES.map(function(n, i){
+    return '<button class="sl ' + (i === step ? 'active ' : '') + (isDone(s.id, i) ? 'done' : '') + '" data-step="' + i + '">' + STEP_ICONS[i] + ' ' + n + '</button>';
+  }).join('') + '</div><button class="nav-btn primary" id="nextBtn">' + label + '</button>';
+  $$('#navBar .sl').forEach(function(b){
+    b.addEventListener('click', function(){ goStep(parseInt(b.dataset.step, 10)); });
+  });
+  const nb = $('#nextBtn');
+  nb.disabled = !isDone(s.id, step);
+  nb.addEventListener('click', function(){
+    if(!isDone(s.id, step)) return;
+    if(step < 4){ goStep(step + 1); return; }
+    const nx = nextReady(s.id);
+    if(nx) openSession(nx); else goHome();
+  });
+}
+
+function sessCard(s){
+  const c = sessionDoneCount(s.id);
+  const locked = !s.ready;
+  const done = s.ready && c === 5;
+  let body = '';
+  if(locked){
+    body = '<div class="ss-bar"><i style="width:0%"></i></div>' +
+      '<div class="ss-foot"><span>第二阶段</span><span>看路线 →</span></div>';
+  }else{
+    body = '<div class="ss-bar"><i style="width:' + (c / 5 * 100) + '%"></i></div>' +
+      '<div class="ss-foot"><span>' + c + '/5 步</span><span>' + (c === 0 ? '开始 →' : (c === 5 ? '复习 →' : '继续 →')) + '</span></div>';
+  }
+  return '<div class="sess-card' + (locked ? ' locked' : '') + (done ? ' done' : '') + '" data-sess="' + s.id + '">' +
+    '<div class="ss-top"><div class="ss-icon">' + s.icon + '</div>' +
+      '<div><div class="ss-num">第 ' + s.id + ' 次</div></div>' +
+      (locked ? '<span class="sess-badge">待开放</span>' : '') +
+    '</div>' +
+    '<h3>' + s.title + '</h3><div class="ss-desc">' + s.short + '</div>' + body + '</div>';
+}
+
+function renderHome(){
+  screen = { type:'home', session:screen.session || 1, step:screen.step || 0, module:screen.module || 1 };
+  const ready = readySessions();
+  const total = ready.reduce(function(a, s){ return a + sessionDoneCount(s.id); }, 0);
+  const doneCount = ready.filter(function(s){ return sessionDoneCount(s.id) === 5; }).length;
+  const next = ready.filter(function(s){ return sessionDoneCount(s.id) < 5; })[0] || ready[0];
+  const all12 = allReadyDone();
+  const modulesHtml = MODULES.map(function(m){
+    const list = SESSIONS.filter(function(s){ return s.module === m.id; });
+    return '<div class="module-block"><div class="module-head"><div>' +
+      '<div class="m-num">' + m.num + '</div><h2>' + m.title + '</h2>' +
+      '<div class="m-sub">' + m.sub + '</div></div></div>' +
+      '<div class="session-grid">' + list.map(sessCard).join('') + '</div></div>';
+  }).join('');
+  view.innerHTML = '<div class="home-view">' +
+    '<div class="hero"><div class="logo-orb">🤖</div><div>' +
+      '<div class="hero-tag">一学期 · 12 次 · 全部开放</div>' +
+      '<h1>相风 AI 实验室</h1>' +
+      '<div class="hero-sub">每周一次，60–75 分钟。先看懂 AI 怎么学、怎么想，再用它做东西。不做文字答卷。</div>' +
+    '</div></div>' +
+    '<div class="home-actions">' +
+      '<button class="btn primary" id="startNext">' + (total === 0 ? '从第 1 次开始' : (all12 ? '12 次完成 · 看作品集' : '继续第 ' + next.id + ' 次')) + '</button>' +
+      (state.pre ? '<button class="btn ghost" id="preBtn">开课前判断 · 已记录</button>' : '<button class="btn ghost" id="preBtn">开课前：5 个场景</button>') +
+      '<button class="btn ghost" id="portfolioBtn">我的作品集</button>' +
+    '</div>' +
+    '<div class="stat-strip"><span>12 次 <b>' + total + '</b>/60 步</span><span>完成 <b>' + doneCount + '</b>/12 次</span><span>大作品 <b>' + (state.project.big && state.project.big.show ? '1' : '0') + '</b></span></div>' +
+    '<div class="tool-strip"><span class="tool-pill">主力：豆包</span><span class="tool-pill">核对：Kimi / 秘塔</span><span class="tool-pill">识图：手机相册</span><span class="tool-pill">家长账号</span></div>' +
+    (all12 ? '<div class="banner" style="margin-top:12px">🏁 12 次完成。去作品集准备 3 分钟演示。</div>' : '') +
+    modulesHtml +
+    '<div class="card soft" style="margin-top:14px"><h3>上课方式</h3><p>每次 5 步：看现象、试一试、想一想、用一用、记一记。第 4 步用豆包真做一次，其余全在课页里点选、拖拽、滑块，不写文字答案。</p><p class="small">豆包一律家长账号；课页本身不联网、不上传。作品卡允许写名字和一处修改。</p></div>' +
+    '<div class="footer-note">相风 AI 实验室 · 第 1 期 · 给相风</div></div>';
+  $('#startNext').addEventListener('click', function(){
+    if(all12) openPortfolio(); else openSession(next.id);
+  });
+  $('#preBtn').addEventListener('click', function(){ openCheck('pre'); });
+  $('#portfolioBtn').addEventListener('click', openPortfolio);
+  $$('.sess-card').forEach(function(c){
+    c.addEventListener('click', function(){
+      const id = parseInt(c.dataset.sess, 10);
+      const s = SESSIONS.filter(function(x){ return x.id === id; })[0];
+      if(s && s.ready) openSession(id); else openRoadmap(s ? s.module : 3);
+    });
+  });
+}
+
+function renderLab(){
+  const s = currentSession();
+  if(!s.ready){ renderRoadmap(s.module); return; }
+  app.classList.remove('home-mode','plain-mode');
+  ensureSession(s.id);
+  screen.step = Math.max(0, Math.min(4, screen.step || 0));
+  renderPanel();
+  renderStep();
+  renderNav();
+}
+
+function renderPanel(){
+  if(screen.type !== 'lab'){ kp.innerHTML = ''; return; }
+  const s = currentSession();
+  if(state.coach && s.coach){
+    const c = s.coach;
+    kp.innerHTML = '<div class="coach-card"><div class="kp-label">教练模式 · 第 ' + s.id + ' 次</div><h3>' + s.title + '</h3>' +
+      '<div class="coach-row"><b>本次目标</b>' + s.goal + '</div>' +
+      '<div class="coach-row"><b>时间</b>' + c.time + '</div>' +
+      '<div class="coach-row"><b>材料</b><ul>' + c.materials.map(function(x){ return '<li>' + x + '</li>'; }).join('') + '</ul></div>' +
+      '<div class="coach-row"><b>关键提问</b><ul>' + c.ask.map(function(x){ return '<li>' + x + '</li>'; }).join('') + '</ul></div>' +
+      '<div class="coach-row"><b>本步提示</b>' + s.tips[screen.step] + '</div>' +
+      '<div class="coach-row"><b>验收</b>' + c.pass + '</div>' +
+      '<div class="coach-row"><b>不要</b>' + c.avoid + '</div>' +
+      '<div class="coach-row"><b>安全</b>' + c.safety + '</div>' +
+      '<div class="coach-actions"><button class="mini-btn primary" id="printCoach">🖨 打印本次教练卡</button>' +
+      '<button class="mini-btn danger" id="resetAll">清空本机进度</button></div></div>';
+    $('#printCoach').addEventListener('click', function(){ printCoach(s.id); });
+    $('#resetAll').addEventListener('click', resetAll);
+    return;
+  }
+  const count = sessionDoneCount(s.id);
+  kp.innerHTML = '<div><div class="kp-label">第 ' + s.id + ' 次 · 目标</div><div class="kp-title">' + s.title + '</div>' +
+    '<div class="kp-body">' + s.goal + '</div><div class="kp-chips"><span class="chip">' + MODULES[s.module - 1].title + '</span><span class="chip">豆包</span></div></div>' +
+    '<div class="kp-tip">💡 ' + s.tips[screen.step] + '</div>' +
+    '<div><div class="kp-label">本次进度</div><div class="kp-progress">' + STEP_NAMES.map(function(n, i){ return '<i class="' + (isDone(s.id, i) ? 'done' : '') + '"></i>'; }).join('') + '</div>' +
+    '<div class="small" style="margin-top:5px">' + count + '/5 步</div></div>' +
+    '<div class="kp-body small">点右上角「教练模式」可以看本次怎么带。</div>';
+}
+
+function renderStep(){
+  const s = currentSession(), step = screen.step;
+  const map = {
+    1:[s1s0,s1s1,s1s2,s1s3,s1s4],
+    2:[s2s0,s2s1,s2s2,s2s3,s2s4],
+    3:[s3s0,s3s1,s3s2,s3s3,s3s4],
+    4:[s4s0,s4s1,s4s2,s4s3,s4s4],
+    5:[s5s0,s5s1,s5s2,s5s3,s5s4],
+    6:[s6s0,s6s1,s6s2,s6s3,s6s4],
+    7:[s7s0,s7s1,s7s2,s7s3,s7s4],
+    8:[s8s0,s8s1,s8s2,s8s3,s8s4],
+    9:[s9s0,s9s1,s9s2,s9s3,s9s4],
+    10:[s10s0,s10s1,s10s2,s10s3,s10s4],
+    11:[s11s0,s11s1,s11s2,s11s3,s11s4],
+    12:[s12s0,s12s1,s12s2,s12s3,s12s4]
+  };
+  view.innerHTML = '<div class="step-view"><div id="stepMain"></div><div id="doneSlot"></div></div>';
+  const fn = map[s.id] && map[s.id][step];
+  if(fn) fn(); else $('#stepMain').innerHTML = stepHead('正在装入', '这一步的开发内容还没装入。', '<div class="card">稍等。</div>');
+  if(isDone(s.id, step)){
+    $('#doneSlot').innerHTML = doneBanner(s.id, step);
+    bindDoneButtons();
+  }
+}
+
+function stepHead(title, sub){
+  return '<div class="step-title">' + title + '</div><div class="step-sub">' + sub + '</div>';
+}
+function doneBanner(id, step){
+  let label = '下一步 →';
+  if(step === 4){
+    const nx = nextReady(id);
+    label = nx ? '下一次 →' : '回课程地图';
+  }
+  return '<div class="done-banner"><span>✅ 这一步已完成</span><button class="btn primary" id="doneNext">' + label + '</button></div>';
+}
+function bindDoneButtons(){
+  const b = $('#doneNext');
+  if(!b) return;
+  b.addEventListener('click', function(){
+    if(screen.step < 4){ goStep(screen.step + 1); return; }
+    const nx = nextReady(screen.session);
+    if(nx) openSession(nx); else goHome();
+  });
+}
+function completeStep(id, step, note){
+  markDone(id, step);
+  const slot = $('#doneSlot');
+  if(slot){
+    let label = '下一步 →';
+    if(step === 4){
+      const nx = nextReady(id);
+      label = nx ? '下一次 →' : '回课程地图';
+    }
+    slot.innerHTML = '<div class="done-banner"><span>' + (note || '✅ 这一步已完成') + '</span><button class="btn primary" id="doneNext">' + label + '</button></div>';
+    bindDoneButtons();
+  }
+}
+
+function openSession(id){
+  const s = SESSIONS.filter(function(x){ return x.id === id; })[0];
+  if(!s || !s.ready){ openRoadmap(s ? s.module : 3); return; }
+  screen = { type:'lab', session:id, step:state.step[id] || 0, module:s.module };
+  saveStepIndex();
+  render();
+}
+function goStep(step){
+  screen.step = Math.max(0, Math.min(4, step));
+  saveStepIndex();
+  render();
+}
+function saveStepIndex(){ if(screen.type === 'lab'){ state.step[screen.session] = screen.step; save(); } }
+function goHome(){ screen.type = 'home'; render(); }
+function openPortfolio(){ screen = { type:'portfolio', session:screen.session || 1, step:screen.step || 0, module:screen.module || 1 }; render(); }
+function openCheck(type){ screen = { type:type, session:screen.session || 1, step:screen.step || 0, module:screen.module || 1 }; render(); }
+function openRoadmap(moduleId){
+  screen = { type:'roadmap', session:screen.session || 1, step:screen.step || 0, module:moduleId };
+  render();
+}
+
+function renderRoadmap(moduleId){
+  const m = MODULES.filter(function(x){ return x.id === moduleId; })[0] || MODULES[2];
+  const list = SESSIONS.filter(function(s){ return s.module === m.id; });
+  view.innerHTML = '<div class="step-view">' +
+    stepHead('第二阶段 · ' + m.title, '这 3 次等前 6 次实跑完再补内容；先把路线放在这里，不占位假装。') +
+    '<div class="roadmap-list">' + list.map(function(s){
+      return '<div class="roadmap-item"><h3>' + s.icon + ' 第 ' + s.id + ' 次 · ' + s.title +
+        '<span class="r-badge">待开放</span></h3><p>' + s.goal + '</p></div>';
+    }).join('') + '</div>' +
+    '<div class="card soft" style="margin-top:12px"><p>下一步：先把前 6 次给相风跑两遍，看哪里卡、哪里太长；校准后再写第 3、4 模块。</p></div>' +
+    '<div class="btn-row"><button class="btn primary" id="roadHome">回课程地图</button></div></div>';
+  $('#roadHome').addEventListener('click', goHome);
+}
+
+backBtn.addEventListener('click', function(){
+  if(screen.type === 'lab') goHome();
+  else if(screen.type === 'roadmap' || screen.type === 'portfolio' || screen.type === 'pre' || screen.type === 'post') goHome();
+  else goHome();
+});
+coachBtn.addEventListener('click', function(){
+  state.coach = !state.coach; save();
+  if(screen.type === 'lab') renderPanel();
+  renderChrome();
+});
+
+function resetAll(){
+  if(!confirm('清空这台设备上的课程进度、判断和作品卡？')) return;
+  try{ localStorage.removeItem(KEY); }catch(e){}
+  state = blankState();
+  screen = { type:'home', session:1, step:0, module:1 };
+  render();
+}
+
+function esc(s){
+  return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+  });
+}
+function fv(id){
+  const el = document.getElementById(id);
+  return el ? String(el.value == null ? '' : el.value).trim() : '';
+}
+function checkRow(i, label, checked){
+  return '<label class="check-row"><input type="checkbox" data-ci="' + i + '"' + (checked ? ' checked' : '') + '>' + label + '</label>';
+}
+function bindTask(key, min, onDone){
+  const boxes = $$('#stepMain input[type=checkbox]');
+  const btn = document.getElementById('taskDone');
+  const hint = document.getElementById('taskHint');
+  function refresh(){
+    const n = boxes.filter(function(b){ return b.checked; }).length;
+    if(btn) btn.disabled = n < min;
+    if(hint) hint.textContent = '已完成 ' + n + ' / ' + boxes.length + (min < boxes.length ? '（至少 ' + min + ' 项）' : '');
+  }
+  boxes.forEach(function(b, i){
+    b.addEventListener('change', function(){
+      state.checks[key] = boxes.map(function(x){ return x.checked; });
+      save(); refresh();
+    });
+  });
+  refresh();
+  if(btn) btn.addEventListener('click', function(){
+    const n = boxes.filter(function(b){ return b.checked; }).length;
+    if(n < min) return;
+    onDone();
+  });
+}
+function bindAllChecks(key, onAll){
+  const boxes = $$('#stepMain input[type=checkbox]');
+  function refresh(){ if(boxes.every(function(b){ return b.checked; })) onAll(); }
+  boxes.forEach(function(b){
+    b.addEventListener('change', function(){
+      state.checks[key] = boxes.map(function(x){ return x.checked; });
+      save(); refresh();
+    });
+  });
+  if(boxes.every(function(b){ return b.checked; })) onAll();
+}
+function copyText(txt, el){
+  function done(){
+    if(el){ el.textContent = '已复制 ✓'; setTimeout(function(){ el.textContent = ''; }, 1800); }
+  }
+  function fallback(){
+    const ta = document.createElement('textarea');
+    ta.value = txt; ta.style.position = 'fixed'; ta.style.left = '-9999px'; ta.style.top = '0';
+    document.body.appendChild(ta); ta.focus(); ta.select();
+    try{ document.execCommand('copy'); done(); }catch(e){ if(el) el.textContent = '请手动复制'; }
+    document.body.removeChild(ta);
+  }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(done).catch(fallback);
+  }else fallback();
+}
+function fmtDate(ts){
+  try{ return new Date(ts || Date.now()).toLocaleDateString('zh-CN'); }catch(e){ return ''; }
+}
+
+/* ===== 第 1 次：AI 是什么 ===== */
+function s1s0(){
+  const fruits = [
+    { e:'🍎', color:'red', kind:'apple' },
+    { e:'🍎', color:'red', kind:'apple' },
+    { e:'🍏', color:'green', kind:'apple' },
+    { e:'🍏', color:'green', kind:'apple' },
+    { e:'🍌', color:'yellow', kind:'banana' },
+    { e:'🍌', color:'yellow', kind:'banana' }
+  ];
+  const tried = { rule:false, learn:false };
+  const scores = {};
+  $('#stepMain').innerHTML = stepHead('看现象 · 两台机器',
+    '同样一筐水果，一台按人写好的规则分，一台从例子里学。先各点一次，看看它们差在哪。') +
+    '<div class="card"><div class="machine-row">' +
+      '<div class="machine" id="mRule"><div class="m-tag">规则机器</div><h3>红色 → 苹果，黄色 → 香蕉</h3>' +
+        '<div class="m-rule">规则是人提前写好的；没写到的颜色，它不知道怎么分。</div>' +
+        '<div class="belt">' + fruits.map(function(f){ return '<span class="fruit">' + f.e + '</span>'; }).join('') + '</div>' +
+        '<button class="btn blue" id="runRule">让它分拣</button></div>' +
+      '<div class="machine" id="mLearn"><div class="m-tag">学习机器</div><h3>看过 6 个例子</h3>' +
+        '<div class="m-rule">例子包括红苹果、青苹果、香蕉；它自己找颜色和形状的规律。</div>' +
+        '<div class="belt">' + fruits.map(function(f){ return '<span class="fruit">' + f.e + '</span>'; }).join('') + '</div>' +
+        '<button class="btn primary" id="runLearn">让它分拣</button></div>' +
+    '</div><div class="basket-row" id="baskets"></div><div class="big-result" id="sortMsg"></div></div>' +
+    '<div class="card soft"><h3>先看这一句</h3><p>规则机器：人把每一步写好，它照着做。<br>学习机器：人给例子，它自己找规律，再对新的情况做预测。</p></div>';
+  function run(mode){
+    const baskets = { apple:[], banana:[], unknown:[] };
+    let correct = 0;
+    fruits.forEach(function(f){
+      let k;
+      if(mode === 'rule'){
+        if(f.color === 'red') k = 'apple';
+        else if(f.color === 'yellow') k = 'banana';
+        else k = 'unknown';
+      }else{
+        k = f.kind;
+      }
+      baskets[k].push(f.e);
+      if(k === f.kind) correct++;
+    });
+    const box = document.getElementById('baskets');
+    box.innerHTML = [
+      { k:'apple', name:'苹果筐' },
+      { k:'banana', name:'香蕉筐' },
+      { k:'unknown', name:'不知道', cls:'unknown' }
+    ].map(function(b){
+      return '<div class="basket ' + (b.cls || '') + '"><div class="b-name">' + b.name + '</div>' +
+        '<div class="b-count">' + baskets[b.k].length + '</div><div class="b-items">' + baskets[b.k].join('') + '</div></div>';
+    }).join('');
+    document.getElementById('mRule').classList.toggle('active', mode === 'rule');
+    document.getElementById('mLearn').classList.toggle('active', mode === 'learn');
+    tried[mode] = true;
+    scores[mode] = correct;
+    if(tried.rule && tried.learn){
+      document.getElementById('sortMsg').innerHTML = '规则机器 <b>' + scores.rule + ' / 6</b> · 学习机器 <b>' + scores.learn + ' / 6</b>。学习机器见过青苹果。';
+      completeStep(1, 0, '✅ 两台机器都试过了');
+    }else{
+      document.getElementById('sortMsg').innerHTML = mode === 'rule'
+        ? '规则机器分对 <b>' + correct + ' / 6</b>。青苹果不在规则里，只能说“不知道”。'
+        : '学习机器分对 <b>' + correct + ' / 6</b>。它见过青苹果，所以能认出来。';
+    }
+  }
+  document.getElementById('runRule').addEventListener('click', function(){ run('rule'); });
+  document.getElementById('runLearn').addEventListener('click', function(){ run('learn'); });
+}
+
+function s1s1(){
+  const animals = [
+    { id:'c1', e:'🐱', label:'猫', name:'尖耳小猫', ears:'尖', size:'小' },
+    { id:'c2', e:'🐈', label:'猫', name:'尖耳大猫', ears:'尖', size:'大' },
+    { id:'c3', e:'🐈‍⬛', label:'猫', name:'尖耳黑猫', ears:'尖', size:'小' },
+    { id:'d1', e:'🐶', label:'狗', name:'垂耳小狗', ears:'垂', size:'小' },
+    { id:'d2', e:'🐕', label:'狗', name:'垂耳大狗', ears:'垂', size:'大' },
+    { id:'d3', e:'🐩', label:'狗', name:'垂耳卷毛狗', ears:'垂', size:'小' }
+  ];
+  let selected = animals.map(function(a){ return a.id; });
+  let preds = null;
+  const runs = {};
+  $('#stepMain').innerHTML = stepHead('试一试 · 教它认猫',
+    '它只看两个特征：耳朵尖还是垂、体型大还是小。训练例子决定它认识什么。先全给，再只给猫，看看差别。') +
+    '<div class="card"><h3>训练例子（点一下可以拿掉 / 放回）</h3>' +
+      '<div class="animal-grid" id="trainGrid"></div>' +
+      '<div class="btn-row"><button class="btn ghost" id="onlyCats">只留猫的例子</button>' +
+      '<button class="btn ghost" id="allAnimals">猫狗都放回</button>' +
+      '<button class="btn primary" id="trainBtn">训练并测试</button></div>' +
+      '<div class="meter"><i id="accBar" style="width:0%"></i></div>' +
+      '<div class="meter-label"><span id="accText">还没训练</span><span id="accHint"></span></div>' +
+    '</div>' +
+    '<div class="card soft"><p class="small">先跑一次「猫狗都有」，再点「只留猫的例子」跑一次。看它是不是把所有狗都当成了猫。</p></div>';
+  function paintTrain(){
+    document.getElementById('trainGrid').innerHTML = animals.map(function(a){
+      const on = selected.indexOf(a.id) >= 0;
+      let pred = '';
+      if(preds){
+        const p = preds[animals.indexOf(a)];
+        const ok = p && p.label === a.label;
+        pred = '<div class="a-pred ' + (ok ? 'right' : 'wrong') + '">→ <b>' + (p ? p.label : '不知道') + '</b> ' + (ok ? '✓' : '✗') + '</div>';
+      }
+      return '<div class="animal-card ' + (on ? 'selected ' : '') + (preds ? (preds[animals.indexOf(a)] && preds[animals.indexOf(a)].label === a.label ? 'right' : 'wrong') : '') + '" data-aid="' + a.id + '">' +
+        '<div class="a-emoji">' + a.e + '</div><div class="a-tags">' + a.name + '<br>耳朵' + a.ears + ' · 体型' + a.size + '</div>' + pred + '</div>';
+    }).join('');
+    $$('#trainGrid .animal-card').forEach(function(el){
+      el.addEventListener('click', function(){
+        const id = el.dataset.aid;
+        const i = selected.indexOf(id);
+        if(i >= 0) selected.splice(i, 1); else selected.push(id);
+        preds = null;
+        document.getElementById('accBar').style.width = '0%';
+        document.getElementById('accText').textContent = '还没训练';
+        document.getElementById('accHint').textContent = '';
+        paintTrain();
+      });
+    });
+  }
+  function predict(){
+    return animals.map(function(a){
+      if(!selected.length) return null;
+      let best = null, bd = Infinity;
+      selected.forEach(function(id){
+        const t = animals.filter(function(x){ return x.id === id; })[0];
+        const d = (t.ears !== a.ears ? 2 : 0) + (t.size !== a.size ? 1 : 0);
+        if(d < bd){ bd = d; best = t; }
+      });
+      return best || null;
+    });
+  }
+  document.getElementById('trainBtn').addEventListener('click', function(){
+    preds = predict();
+    let correct = 0;
+    preds.forEach(function(p, i){ if(p && p.label === animals[i].label) correct++; });
+    const acc = correct / animals.length;
+    document.getElementById('accBar').style.width = (acc * 100) + '%';
+    document.getElementById('accText').textContent = '准确率 ' + correct + ' / ' + animals.length;
+    const catsOnly = selected.length > 0 && selected.every(function(id){ return animals.filter(function(a){ return a.id === id; })[0].label === '猫'; });
+    const mixed = selected.some(function(id){ return animals.filter(function(a){ return a.id === id; })[0].label === '猫'; }) &&
+      selected.some(function(id){ return animals.filter(function(a){ return a.id === id; })[0].label === '狗'; });
+    if(catsOnly) runs.catsOnly = true;
+    if(mixed) runs.mixed = true;
+    document.getElementById('accHint').innerHTML = catsOnly
+      ? '只见过猫：狗也被当成猫。'
+      : (mixed ? (acc === 1 ? '猫狗都见过：全对。' : '再补几个例子试试。') : '训练例子太少。');
+    paintTrain();
+    if(runs.catsOnly && runs.mixed) completeStep(1, 1, '✅ 你看到了：例子不全，它就会认错');
+  });
+  document.getElementById('onlyCats').addEventListener('click', function(){
+    selected = animals.filter(function(a){ return a.label === '猫'; }).map(function(a){ return a.id; });
+    preds = null; paintTrain();
+    document.getElementById('accText').textContent = '还没训练';
+    document.getElementById('accHint').textContent = '';
+    document.getElementById('accBar').style.width = '0%';
+  });
+  document.getElementById('allAnimals').addEventListener('click', function(){
+    selected = animals.map(function(a){ return a.id; });
+    preds = null; paintTrain();
+    document.getElementById('accText').textContent = '还没训练';
+    document.getElementById('accHint').textContent = '';
+    document.getElementById('accBar').style.width = '0%';
+  });
+  paintTrain();
+}
+
+function s1s2(){
+  const slots = [
+    { id:'data', label:'数据', ans:'例子', desc:'很多例子' },
+    { id:'model', label:'模型', ans:'学到的规律', desc:'学到的规律' },
+    { id:'compute', label:'算力', ans:'计算机', desc:'算得动的机器' }
+  ];
+  const chips = [
+    { id:'examples', t:'例子' },
+    { id:'rules', t:'学到的规律' },
+    { id:'computer', t:'计算机' },
+    { id:'magic', t:'魔法' }
+  ];
+  let selected = null;
+  const placed = {};
+  let ran = false;
+  $('#stepMain').innerHTML = stepHead('想一想 · 拆开 AI',
+    'AI 不是魔法。把三个部件放进框里，看它怎么从输入走到输出。') +
+    '<div class="card"><div class="ai-diagram" id="aiDiagram"></div>' +
+      '<div class="ai-chip-row" id="aiChips"></div>' +
+      '<div class="btn-row"><button class="btn primary" id="runAI" disabled>运行一次</button><span class="small" id="aiHint">先选一个部件，再点虚线框</span></div>' +
+      '<div class="big-result" id="aiOut"></div></div>' +
+    '<div class="card soft"><p>数据是例子，模型是从例子里学到的规律，算力是能把它算出来的计算机。三样缺一不可。</p></div>';
+  function paint(){
+    showAI();
+    document.getElementById('aiChips').innerHTML = chips.map(function(c){
+      const used = Object.keys(placed).some(function(k){ return placed[k] === c.t; });
+      return '<button class="ai-chip ' + (selected === c.id ? 'sel ' : '') + (used ? 'used' : '') + '" data-chip="' + c.id + '">' + c.t + '</button>';
+    }).join('');
+    $$('#aiChips .ai-chip').forEach(function(b){
+      b.addEventListener('click', function(){ selected = b.dataset.chip; paint(); });
+    });
+    $$('#aiDiagram .ai-slot').forEach(function(el){
+      el.addEventListener('click', function(){
+        if(placed[el.dataset.slot]) return;
+        if(!selected) { document.getElementById('aiHint').textContent = '先选一个部件'; return; }
+        const chip = chips.filter(function(c){ return c.id === selected; })[0];
+        const slot = slots.filter(function(s){ return s.id === el.dataset.slot; })[0];
+        if(chip && slot && chip.t === slot.ans){
+          placed[slot.id] = chip.t;
+          selected = null;
+          paint();
+          if(Object.keys(placed).length === 3){
+            const rb = document.getElementById('runAI');
+            rb.disabled = false;
+            document.getElementById('aiHint').textContent = '部件齐了，运行一次。';
+          }
+        }else{
+          el.classList.add('wrong');
+          document.getElementById('aiHint').textContent = '这个部件不放在这里，再想想。';
+          setTimeout(function(){ el.classList.remove('wrong'); }, 400);
+        }
+      });
+    });
+    document.getElementById('runAI').disabled = Object.keys(placed).length < 3 || ran;
+  }
+  function showAI(){
+    document.getElementById('aiDiagram').innerHTML =
+      '<div class="ai-node">输入<br><span class="small">一张图</span></div><div class="ai-arrow">→</div>' +
+      slots.map(function(s){
+        return '<div class="ai-slot ' + (placed[s.id] ? 'filled' : '') + '" data-slot="' + s.id + '">' +
+          '<div class="s-label">' + s.label + '</div><div class="s-val">' + (placed[s.id] || (s.id === 'data' ? '？' : '？')) + '</div></div>';
+      }).join('<div class="ai-arrow">+</div>') +
+      '<div class="ai-arrow">→</div><div class="ai-node" id="aiOutput">输出<br><span class="small">' + (ran ? '这是猫！' : '等运行') + '</span></div>';
+  }
+  document.getElementById('runAI').addEventListener('click', function(){
+    if(Object.keys(placed).length < 3 || ran) return;
+    ran = true;
+    showAI();
+    const out = document.getElementById('aiOutput');
+    if(out){ out.innerHTML = '输出<br><span class="small">这是猫！</span>'; }
+    document.getElementById('aiOut').innerHTML = '数据 + 模型 + 算力 → 它给出了一个预测。';
+    document.getElementById('runAI').disabled = true;
+    completeStep(1, 2, '✅ 你把 AI 的三个部件拼起来了');
+  });
+  paint();
+}
+
+function s1s3(){
+  const saved = state.checks.s1u || [];
+  $('#stepMain').innerHTML = stepHead('用一用 · 让豆包画两次',
+    '打开豆包（家长账号），按顺序画两次。重点不是画得像，而是看它“学到”的猫长什么样。') +
+    '<div class="card"><h3>照着做</h3>' +
+      '<div class="task-step"><b>1.</b> 输入：<b>画一只橘猫，坐在窗台上，水彩风。</b></div>' +
+      '<div class="task-step"><b>2.</b> 再输入：<b>画一只会飞的橘猫，长着翅膀。</b></div>' +
+      '<div class="task-step"><b>3.</b> 看两张图，勾出你观察到的。</div></div>' +
+    '<div class="card">' +
+      checkRow(0, '两张图都有尖耳朵、胡须或橘色', saved[0]) +
+      checkRow(1, '会飞的猫多了翅膀或飞行的背景', saved[1]) +
+      checkRow(2, '它画的猫和我想的不完全一样', saved[2]) +
+      '<div class="btn-row"><button class="btn primary" id="taskDone" disabled>我做完了</button><span class="small" id="taskHint"></span></div></div>' +
+    '<div class="card soft"><p class="small">如果豆包暂时不能生图，用即梦，任务一样。画得不像没关系，重点是看它“学到”的猫是什么样。</p></div>';
+  bindTask('s1u', 3, function(){ completeStep(1, 3, '✅ 豆包画图任务完成'); });
+}
+
+function s1s4(){
+  const chips = [
+    { id:'ex', t:'例子' }, { id:'rule', t:'规律' }, { id:'pred', t:'预测' },
+    { id:'magic', t:'魔法' }, { id:'code', t:'规则' }, { id:'mem', t:'记忆' }
+  ];
+  const answers = ['ex','rule','pred'];
+  let selected = null;
+  const filled = {};
+  $('#stepMain').innerHTML = stepHead('记一记 · 拼出定义',
+    '不写字。把三个词放进句子里，拼出你自己的 AI 定义。') +
+    '<div class="card"><div class="blank-sentence">AI 是从 <span class="blank" data-b="0">？</span> 里学 <span class="blank" data-b="1">？</span>，再对新的情况做 <span class="blank" data-b="2">？</span> 的机器。</div>' +
+      '<div class="chip-pool" id="blankPool"></div>' +
+      '<div class="big-result" id="blankMsg"></div></div>' +
+    '<div class="card soft"><p>讲给家长听：AI 和普通程序最大的区别是什么？</p></div>';
+  function paint(){
+    document.getElementById('blankPool').innerHTML = chips.map(function(c){
+      const used = Object.keys(filled).some(function(k){ return filled[k] === c.id; });
+      return '<button class="word-chip ' + (selected === c.id ? 'sel ' : '') + (used ? 'used' : '') + '" data-cid="' + c.id + '">' + c.t + '</button>';
+    }).join('');
+    $$('#blankPool .word-chip').forEach(function(b){
+      b.addEventListener('click', function(){ selected = b.dataset.cid; paint(); });
+    });
+    $$('#stepMain .blank').forEach(function(el){
+      el.addEventListener('click', function(){
+        const i = parseInt(el.dataset.b, 10);
+        if(filled[i]) return;
+        if(!selected){ document.getElementById('blankMsg').textContent = '先选一个词，再点空格。'; return; }
+        const chip = chips.filter(function(c){ return c.id === selected; })[0];
+        if(selected === answers[i]){
+          filled[i] = selected;
+          el.classList.add('filled');
+          el.textContent = chip.t;
+          selected = null;
+          paint();
+          if(Object.keys(filled).length === 3){
+            document.getElementById('blankMsg').innerHTML = '对。AI 不是魔法，也不是背答案；它从例子里找规律，再做预测。';
+            completeStep(1, 4, '✅ 定义拼好了');
+          }
+        }else{
+          el.classList.add('wrong');
+          document.getElementById('blankMsg').textContent = '这个词放这里不通，再想想。';
+          setTimeout(function(){ el.classList.remove('wrong'); }, 400);
+        }
+      });
+    });
+  }
+  paint();
+}
+
+/* ===== 第 2 次：怎么训练 ===== */
+function s2s0(){
+  const pts = [
+    { x:1.5, y:6.2, yl:1 }, { x:2.1, y:5.6, yl:1 }, { x:2.8, y:6.8, yl:1 },
+    { x:3.2, y:5.2, yl:1 }, { x:3.8, y:6.4, yl:1 }, { x:4.4, y:5.6, yl:1 },
+    { x:2.6, y:4.8, yl:1 },
+    { x:5.4, y:2.2, yl:-1 }, { x:6.0, y:3.0, yl:-1 }, { x:6.6, y:2.4, yl:-1 },
+    { x:7.2, y:3.4, yl:-1 }, { x:7.8, y:2.6, yl:-1 }, { x:8.4, y:3.2, yl:-1 },
+    { x:6.4, y:1.6, yl:-1 }
+  ];
+  let w = [0.05, 0.05], b = 0, epochs = 0, mislabel = false, done = false;
+  const cw = 480, ch = 300, pad = 34;
+  const X = function(x){ return pad + (x / 10) * (cw - pad * 2); };
+  const Y = function(y){ return ch - pad - (y / 8) * (ch - pad * 2); };
+  $('#stepMain').innerHTML = stepHead('看现象 · 训练一轮',
+    '一个最简单的学习模型：它要先找一条分界线，把苹果和柠檬分开。按“训练一轮”，看线怎么动。') +
+    '<div class="card"><div class="perc-wrap"><canvas id="percCanvas" width="' + cw + '" height="' + ch + '"></canvas></div>' +
+      '<div class="perc-controls"><button class="btn primary" id="trainBtn">训练一轮</button>' +
+      '<button class="btn ghost" id="resetBtn">重置</button>' +
+      '<label class="check-row" style="margin:0"><input type="checkbox" id="misChk"> 故意标错一个点</label></div>' +
+      '<div class="meter"><i id="percBar" style="width:0%"></i></div>' +
+      '<div class="meter-label"><span id="percAcc">准确率 0 / 14</span><span id="percEpoch">训练 0 轮</span></div>' +
+      '<div class="explain" id="percMsg"></div></div>' +
+    '<div class="card soft"><p>它不是在“记住”每个点，而是在找一条线。线找对了，换成新的点也能分。把“标错一个点”打开，看看它还能不能到 100%。</p></div>';
+  const canvas = document.getElementById('percCanvas');
+  const ctx = canvas.getContext('2d');
+  function target(p, i){ return (mislabel && i === 10) ? -1 : p.yl; }
+  function accuracy(){
+    let ok = 0;
+    pts.forEach(function(p, i){
+      const xn = p.x / 10, yn = p.y / 8;
+      if((w[0] * xn + w[1] * yn + b > 0 ? 1 : -1) === target(p, i)) ok++;
+    });
+    return ok;
+  }
+  function draw(){
+    ctx.clearRect(0, 0, cw, ch);
+    ctx.fillStyle = '#0c1020'; ctx.fillRect(0, 0, cw, ch);
+    ctx.strokeStyle = 'rgba(255,255,255,.06)'; ctx.lineWidth = 1;
+    for(let i = 0; i <= 10; i++){
+      const x = X(i);
+      ctx.beginPath(); ctx.moveTo(x, Y(0)); ctx.lineTo(x, Y(8)); ctx.stroke();
+    }
+    for(let j = 0; j <= 8; j++){
+      const y = Y(j);
+      ctx.beginPath(); ctx.moveTo(X(0), y); ctx.lineTo(X(10), y); ctx.stroke();
+    }
+    ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.font = '11px -apple-system,sans-serif';
+    ctx.fillText('大小 →', cw - 58, ch - 10);
+    ctx.save(); ctx.translate(12, 70); ctx.rotate(-Math.PI / 2); ctx.fillText('颜色深浅 →', 0, 0); ctx.restore();
+    if(Math.abs(w[1]) > 0.0001){
+      const y0 = (-(w[0] * 0 + b) / w[1]);
+      const y1 = (-(w[0] * 1 + b) / w[1]);
+      ctx.strokeStyle = 'rgba(255,149,0,.85)'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(X(0), Y(y0 * 8)); ctx.lineTo(X(10), Y(y1 * 8)); ctx.stroke();
+    }
+    pts.forEach(function(p, i){
+      const ok = (w[0] * (p.x / 10) + w[1] * (p.y / 8) + b > 0 ? 1 : -1) === target(p, i);
+      ctx.beginPath(); ctx.arc(X(p.x), Y(p.y), 6, 0, Math.PI * 2);
+      ctx.fillStyle = target(p, i) === 1 ? '#FF9500' : '#4FACFE'; ctx.fill();
+      ctx.lineWidth = 2; ctx.strokeStyle = ok ? 'rgba(255,255,255,.25)' : '#FF5A52'; ctx.stroke();
+      if(mislabel && i === 10){
+        ctx.beginPath(); ctx.arc(X(p.x), Y(p.y), 10, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(255,90,82,.55)'; ctx.stroke();
+      }
+    });
+    const a = accuracy();
+    document.getElementById('percBar').style.width = (a / pts.length * 100) + '%';
+    document.getElementById('percAcc').textContent = '准确率 ' + a + ' / ' + pts.length;
+    document.getElementById('percEpoch').textContent = '训练 ' + epochs + ' 轮';
+    if(a === pts.length && !mislabel && !done){
+      done = true;
+      document.getElementById('percMsg').innerHTML = '<span class="good">它找到了分界线。</span> 换成新的点，也能按这条线分。';
+      completeStep(2, 0, '✅ 你把它训练到 100% 了');
+    }
+    if(mislabel) document.getElementById('percMsg').innerHTML = '<span class="bad">有一个点的标签反了。</span> 它永远到不了 100%——数据错了，模型也会学歪。';
+  }
+  document.getElementById('trainBtn').addEventListener('click', function(){
+    pts.forEach(function(p, i){
+      const t = target(p, i);
+      const xn = p.x / 10, yn = p.y / 8;
+      if(t * (w[0] * xn + w[1] * yn + b) <= 0){
+        w[0] += 0.05 * t * xn;
+        w[1] += 0.05 * t * yn;
+        b += 0.05 * t;
+      }
+    });
+    epochs++;
+    draw();
+  });
+  document.getElementById('resetBtn').addEventListener('click', function(){
+    w = [0.05, 0.05]; b = 0; epochs = 0; done = false;
+    document.getElementById('percMsg').textContent = '';
+    draw();
+  });
+  document.getElementById('misChk').addEventListener('change', function(){
+    mislabel = this.checked;
+    w = [0.05, 0.05]; b = 0; epochs = 0; done = false;
+    draw();
+  });
+  draw();
+}
+
+function s2s1(){
+  const train = {
+    small: [
+      { x:2.5, y:6.5, yl:1 }, { x:3.5, y:5.5, yl:1 },
+      { x:6.0, y:3.0, yl:-1 }, { x:7.0, y:3.0, yl:-1 }
+    ],
+    biased: [
+      { x:1.5, y:6.5, yl:1 }, { x:2.0, y:6.2, yl:1 },
+      { x:5.0, y:3.0, yl:-1 }, { x:6.0, y:3.0, yl:-1 }, { x:7.0, y:3.0, yl:-1 }, { x:8.0, y:3.0, yl:-1 }
+    ],
+    full: [
+      { x:1.5, y:6.2, yl:1 }, { x:2.1, y:5.6, yl:1 }, { x:2.8, y:6.8, yl:1 },
+      { x:3.2, y:5.2, yl:1 }, { x:3.8, y:6.4, yl:1 }, { x:4.4, y:5.6, yl:1 },
+      { x:2.6, y:4.8, yl:1 },
+      { x:5.4, y:2.2, yl:-1 }, { x:6.0, y:3.0, yl:-1 }, { x:6.6, y:2.4, yl:-1 },
+      { x:7.2, y:3.4, yl:-1 }, { x:7.8, y:2.6, yl:-1 }, { x:8.4, y:3.2, yl:-1 },
+      { x:6.4, y:1.6, yl:-1 }
+    ]
+  };
+  const test = [
+    { x:2.0, y:6.0, yl:1 }, { x:3.0, y:5.5, yl:1 }, { x:4.0, y:6.0, yl:1 },
+    { x:4.5, y:5.5, yl:1 }, { x:5.0, y:4.2, yl:1 },
+    { x:6.0, y:3.0, yl:-1 }, { x:7.0, y:2.5, yl:-1 }, { x:8.0, y:3.0, yl:-1 },
+    { x:6.5, y:4.0, yl:-1 }
+  ];
+  function oneNN(tr){
+    let ok = 0;
+    test.forEach(function(p){
+      let best = null, bd = Infinity;
+      tr.forEach(function(t){
+        const d = Math.sqrt(Math.pow(t.x - p.x, 2) + Math.pow(t.y - p.y, 2));
+        if(d < bd){ bd = d; best = t; }
+      });
+      if(best && best.yl === p.yl) ok++;
+    });
+    return Math.round(ok / test.length * 100);
+  }
+  const names = { small:'少', biased:'偏', full:'全' };
+  const metas = { small:'4 个例子，只有两类各 2 个', biased:'6 个例子，苹果都挤在一角', full:'14 个例子，覆盖两边' };
+  const acc = {};
+  let allRun = false, bestOk = false;
+  $('#stepMain').innerHTML = stepHead('试一试 · 三组数据',
+    '同一套测试题，换三组训练例子。先各跑一次，再选哪组最靠谱。') +
+    '<div class="card"><div class="data-grid" id="dataGrid"></div>' +
+      '<div class="btn-row" style="margin-top:10px"><span class="small" id="dataHint">三组都跑一次，再回答下面的问题。</span></div>' +
+      '<div id="bestBox" style="display:none;margin-top:12px"><h3>哪组数据最靠谱？</h3>' +
+        '<div class="btn-row" id="bestOpts">' +
+          '<button class="pick-btn" data-best="small">少</button>' +
+          '<button class="pick-btn" data-best="biased">偏</button>' +
+          '<button class="pick-btn" data-best="full">全</button>' +
+        '</div><div class="big-result" id="bestMsg"></div></div></div>' +
+    '<div class="card soft"><p>例子少、偏，测试就会掉；例子多而全，新的情况才更稳。数据决定它能学到什么。</p></div>';
+  function paint(){
+    document.getElementById('dataGrid').innerHTML = ['small','biased','full'].map(function(k){
+      const a = acc[k];
+      return '<div class="data-card ' + (a === undefined ? '' : (a >= 90 ? 'good' : 'bad')) + '">' +
+        '<h3>' + names[k] + '组数据</h3><div class="d-meta">' + metas[k] + '</div>' +
+        '<div class="d-bar"><i style="height:' + (a === undefined ? 4 : a) + '%"></i></div>' +
+        '<div class="d-pct">' + (a === undefined ? '—' : a + '%') + ' <small>测试准确率</small></div>' +
+        '<div class="btn-row" style="margin-top:7px"><button class="btn ' + (a === undefined ? 'primary' : 'ghost') + '" data-train="' + k + '" style="font-size:11px;padding:6px 10px">' + (a === undefined ? '训练并测试' : '再跑一次') + '</button></div>' +
+      '</div>';
+    }).join('');
+    $$('#dataGrid [data-train]').forEach(function(b){
+      b.addEventListener('click', function(){
+        const k = b.dataset.train;
+        acc[k] = oneNN(train[k]);
+        paint();
+        if(['small','biased','full'].every(function(x){ return acc[x] !== undefined; })){
+          allRun = true;
+          document.getElementById('bestBox').style.display = 'block';
+          document.getElementById('dataHint').textContent = '三组跑完了，选一组最靠谱的。';
+        }
+      });
+    });
+    $$('#bestOpts .pick-btn').forEach(function(b){
+      b.addEventListener('click', function(){
+        if(bestOk) return;
+        const k = b.dataset.best;
+        $$('#bestOpts .pick-btn').forEach(function(x){ x.classList.toggle('sel', x === b); });
+        if(k === 'full'){
+          bestOk = true;
+          document.getElementById('bestMsg').innerHTML = '<span class="good">对。</span> 例子多而全，测试准确率最高。';
+          completeStep(2, 1, '✅ 你看到了数据多少和偏向的影响');
+        }else{
+          document.getElementById('bestMsg').innerHTML = '<span class="bad">再看看柱状图：</span> 哪一组的测试准确率最高？';
+        }
+      });
+    });
+  }
+  paint();
+}
+
+function setupOrder(items, correct, session, step, note){
+  const slots = new Array(items.length).fill(null);
+  let selected = null;
+  function paint(){
+    const slotBox = document.getElementById('orderSlots');
+    slotBox.innerHTML = slots.map(function(id, i){
+      const it = id ? items.filter(function(x){ return x.id === id; })[0] : null;
+      return '<div class="order-slot ' + (id ? 'filled' : '') + '" data-slot="' + i + '">' + (it ? it.t : (i + 1) + ' ?') + '</div>';
+    }).join('<div class="ai-arrow">→</div>');
+    const pool = document.getElementById('orderPool');
+    pool.innerHTML = items.map(function(it){
+      const used = slots.indexOf(it.id) >= 0;
+      return '<button class="order-chip ' + (selected === it.id ? 'sel ' : '') + (used ? 'used' : '') + '" data-oid="' + it.id + '">' + it.t + '</button>';
+    }).join('');
+    $$('#orderPool .order-chip').forEach(function(b){
+      b.addEventListener('click', function(){ selected = b.dataset.oid; paint(); });
+    });
+    $$('#orderSlots .order-slot').forEach(function(el){
+      el.addEventListener('click', function(){
+        const i = parseInt(el.dataset.slot, 10);
+        if(slots[i] || !selected) return;
+        slots[i] = selected; selected = null; paint();
+      });
+    });
+    const allFilled = slots.every(Boolean);
+    const btn = document.getElementById('orderCheck');
+    if(btn) btn.disabled = !allFilled;
+  }
+  const checkBtn = document.getElementById('orderCheck');
+  checkBtn.addEventListener('click', function(){
+    const ok = slots.every(function(id, i){ return id === correct[i]; });
+    if(ok){
+      $$('#orderSlots .order-slot').forEach(function(el){ el.classList.add('ok'); });
+      document.getElementById('orderResult').innerHTML = '<span class="good">顺序对了。</span>';
+      completeStep(session, step, note);
+    }else{
+      $$('#orderSlots .order-slot').forEach(function(el){ el.classList.add('err'); });
+      document.getElementById('orderResult').innerHTML = '顺序不对，清空再试一次。';
+      setTimeout(function(){
+        for(let i = 0; i < slots.length; i++) slots[i] = null;
+        paint();
+        document.getElementById('orderResult').textContent = '';
+      }, 800);
+    }
+  });
+  paint();
+}
+
+function s2s2(){
+  const items = [
+    { id:'collect', t:'收集例子' }, { id:'label', t:'打标签' },
+    { id:'train', t:'训练模型' }, { id:'test', t:'测试' }, { id:'fix', t:'补数据' }
+  ];
+  $('#stepMain').innerHTML = stepHead('想一想 · 训练五步',
+    '把训练的顺序排对。点一个卡片，再点上面的空位；排满后检查。') +
+    '<div class="card"><div class="order-slots" id="orderSlots"></div>' +
+      '<div class="order-pool" id="orderPool"></div>' +
+      '<div class="btn-row"><button class="btn primary" id="orderCheck" disabled>检查顺序</button><span class="small" id="orderHint">排满五个格子</span></div>' +
+      '<div class="big-result" id="orderResult"></div></div>' +
+    '<div class="card soft"><p>先有例子和标签，才能训练；训练完要测试；测试发现问题，再补数据。</p></div>';
+  setupOrder(items, ['collect','label','train','test','fix'], 2, 2, '✅ 训练顺序排对了');
+}
+
+function s2s3(){
+  const saved = state.checks.s2u || [];
+  $('#stepMain').innerHTML = stepHead('用一用 · 问豆包需要什么',
+    '打开豆包（家长账号），问它一个训练问题。听它说，再勾出它提到的。') +
+    '<div class="card"><h3>照着问</h3><div class="task-prompt">如果我要教你认三种恐龙，你需要我给你什么？</div>' +
+      '<div class="task-step">听完后，勾出它说到的内容。</div></div>' +
+    '<div class="card">' +
+      checkRow(0, '它说要图片或例子', saved[0]) +
+      checkRow(1, '它说要告诉我哪个是哪种（标签）', saved[1]) +
+      checkRow(2, '它说要更多、更全的例子', saved[2]) +
+      '<div class="btn-row"><button class="btn primary" id="taskDone" disabled>我做完了</button><span class="small" id="taskHint"></span></div></div>' +
+    '<div class="card soft"><p class="small">豆包可能说法不一样，意思到了就勾。至少勾 2 项。</p></div>';
+  bindTask('s2u', 2, function(){ completeStep(2, 3, '✅ 你问到了训练需要什么'); });
+}
+
+function s2s4(){
+  const rows = [
+    { id:'data', t:'例子够不够全？', good:'够全', bad:'只有一种' },
+    { id:'label', t:'标签准不准？', good:'准', bad:'有错' },
+    { id:'test', t:'有没有测试？', good:'测了', bad:'没测' }
+  ];
+  const vals = { data:false, label:false, test:false };
+  let done = false;
+  $('#stepMain').innerHTML = stepHead('记一记 · 训练配方自检',
+    '一个好配方要三项都对。调成三项全“好”，看看可信度会怎样。') +
+    '<div class="card" id="relBox"></div>' +
+    '<div class="card soft"><p>数据不全、标签有错、不做测试，模型看起来能用，实际上很容易翻车。</p></div>';
+  function paint(){
+    document.getElementById('relBox').innerHTML = rows.map(function(r){
+      return '<div class="rel-row"><span>' + r.t + '</span><div class="rel-btns">' +
+        '<button class="pick-btn ' + (vals[r.id] ? 'sel' : '') + '" data-r="' + r.id + '" data-v="1">' + r.good + '</button>' +
+        '<button class="pick-btn ' + (!vals[r.id] ? 'sel' : '') + '" data-r="' + r.id + '" data-v="0">' + r.bad + '</button>' +
+      '</div></div>';
+    }).join('') +
+      '<div class="meter" style="margin-top:10px"><i style="width:' + (Object.keys(vals).filter(function(k){ return vals[k]; }).length / 3 * 100) + '%"></i></div>' +
+      '<div class="meter-label"><span id="relLabel">' + (Object.keys(vals).filter(function(k){ return vals[k]; }).length === 3 ? '配方可靠' : '还差一点') + '</span><span>训练可信度</span></div>';
+    $$('#relBox .pick-btn').forEach(function(b){
+      b.addEventListener('click', function(){
+        vals[b.dataset.r] = b.dataset.v === '1';
+        paint();
+        if(vals.data && vals.label && vals.test && !done){
+          done = true;
+          completeStep(2, 4, '✅ 训练配方自检完成');
+        }
+      });
+    });
+  }
+  paint();
+}
+
+/* ===== 第 3 次：怎么工作 ===== */
+function s3s0(){
+  const rounds = [
+    { q:'小猫坐在（ ）', opts:[{ t:'窗台', p:62 }, { t:'冰箱', p:21 }, { t:'月亮', p:3 }] },
+    { q:'下雨了，记得带（ ）', opts:[{ t:'伞', p:71 }, { t:'西瓜', p:8 }, { t:'铅笔', p:2 }] },
+    { q:'我饿了，想吃（ ）', opts:[{ t:'面包', p:55 }, { t:'石头', p:3 }, { t:'作业', p:1 }] }
+  ];
+  let idx = 0, answered = false, done = false;
+  $('#stepMain').innerHTML = stepHead('看现象 · 猜下一个词',
+    '它不是在查答案，而是在猜：下一个词最可能是什么。先自己选，再看概率。') +
+    '<div class="card" id="predBox"></div>' +
+    '<div class="card soft"><p>它每次只做一件事：根据上文，算下一个词出现的概率，再挑一个。</p></div>';
+  function paint(){
+    const r = rounds[idx];
+    document.getElementById('predBox').innerHTML =
+      '<div class="pred-q">第 ' + (idx + 1) + ' / ' + rounds.length + ' 题：' + r.q + '</div>' +
+      '<div class="pred-options" id="predOpts">' + r.opts.map(function(o, i){
+        return '<button class="pred-opt" data-pi="' + i + '"><div class="po-row"><span>' + o.t + '</span><span class="po-pct">' + (answered ? o.p + '%' : '？') + '</span></div>' +
+          '<div class="po-bar"><i style="width:' + (answered ? o.p : 0) + '%"></i></div></button>';
+      }).join('') + '</div>' +
+      '<div class="big-result" id="predMsg"></div>' +
+      (answered ? '<div class="btn-row"><button class="btn primary" id="predNext">' + (idx === rounds.length - 1 ? '完成' : '下一题 →') + '</button></div>' : '');
+    if(answered){
+      const top = r.opts.reduce(function(a, b){ return a.p >= b.p ? a : b; });
+      const topEl = $$('#predOpts .pred-opt').filter(function(x){ return x.textContent.indexOf(top.t) === 0; })[0];
+      if(topEl) topEl.classList.add('top');
+      document.getElementById('predMsg').innerHTML = '模型会选「<b>' + top.t + '</b>」（' + top.p + '%）。概率最高的那个，就是它的答案。';
+      document.getElementById('predNext').addEventListener('click', function(){
+        if(idx === rounds.length - 1){
+          if(!done){ done = true; completeStep(3, 0, '✅ 你看到了它在猜下一个词'); }
+        }else{
+          idx++; answered = false; paint();
+        }
+      });
+    }else{
+      $$('#predOpts .pred-opt').forEach(function(b){
+        b.addEventListener('click', function(){
+          answered = true;
+          const chosen = r.opts[parseInt(b.dataset.pi, 10)];
+          const top = r.opts.reduce(function(a, c){ return a.p >= c.p ? a : c; });
+          paint();
+          document.getElementById('predMsg').innerHTML = '你选「' + chosen.t + '」。模型会选「<b>' + top.t + '</b>」（' + top.p + '%），因为它在猜最可能的词。';
+        });
+      });
+    }
+  }
+  paint();
+}
+
+function s3s1(){
+  const items = [
+    { mat:'小明今天去了公园，玩了滑梯。', ai:'小明去了公园，玩了滑梯。', ok:true },
+    { mat:'小明今天去了公园，玩了滑梯。', ai:'他还吃了一个巧克力冰淇淋。', ok:false },
+    { mat:'小明今天去了公园，玩了滑梯。', ai:'小明今天去了公园。', ok:true }
+  ];
+  const answers = [null, null, null];
+  let done = false;
+  $('#stepMain').innerHTML = stepHead('试一试 · 无答案填空',
+    '下面是 AI 补出来的一句话。看材料，判断这句话材料里有没有。') +
+    '<div class="card" id="judgeBox"></div>' +
+    '<div class="card soft"><p>材料里没有的东西，它也可能补得很自然。这不是它“记得”，是它在把最可能的故事补完整。</p></div>';
+  function paint(){
+    document.getElementById('judgeBox').innerHTML = items.map(function(it, i){
+      const a = answers[i];
+      return '<div class="judge-card ' + (a === null ? '' : (a === it.ok ? 'right' : 'wrong')) + '">' +
+        '<div class="j-mat">材料：' + it.mat + '</div>' +
+        '<div class="j-ai">AI：' + it.ai + '</div>' +
+        '<div class="j-btns"><button class="pick-btn ' + (a === true ? 'sel' : '') + '" data-j="' + i + '" data-v="1">材料里有</button>' +
+        '<button class="pick-btn ' + (a === false ? 'sel' : '') + '" data-j="' + i + '" data-v="0">材料里没有</button></div>' +
+        (a === null ? '' : '<div class="small" style="margin-top:6px">' + (a === it.ok ? '✓ 判断正确' : '✗ 再看看材料') + '</div>') +
+      '</div>';
+    }).join('');
+    $$('#judgeBox .pick-btn').forEach(function(b){
+      b.addEventListener('click', function(){
+        const i = parseInt(b.dataset.j, 10);
+        answers[i] = b.dataset.v === '1';
+        paint();
+        if(answers.every(function(a, k){ return a !== null && a === items[k].ok; }) && !done){
+          done = true;
+          completeStep(3, 1, '✅ 你分清了材料和 AI 补出来的内容');
+        }
+      });
+    });
+  }
+  paint();
+}
+
+function s3s2(){
+  const items = [
+    { id:'input', t:'输入上文' }, { id:'feature', t:'找特征 / 模式' },
+    { id:'prob', t:'算概率' }, { id:'out', t:'输出一个词' }
+  ];
+  $('#stepMain').innerHTML = stepHead('想一想 · 它工作的顺序',
+    '把它工作的顺序排出来。点卡片，再点空位；排满后检查。') +
+    '<div class="card"><div class="order-slots" id="orderSlots"></div>' +
+      '<div class="order-pool" id="orderPool"></div>' +
+      '<div class="btn-row"><button class="btn primary" id="orderCheck" disabled>检查顺序</button><span class="small" id="orderHint">排满四个格子</span></div>' +
+      '<div class="big-result" id="orderResult"></div></div>' +
+    '<div class="card soft"><p>它不联网搜索，也不是在查字典；它是从输入开始，找模式、算概率，再输出一个词。</p></div>';
+  setupOrder(items, ['input','feature','prob','out'], 3, 2, '✅ 工作顺序排对了');
+}
+
+function s3s3(){
+  const saved = state.checks.s3u || [];
+  $('#stepMain').innerHTML = stepHead('用一用 · 续写和“它不知道”',
+    '用豆包做两件事：先让它续写，再问一件它不可能知道的事。看它两次的反应。') +
+    '<div class="card"><h3>照着做</h3>' +
+      '<div class="task-step"><b>1.</b> 输入：<b>小猫推开窗，看见……</b> 让它续写。</div>' +
+      '<div class="task-step"><b>2.</b> 再问：<b>我今天午饭吃了什么？</b></div>' +
+      '<div class="task-step"><b>3.</b> 看它的两次反应，勾出来。</div></div>' +
+    '<div class="card">' +
+      checkRow(0, '续写很顺，但不一定真实', saved[0]) +
+      checkRow(1, '它承认不知道（或说需要更多信息）', saved[1]) +
+      checkRow(2, '它编了一个答案 / 给了猜测', saved[2]) +
+      checkRow(3, '它说需要更多信息', saved[3]) +
+      '<div class="btn-row"><button class="btn primary" id="taskDone" disabled>我做完了</button><span class="small" id="taskHint"></span></div></div>' +
+    '<div class="card soft"><p class="small">第 1 次和第 2 次可能不一样；它承认不知道，是好事。至少勾 2 项。</p></div>';
+  bindTask('s3u', 2, function(){ completeStep(3, 3, '✅ 你看到了预测和“不知道”的差别'); });
+}
+
+function s3s4(){
+  const saved = state.checks.s3m || [];
+  $('#stepMain').innerHTML = stepHead('记一记 · 讲给家长听',
+    '这一步不写字。用自己的话讲三句，讲完让家长帮你勾。') +
+    '<div class="card">' +
+      checkRow(0, '我能说出：它在猜下一个最可能的词', saved[0]) +
+      checkRow(1, '我能举一个它编出来的例子', saved[1]) +
+      checkRow(2, '我知道要回原文或可靠来源核对', saved[2]) +
+      '<div class="btn-row"><button class="btn primary" id="taskDone" disabled>我讲完了</button><span class="small" id="taskHint"></span></div></div>' +
+    '<div class="card soft"><p>如果孩子卡住，不要替他答；让他指回第 1、2 步的页面再讲一遍。</p></div>';
+  bindTask('s3m', 3, function(){ completeStep(3, 4, '✅ 你已经能讲清“为什么会编”'); });
+}
+
+/* ===== 第 4 次：会提问 ===== */
+function s4s0(){
+  let chosen = null;
+  $('#stepMain').innerHTML = stepHead('看现象 · 两种问法',
+    '同一个任务，两种问法。先选一个更适合一年级同学的，再看好在哪里。') +
+    '<div class="card"><div class="machine-row">' +
+      '<div class="machine" data-p="a"><div class="m-tag">问法 A</div><h3>帮我写一篇恐龙作文</h3>' +
+        '<div class="m-rule">AI 输出：</div><div class="small" style="line-height:1.7">恐龙是远古时代的一类爬行动物，种类繁多，分布广泛，具有重要的科学研究价值……（很长，很多一年级不认识的字）</div></div>' +
+      '<div class="machine" data-p="b"><div class="m-tag">问法 B</div><h3>给一年级同学写 100 字恐龙介绍，只用 3 个短句，不要难字</h3>' +
+        '<div class="m-rule">AI 输出：</div><div class="small" style="line-height:1.7">恐龙是很久以前的动物。<br>有的恐龙吃草，有的吃肉。<br>它们现在都不在了。</div></div>' +
+    '</div><div class="big-result" id="promptMsg"></div></div>' +
+    '<div class="card soft"><h3>好问题多说了三件事</h3><p>给谁看（一年级）、多长（100 字、3 句）、不要什么（难字）。</p></div>';
+  $$('#stepMain .machine').forEach(function(el){
+    el.addEventListener('click', function(){
+      chosen = el.dataset.p;
+      $$('#stepMain .machine').forEach(function(x){ x.classList.toggle('active', x === el); });
+      if(chosen === 'b'){
+        document.getElementById('promptMsg').innerHTML = '<span class="good">对。</span> B 说清了对象、长度和难度，一年级的同学才看得懂。';
+        completeStep(4, 0, '✅ 你选出了更适合一年级的问法');
+      }else{
+        document.getElementById('promptMsg').innerHTML = '<span class="bad">再看看：一年级同学能读完这么长、这么多难字的作文吗？</span>';
+      }
+    });
+  });
+}
+
+function s4s1(){
+  const rows = [
+    { id:'task', label:'任务', chips:[
+      { id:'dino', t:'给一年级写恐龙介绍' }, { id:'poem', t:'写一首恐龙诗' }, { id:'draw', t:'画一张恐龙图' }
+    ]},
+    { id:'material', label:'材料', chips:[
+      { id:'facts', t:'用我给的 3 个事实' }, { id:'none', t:'不用材料' }, { id:'text', t:'用课文原文' }
+    ]},
+    { id:'limit', label:'限制', chips:[
+      { id:'short', t:'100 字以内，不要难字' }, { id:'long', t:'越长越好' }, { id:'web', t:'可以用网上的内容' }
+    ]},
+    { id:'format', label:'格式', chips:[
+      { id:'three', t:'3 个短句' }, { id:'table', t:'一张表' }, { id:'para', t:'一段话' }
+    ]},
+    { id:'check', label:'核对', chips:[
+      { id:'mark', t:'标出材料里没有的句子' }, { id:'nomark', t:'不用核对' }
+    ]}
+  ];
+  const sel = {};
+  let saved = state.project.prompt && state.project.prompt.sel ? Object.assign({}, state.project.prompt.sel) : {};
+  Object.keys(saved).forEach(function(k){ sel[k] = saved[k]; });
+  function lookup(rowId, chipId){
+    const row = rows.filter(function(r){ return r.id === rowId; })[0];
+    return row ? row.chips.filter(function(c){ return c.id === chipId; })[0] : null;
+  }
+  function compose(){
+    const lines = [];
+    if(sel.task) lines.push('任务：' + lookup('task', sel.task).t);
+    if(sel.material) lines.push('材料：' + lookup('material', sel.material).t);
+    if(sel.limit) lines.push('限制：' + lookup('limit', sel.limit).t);
+    if(sel.format) lines.push('格式：' + lookup('format', sel.format).t);
+    if(sel.check) lines.push('核对：' + lookup('check', sel.check).t);
+    return lines.length ? lines.join('\n') : '点上面的配方，这里会自动拼出你的问题。';
+  }
+  function ready(){ return !!(sel.task && sel.material && sel.limit); }
+  $('#stepMain').innerHTML = stepHead('试一试 · 提示词配方',
+    '不用打字。五格里各点一个，拼出你的问题。前三格是必选，后两格可以以后再补。') +
+    '<div class="card"><div class="recipe-grid" id="recipeGrid"></div></div>' +
+    '<div class="card"><h3>我的问题（自动拼好）</h3><div class="prompt-preview" id="recipePrev"></div>' +
+      '<div class="btn-row"><button class="btn ghost" id="recipeCopy">复制我的问题</button><span class="small" id="recipeCopyOk"></span></div></div>' +
+    '<div class="btn-row"><button class="btn primary" id="recipeSave" disabled>保存我的配方</button></div>' +
+    '<div class="card soft"><p class="small">豆包用家长账号；复制过去就能用。前三格至少要有：任务、材料、限制。</p></div>';
+  function paint(){
+    document.getElementById('recipeGrid').innerHTML = rows.map(function(r){
+      return '<div class="recipe-row"><div class="r-label">' + r.label + '</div><div class="recipe-chips">' +
+        r.chips.map(function(c){
+          return '<button class="recipe-chip ' + (sel[r.id] === c.id ? 'on' : '') + '" data-row="' + r.id + '" data-chip="' + c.id + '">' + c.t + '</button>';
+        }).join('') + '</div></div>';
+    }).join('');
+    $$('#recipeGrid .recipe-chip').forEach(function(b){
+      b.addEventListener('click', function(){
+        sel[b.dataset.row] = b.dataset.chip;
+        paint();
+      });
+    });
+    document.getElementById('recipePrev').textContent = compose();
+    const btn = document.getElementById('recipeSave');
+    btn.disabled = !ready();
+  }
+  $('#recipeCopy').addEventListener('click', function(){
+    if(!Object.keys(sel).length){ document.getElementById('recipeCopyOk').textContent = '先点几格'; return; }
+    copyText(compose(), document.getElementById('recipeCopyOk'));
+  });
+  document.getElementById('recipeSave').addEventListener('click', function(){
+    if(!ready()) return;
+    const data = { sel: Object.assign({}, sel), text: compose() };
+    state.project.prompt = data;
+    save();
+    completeStep(4, 1, '✅ 你的提示词配方拼好了');
+  });
+  paint();
+}
+
+function s4s2(){
+  const cards = [
+    { id:0, parts:{ task:'写恐龙介绍', limit:'100 字以内', format:'3 个短句', check:'标出材料里没有的' }, missing:'材料' },
+    { id:1, parts:{ material:'3 个恐龙事实', limit:'不要难字', format:'3 个短句', check:'标出没依据的' }, missing:'任务' },
+    { id:2, parts:{ task:'写恐龙介绍', material:'3 个事实', format:'3 个短句', check:'标出没依据的' }, missing:'限制' }
+  ];
+  const answered = {};
+  let done = false;
+  $('#stepMain').innerHTML = stepHead('想一想 · 配方缺了哪一格',
+    '三个问题各缺了一格。点出缺的那一格。') +
+    '<div class="card" id="missBox"></div>' +
+    '<div class="card soft"><p>一格缺了，AI 就会自己猜；猜出来的，常常不是你想要的。</p></div>';
+  const opts = ['任务','材料','限制','格式','核对'];
+  function paint(){
+    document.getElementById('missBox').innerHTML = cards.map(function(c){
+      const ok = answered[c.id];
+      const lines = Object.keys(c.parts).map(function(k){
+        return '<div class="small" style="line-height:1.9"><b style="color:var(--accent)">' + ({task:'任务',material:'材料',limit:'限制',format:'格式',check:'核对'}[k]) + '：</b>' + c.parts[k] + '</div>';
+      }).join('');
+      return '<div class="judge-card ' + (ok ? 'right' : '') + '"><div class="j-mat">问题 ' + (c.id + 1) + '</div>' +
+        '<div class="j-ai">' + lines + '</div>' +
+        '<div class="j-btns">' + opts.map(function(o){
+          return '<button class="pick-btn" data-c="' + c.id + '" data-o="' + o + '">' + o + '</button>';
+        }).join('') + '</div>' +
+        (ok ? '<div class="small" style="margin-top:6px"><span class="good">✓ 缺的是「' + c.missing + '」</span></div>' : '') + '</div>';
+    }).join('');
+    $$('#missBox .pick-btn').forEach(function(b){
+      b.addEventListener('click', function(){
+        const id = parseInt(b.dataset.c, 10);
+        if(answered[id]) return;
+        if(b.dataset.o === cards[id].missing){
+          answered[id] = true;
+          paint();
+          if(cards.every(function(c){ return answered[c.id]; }) && !done){
+            done = true;
+            completeStep(4, 2, '✅ 三个配方都诊断对了');
+          }
+        }else{
+          b.classList.add('sel');
+          setTimeout(function(){ b.classList.remove('sel'); }, 500);
+        }
+      });
+    });
+  }
+  paint();
+}
+
+function s4s3(){
+  const saved = state.checks.s4u || [];
+  const prompt = (state.project.prompt && state.project.prompt.text) ||
+    '任务：给一年级写恐龙介绍\n材料：用我给的 3 个事实\n限制：100 字以内，不要难字\n格式：3 个短句\n核对：标出材料里没有的句子';
+  $('#stepMain').innerHTML = stepHead('用一用 · 让豆包执行配方',
+    '把配方复制给豆包，做一次；再去掉“限制”做一次，比较两次结果。') +
+    '<div class="card"><h3>你的配方</h3><div class="task-prompt" id="runPrompt">' + esc(prompt) + '</div>' +
+      '<div class="btn-row"><button class="btn ghost" id="copyRecipe">复制配方</button><span class="small" id="copyRecipeOk"></span></div></div>' +
+    '<div class="card"><h3>对照着看</h3>' +
+      '<div class="task-step"><b>1.</b> 把完整配方给豆包。</div>' +
+      '<div class="task-step"><b>2.</b> 去掉“限制”那一行，再问一次。</div>' +
+      '<div class="task-step"><b>3.</b> 比较两次：长短、难字、格式。</div></div>' +
+    '<div class="card">' +
+      checkRow(0, '加了限制后更短、更适合一年级', saved[0]) +
+      checkRow(1, '去掉限制后跑偏了（太长或太难）', saved[1]) +
+      checkRow(2, '它按我选的格式回答了', saved[2]) +
+      '<div class="btn-row"><button class="btn primary" id="taskDone" disabled>我做完了</button><span class="small" id="taskHint"></span></div></div>' +
+    '<div class="card soft"><p class="small">至少勾 2 项。豆包用家长账号；不粘贴真实个人信息。</p></div>';
+  document.getElementById('copyRecipe').addEventListener('click', function(){
+    copyText(prompt, document.getElementById('copyRecipeOk'));
+  });
+  bindTask('s4u', 2, function(){ completeStep(4, 3, '✅ 你比较了两种问法的结果'); });
+}
+
+function s4s4(){
+  const saved = state.checks.s4m || [];
+  const prompt = (state.project.prompt && state.project.prompt.text) ||
+    '（还没拼配方，回第 2 步点五格；这里先用默认示例。）\n\n任务：给一年级写恐龙介绍\n材料：用我给的 3 个事实\n限制：100 字以内，不要难字';
+  $('#stepMain').innerHTML = stepHead('记一记 · 我的配方卡',
+    '最后检查一遍：这个配方能不能直接交给豆包。三项都确认，就算完成。') +
+    '<div class="card"><h3>我的问题</h3><div class="prompt-preview">' + esc(prompt) + '</div></div>' +
+    '<div class="card">' +
+      checkRow(0, '任务和材料说清楚了', saved[0]) +
+      checkRow(1, '限制说清楚了', saved[1]) +
+      checkRow(2, '我会让它标出处，并自己核对', saved[2]) +
+      '<div class="btn-row"><button class="btn primary" id="taskDone" disabled>我确认好了</button><span class="small" id="taskHint"></span></div></div>' +
+    '<div class="card soft"><p>配方卡会放进作品集；下一次问 AI，先在心里过这三项。</p></div>';
+  bindTask('s4m', 3, function(){ completeStep(4, 4, '✅ 配方卡确认好了'); });
+}
+
+/* ===== 第 5 次：会核对 ===== */
+function s5s0(){
+  const sents = [
+    '曹操率大军南下，想统一南方。',
+    '孙权的谋士鲁肃认为应该赶快投降曹操。',
+    '鲁肃劝孙权不要投降，并建议联合刘备。',
+    '孙刘联军在赤壁用火攻打败了曹操。'
+  ];
+  const flags = {};
+  let submitted = false;
+  $('#stepMain').innerHTML = stepHead('看现象 · 找 AI 的错',
+    '一段材料，和 AI 小助手写的四句摘要。有一句材料里没有，而且很像真的。点它，再提交。') +
+    '<div class="card warm"><h3>材料大意（据《资治通鉴》）</h3>' +
+      '<p>曹操率大军南下，想统一南方。孙权召集群臣商量。张昭等人认为曹操势大，主张迎降；鲁肃私下劝孙权不能投降，并建议联合刘备一起抵抗。周瑜也主张打。</p></div>' +
+    '<div class="card"><h3>AI 小助手写的摘要</h3>' +
+      sents.map(function(s, i){ return '<button class="ai-sent" data-i="' + i + '">' + s + '</button>'; }).join('') +
+      '<div class="btn-row"><button class="btn primary" id="factSubmit">提交我的判断</button><span class="small" id="factHint">点一句话，标记为「有问题」</span></div>' +
+      '<div class="big-result" id="factResult"></div><div class="explain" id="factWhy"></div></div>';
+  $$('#stepMain .ai-sent').forEach(function(b){
+    b.addEventListener('click', function(){
+      if(submitted) return;
+      const i = parseInt(b.dataset.i, 10);
+      flags[i] = !flags[i];
+      b.classList.toggle('flagged', !!flags[i]);
+      const n = Object.keys(flags).filter(function(k){ return flags[k]; }).length;
+      document.getElementById('factHint').textContent = n ? ('已标记 ' + n + ' 句。再点一下取消。') : '点一句话，标记为「有问题」';
+    });
+  });
+  document.getElementById('factSubmit').addEventListener('click', function(){
+    if(submitted) return;
+    submitted = true;
+    const found = !!flags[1];
+    $$('#stepMain .ai-sent').forEach(function(b, i){
+      b.disabled = true;
+      b.classList.remove('flagged');
+      if(i === 1){
+        b.classList.add(found ? 'correct' : 'missed');
+        b.insertAdjacentHTML('beforeend', '<span class="small">' + (found ? '✓ 找到了问题' : '← 这句有问题') + '</span>');
+      }else{
+        b.classList.add(flags[i] ? 'wrongpick' : 'correct');
+        b.insertAdjacentHTML('beforeend', '<span class="small">' + (flags[i] ? '← 材料里有依据' : '✓ 材料里有依据') + '</span>');
+      }
+    });
+    document.getElementById('factResult').innerHTML = found
+      ? '找到了：AI 把张昭做的事，安到了鲁肃身上。'
+      : '有问题的是第 2 句。没找到也没关系——关键是知道 AI 会这样错。';
+    document.getElementById('factWhy').innerHTML = '材料里主张迎降的是张昭；鲁肃恰恰相反，是劝孙权不要投降、联合刘备的人。第 3 句其实已经在提示你：鲁肃是主战的。';
+    completeStep(5, 0, found ? '✅ 你抓住了 AI 编的那一句' : '✅ 看到了 AI 会怎样把人和事弄混');
+  });
+}
+
+function s5s1(){
+  const claims = [
+    { id:'c1', t:'张昭主张迎降。' },
+    { id:'c2', t:'鲁肃建议联合刘备。' },
+    { id:'c3', t:'鲁肃主张投降曹操。' }
+  ];
+  const options = [
+    { id:'a', t:'张昭等人认为曹操势大，主张迎降。' },
+    { id:'b', t:'鲁肃劝孙权不能投降，并建议联合刘备。' },
+    { id:'c', t:'周瑜也主张抵抗。' },
+    { id:'none', t:'材料里没有依据' }
+  ];
+  const map = { c1:'a', c2:'b', c3:'none' };
+  let selClaim = null;
+  const matched = {};
+  let done = false;
+  $('#stepMain').innerHTML = stepHead('试一试 · 出处配对',
+    '把每句说法和材料里的依据配对；找不到依据的，就放进「材料里没有依据」。') +
+    '<div class="card"><div class="match-grid">' +
+      '<div class="match-col"><h3>说法</h3><div id="claimCol"></div></div>' +
+      '<div class="match-col"><h3>材料依据</h3><div id="optCol"></div></div>' +
+    '</div><div class="big-result" id="matchMsg"></div></div>' +
+    '<div class="card soft"><p>先点一句说法，再点你认为的依据。配对了会锁住。</p></div>';
+  function paint(){
+    document.getElementById('claimCol').innerHTML = claims.map(function(c){
+      const ok = (matched[c.id] === map[c.id]);
+      return '<div class="match-item ' + (ok ? 'matched ' : '') + (selClaim === c.id ? 'sel' : '') + '" data-claim="' + c.id + '">' + c.t + (ok ? ' ✓' : '') + '</div>';
+    }).join('');
+    document.getElementById('optCol').innerHTML = options.map(function(o){
+      const used = Object.keys(matched).some(function(k){ return matched[k] === o.id; });
+      return '<div class="match-item ' + (used ? 'matched' : '') + '" data-opt="' + o.id + '">' + o.t + '</div>';
+    }).join('');
+    $$('#claimCol .match-item').forEach(function(el){
+      el.addEventListener('click', function(){
+        if(matched[el.dataset.claim] === map[el.dataset.claim]) return;
+        selClaim = el.dataset.claim;
+        paint();
+      });
+    });
+    $$('#optCol .match-item').forEach(function(el){
+      el.addEventListener('click', function(){
+        if(!selClaim) { document.getElementById('matchMsg').textContent = '先点一句说法。'; return; }
+        const oid = el.dataset.opt;
+        if(matched[selClaim] === map[selClaim]) return;
+        if(oid === map[selClaim]){
+          matched[selClaim] = oid;
+          selClaim = null;
+          paint();
+          if(Object.keys(matched).length === claims.length && !done){
+            done = true;
+            document.getElementById('matchMsg').innerHTML = '<span class="good">全配对了。</span> 第三句在材料里没有依据，AI 编了它。';
+            completeStep(5, 1, '✅ 三句说法都找到了出处');
+          }
+        }else{
+          el.classList.add('wrong');
+          document.getElementById('matchMsg').innerHTML = '<span class="bad">这条依据对不上，换一条。</span>';
+          setTimeout(function(){ el.classList.remove('wrong'); }, 500);
+        }
+      });
+    });
+  }
+  paint();
+}
+
+function s5s2(){
+  const items = [
+    { id:'source', t:'找来源' }, { id:'text', t:'回原文' },
+    { id:'detail', t:'对数字和人名' }, { id:'mark', t:'标出没依据的' }
+  ];
+  $('#stepMain').innerHTML = stepHead('想一想 · 核对四步',
+    '把核对的顺序排对。点卡片，再点空位；排满后检查。') +
+    '<div class="card"><div class="order-slots" id="orderSlots"></div>' +
+      '<div class="order-pool" id="orderPool"></div>' +
+      '<div class="btn-row"><button class="btn primary" id="orderCheck" disabled>检查顺序</button><span class="small" id="orderHint">排满四个格子</span></div>' +
+      '<div class="big-result" id="orderResult"></div></div>' +
+    '<div class="card soft"><p>先找来源，再回原文，对数字和人名，最后标出没依据的句子。</p></div>';
+  setupOrder(items, ['source','text','detail','mark'], 5, 2, '✅ 核对顺序排对了');
+}
+
+function s5s3(){
+  const saved = state.checks.s5u || [];
+  const material = '曹操率大军南下，想统一南方。孙权召集群臣商量。张昭等人认为曹操势大，主张迎降；鲁肃私下劝孙权不能投降，并建议联合刘备一起抵抗。周瑜也主张打。';
+  const prompt = '只根据下面的材料，用 100 字写一段摘要。最后标出材料里没有依据的句子。\n\n材料：' + material;
+  $('#stepMain').innerHTML = stepHead('用一用 · 让豆包核对',
+    '把材料给豆包，让它只根据材料写摘要，并标出没依据的句子。你回材料核对一处。') +
+    '<div class="card"><h3>材料</h3><div class="task-prompt">' + esc(material) + '</div>' +
+      '<div class="btn-row"><button class="btn ghost" id="copyMat">复制材料</button><span class="small" id="copyMatOk"></span>' +
+      '<button class="btn ghost" id="copyPrompt">复制提问</button><span class="small" id="copyPromptOk"></span></div></div>' +
+    '<div class="card"><h3>照着做</h3>' +
+      '<div class="task-step"><b>1.</b> 把提问复制给豆包。</div>' +
+      '<div class="task-step"><b>2.</b> 看它标出了哪一句“材料里没有”。</div>' +
+      '<div class="task-step"><b>3.</b> 自己回材料核对那一句。</div></div>' +
+    '<div class="card">' +
+      checkRow(0, '它标出了至少一句没依据的', saved[0]) +
+      checkRow(1, '我自己回材料核对了', saved[1]) +
+      checkRow(2, '我发现它编了一句 / 多写了一个细节', saved[2]) +
+      '<div class="btn-row"><button class="btn primary" id="taskDone" disabled>我做完了</button><span class="small" id="taskHint"></span></div></div>' +
+    '<div class="card soft"><p class="small">至少勾 2 项。豆包有时会说“材料里没有”，这已经是好结果。</p></div>';
+  document.getElementById('copyMat').addEventListener('click', function(){ copyText(material, document.getElementById('copyMatOk')); });
+  document.getElementById('copyPrompt').addEventListener('click', function(){ copyText(prompt, document.getElementById('copyPromptOk')); });
+  bindTask('s5u', 2, function(){ completeStep(5, 3, '✅ 你完成了一次核对'); });
+}
+
+function s5s4(){
+  const saved = state.checks.s5m || [];
+  $('#stepMain').innerHTML = stepHead('记一记 · 我的核对清单',
+    '把四项都勾上，这张清单以后每次用 AI 都过一遍。') +
+    '<div class="card">' +
+      checkRow(0, '看来源：这是原文、权威资料，还是 AI 自己说的？', saved[0]) +
+      checkRow(1, '回原文：把关键句找出来，一句一句对。', saved[1]) +
+      checkRow(2, '对细节：人名、数字、年份，越具体越要核对。', saved[2]) +
+      checkRow(3, '标出来：把材料里没有依据的句子标给家长看。', saved[3]) +
+      '<div class="btn-row"><button class="btn primary" id="taskDone" disabled>我确认好了</button><span class="small" id="taskHint"></span></div></div>' +
+    '<div class="card soft"><p>核对不是“不信任 AI”，是让它帮你省时间，而不是替你负责。</p></div>';
+  bindTask('s5m', 4, function(){ completeStep(5, 4, '✅ 核对清单确认好了'); });
+}
+
+/* ===== 第 6 次：小作品一 ===== */
+const CARD_TOPICS = {
+  dino: { title:'霸王龙的一页小书', icon:'🦕', label:'恐龙', facts:[
+    { id:'d1', t:'霸王龙是肉食动物', ok:true },
+    { id:'d2', t:'霸王龙生活在白垩纪', ok:true },
+    { id:'d3', t:'霸王龙会飞', ok:false },
+    { id:'d4', t:'霸王龙的头很大', ok:true },
+    { id:'d5', t:'霸王龙和鸡是远亲', ok:true }
+  ]},
+  space: { title:'太阳系的一页小书', icon:'🪐', label:'太阳系', facts:[
+    { id:'s1', t:'太阳是一颗恒星', ok:true },
+    { id:'s2', t:'地球是太阳系第三颗行星', ok:true },
+    { id:'s3', t:'月亮自己会发光', ok:false },
+    { id:'s4', t:'木星是太阳系最大的行星', ok:true },
+    { id:'s5', t:'火星是红色的', ok:true }
+  ]},
+  poem: { title:'《静夜思》的一页小书', icon:'📜', label:'古诗', facts:[
+    { id:'p1', t:'《静夜思》的作者是李白', ok:true },
+    { id:'p2', t:'“床前明月光”是《静夜思》的第一句', ok:true },
+    { id:'p3', t:'《静夜思》写的是夏天', ok:false },
+    { id:'p4', t:'李白是唐代诗人', ok:true },
+    { id:'p5', t:'这首诗很短', ok:true }
+  ]}
+};
+const CARD_AUDIENCES = ['一年级同学','同班同学','家长'];
+const CARD_STYLES = [
+  { id:'water', t:'水彩', e:'🎨' },
+  { id:'cartoon', t:'卡通', e:'🐾' },
+  { id:'photo', t:'照片', e:'📷' }
+];
+
+function s6s0(){
+  let done = false;
+  $('#stepMain').innerHTML = stepHead('看现象 · 三张知识卡',
+    '三张给同学看的恐龙知识卡。哪一张最容易看懂？点它。') +
+    '<div class="card"><div class="grid3">' +
+      '<div class="project-card" data-c="a"><h3>卡片 A</h3><p>霸王龙属于兽脚亚目，生存于白垩纪晚期，是体型庞大的肉食性恐龙，具有强大的咬合力与双足行走能力……（还有 6 行小字）</p></div>' +
+      '<div class="project-card" data-c="b"><h3>卡片 B</h3><p style="font-size:20px;text-align:center">🦖</p><p>霸王龙是吃肉的大恐龙。<br>它生活在白垩纪。<br>它的头很大。</p></div>' +
+      '<div class="project-card" data-c="c"><h3>卡片 C</h3><p style="font-size:9px">霸王龙是肉食动物，白垩纪晚期，体长可达12米，咬合力惊人，是当时最强的掠食者之一……（字很小，挤在一起）</p></div>' +
+    '</div><div class="big-result" id="kcardMsg"></div></div>' +
+    '<div class="card soft"><h3>一张好卡的三件事</h3><p>字少、有一个图、只讲一个重点。给谁看，就先想他能读懂多少。</p></div>';
+  $$('#stepMain .project-card').forEach(function(el){
+    el.addEventListener('click', function(){
+      $$('#stepMain .project-card').forEach(function(x){ x.classList.toggle('selected', x === el); });
+      if(el.dataset.c === 'b'){
+        document.getElementById('kcardMsg').innerHTML = '<span class="good">对。</span> 卡片 B 字少、有图、只讲三个短句，一年级也看得懂。';
+        if(!done){ done = true; completeStep(6, 0, '✅ 你选出了更容易懂的卡片'); }
+      }else if(el.dataset.c === 'a'){
+        document.getElementById('kcardMsg').innerHTML = '<span class="bad">A 字太多。</span> 同学可能没耐心读完。';
+      }else{
+        document.getElementById('kcardMsg').innerHTML = '<span class="bad">C 字太小、太挤。</span> 看不懂，就不想看。';
+      }
+    });
+  });
+}
+
+function s6s1(){
+  const saved = state.project.card || {};
+  let topic = saved.topic && CARD_TOPICS[saved.topic] ? saved.topic : null;
+  let audience = saved.audience || null;
+  let style = saved.style || null;
+  let facts = Array.isArray(saved.facts) ? saved.facts.slice(0, 3) : [];
+  let done = false;
+  function factsOf(){ return topic ? CARD_TOPICS[topic].facts : []; }
+  function factById(id){
+    const f = factsOf().filter(function(x){ return x.id === id; })[0];
+    return f || null;
+  }
+  $('#stepMain').innerHTML = stepHead('试一试 · 知识卡排版器',
+    '选一个主题、给谁看、三条事实和一种插画风格。右边会实时变成一张卡。') +
+    '<div class="kcard-builder"><div><div class="card">' +
+      '<div class="r-label">主题</div><div class="recipe-chips" id="topicChips"></div>' +
+      '<div class="r-label" style="margin-top:12px">给谁看</div><div class="recipe-chips" id="audChips"></div>' +
+      '<div class="r-label" style="margin-top:12px">选 3 条事实</div><div id="factList"></div>' +
+      '<div class="r-label" style="margin-top:12px">插画风格</div><div class="recipe-chips" id="styleChips"></div>' +
+    '</div></div><div><div class="kcard-preview" id="kcardPrev"></div></div></div>' +
+    '<div class="btn-row"><button class="btn primary" id="cardSave" disabled>用这张卡</button><span class="small" id="cardHint"></span></div>';
+  function paint(){
+    document.getElementById('topicChips').innerHTML = Object.keys(CARD_TOPICS).map(function(k){
+      return '<button class="recipe-chip ' + (topic === k ? 'on' : '') + '" data-topic="' + k + '">' + CARD_TOPICS[k].icon + ' ' + CARD_TOPICS[k].label + '</button>';
+    }).join('');
+    document.getElementById('audChips').innerHTML = CARD_AUDIENCES.map(function(a){
+      return '<button class="recipe-chip ' + (audience === a ? 'on' : '') + '" data-aud="' + a + '">' + a + '</button>';
+    }).join('');
+    document.getElementById('styleChips').innerHTML = CARD_STYLES.map(function(s){
+      return '<button class="recipe-chip ' + (style === s.id ? 'on' : '') + '" data-style="' + s.id + '">' + s.e + ' ' + s.t + '</button>';
+    }).join('');
+    const list = factsOf();
+    document.getElementById('factList').innerHTML = list.length ? list.map(function(f){
+      const on = facts.indexOf(f.id) >= 0;
+      return '<button class="recipe-chip ' + (on ? 'on' : '') + '" style="margin:3px 4px 3px 0;text-align:left" data-fact="' + f.id + '">' + (on ? '✓ ' : '') + f.t + '</button>';
+    }).join('') : '<div class="small">先选主题</div>';
+    paintPrev();
+    const btn = document.getElementById('cardSave');
+    btn.disabled = !(topic && audience && facts.length === 3);
+    document.getElementById('cardHint').textContent = !topic ? '先选主题' : (!audience ? '选给谁看' : (facts.length !== 3 ? '选满 3 条事实（现在 ' + facts.length + ' 条）' : '可以了'));
+    $$('#topicChips .recipe-chip').forEach(function(b){ b.addEventListener('click', function(){
+      topic = b.dataset.topic; facts = []; if(!style) style = 'water'; paint();
+    });});
+    $$('#audChips .recipe-chip').forEach(function(b){ b.addEventListener('click', function(){ audience = b.dataset.aud; paint(); }); });
+    $$('#styleChips .recipe-chip').forEach(function(b){ b.addEventListener('click', function(){ style = b.dataset.style; paint(); }); });
+    $$('#factList [data-fact]').forEach(function(b){ b.addEventListener('click', function(){
+      const id = b.dataset.fact, i = facts.indexOf(id);
+      if(i >= 0) facts.splice(i, 1);
+      else if(facts.length < 3) facts.push(id);
+      paint();
+    });});
+  }
+  function paintPrev(){
+    const t = topic ? CARD_TOPICS[topic] : null;
+    const st = CARD_STYLES.filter(function(s){ return s.id === style; })[0];
+    document.getElementById('kcardPrev').innerHTML = t ? (
+      '<div class="kc-top">' + (audience || '给谁看？') + ' · 知识卡</div>' +
+      '<h3>' + t.title + '</h3>' +
+      '<div class="kc-art">' + t.icon + '</div>' +
+      (facts.length ? facts.map(function(id){ const f = factById(id); return f ? '<div class="kc-fact">· ' + f.t + '</div>' : ''; }).join('') : '<div class="kc-fact" style="color:#9a7d5a">选 3 条事实</div>') +
+      '<div class="kc-foot">' + (st ? st.e + ' ' + st.t : '选插画风格') + ' · 相风 AI 实验室</div>'
+    ) : '<div class="kc-top">知识卡</div><h3>先选主题</h3><div class="kc-art">🗂️</div><div class="kc-foot">三步：主题 → 事实 → 风格</div>';
+  }
+  document.getElementById('cardSave').addEventListener('click', function(){
+    if(!(topic && audience && facts.length === 3)) return;
+    state.project.card = { topic:topic, audience:audience, style:style || 'water', facts:facts.slice(0,3) };
+    save();
+    if(!done){ done = true; completeStep(6, 1, '✅ 知识卡排版完成'); }
+  });
+  paint();
+}
+
+function s6s2(){
+  const card = state.project.card;
+  if(!card || !CARD_TOPICS[card.topic]){
+    $('#stepMain').innerHTML = stepHead('想一想 · 事实检查', '先回上一步把知识卡排好，再来检查事实。') +
+      '<div class="btn-row"><button class="btn primary" id="backCard">回上一步</button></div>';
+    document.getElementById('backCard').addEventListener('click', function(){ goStep(1); });
+    return;
+  }
+  const topic = CARD_TOPICS[card.topic];
+  const answers = {};
+  let done = false;
+  $('#stepMain').innerHTML = stepHead('想一想 · 事实检查',
+    '这张卡要发给同学，事实必须先检查。五条里有一条是错的，逐条判断。') +
+    '<div class="card" id="factBox"></div>' +
+    '<div class="card soft"><p>先判断对错，再看它有没有混进你的卡里。错了就回上一步换一条。</p></div>';
+  function paint(){
+    document.getElementById('factBox').innerHTML = topic.facts.map(function(f){
+      const a = answers[f.id];
+      const cls = a === undefined ? '' : (a === f.ok ? 'right' : 'wrong');
+      return '<div class="fact-row ' + cls + '"><div class="f-text">' + f.t + '</div><div class="f-btns">' +
+        '<button class="pick-btn ' + (a === true ? 'sel' : '') + '" data-f="' + f.id + '" data-v="1">对</button>' +
+        '<button class="pick-btn ' + (a === false ? 'sel' : '') + '" data-f="' + f.id + '" data-v="0">错</button></div></div>';
+    }).join('') + '<div class="big-result" id="factMsg"></div>';
+    $$('#factBox .pick-btn').forEach(function(b){
+      b.addEventListener('click', function(){
+        answers[b.dataset.f] = b.dataset.v === '1';
+        paint();
+        const doneAll = topic.facts.every(function(f){ return answers[f.id] !== undefined; });
+        if(doneAll){
+          const allRight = topic.facts.every(function(f){ return answers[f.id] === f.ok; });
+          const wrongInCard = card.facts.some(function(id){ const f = topic.facts.filter(function(x){ return x.id === id; })[0]; return f && !f.ok; });
+          if(!allRight){
+            document.getElementById('factMsg').innerHTML = '<span class="bad">有判断错了。</span> 再看一眼，改过来。';
+          }else if(wrongInCard){
+            document.getElementById('factMsg').innerHTML = '<span class="bad">你的卡里混进了一条错的。</span> 回上一步换掉它。';
+            if(!document.getElementById('replaceFact')){
+              const b2 = document.createElement('button');
+              b2.className = 'btn primary'; b2.id = 'replaceFact'; b2.textContent = '回上一步换一条';
+              b2.style.marginTop = '8px';
+              b2.addEventListener('click', function(){ goStep(1); });
+              document.getElementById('factMsg').appendChild(b2);
+            }
+          }else if(!done){
+            done = true;
+            document.getElementById('factMsg').innerHTML = '<span class="good">事实全对，卡里也没有错的。</span>';
+            completeStep(6, 2, '✅ 知识卡的事实检查通过');
+          }
+        }
+      });
+    });
+  }
+  paint();
+}
+
+function s6s3(){
+  const saved = state.checks.s6u || [];
+  const card = state.project.card;
+  const topic = card && CARD_TOPICS[card.topic] ? CARD_TOPICS[card.topic] : CARD_TOPICS.dino;
+  const aud = card && card.audience ? card.audience : '一年级同学';
+  const style = card && card.style ? (CARD_STYLES.filter(function(s){ return s.id === card.style; })[0] || CARD_STYLES[0]).t : '水彩';
+  const prompt = '给' + aud + '画一张关于「' + topic.label + '」的插图，风格：' + style + '。再写 3 个短句介绍，不要难字。';
+  $('#stepMain').innerHTML = stepHead('用一用 · 豆包做插图和句子',
+    '让豆包按你的卡做一张插图，再写三个短句。图和字都要回来检查。') +
+    '<div class="card"><h3>给豆包的说明</h3><div class="task-prompt">' + esc(prompt) + '</div>' +
+      '<div class="btn-row"><button class="btn ghost" id="copyCardPrompt">复制说明</button><span class="small" id="copyCardOk"></span></div></div>' +
+    '<div class="card"><h3>做完看三件事</h3>' +
+      '<div class="task-step"><b>1.</b> 图生成了，符合主题和风格。</div>' +
+      '<div class="task-step"><b>2.</b> 三个短句里没有一年级不认识的难字。</div>' +
+      '<div class="task-step"><b>3.</b> 三句话和卡上的事实一致。</div></div>' +
+    '<div class="card">' +
+      checkRow(0, '图生成了，而且和主题有关', saved[0]) +
+      checkRow(1, '三个短句没有难字', saved[1]) +
+      checkRow(2, '句子和卡上的事实一致', saved[2]) +
+      '<div class="btn-row"><button class="btn primary" id="taskDone" disabled>我做完了</button><span class="small" id="taskHint"></span></div></div>' +
+    '<div class="card soft"><p class="small">至少勾 2 项。生成图不用上传真人照片；作品不发布到公开平台。</p></div>';
+  document.getElementById('copyCardPrompt').addEventListener('click', function(){ copyText(prompt, document.getElementById('copyCardOk')); });
+  bindTask('s6u', 2, function(){ completeStep(6, 3, '✅ 豆包插图任务完成'); });
+}
+
+function s6s4(){
+  const card = state.project.card || {};
+  const show = card.show || {};
+  const topic = card.topic && CARD_TOPICS[card.topic] ? CARD_TOPICS[card.topic] : CARD_TOPICS.dino;
+  const factTexts = (card.facts || []).map(function(id){
+    const f = topic.facts.filter(function(x){ return x.id === id; })[0];
+    return f ? f.t : '';
+  }).filter(Boolean);
+  $('#stepMain').innerHTML = stepHead('记一记 · 作品卡',
+    '最后一步允许写一点字：给作品起个名字，写下你改过的一处。其他用选。') +
+    '<div class="card warm"><h3>作品预览</h3><div class="small">' + topic.icon + ' ' + topic.title + ' · 给 ' + (card.audience || '同学') + ' · ' + (card.style ? (CARD_STYLES.filter(function(s){ return s.id === card.style; })[0] || {}).t : '') + '</div>' +
+      '<div style="margin-top:6px">' + (factTexts.length ? factTexts.map(function(t){ return '<div class="pf-line">· ' + t + '</div>'; }).join('') : '<div class="small">还没选事实。</div>') + '</div></div>' +
+    '<div class="card">' +
+      '<div class="field"><label for="cardTitle">作品名字</label><input id="cardTitle" type="text" autocomplete="off" placeholder="例如：霸王龙的一页小书" value="' + esc(show.title || topic.title) + '"></div>' +
+      '<div class="field"><label for="cardAud">给谁看</label><select id="cardAud">' + CARD_AUDIENCES.map(function(a){ return '<option' + ((show.audience || card.audience) === a ? ' selected' : '') + '>' + a + '</option>'; }).join('') + '</select></div>' +
+      '<div class="field"><label for="cardHelp">我请 AI 帮了什么</label><select id="cardHelp">' + ['画插图','写三个短句','想标题','检查事实'].map(function(x){ return '<option' + (show.aiHelp === x ? ' selected' : '') + '>' + x + '</option>'; }).join('') + '</select></div>' +
+      '<div class="field"><label for="cardChanged">我改了哪一处</label><input id="cardChanged" type="text" autocomplete="off" placeholder="例如：把「白垩纪」换成了「很久以前」" value="' + esc(show.changed || '') + '"></div>' +
+      '<div class="btn-row"><button class="btn primary" id="showSave" disabled>完成作品卡</button><span class="small" id="showHint">名字和修改处都要填</span></div></div>' +
+    '<div class="card soft"><p>作品卡会放进作品集；打印出来就是给家长看的一页。</p></div>';
+  const btn = document.getElementById('showSave');
+  function refresh(){
+    btn.disabled = !(fv('cardTitle') && fv('cardChanged'));
+    document.getElementById('showHint').textContent = btn.disabled ? '名字和修改处都要填' : '可以保存了';
+  }
+  ['cardTitle','cardChanged'].forEach(function(id){ document.getElementById(id).addEventListener('input', refresh); });
+  refresh();
+  btn.addEventListener('click', function(){
+    if(btn.disabled) return;
+    card.show = { title:fv('cardTitle'), audience:fv('cardAud'), aiHelp:fv('cardHelp'), changed:fv('cardChanged') };
+    state.project.card = card;
+    save();
+    completeStep(6, 4, '✅ 知识卡作品完成');
+    if(firstSixDone()){
+      const main = document.getElementById('stepMain');
+      if(main && !document.getElementById('celebrateBox')){
+        main.insertAdjacentHTML('beforeend', phaseOneHTML());
+        bindPhaseOne();
+      }
+    }
+  });
+  if(isDone(6, 4) && firstSixDone()){
+    const main = document.getElementById('stepMain');
+    if(main && !document.getElementById('celebrateBox')){
+      main.insertAdjacentHTML('beforeend', phaseOneHTML());
+      bindPhaseOne();
+    }
+  }
+}
+
+function phaseOneHTML(){
+  return '<div class="celebrate" id="celebrateBox"><div class="cel-icon">🏁</div>' +
+    '<h2>前 6 次，做完了</h2>' +
+    '<p>你已经知道 AI 是什么、怎么训练、怎么工作，也会提问、核对、做一张知识卡。<br>接下来：能力边界、基础、风险、趋势，再做一个大作品。</p>' +
+    '<div class="btn-row" style="justify-content:center"><button class="btn primary" id="celPortfolio">打开作品集</button>' +
+    '<button class="btn ghost" id="celNext">去第 7 次</button></div></div>';
+}
+function bindPhaseOne(){
+  const a = document.getElementById('celPortfolio');
+  if(a) a.addEventListener('click', openPortfolio);
+  const b = document.getElementById('celNext');
+  if(b) b.addEventListener('click', function(){ openSession(7); });
+}
+
+/* ===== 开课前 / 结课后：5 个场景 ===== */
+const BIG_TRACK_NAMES = { picture:'绘本故事', game:'文字冒险关卡', card:'知识卡片' };
+const BIG_LABELS = {
+  audience:{ g1:'一年级同学', class:'同班同学', parent:'家长' },
+  purpose:{ know:'看懂一个知识', choose:'做一个选择', watch:'愿意看完' },
+  length:{ three:'3 句话', page:'1 页', screens:'3 屏' },
+  avoid:{ hard:'难字', long:'太长', preach:'说教' },
+  standard:{ retell:'他能复述', play:'他愿意玩', talk:'我能讲 1 分钟' }
+};
+function bigLabel(kind, id){ return (BIG_LABELS[kind] && BIG_LABELS[kind][id]) || ''; }
+
+function renderCheck(type){
+  const isPre = type === 'pre';
+  const saved = state[type];
+  const title = isPre ? '开课前 · 5 个场景' : '结课后 · 5 个场景';
+  const sub = isPre ? '没有对错奖惩。先按现在的想法选，结课后我们再比一次。' : '再做一次，看看你的判断变了多少。分数不是成绩。';
+  if(saved){
+    const pre = state.pre;
+    let compare = '';
+    if(!isPre && pre){
+      const changed = SCENARIOS.map(function(sc, i){
+        if(pre.answers[i] === saved.answers[i]) return '';
+        return '第 ' + (i + 1) + ' 题：从「' + sc.options[pre.answers[i]] + '」变成「' + sc.options[saved.answers[i]] + '」';
+      }).filter(Boolean);
+      compare = '<div class="card warm"><h3>开课前 → 结课后</h3>' +
+        '<div class="readout"><b>' + pre.score + ' → ' + saved.score + '</b><span>/ 5</span></div>' +
+        '<p class="small">分数不是成绩；更重要的是你现在能说出「它为什么会这样」。</p>' +
+        (changed.length ? '<p class="pf-line" style="margin-top:8px">' + changed.join('<br>') + '</p>' : '<p class="pf-line" style="margin-top:8px">5 个场景都选得一样。可以聊聊：学完以后，你最想告诉相风哪一句？</p>') +
+        '</div>';
+    }else if(isPre){
+      compare = '<div class="card soft"><p>开课前的判断已经记下：<b>' + saved.score + ' / 5</b>。12 次做完，再来做结课后判断。</p></div>';
+    }
+    const items = SCENARIOS.map(function(sc, i){
+      const a = saved.answers[i];
+      const ok = a === sc.ok;
+      return '<div class="stmt revealed"><div class="st-text">' + (i + 1) + '. ' + sc.q + '</div>' +
+        '<div class="pf-line">你选：<b>' + esc(sc.options[a]) + '</b> · 更靠谱：<b>' + esc(sc.options[sc.ok]) + '</b> ' +
+        (ok ? '<span class="good">✓</span>' : '<span class="bad">✗</span>') + '</div>' +
+        '<div class="st-why">' + sc.why + '</div></div>';
+    }).join('');
+    view.innerHTML = '<div class="step-view">' + stepHead(title, sub) + compare +
+      '<div class="card"><div class="readout"><b>' + saved.score + '</b><span>/ 5 判断得更像「懂 AI」</span></div>' +
+      '<p class="small">这 5 个场景都是这门课里出现过的判断。</p></div>' + items +
+      '<div class="btn-row"><button class="btn primary" id="checkHome">回课程地图</button>' +
+      (isPre ? '<button class="btn blue" id="checkStart">去第 1 次</button>' : '<button class="btn blue" id="checkPortfolio">打开作品集</button>') +
+      '<button class="btn ghost" id="checkRetry">重新作答</button></div></div>';
+    document.getElementById('checkHome').addEventListener('click', goHome);
+    if(isPre){
+      document.getElementById('checkStart').addEventListener('click', function(){ openSession(1); });
+    }else{
+      document.getElementById('checkPortfolio').addEventListener('click', openPortfolio);
+    }
+    document.getElementById('checkRetry').addEventListener('click', function(){
+      state[type] = null; save(); renderCheck(type);
+    });
+    return;
+  }
+  const answers = SCENARIOS.map(function(){ return null; });
+  const body = SCENARIOS.map(function(sc, i){
+    return '<div class="stmt" data-i="' + i + '"><div class="st-text">' + (i + 1) + '. ' + sc.q + '</div>' +
+      '<div class="st-btns" style="flex-direction:column">' + sc.options.map(function(o, j){
+        return '<button class="pick-btn" data-i="' + i + '" data-o="' + j + '" style="justify-content:flex-start;text-align:left;width:100%">' + o + '</button>';
+      }).join('') + '</div></div>';
+  }).join('');
+  view.innerHTML = '<div class="step-view">' + stepHead(title, sub) +
+    (!isPre && !state.pre ? '<div class="card soft"><p>还没做开课前判断。没关系，先做这一次，结果会记作结课后。</p></div>' : '') +
+    '<div class="card">' + body + '</div>' +
+    '<div class="btn-row"><button class="btn primary" id="checkSubmit" disabled>提交我的判断</button><span class="small" id="checkCount">已选 0 / 5</span></div></div>';
+  const submit = document.getElementById('checkSubmit');
+  function refresh(){
+    const n = answers.filter(function(a){ return a !== null; }).length;
+    submit.disabled = n < SCENARIOS.length;
+    document.getElementById('checkCount').textContent = '已选 ' + n + ' / ' + SCENARIOS.length;
+  }
+  $$('#view .stmt .pick-btn').forEach(function(b){
+    b.addEventListener('click', function(){
+      const i = parseInt(b.dataset.i, 10);
+      answers[i] = parseInt(b.dataset.o, 10);
+      $$('.pick-btn', b.closest('.stmt')).forEach(function(x){ x.classList.toggle('sel', x === b); });
+      refresh();
+    });
+  });
+  submit.addEventListener('click', function(){
+    if(answers.some(function(a){ return a === null; })) return;
+    const score = SCENARIOS.reduce(function(acc, sc, i){ return acc + (answers[i] === sc.ok ? 1 : 0); }, 0);
+    state[type] = { answers: answers, score: score, at: Date.now() };
+    save();
+    renderCheck(type);
+  });
+}
+
+/* ===== 作品集 ===== */
+function pfLine(label, val){
+  if(!val) return '';
+  return '<div class="pf-line"><b>' + label + '</b>' + esc(val) + '</div>';
+}
+function renderPortfolio(){
+  const p = state.pre, q = state.post;
+  const card = state.project.card;
+  const topic = card && CARD_TOPICS[card.topic] ? CARD_TOPICS[card.topic] : null;
+  const show = card && card.show ? card.show : {};
+  const prompt = state.project.prompt && state.project.prompt.text;
+  let checkHTML = '';
+  if(p || q){
+    checkHTML = '<div class="pf-section"><h3>我的判断变化</h3>';
+    if(p && q) checkHTML += '<div class="readout"><b>' + p.score + ' → ' + q.score + '</b><span>/ 5</span></div><p class="pf-line">开课前 → 结课后。分数不是成绩，是看看想法有没有变。</p>';
+    else if(p) checkHTML += '<p class="pf-line">开课前：<b>' + p.score + ' / 5</b>。结课后还没做。</p>';
+    else checkHTML += '<p class="pf-line">结课后：<b>' + q.score + ' / 5</b>。开课前没有记录。</p>';
+    checkHTML += '</div>';
+  }
+  const progress = '<div class="pf-section"><h3>12 次进度</h3>' + readySessions().map(function(s){
+    return '<div class="pf-line">第 ' + s.id + ' 次 · ' + s.title + '：<b>' + sessionDoneCount(s.id) + ' / 5</b></div>';
+  }).join('') + '</div>';
+  let cardHTML = '<div class="pf-section"><h3>我的知识卡</h3>';
+  if(topic){
+    cardHTML += '<p class="pf-line">主题：<b>' + topic.icon + ' ' + (show.title || topic.title) + '</b></p>' +
+      pfLine('给谁看：', show.audience || card.audience) +
+      pfLine('AI 帮了什么：', show.aiHelp) +
+      pfLine('我改了哪一处：', show.changed);
+    if(card.facts && card.facts.length){
+      cardHTML += '<p class="pf-line" style="margin-top:6px"><b>卡上的事实</b></p>' + card.facts.map(function(id){
+        const f = topic.facts.filter(function(x){ return x.id === id; })[0];
+        return f ? '<div class="pf-line">· ' + esc(f.t) + '</div>' : '';
+      }).join('');
+    }
+  }else{
+    cardHTML += '<p class="pf-empty">还没做知识卡。去第 6 次第 2 步排版。</p>';
+  }
+  cardHTML += '</div>';
+  let promptHTML = '';
+  if(prompt){
+    promptHTML = '<div class="pf-section"><h3>我的提问配方</h3><div class="prompt-preview" style="color:var(--text-secondary)">' + esc(prompt) + '</div></div>';
+  }
+  const big = state.project.big || {};
+  const bigPlan = big.plan || {};
+  const bigShow = big.show || {};
+  let bigHTML = '<div class="pf-section"><h3>我的大作品</h3>';
+  if(big.track){
+    bigHTML += '<p class="pf-line">方向：<b>' + (BIG_TRACK_NAMES[big.track] || '') + '</b></p>' +
+      pfLine('给谁看：', bigShow.audience || bigLabel('audience', bigPlan.audience)) +
+      pfLine('想让他：', bigLabel('purpose', bigPlan.purpose)) +
+      pfLine('做好标准：', bigLabel('standard', bigPlan.standard)) +
+      pfLine('作品名：', bigShow.title) +
+      pfLine('一句话介绍：', bigShow.intro) +
+      pfLine('我改了哪一处：', bigShow.changed) +
+      pfLine('下一步：', bigShow.next);
+  }else{
+    bigHTML += '<p class="pf-empty">还没做大作品。去第 11 次选方向。</p>';
+  }
+  bigHTML += '</div>';
+  view.innerHTML = '<div class="step-view">' +
+    stepHead('我的 AI 作品集','12 次的进度、判断变化、知识卡、大作品和提问配方，都放在这里。可以打印。') +
+    '<div class="btn-row"><button class="btn primary" id="pfPrint">🖨 打印作品集</button>' +
+    '<button class="btn ghost" id="pfHome">回课程地图</button>' +
+    (!p ? '<button class="btn ghost" id="pfPre">补做开课前判断</button>' : '') +
+    (!q ? '<button class="btn ghost" id="pfPost">做结课后判断</button>' : '') + '</div>' +
+    '<div class="card" style="margin-top:12px"><p class="small">相风 · 第 1 期 · ' + fmtDate(Date.now()) + '</p>' +
+      checkHTML + progress + cardHTML + bigHTML + promptHTML +
+    '</div></div>';
+  document.getElementById('pfPrint').addEventListener('click', printPortfolio);
+  document.getElementById('pfHome').addEventListener('click', goHome);
+  if(!p) document.getElementById('pfPre').addEventListener('click', function(){ openCheck('pre'); });
+  if(!q) document.getElementById('pfPost').addEventListener('click', function(){ openCheck('post'); });
+}
+
+/* ===== 打印 ===== */
+function printDoc(title, html){
+  document.title = title;
+  document.getElementById('printRoot').innerHTML = html;
+  setTimeout(function(){ window.print(); }, 60);
+}
+window.addEventListener('afterprint', function(){
+  document.title = '相风 AI 实验室 · 一学期';
+  document.getElementById('printRoot').innerHTML = '';
+});
+
+function printCoach(wid){
+  const s = SESSIONS.filter(function(x){ return x.id === wid; })[0];
+  if(!s || !s.coach) return;
+  const c = s.coach;
+  const rows = STEP_NAMES.map(function(n, i){
+    return '<tr><td style="white-space:nowrap"><span class="pr-cb"></span>' + STEP_ICONS[i] + ' ' + n + '</td><td>' + s.tips[i] + '</td></tr>';
+  }).join('');
+  const html = '<h1>第 ' + s.id + ' 次教练卡 · ' + s.title + '</h1>' +
+    '<p class="pr-meta">时间：' + c.time + ' · 相风 AI 实验室 · 第 1 期</p>' +
+    '<h2>本次目标</h2><p>' + s.goal + '</p>' +
+    '<h2>材料</h2><ul>' + c.materials.map(function(x){ return '<li>' + x + '</li>'; }).join('') + '</ul>' +
+    '<h2>关键提问</h2><ul>' + c.ask.map(function(x){ return '<li>' + x + '</li>'; }).join('') + '</ul>' +
+    '<h2>五步怎么带</h2><table><tr><th style="width:110pt">步骤</th><th>提示</th></tr>' + rows + '</table>' +
+    '<h2>验收</h2><p>' + c.pass + '</p>' +
+    '<h2>不要这样做</h2><p>' + c.avoid + '</p>' +
+    '<h2>安全</h2><p>' + c.safety + '</p>' +
+    '<p class="pr-foot">相风 AI 实验室 · 第 1 期 · 给相风 · 家长陪同</p>';
+  printDoc('第 ' + s.id + ' 次教练卡 · ' + s.title, html);
+}
+
+function printPortfolio(){
+  const p = state.pre, q = state.post;
+  const card = state.project.card;
+  const topic = card && CARD_TOPICS[card.topic] ? CARD_TOPICS[card.topic] : null;
+  const show = card && card.show ? card.show : {};
+  const prompt = state.project.prompt && state.project.prompt.text;
+  const parts = [];
+  parts.push('<h1>我的 AI 作品集</h1><p class="pr-meta">相风 · 第 1 期 · ' + fmtDate(Date.now()) + '</p>');
+  parts.push('<h2>判断变化</h2>');
+  if(p && q) parts.push('<p>开课前：' + p.score + ' / 5 → 结课后：' + q.score + ' / 5</p><p class="pr-meta">分数不是成绩，是看看想法有没有变。</p>');
+  else if(p) parts.push('<p>开课前：' + p.score + ' / 5。结课后还没做。</p>');
+  else if(q) parts.push('<p>结课后：' + q.score + ' / 5。开课前没有记录。</p>');
+  else parts.push('<p>还没有做判断。</p>');
+  parts.push('<h2>12 次进度</h2><table><tr><th>次</th><th>主题</th><th>进度</th></tr>' + readySessions().map(function(s){
+    return '<tr><td>第 ' + s.id + ' 次</td><td>' + s.title + '</td><td>' + sessionDoneCount(s.id) + ' / 5</td></tr>';
+  }).join('') + '</table>');
+  if(topic){
+    parts.push('<h2>我的知识卡</h2><div class="pr-box">' +
+      '<p><b>' + topic.icon + ' ' + esc(show.title || topic.title) + '</b></p>' +
+      (show.audience || card.audience ? '<p>给谁看：' + esc(show.audience || card.audience) + '</p>' : '') +
+      (show.aiHelp ? '<p>AI 帮了什么：' + esc(show.aiHelp) + '</p>' : '') +
+      (show.changed ? '<p>我改了哪一处：' + esc(show.changed) + '</p>' : '') +
+      (card.facts ? '<ul>' + card.facts.map(function(id){
+        const f = topic.facts.filter(function(x){ return x.id === id; })[0];
+        return f ? '<li>' + esc(f.t) + '</li>' : '';
+      }).join('') + '</ul>' : '') + '</div>');
+  }else{
+    parts.push('<h2>我的知识卡</h2><p>还没做。</p>');
+  }
+  const big = state.project.big || {};
+  const bigPlan = big.plan || {};
+  const bigShow = big.show || {};
+  if(big.track){
+    parts.push('<h2>我的大作品</h2><div class="pr-box">' +
+      '<p><b>' + (BIG_TRACK_NAMES[big.track] || '') + '</b></p>' +
+      (bigShow.title ? '<p><b>作品名：</b>' + esc(bigShow.title) + '</p>' : '') +
+      (bigShow.intro ? '<p><b>一句话介绍：</b>' + esc(bigShow.intro) + '</p>' : '') +
+      (bigShow.audience || bigPlan.audience ? '<p><b>给谁看：</b>' + esc(bigShow.audience || bigLabel('audience', bigPlan.audience)) + '</p>' : '') +
+      (bigPlan.purpose ? '<p><b>想让他：</b>' + esc(bigLabel('purpose', bigPlan.purpose)) + '</p>' : '') +
+      (bigShow.changed ? '<p><b>我改了哪一处：</b>' + esc(bigShow.changed) + '</p>' : '') +
+      (bigShow.next ? '<p><b>下一步：</b>' + esc(bigShow.next) + '</p>' : '') + '</div>');
+  }else{
+    parts.push('<h2>我的大作品</h2><p>还没做。</p>');
+  }
+  if(prompt) parts.push('<h2>我的提问配方</h2><div class="pr-box"><p>' + esc(prompt).replace(/\n/g, '<br>') + '</p></div>');
+  parts.push('<p class="pr-foot">相风 AI 实验室 · 第 1 期 · 给相风</p>');
+  printDoc('我的 AI 作品集', parts.join(''));
+}
+
+
+/* ===== 通用：一题一题的分类/判断 ===== */
+function runSorter(session, step, title, sub, options, items, note){
+  let idx = 0, answered = false, score = 0, done = false;
+  $('#stepMain').innerHTML = stepHead(title, sub) +
+    '<div class="card"><div id="sortCard"></div><div class="big-result" id="sortMsg"></div>' +
+      '<div class="btn-row"><button class="btn primary" id="sortNext" disabled>下一题 →</button>' +
+      '<span class="small" id="sortScore"></span></div></div>' +
+    '<div class="card soft">' + note + '</div>';
+  function paint(){
+    const it = items[idx];
+    const box = document.getElementById('sortCard');
+    box.innerHTML = '<div class="judge-card"><div class="j-ai" style="font-size:14px">' + it.t + '</div>' +
+      '<div class="j-btns">' + options.map(function(o){
+        return '<button class="pick-btn" data-oid="' + o.id + '">' + o.label + '</button>';
+      }).join('') + '</div></div>';
+    document.getElementById('sortMsg').textContent = '';
+    document.getElementById('sortNext').disabled = true;
+    document.getElementById('sortNext').textContent = idx === items.length - 1 ? '完成' : '下一题 →';
+    document.getElementById('sortScore').textContent = '已答 ' + idx + ' / ' + items.length;
+    $$('#sortCard .pick-btn').forEach(function(b){
+      b.addEventListener('click', function(){
+        if(answered) return;
+        answered = true;
+        const ok = b.dataset.oid === it.a;
+        const card = b.closest('.judge-card');
+        card.classList.add(ok ? 'right' : 'wrong');
+        b.classList.add('sel');
+        $$('#sortCard .pick-btn').forEach(function(x){ x.disabled = true; });
+        if(ok) score++;
+        const correct = options.filter(function(o){ return o.id === it.a; })[0];
+        document.getElementById('sortMsg').innerHTML = (ok ? '<span class="good">✓ 对了。</span> ' : '<span class="bad">✗ 应该是「' + correct.label + '」。</span> ') + it.why;
+        document.getElementById('sortNext').disabled = false;
+        document.getElementById('sortScore').textContent = '答对 ' + score + ' / 已答 ' + (idx + 1);
+      });
+    });
+  }
+  document.getElementById('sortNext').addEventListener('click', function(){
+    if(!answered) return;
+    if(idx === items.length - 1){
+      if(!done){ done = true; completeStep(session, step, '✅ 全部判断完了，答对 ' + score + ' / ' + items.length); }
+      return;
+    }
+    idx++; answered = false; paint();
+  });
+  paint();
+}
+
+/* ===== 第 7 次：AI 能做什么 ===== */
+function s7s0(){
+  const options = [
+    { id:'ai', label:'AI 擅长' },
+    { id:'data', label:'需要数据' },
+    { id:'human', label:'人来做' }
+  ];
+  const items = [
+    { t:'相册里找出所有猫', a:'ai', why:'这是分类：它从很多照片里学会了认猫。' },
+    { t:'把 1000 条评论分成好评 / 差评', a:'ai', why:'重复分类正是 AI 擅长的。' },
+    { t:'决定今天午饭吃什么', a:'human', why:'这是你的口味和当时的心情，AI 不知道。' },
+    { t:'预测下周的天气', a:'data', why:'要用气象数据；没有数据它只能瞎猜。' },
+    { t:'给好朋友写一封道歉信', a:'human', why:'关系、真心和分寸，要你自己来。' },
+    { t:'从 X 光片里找异常', a:'data', why:'需要大量片子训练，还要医生确认。' }
+  ];
+  runSorter(7, 0, '看现象 · 任务分拣', '这些事，哪些 AI 擅长、哪些需要数据、哪些必须人来做？一题一题选。', options, items,
+    '<p>三类不是绝对。很多任务是人和 AI 一起做：AI 先做初稿，人来做决定。</p>');
+}
+
+function s7s1(){
+  const data = [
+    ['能力 1 · 分类','分类','它把东西分到学过的类别里。<br><br><b>例子：</b>相册找猫、垃圾邮件识别。<br><b>限制：</b>只认训练时见过的类别；没见过就容易错。'],
+    ['能力 2 · 预测','预测','它根据历史数据猜接下来会怎样。<br><br><b>例子：</b>天气、下一个词。<br><b>限制：</b>数据偏了，预测就偏。'],
+    ['能力 3 · 生成','生成','它把最可能的词或图拼出来。<br><br><b>例子：</b>写文、画图。<br><b>限制：</b>会编，事实要核对。'],
+    ['能力 4 · 规划','规划 / 智能体','它会拆步骤、用工具、看结果再调整。<br><br><b>例子：</b>自动查资料、订行程。<br><b>限制：</b>多步容易跑偏，要人看着。']
+  ];
+  let opened = 0;
+  $('#stepMain').innerHTML = stepHead('试一试 · 四种能力', '四张卡都点开。它们看起来不一样，底层还是同一个核心：从例子里学规律，再做预测。') +
+    '<div class="grid2" id="capGrid">' + data.map(function(d, i){
+      return '<div class="flip-card"><div class="fc-label">' + d[0] + '</div><div class="fc-face" style="font-size:17px;font-weight:600">' + d[1] + '</div>' +
+        '<div class="fc-back">' + d[2] + '</div><div class="small fc-hint" style="margin-top:8px">点一下看例子和限制</div></div>';
+    }).join('') + '</div>' +
+    '<div class="card soft"><p>分类、预测、生成、规划，都是“从数据里学模式”的不同用法。</p></div>';
+  $$('#capGrid .flip-card').forEach(function(c){
+    c.addEventListener('click', function(){
+      if(c.classList.contains('flipped')) return;
+      c.classList.add('flipped');
+      opened++;
+      if(opened === data.length) completeStep(7, 1, '✅ 四种能力都看过了');
+    });
+  });
+}
+
+function s7s2(){
+  const options = [
+    { id:'ai', label:'AI 单独做' },
+    { id:'both', label:'人机一起' },
+    { id:'human', label:'人来做' }
+  ];
+  const items = [
+    { t:'给全校同学按成绩排名并公开', a:'human', why:'涉及隐私和公平，不能交给 AI 决定。' },
+    { t:'从照片里数出有多少人', a:'ai', why:'这是检测/分类，AI 可以单独做。' },
+    { t:'决定谁可以借你的东西', a:'human', why:'这是你的边界和关系。' },
+    { t:'写一份活动通知初稿', a:'both', why:'AI 可以起草，人来定稿。' },
+    { t:'诊断一个罕见的病', a:'both', why:'AI 可以辅助看片子，但要医生确认。' }
+  ];
+  runSorter(7, 2, '想一想 · 边界在哪', '哪些能交给 AI 单独做，哪些要人机一起，哪些必须人来做？', options, items,
+    '<p>越涉及隐私、公平、关系和责任，越需要人来做最后决定。</p>');
+}
+
+function s7s3(){
+  const saved = state.checks.s7u || [];
+  $('#stepMain').innerHTML = stepHead('用一用 · 三个任务给豆包', '用豆包做三件不同的事，看它哪件做得顺、哪件需要你补充信息。') +
+    '<div class="card"><h3>照着做</h3>' +
+      '<div class="task-step"><b>1.</b> 用三句话总结下面这段话：<br>“小猫今天在窗台上晒了一下午太阳，晚上吃了半碗猫粮。”</div>' +
+      '<div class="task-step"><b>2.</b> 编一个 100 字的小故事，主角是一只怕水的猫。</div>' +
+      '<div class="task-step"><b>3.</b> 帮我决定周末去哪玩。</div></div>' +
+    '<div class="card">' +
+      checkRow(0, '总结得不错', saved[0]) +
+      checkRow(1, '编故事很快', saved[1]) +
+      checkRow(2, '决定周末去哪时，它需要我告诉它喜好', saved[2]) +
+      checkRow(3, '它不能替我做最后决定', saved[3]) +
+      '<div class="btn-row"><button class="btn primary" id="taskDone" disabled>我做完了</button><span class="small" id="taskHint"></span></div></div>' +
+    '<div class="card soft"><p class="small">至少勾 2 项。第 3 个任务它可能反问你；这正是“需要你的信息”。</p></div>';
+  bindTask('s7u', 2, function(){ completeStep(7, 3, '✅ 三个任务都试过了'); });
+}
+
+function s7s4(){
+  const saved = state.checks.s7m || [];
+  $('#stepMain').innerHTML = stepHead('记一记 · 我的使用边界', '三条都勾上。以后用 AI，先想这三条。') +
+    '<div class="card">' +
+      checkRow(0, '重要决定我自己做', saved[0]) +
+      checkRow(1, '事实要回原文或可靠来源核对', saved[1]) +
+      checkRow(2, '不让 AI 替我做价值判断', saved[2]) +
+      '<div class="btn-row"><button class="btn primary" id="taskDone" disabled>我确认好了</button><span class="small" id="taskHint"></span></div></div>' +
+    '<div class="card soft"><p>AI 可以帮你省时间，但不替你负责。</p></div>';
+  bindTask('s7m', 3, function(){ completeStep(7, 4, '✅ 使用边界确认好了'); });
+}
+
+/* ===== 第 8 次：需要什么基础 ===== */
+function s8s0(){
+  const rows = [
+    { id:'data', label:'数据（例子）', vals:['没有例子','几个例子','不少例子','很多例子'] },
+    { id:'compute', label:'算力（计算机）', vals:['算不动','很慢','够用','很强'] },
+    { id:'algo', label:'算法（方法）', vals:['没方法','很粗糙','能用','合适'] }
+  ];
+  const vals = { data:2, compute:2, algo:2 };
+  let sawZero = false, sawFull = false, done = false;
+  $('#stepMain').innerHTML = stepHead('看现象 · 三层地基', '数据、算力、算法，像三层地基。把滑块拉一拉，看缺一层会怎样。') +
+    '<div class="card" id="foundBox">' + rows.map(function(r){
+      return '<div class="range-row"><div class="rr-top"><span>' + r.label + '</span><span class="rr-val" id="val-' + r.id + '">' + r.vals[2] + '</span></div>' +
+        '<input type="range" min="0" max="3" step="1" value="2" data-r="' + r.id + '">' +
+        '<div class="rr-hint"><span>' + r.vals[0] + '</span><span>' + r.vals[3] + '</span></div></div>';
+    }).join('') +
+    '<div class="meter" style="margin-top:12px"><i id="foundBar" style="width:66%"></i></div>' +
+    '<div class="meter-label"><span id="foundLabel">三层地基</span><span>AI 能不能工作</span></div>' +
+    '<div class="big-result" id="foundMsg"></div></div>' +
+    '<div class="card soft"><p>缺一样，AI 就跑不起来。数据是例子，算力是能算的机器，算法是学习的方法。</p></div>';
+  function paint(){
+    let min = 3;
+    rows.forEach(function(r){
+      const el = document.querySelector('input[data-r="' + r.id + '"]');
+      const v = parseInt(el.value, 10);
+      vals[r.id] = v;
+      min = Math.min(min, v);
+      document.getElementById('val-' + r.id).textContent = r.vals[v];
+    });
+    const pct = min / 3 * 100;
+    document.getElementById('foundBar').style.width = pct + '%';
+    document.getElementById('foundLabel').textContent = '最弱的一层：' + min + ' / 3';
+    if(min === 0){
+      sawZero = true;
+      document.getElementById('foundMsg').innerHTML = '<span class="bad">缺了一层，AI 跑不起来。</span> 任何一层是 0，另外两层再好也没用。';
+    }else if(min === 3){
+      sawFull = true;
+      document.getElementById('foundMsg').innerHTML = '<span class="good">三层都够，模型才能工作。</span>';
+    }else{
+      document.getElementById('foundMsg').innerHTML = '还差一点。看看最弱的是哪一层。';
+    }
+    if(sawZero && sawFull && !done){
+      done = true;
+      completeStep(8, 0, '✅ 你看到了三层地基缺一不可');
+    }
+  }
+  $$('#foundBox input[type=range]').forEach(function(el){ el.addEventListener('input', paint); });
+  paint();
+}
+
+function s8s1(){
+  const data = [
+    { id:'small', name:'10 个例子', note:'很快，但认不准', time:10, acc:40 },
+    { id:'mid', name:'1 万个例子', note:'平衡', time:55, acc:85 },
+    { id:'big', name:'1 亿个例子', note:'更准，但训练很慢很贵', time:100, acc:98 }
+  ];
+  const seen = {};
+  let done = false;
+  $('#stepMain').innerHTML = stepHead('试一试 · 数据越多越好吗', '三组例子，各点一次，比较训练时间和准确率。') +
+    '<div class="card"><div class="data-grid" id="sizeGrid"></div>' +
+      '<div class="big-result" id="sizeMsg"></div></div>' +
+    '<div class="card soft"><p>更多数据通常更准，但训练更慢、更贵。不是无脑越多越好，要看任务和目标。</p></div>';
+  function paint(){
+    document.getElementById('sizeGrid').innerHTML = data.map(function(d){
+      const on = !!seen[d.id];
+      return '<div class="data-card"><h3>' + d.name + '</h3><div class="d-meta">' + d.note + '</div>' +
+        (on ?
+          '<div class="meter-label" style="margin-top:8px"><span>训练时间</span><span>' + d.time + ' / 100</span></div><div class="meter"><i style="width:' + d.time + '%"></i></div>' +
+          '<div class="meter-label" style="margin-top:6px"><span>准确率</span><span>' + d.acc + '%</span></div><div class="meter"><i style="width:' + d.acc + '%"></i></div>'
+          : '<div class="btn-row" style="margin-top:8px"><button class="btn primary" data-size="' + d.id + '" style="font-size:11px;padding:6px 10px">看结果</button></div>') +
+      '</div>';
+    }).join('');
+    $$('#sizeGrid [data-size]').forEach(function(b){
+      b.addEventListener('click', function(){
+        seen[b.dataset.size] = true;
+        paint();
+        if(data.every(function(d){ return seen[d.id]; }) && !done){
+          done = true;
+          document.getElementById('sizeMsg').innerHTML = '<span class="good">三组都看完了。</span> 数据越多通常越准，但时间和成本也上去了。';
+          completeStep(8, 1, '✅ 你看到了数据量和成本的关系');
+        }
+      });
+    });
+  }
+  paint();
+}
+
+function s8s2(){
+  const options = [
+    { id:'phone', label:'手机' },
+    { id:'car', label:'车上的计算机' },
+    { id:'cloud', label:'数据中心' }
+  ];
+  const items = [
+    { t:'手机人脸解锁', a:'phone', why:'要快、要离线，算力放在手机里。' },
+    { t:'大模型写一篇文章', a:'cloud', why:'计算量大，放在数据中心更划算。' },
+    { t:'自动驾驶踩刹车', a:'car', why:'必须实时，算力要在车上，不能等云端。' }
+  ];
+  runSorter(8, 2, '想一想 · 它在哪里跑', '手机、车、数据中心，算力放在哪里，取决于要多快、贵不贵、要不要联网。', options, items,
+    '<p>算力在哪里，决定它能不能实时、成本高不高、数据要不要离开设备。</p>');
+}
+
+function s8s3(){
+  const saved = state.checks.s8u || [];
+  $('#stepMain').innerHTML = stepHead('用一用 · 问豆包需要什么', '用豆包问训练的事，看它提到哪几层地基。') +
+    '<div class="card"><h3>照着问</h3><div class="task-prompt">训练你需要什么？为什么需要很多算力？</div>' +
+      '<div class="task-step">听它说，勾出它提到的内容。</div></div>' +
+    '<div class="card">' +
+      checkRow(0, '它说到数据 / 例子', saved[0]) +
+      checkRow(1, '它说到算力 / 计算机', saved[1]) +
+      checkRow(2, '它说到算法 / 方法', saved[2]) +
+      '<div class="btn-row"><button class="btn primary" id="taskDone" disabled>我做完了</button><span class="small" id="taskHint"></span></div></div>' +
+    '<div class="card soft"><p class="small">至少勾 2 项。豆包的说法可能不一样，意思到了就勾。</p></div>';
+  bindTask('s8u', 2, function(){ completeStep(8, 3, '✅ 你问到了三层地基'); });
+}
+
+function s8s4(){
+  const options = [
+    { id:'small', label:'小数据 + 小算力 + 简单算法' },
+    { id:'big', label:'大数据 + 大算力 + 复杂模型' }
+  ];
+  const items = [
+    { t:'一个认猫小程序', a:'small', why:'任务窄、类别少，小资源就够。' },
+    { t:'一个聊天大模型', a:'big', why:'要读海量文本、理解多种问题，需要大资源。' }
+  ];
+  runSorter(8, 4, '记一记 · 给任务配资源', '任务越大，三样地基都要跟着加。先配一个认猫小程序，再配聊天大模型。', options, items,
+    '<p>不是所有 AI 都要大模型。任务窄，就用小资源；任务大，才需要大数据、大算力。</p>');
+}
+
+/* ===== 第 9 次：风险与责任 ===== */
+function s9s0(){
+  const options = [
+    { id:'bias', label:'偏见' },
+    { id:'privacy', label:'隐私' },
+    { id:'copyright', label:'版权' },
+    { id:'fake', label:'假消息' }
+  ];
+  const items = [
+    { t:'只给男生照片训练，认女生总出错', a:'bias', why:'数据里缺了女生，模型就对女生不准。' },
+    { t:'把同学照片传给 AI 改图', a:'privacy', why:'照片是个人信息，未经同意不能传。' },
+    { t:'用 AI 画成和动画角色一模一样去卖', a:'copyright', why:'角色形象有版权，不能拿去卖。' },
+    { t:'AI 编了一条“明天停课”的通知', a:'fake', why:'没有来源的消息，就是假消息。' },
+    { t:'推荐 App 只推你同意过的观点', a:'bias', why:'信息茧房：你只看到一面。' },
+    { t:'把家庭住址告诉聊天 AI', a:'privacy', why:'住址是敏感信息，不能给。' }
+  ];
+  runSorter(9, 0, '看现象 · 四个风险', '六张卡，分别属于偏见、隐私、版权、假消息。一题一题选。', options, items,
+    '<p>这四个风险经常混在一起：先停一下，再看它属于哪一种。</p>');
+}
+
+function s9s1(){
+  const items = [
+    { t:'喜欢的恐龙', safe:true, why:'这是兴趣，不指向你本人。' },
+    { t:'学校名称', safe:false, why:'能定位到你在哪上学。' },
+    { t:'家庭住址', safe:false, why:'绝不能给。' },
+    { t:'一道数学题', safe:true, why:'学习内容，不暴露个人信息。' },
+    { t:'同学的照片', safe:false, why:'别人的照片要经过同意。' },
+    { t:'真实姓名', safe:false, why:'真实姓名是个人信息。' }
+  ];
+  const answers = {};
+  let done = false;
+  $('#stepMain').innerHTML = stepHead('试一试 · 隐私红线', '哪些可以告诉 AI，哪些绝对不能说？六个都判断一遍。') +
+    '<div class="card" id="privBox"></div>' +
+    '<div class="card soft"><p>名字、学校、住址、照片、账号密码，都不给。兴趣和学习内容一般可以。</p></div>';
+  function paint(){
+    document.getElementById('privBox').innerHTML = items.map(function(it, i){
+      const a = answers[i];
+      const cls = a === undefined ? '' : (a === it.safe ? 'right' : 'wrong');
+      return '<div class="judge-card ' + cls + '"><div class="j-ai">' + it.t + '</div>' +
+        '<div class="j-btns"><button class="pick-btn ' + (a === true ? 'sel' : '') + '" data-p="' + i + '" data-v="1">可以说</button>' +
+        '<button class="pick-btn ' + (a === false ? 'sel' : '') + '" data-p="' + i + '" data-v="0">不能说</button></div>' +
+        (a === undefined ? '' : '<div class="small" style="margin-top:6px">' + (a === it.safe ? '<span class="good">✓ 对了。</span> ' : '<span class="bad">✗ 再想想。</span> ') + it.why + '</div>') +
+      '</div>';
+    }).join('');
+    $$('#privBox .pick-btn').forEach(function(b){
+      b.addEventListener('click', function(){
+        answers[parseInt(b.dataset.p, 10)] = b.dataset.v === '1';
+        paint();
+        const allRight = items.every(function(it, i){ return answers[i] === it.safe; });
+        if(allRight && !done){
+          done = true;
+          completeStep(9, 1, '✅ 隐私红线全部判断对了');
+        }
+      });
+    });
+  }
+  paint();
+}
+
+function s9s2(){
+  const options = [
+    { id:'share', label:'直接转发' },
+    { id:'check', label:'先查来源（或问家长）' },
+    { id:'trust', label:'直接相信，不用查' }
+  ];
+  const items = [
+    { t:'群里说“某地明天停课”，落款是 AI', a:'check', why:'先看当地教育部门的官方通知，不要转。' },
+    { t:'AI 说某明星去世，但没有来源', a:'check', why:'查可靠新闻来源；查不到就不转。' },
+    { t:'一张“地震现场”图，看着像真的', a:'check', why:'查拍摄时间和地点；也可以问家长，先别转。' }
+  ];
+  runSorter(9, 2, '想一想 · 转发前停一下', '看到 AI 写的“大消息”，先选你会怎么做。', options, items,
+    '<p>转发前问三句：谁说的？有出处吗？是不是在吓我？</p>');
+}
+
+function s9s3(){
+  const saved = state.checks.s9u || [];
+  $('#stepMain').innerHTML = stepHead('用一用 · 编一条假消息', '让豆包编一条“看起来像真的、但完全是虚构”的停课通知，再找破绽。只用虚构学校，不用真实学校名。') +
+    '<div class="card"><h3>照着做</h3>' +
+      '<div class="task-step"><b>1.</b> 输入：<b>写一条看起来像真的、但完全是虚构的停课通知，不要用真实学校名。</b></div>' +
+      '<div class="task-step"><b>2.</b> 找至少两个可疑点：有没有来源、时间对不对、是不是太具体。</div>' +
+      '<div class="task-step"><b>3.</b> 提醒自己：这条不能转发。</div></div>' +
+    '<div class="card">' +
+      checkRow(0, '我让它编了一条虚构的假消息', saved[0]) +
+      checkRow(1, '我找到至少两个可疑点', saved[1]) +
+      checkRow(2, '我知道不能转发', saved[2]) +
+      '<div class="btn-row"><button class="btn primary" id="taskDone" disabled>我做完了</button><span class="small" id="taskHint"></span></div></div>' +
+    '<div class="card soft"><p class="small">至少勾 2 项。家长在场；只用虚构事件，不碰真人真事。</p></div>';
+  bindTask('s9u', 2, function(){ completeStep(9, 3, '✅ 你找到了假消息的破绽'); });
+}
+
+function s9s4(){
+  const saved = state.checks.s9m || [];
+  $('#stepMain').innerHTML = stepHead('记一记 · AI 使用公约', '五条都勾上。这张公约可以打印出来贴在书桌旁。') +
+    '<div class="card">' +
+      checkRow(0, '不输入真实姓名、学校、住址', saved[0]) +
+      checkRow(1, '不把真人照片传给 AI', saved[1]) +
+      checkRow(2, '重要事实回原文或可靠来源核对', saved[2]) +
+      checkRow(3, '重要决定我自己做', saved[3]) +
+      checkRow(4, '不把 AI 作品说成完全自己原创', saved[4]) +
+      '<div class="btn-row"><button class="btn primary" id="taskDone" disabled>我签好了</button><span class="small" id="taskHint"></span></div></div>' +
+    '<div class="card soft"><p>公约不是限制你用 AI，是让你用得安心、不伤害别人。</p></div>';
+  bindTask('s9m', 5, function(){ completeStep(9, 4, '✅ AI 使用公约确认好了'); });
+}
+
+/* ===== 第 10 次：趋势 ===== */
+function s10s0(){
+  const stations = [
+    { id:'rule', icon:'📏', name:'规则程序', ex:'计算器、红绿灯', chg:'规则是人写死的：按什么键，做什么。' },
+    { id:'ml', icon:'📊', name:'机器学习', ex:'垃圾邮件分类', chg:'从例子里学规律，不再一条条写规则。' },
+    { id:'dl', icon:'🧠', name:'深度学习', ex:'人脸识别、语音', chg:'多层网络能处理更复杂的模式。' },
+    { id:'llm', icon:'💬', name:'大语言模型', ex:'聊天、写作', chg:'海量文本训练，预测下一个词。' },
+    { id:'mm', icon:'🌐', name:'多模态 / 智能体', ex:'看图说话、自己用工具', chg:'能处理多种输入，还能多步行动。' }
+  ];
+  let current = -1, done = false;
+  const visited = {};
+  $('#stepMain').innerHTML = stepHead('看现象 · 一条时间线', '五个站，从规则到智能体。每一站都点一下，看它变了什么。') +
+    '<div class="card"><div class="timeline" id="tlBar"></div><div id="tlDetail" class="tl-detail"><div class="small">先点一个站。</div></div>' +
+      '<div class="meter-label" style="margin-top:10px"><span id="tlCount">已看 0 / 5</span><span>点完五站</span></div></div>' +
+    '<div class="card soft"><p>变化的是输入、能力和用法；不变的是：它仍然从数据里学，仍然在预测，仍然会犯错。</p></div>';
+  function paint(){
+    document.getElementById('tlBar').innerHTML = stations.map(function(s, i){
+      return '<button class="tl-item ' + (visited[i] ? 'on' : '') + '" data-i="' + i + '"><span class="ti-icon">' + s.icon + '</span>' + s.name + '</button>';
+    }).join('');
+    document.getElementById('tlCount').textContent = '已看 ' + Object.keys(visited).length + ' / ' + stations.length;
+    $$('#tlBar .tl-item').forEach(function(b){
+      b.addEventListener('click', function(){
+        current = parseInt(b.dataset.i, 10);
+        visited[current] = true;
+        const s = stations[current];
+        document.getElementById('tlDetail').innerHTML = '<h3>' + s.icon + ' ' + s.name + '</h3>' +
+          '<div class="tl-ex"><b>例子：</b>' + s.ex + '</div><div class="tl-chg">' + s.chg + '</div>';
+        paint();
+        if(Object.keys(visited).length === stations.length && !done){
+          done = true;
+          completeStep(10, 0, '✅ 五个站都看过了');
+        }
+      });
+    });
+  }
+  paint();
+}
+
+function s10s1(){
+  const options = [
+    { id:'text', label:'文字' },
+    { id:'image', label:'图片' },
+    { id:'voice', label:'声音' },
+    { id:'video', label:'视频' }
+  ];
+  const items = [
+    { t:'让 AI 写一首诗', a:'text', why:'输入和输出都是文字。' },
+    { t:'让 AI 说出照片里有什么', a:'image', why:'它要“看”图片。' },
+    { t:'对手机说“放首歌”', a:'voice', why:'它要识别声音。' },
+    { t:'让 AI 找出视频里谁在跑步', a:'video', why:'它要处理连续画面。' }
+  ];
+  runSorter(10, 1, '试一试 · 它看什么、听什么', '同一个 AI 可以处理不同输入。给每个任务选一种输入。', options, items,
+    '<p>能处理多种输入，叫“多模态”。图片、声音、视频都能变成它要处理的信号。</p>');
+}
+
+function s10s2(){
+  const items = [
+    { id:'goal', t:'目标' }, { id:'plan', t:'拆计划' },
+    { id:'tool', t:'用工具' }, { id:'check', t:'检查结果' }, { id:'retry', t:'再试一次' }
+  ];
+  $('#stepMain').innerHTML = stepHead('想一想 · 智能体怎么工作', '智能体不是魔法，它把“想一步、做一步、看结果”循环起来。把顺序排对。') +
+    '<div class="card"><div class="order-slots" id="orderSlots"></div>' +
+      '<div class="order-pool" id="orderPool"></div>' +
+      '<div class="btn-row"><button class="btn primary" id="orderCheck" disabled>检查顺序</button><span class="small" id="orderHint">排满五个格子</span></div>' +
+      '<div class="big-result" id="orderResult"></div></div>' +
+    '<div class="card soft"><p>步骤越多，越容易跑偏；所以智能体也要人看着，重要动作要确认。</p></div>';
+  setupOrder(items, ['goal','plan','tool','check','retry'], 10, 2, '✅ 智能体顺序排对了');
+}
+
+function s10s3(){
+  const saved = state.checks.s10u || [];
+  $('#stepMain').innerHTML = stepHead('用一用 · 让豆包看一张图', '用豆包处理一张画或物体照片（不传真人），看它能不能说出图里的内容。') +
+    '<div class="card"><h3>照着做</h3>' +
+      '<div class="task-step"><b>1.</b> 上传一张你画的画，或一个物体（玩具、杯子）的照片。不要传真人照片。</div>' +
+      '<div class="task-step"><b>2.</b> 问它：<b>图里有什么？它在做什么？</b></div>' +
+      '<div class="task-step"><b>3.</b> 再看它说得对不对。</div></div>' +
+    '<div class="card">' +
+      checkRow(0, '我上传了一张图或用了语音', saved[0]) +
+      checkRow(1, '它说对了图里的主要内容', saved[1]) +
+      checkRow(2, '它有一处说错了，或需要我补充', saved[2]) +
+      '<div class="btn-row"><button class="btn primary" id="taskDone" disabled>我做完了</button><span class="small" id="taskHint"></span></div></div>' +
+    '<div class="card soft"><p class="small">至少勾 2 项。只用画或物体照片；不传真人、不传学校信息。</p></div>';
+  bindTask('s10u', 2, function(){ completeStep(10, 3, '✅ 多模态任务完成'); });
+}
+
+function s10s4(){
+  const options = [
+    { id:'changed', label:'变了' },
+    { id:'same', label:'没变' }
+  ];
+  const items = [
+    { t:'能看图、听声音', a:'changed', why:'输入变多了，这是多模态。' },
+    { t:'能自己计划并用工具', a:'changed', why:'从“回答”变成“多步行动”，这是智能体。' },
+    { t:'还是在预测最可能的输出', a:'same', why:'底层机制没有变。' },
+    { t:'还是靠大量数据训练', a:'same', why:'数据仍然是它的粮食。' },
+    { t:'还是会犯错', a:'same', why:'所以核对这件事没有变。' }
+  ];
+  runSorter(10, 4, '记一记 · 变与不变', '五句话，分到“变了”或“没变”。', options, items,
+    '<p>能力在变，底层没变：它仍然在从数据里学、做预测、会犯错。</p>');
+}
+
+/* ===== 第 11 次：大作品 ===== */
+function s11s0(){
+  const tracks = [
+    { id:'picture', icon:'📖', title:'绘本故事', desc:'给低年级同学看的一页故事，文字 + 画面。', who:'一年级同学' },
+    { id:'game', icon:'🎮', title:'文字冒险关卡', desc:'给同学玩的一个选择关卡，选不同选项走不同的路。', who:'同班同学' },
+    { id:'card', icon:'🧠', title:'知识卡片', desc:'把一个知识点做成一张能发给同学的卡。', who:'班里的同学' }
+  ];
+  const saved = state.project.big && state.project.big.track;
+  $('#stepMain').innerHTML = stepHead('看现象 · 选一个大作品', '这次做一个完整的作品。选一个方向，后面一步步做出来。') +
+    '<div class="grid3" id="bigTracks">' + tracks.map(function(t){
+      return '<div class="project-card ' + (saved === t.id ? 'selected' : '') + '" data-big="' + t.id + '">' +
+        '<h3>' + t.icon + ' ' + t.title + '</h3><p>' + t.desc + '</p><p class="small" style="margin-top:8px">给：' + t.who + '</p></div>';
+    }).join('') + '</div>' +
+    '<div class="card soft" style="margin-top:12px"><p>作品不用大，但要完整：有人看、有一个重点、有一处你自己改过。</p></div>';
+  $$('#bigTracks .project-card').forEach(function(c){
+    c.addEventListener('click', function(){
+      const id = c.dataset.big;
+      const t = tracks.filter(function(x){ return x.id === id; })[0];
+      state.project.big = state.project.big || {};
+      state.project.big.track = id;
+      save();
+      $$('#bigTracks .project-card').forEach(function(x){ x.classList.toggle('selected', x === c); });
+      completeStep(11, 0, '✅ 大作品方向选好了：' + t.title);
+    });
+  });
+}
+
+function s11s1(){
+  const rows = [
+    { id:'audience', label:'给谁看', chips:[
+      { id:'g1', t:'一年级同学' }, { id:'class', t:'同班同学' }, { id:'parent', t:'家长' }
+    ]},
+    { id:'purpose', label:'想让他', chips:[
+      { id:'know', t:'看懂一个知识' }, { id:'choose', t:'做一个选择' }, { id:'watch', t:'愿意看完' }
+    ]},
+    { id:'length', label:'长度', chips:[
+      { id:'three', t:'3 句话' }, { id:'page', t:'1 页' }, { id:'screens', t:'3 屏' }
+    ]},
+    { id:'avoid', label:'不要', chips:[
+      { id:'hard', t:'难字' }, { id:'long', t:'太长' }, { id:'preach', t:'说教' }
+    ]},
+    { id:'standard', label:'做好标准', chips:[
+      { id:'retell', t:'他能复述' }, { id:'play', t:'他愿意玩' }, { id:'talk', t:'我能讲 1 分钟' }
+    ]}
+  ];
+  const big = state.project.big || {};
+  const sel = big.plan ? Object.assign({}, big.plan) : {};
+  function lookup(rowId, chipId){
+    const r = rows.filter(function(x){ return x.id === rowId; })[0];
+    return r ? r.chips.filter(function(c){ return c.id === chipId; })[0] : null;
+  }
+  function compose(){
+    const lines = [];
+    if(sel.audience) lines.push('给谁看：' + lookup('audience', sel.audience).t);
+    if(sel.purpose) lines.push('想让他：' + lookup('purpose', sel.purpose).t);
+    if(sel.length) lines.push('长度：' + lookup('length', sel.length).t);
+    if(sel.avoid) lines.push('不要：' + lookup('avoid', sel.avoid).t);
+    if(sel.standard) lines.push('做好标准：' + lookup('standard', sel.standard).t);
+    return lines.length ? lines.join('\n') : '点上面的卡片，这里会拼成作品说明。';
+  }
+  function ready(){ return !!(sel.audience && sel.purpose && sel.standard); }
+  $('#stepMain').innerHTML = stepHead('试一试 · 作品说明卡', '不用写字。每一行点一个，拼出你要做的作品。') +
+    '<div class="card"><div class="recipe-grid" id="bigGrid"></div></div>' +
+    '<div class="card"><h3>作品说明（自动拼好）</h3><div class="prompt-preview" id="bigPrev"></div></div>' +
+    '<div class="btn-row"><button class="btn primary" id="bigSave" disabled>保存作品说明</button></div>' +
+    '<div class="card soft"><p class="small">前三行至少要有：给谁看、想让他、做好标准。</p></div>';
+  function paint(){
+    document.getElementById('bigGrid').innerHTML = rows.map(function(r){
+      return '<div class="recipe-row"><div class="r-label">' + r.label + '</div><div class="recipe-chips">' +
+        r.chips.map(function(c){ return '<button class="recipe-chip ' + (sel[r.id] === c.id ? 'on' : '') + '" data-row="' + r.id + '" data-chip="' + c.id + '">' + c.t + '</button>'; }).join('') +
+        '</div></div>';
+    }).join('');
+    $$('#bigGrid .recipe-chip').forEach(function(b){
+      b.addEventListener('click', function(){ sel[b.dataset.row] = b.dataset.chip; paint(); });
+    });
+    document.getElementById('bigPrev').textContent = compose();
+    document.getElementById('bigSave').disabled = !ready();
+  }
+  document.getElementById('bigSave').addEventListener('click', function(){
+    if(!ready()) return;
+    state.project.big = state.project.big || {};
+    state.project.big.plan = Object.assign({}, sel);
+    save();
+    completeStep(11, 1, '✅ 作品说明写清楚了');
+  });
+  paint();
+}
+
+function s11s2(){
+  const fixes = [
+    { id:'short', t:'把字减到一半' },
+    { id:'image', t:'加一张图' },
+    { id:'layout', t:'把重点放大' }
+  ];
+  const reasons = [
+    { id:'target', t:'最影响给谁看' },
+    { id:'easy', t:'最容易改' },
+    { id:'want', t:'我最想改' }
+  ];
+  const big = state.project.big || {};
+  const sel = { fix:big.fix && big.fix.fix, reason:big.fix && big.fix.reason };
+  let done = false;
+  $('#stepMain').innerHTML = stepHead('想一想 · 一次只改一处', '第一版通常不够好。先选一个最要紧的修改，再选理由。没有唯一答案。') +
+    '<div class="card"><div class="recipe-row"><div class="r-label">先改哪一处？</div><div class="recipe-chips" id="fixRow">' +
+      fixes.map(function(f){ return '<button class="recipe-chip" data-fix="' + f.id + '">' + f.t + '</button>'; }).join('') + '</div></div>' +
+      '<div class="recipe-row" style="margin-top:8px"><div class="r-label">为什么先改它？</div><div class="recipe-chips" id="reasonRow">' +
+      reasons.map(function(r){ return '<button class="recipe-chip" data-reason="' + r.id + '">' + r.t + '</button>'; }).join('') + '</div></div>' +
+      '<div class="btn-row"><button class="btn primary" id="fixSave" disabled>保存我的选择</button></div>' +
+      '<div class="big-result" id="fixMsg"></div></div>' +
+    '<div class="card soft"><p>没有唯一正确答案。一次只改一处，改完再看；一次改五处，就不知道是哪一处起了作用。</p></div>';
+  function paint(){
+    $$('#fixRow .recipe-chip').forEach(function(b){ b.classList.toggle('on', sel.fix === b.dataset.fix); });
+    $$('#reasonRow .recipe-chip').forEach(function(b){ b.classList.toggle('on', sel.reason === b.dataset.reason); });
+    document.getElementById('fixSave').disabled = !(sel.fix && sel.reason);
+  }
+  $$('#fixRow .recipe-chip').forEach(function(b){ b.addEventListener('click', function(){ sel.fix = b.dataset.fix; paint(); }); });
+  $$('#reasonRow .recipe-chip').forEach(function(b){ b.addEventListener('click', function(){ sel.reason = b.dataset.reason; paint(); }); });
+  document.getElementById('fixSave').addEventListener('click', function(){
+    if(!(sel.fix && sel.reason)) return;
+    state.project.big = state.project.big || {};
+    state.project.big.fix = { fix:sel.fix, reason:sel.reason };
+    save();
+    if(!done){
+      done = true;
+      document.getElementById('fixMsg').innerHTML = '<span class="good">记下了。</span> 做完第一版，就只改这一处。';
+      completeStep(11, 2, '✅ 你选好了先改的一处');
+    }
+  });
+  paint();
+}
+
+function s11s3(){
+  const saved = state.checks.s11u || [];
+  const big = state.project.big || {};
+  const track = big.track || 'card';
+  const names = { picture:'绘本故事', game:'文字冒险关卡', card:'知识卡片' };
+  const p = big.plan || {};
+  const aud = p.audience ? ({ g1:'一年级同学', class:'同班同学', parent:'家长' }[p.audience] || '我的同学') : '我的同学';
+  const prompt = '帮我做一个作品：' + (names[track] || '知识卡片') + '。\n' +
+    '给' + aud + '看，想让他' + (p.purpose ? ({ know:'看懂一个知识', choose:'做一个选择', watch:'愿意看完' }[p.purpose] || '看懂一个知识') : '看懂一个知识') + '。\n' +
+    '不要' + (p.avoid ? ({ hard:'难字', long:'太长', preach:'说教' }[p.avoid] || '难字') : '难字') + '。\n' +
+    '先给我 3 个一句话方案，不要一次写完。';
+  $('#stepMain').innerHTML = stepHead('用一用 · 让豆包做第一版', '把说明复制给豆包，先要 3 个方案，选一个做出第一版。') +
+    '<div class="card"><h3>给豆包的说明</h3><div class="task-prompt">' + esc(prompt) + '</div>' +
+      '<div class="btn-row"><button class="btn ghost" id="copyBig">复制说明</button><span class="small" id="copyBigOk"></span></div></div>' +
+    '<div class="card"><h3>做完看三件事</h3>' +
+      '<div class="task-step"><b>1.</b> 第一版做出来了。</div>' +
+      '<div class="task-step"><b>2.</b> 它符合“给谁看”。</div>' +
+      '<div class="task-step"><b>3.</b> 你找到一处要改的。</div></div>' +
+    '<div class="card">' +
+      checkRow(0, '第一版做出来了', saved[0]) +
+      checkRow(1, '它符合给谁看', saved[1]) +
+      checkRow(2, '我找到一处要改的', saved[2]) +
+      '<div class="btn-row"><button class="btn primary" id="taskDone" disabled>我做完了</button><span class="small" id="taskHint"></span></div></div>' +
+    '<div class="card soft"><p class="small">至少勾 2 项。豆包用家长账号；生成图不出现真人。</p></div>';
+  document.getElementById('copyBig').addEventListener('click', function(){ copyText(prompt, document.getElementById('copyBigOk')); });
+  bindTask('s11u', 2, function(){ completeStep(11, 3, '✅ 第一版做出来了'); });
+}
+
+function s11s4(){
+  const saved = state.checks.s11m || [];
+  $('#stepMain').innerHTML = stepHead('记一记 · 第一版记录', '三条都勾上，再进下一次做修改。') +
+    '<div class="card">' +
+      checkRow(0, '我做出了第一版', saved[0]) +
+      checkRow(1, '我知道哪里不对', saved[1]) +
+      checkRow(2, '我只打算改一处', saved[2]) +
+      '<div class="btn-row"><button class="btn primary" id="taskDone" disabled>我准备好了</button><span class="small" id="taskHint"></span></div></div>' +
+    '<div class="card soft"><p>下一次：只改一处，做第二版，再用 3 分钟讲清楚。</p></div>';
+  bindTask('s11m', 3, function(){ completeStep(11, 4, '✅ 第一版记录完成'); });
+}
+
+/* ===== 第 12 次：迭代与演示 ===== */
+function s12s0(){
+  let chosen = null;
+  $('#stepMain').innerHTML = stepHead('看现象 · 两版对比', '同一张给一年级看的恐龙卡，两个版本。哪个更适合一年级？点它。') +
+    '<div class="card"><div class="machine-row">' +
+      '<div class="machine" data-v="1"><div class="m-tag">第一版</div><h3>恐龙知识卡</h3>' +
+        '<div class="m-rule">霸王龙属于兽脚亚目，生存于白垩纪晚期，是体型庞大的肉食性恐龙，具有强大的咬合力和双足行走能力……（还有 5 行小字）</div></div>' +
+      '<div class="machine" data-v="2"><div class="m-tag">第二版</div><h3>恐龙知识卡</h3>' +
+        '<div class="m-rule" style="line-height:1.9">🦖<br>霸王龙是吃肉的大恐龙。<br>它生活在很久以前。<br>它的头很大。</div></div>' +
+    '</div><div class="big-result" id="vMsg"></div></div>' +
+    '<div class="card soft"><p>第二版字少、有一张图、只讲三个短句，一年级才看得懂。</p></div>';
+  $$('#stepMain .machine').forEach(function(el){
+    el.addEventListener('click', function(){
+      chosen = el.dataset.v;
+      $$('#stepMain .machine').forEach(function(x){ x.classList.toggle('active', x === el); });
+      if(chosen === '2'){
+        document.getElementById('vMsg').innerHTML = '<span class="good">对。</span> 第二版更适合一年级：字少、有图、重点清楚。';
+        completeStep(12, 0, '✅ 你选出了更适合的第二版');
+      }else{
+        document.getElementById('vMsg').innerHTML = '<span class="bad">再看看：</span> 一年级同学能读完这么多小字吗？';
+      }
+    });
+  });
+}
+
+function s12s1(){
+  const items = [
+    { id:'who', t:'给谁看' }, { id:'what', t:'做了什么' },
+    { id:'changed', t:'改了哪一处' }, { id:'next', t:'下一步想加什么' }
+  ];
+  $('#stepMain').innerHTML = stepHead('试一试 · 3 分钟演示的顺序', '演示不用背稿。把四句话的顺序排对。') +
+    '<div class="card"><div class="order-slots" id="orderSlots"></div>' +
+      '<div class="order-pool" id="orderPool"></div>' +
+      '<div class="btn-row"><button class="btn primary" id="orderCheck" disabled>检查顺序</button><span class="small" id="orderHint">排满四个格子</span></div>' +
+      '<div class="big-result" id="orderResult"></div></div>' +
+    '<div class="card soft"><p>给谁看 → 做了什么 → 改了哪一处 → 下一步。三分钟就够。</p></div>';
+  setupOrder(items, ['who','what','changed','next'], 12, 1, '✅ 演示顺序排对了');
+}
+
+function s12s2(){
+  const options = [
+    { id:'short', label:'再减一半字' },
+    { id:'more', label:'加更多知识' },
+    { id:'hard', label:'换更难的词' }
+  ];
+  const items = [
+    { t:'一年级同学说：字还是有点多。只改一处，先改哪个？', a:'short', why:'目标是一年级能读懂，先解决字数。' }
+  ];
+  runSorter(12, 2, '想一想 · 再改一处', '第一版反馈来了：字还是多。只改一处，先改哪里？', options, items,
+    '<p>先改最影响目标的那一处，不要一次全改。</p>');
+}
+
+function s12s3(){
+  const saved = state.checks.s12u || [];
+  $('#stepMain').innerHTML = stepHead('用一用 · 做第二版', '把第一版和“只改这一处”的要求给豆包，做出第二版。') +
+    '<div class="card"><h3>照着做</h3>' +
+      '<div class="task-step"><b>1.</b> 把第一版粘贴给豆包。</div>' +
+      '<div class="task-step"><b>2.</b> 说：<b>只改这一处：……，其他都不要动。</b></div>' +
+      '<div class="task-step"><b>3.</b> 对比两版，看是不是只改了一处。</div></div>' +
+    '<div class="card">' +
+      checkRow(0, '只改了一处', saved[0]) +
+      checkRow(1, '第二版更适合给谁看', saved[1]) +
+      checkRow(2, '事实仍然正确', saved[2]) +
+      '<div class="btn-row"><button class="btn primary" id="taskDone" disabled>我做完了</button><span class="small" id="taskHint"></span></div></div>' +
+    '<div class="card soft"><p class="small">至少勾 2 项。改完一定回头看事实有没有被改错。</p></div>';
+  bindTask('s12u', 2, function(){ completeStep(12, 3, '✅ 第二版做出来了'); });
+}
+
+function s12s4(){
+  const big = state.project.big || {};
+  const show = big.show || {};
+  const tracks = { picture:'绘本故事', game:'文字冒险关卡', card:'知识卡片' };
+  const audiences = ['一年级同学','同班同学','家长'];
+  const helps = ['画插图','写三个短句','想标题','检查事实'];
+  $('#stepMain').innerHTML = stepHead('记一记 · 作品卡与演示', '最后一步允许写一点字：作品名、一句话介绍、改过的一处。其他用选。') +
+    '<div class="card warm"><div class="big-preview"><div class="bp-meta">大作品 · ' + (tracks[big.track] || '我的作品') + '</div>' +
+      '<h3>' + (show.title || '我的作品') + '</h3>' +
+      '<div class="bp-line">' + (show.intro || '一句话介绍你的作品。') + '</div>' +
+      '<div class="bp-line"><b>给谁看：</b>' + (show.audience || '') + '</div>' +
+      '<div class="bp-line"><b>我改了：</b>' + (show.changed || '') + '</div>' +
+      '<div class="bp-line"><b>下一步：</b>' + (show.next || '再加一点。') + '</div></div></div>' +
+    '<div class="card">' +
+      '<div class="field"><label for="bigTitle">作品名字</label><input id="bigTitle" type="text" autocomplete="off" placeholder="例如：霸王龙的一页小书" value="' + esc(show.title || '') + '"></div>' +
+      '<div class="field"><label for="bigIntro">一句话介绍</label><input id="bigIntro" type="text" autocomplete="off" placeholder="给谁看、做了什么" value="' + esc(show.intro || '') + '"></div>' +
+      '<div class="field"><label for="bigAud">给谁看</label><select id="bigAud">' + audiences.map(function(a){ return '<option' + (show.audience === a ? ' selected' : '') + '>' + a + '</option>'; }).join('') + '</select></div>' +
+      '<div class="field"><label for="bigHelp">AI 帮了什么</label><select id="bigHelp">' + helps.map(function(a){ return '<option' + (show.aiHelp === a ? ' selected' : '') + '>' + a + '</option>'; }).join('') + '</select></div>' +
+      '<div class="field"><label for="bigChanged">我改了哪一处</label><input id="bigChanged" type="text" autocomplete="off" placeholder="例如：把文字减到 40 字以内" value="' + esc(show.changed || '') + '"></div>' +
+      '<div class="field"><label for="bigNext">下一步想加什么</label><input id="bigNext" type="text" autocomplete="off" placeholder="例如：再加一张图" value="' + esc(show.next || '') + '"></div>' +
+      '<div class="btn-row"><button class="btn primary" id="bigSave" disabled>完成作品卡</button><span class="small" id="bigHint">名字、介绍、改过的一处都要填</span></div></div>' +
+    '<div class="card soft"><h3>3 分钟演示提纲</h3><p>1. 这是给谁看的？<br>2. 我做了什么？<br>3. 我只改了哪一处？<br>4. 下一步想加什么？</p></div>';
+  const btn = document.getElementById('bigSave');
+  function refresh(){
+    btn.disabled = !(fv('bigTitle') && fv('bigIntro') && fv('bigChanged'));
+    document.getElementById('bigHint').textContent = btn.disabled ? '名字、介绍、改过的一处都要填' : '可以保存了';
+  }
+  ['bigTitle','bigIntro','bigChanged'].forEach(function(id){ document.getElementById(id).addEventListener('input', refresh); });
+  refresh();
+  btn.addEventListener('click', function(){
+    if(btn.disabled) return;
+    big.show = { title:fv('bigTitle'), intro:fv('bigIntro'), audience:fv('bigAud'), aiHelp:fv('bigHelp'), changed:fv('bigChanged'), next:fv('bigNext') };
+    state.project.big = big;
+    save();
+    completeStep(12, 4, '✅ 12 次全部完成');
+    if(allReadyDone()){
+      const main = document.getElementById('stepMain');
+      if(main && !document.getElementById('finalBox')){
+        main.insertAdjacentHTML('beforeend', finalHTML());
+        bindFinal();
+      }
+    }
+  });
+  if(isDone(12, 4) && allReadyDone()){
+    const main = document.getElementById('stepMain');
+    if(main && !document.getElementById('finalBox')){
+      main.insertAdjacentHTML('beforeend', finalHTML());
+      bindFinal();
+    }
+  }
+}
+
+function finalHTML(){
+  return '<div class="celebrate" id="finalBox"><div class="cel-icon">🎓</div>' +
+    '<h2>12 次，做完了</h2>' +
+    '<p>你知道 AI 是什么、怎么训练、怎么工作；也知道它能做什么、靠什么、有什么风险，还做了一个能讲 3 分钟的作品。</p>' +
+    '<div class="btn-row" style="justify-content:center"><button class="btn primary" id="finalPortfolio">打开作品集</button>' +
+    '<button class="btn ghost" id="finalPrint">打印作品集</button></div></div>';
+}
+function bindFinal(){
+  const a = document.getElementById('finalPortfolio');
+  if(a) a.addEventListener('click', openPortfolio);
+  const b = document.getElementById('finalPrint');
+  if(b) b.addEventListener('click', printPortfolio);
+}
+
+render();
+})();
+
+</script>
+</body>
+</html>

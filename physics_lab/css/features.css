@@ -503,3 +503,25 @@ svg text[font-size="8"] {
     backdrop-filter: blur(8px);
   }
 }
+
+/* ═══════════════════════════════════════════════════════════
+   平板 / 触屏（宽度 > 600px）：只补功能性规则，不改排版观感
+   2026-12-05 龙五。背景：所有移动端规则都锁在 max-width:600px 里，
+   iPad(768/810/834/1024) 全部落进桌面分支。实测排版不炸（两向 63 页
+   0 溢出/0 裁切），翻页逻辑也通（768 视口连续 4 次左滑全生效），
+   但知识点面板等外围容器仍是 touch-action:auto、且没有 iOS 惯性滚动，
+   横滑落在这些区域时有被浏览器接管的余量。此段只补齐这两点。
+   ═══════════════════════════════════════════════════════════ */
+@media (pointer: coarse) and (min-width: 601px) {
+  .main-content,
+  .knowledge-panel,
+  aside {
+    touch-action: pan-y;                    /* 竖向留给浏览器，横向留给 JS 翻页 */
+    -webkit-overflow-scrolling: touch;      /* iOS 惯性滚动，长内容不「粘手」 */
+  }
+  /* 顶/底栏同样排除横滑，避免在导航条上横划被当成翻页 */
+  .top-bar,
+  .nav-bar {
+    touch-action: pan-y;
+  }
+}

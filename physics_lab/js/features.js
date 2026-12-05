@@ -1423,6 +1423,9 @@
       locked = 0;                     // 0 未定 / 1 横向 / 2 竖向
       sx = e.touches[0].clientX;
       sy = e.touches[0].clientY;
+      /* 平板/手机：靠屏幕最左/最右 20px 起手容易撞上系统手势（iOS 边缘返回、iPad 多任务），
+         这类起手不接管翻页，交回系统（2026-12-05 平板适配） */
+      if (sx < 20 || sx > window.innerWidth - 20) { armed = false; return; }
       st = Date.now();
       lastX = sx;   // P3：必须给初值，否则 touchcancel 时 fire(0) 会算出巨大位移而误翻页
     }, { passive: true });
@@ -1468,7 +1471,12 @@
     /* 统一翻页入口 */
     function fire(endX) {
       var dx = endX - sx;
-      if (Date.now() - st > 900) return;          // 慢拖不算
+      /* 慢拖不算的时限：手机 900ms 够用；平板屏宽 768–1024，横跨屏幕的自然滑动
+         本身就要更久，慢一点的合法滑动会被误判成慢拖 → 按屏宽放宽到 1500ms
+         （只动触屏且宽 >600 的设备，手机与桌面行为不变）。2026-12-05 平板适配 */
+      var slowLimit = 900;
+      if (window.matchMedia && window.matchMedia('(pointer: coarse)').matches && window.innerWidth > 600) slowLimit = 1500;
+      if (Date.now() - st > slowLimit) return;     // 慢拖不算
       if (Math.abs(dx) < 55) return;              // 位移太小
       if (dx < 0) {
         /* 左滑 = 下一页。最后一页一律不响应——必须手点「完成学习」才离开 */
